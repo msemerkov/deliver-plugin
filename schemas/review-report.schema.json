@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local/deliver/review-report.schema.json",
+  "title": "Deliver Review Report",
+  "type": "object",
+  "required": ["verdict", "issues"],
+  "additionalProperties": true,
+  "properties": {
+    "reviewer": {
+      "type": "string",
+      "description": "Name of the reviewer agent (e.g. deliver-spec-reviewer, deliver-code-reviewer)"
+    },
+    "mode": {
+      "type": "string",
+      "description": "Spec reviewer mode (repo-workflow | lightweight)"
+    },
+    "diff_base": {
+      "type": "string",
+      "description": "Code reviewer diff base ref"
+    },
+    "created_at": {
+      "type": "string",
+      "description": "ISO-8601 UTC timestamp"
+    },
+    "verdict": {
+      "type": "string",
+      "enum": ["NO_OBJECTIONS", "OBJECTIONS"]
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "severity", "owner", "location", "rule", "summary", "fix", "source"],
+        "additionalProperties": true,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "severity": { "type": "string", "enum": ["BLOCKER", "MAJOR", "MINOR"] },
+          "owner": { "type": "string", "enum": ["implementer", "tester", "orchestrator"] },
+          "location": { "type": "string" },
+          "rule": { "type": "string" },
+          "summary": { "type": "string", "minLength": 1 },
+          "fix": { "type": "string" },
+          "source": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "positive_notes": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local/deliver/flow-state.schema.json",
+  "title": "Deliver Flow State",
+  "type": "object",
+  "required": [
+    "version",
+    "branch",
+    "base",
+    "diff_base",
+    "worktree",
+    "current_step",
+    "cycles",
+    "gates"
+  ],
+  "properties": {
+    "version": { "type": "integer", "const": 1 },
+    "ticket": { "type": "string" },
+    "description": { "type": "string" },
+    "branch": { "type": "string" },
+    "base": { "type": "string" },
+    "diff_base": { "type": "string" },
+    "worktree": { "type": "string" },
+    "class": { "type": ["string", "null"], "enum": ["major", "minor", "patch", null] },
+    "route": { "type": ["string", "null"], "enum": ["spec", "light", "prototype-first", "contract-first", null] },
+    "current_step": { "type": "integer", "minimum": 1 },
+    "cycles": {
+      "type": "object",
+      "required": ["spec_review", "green_loop", "code_review"],
+      "properties": {
+        "spec_review": { "type": "integer", "minimum": 0 },
+        "green_loop": { "type": "integer", "minimum": 0 },
+        "code_review": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "spec_mode": { "type": ["string", "null"], "enum": ["repo-workflow", "lightweight", null] },
+    "spec_paths": { "type": "array", "items": { "type": "string" } },
+    "scope_paths": {
+      "type": "object",
+      "properties": {
+        "implementer": { "type": "array", "items": { "type": "string" } },
+        "tester": { "type": "array", "items": { "type": "string" } },
+        "test_call_sites": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "reports": {
+      "type": "object",
+      "properties": {
+        "spec_review": { "type": "array", "items": { "type": "string" } },
+        "code_review": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "gates": {
+      "type": "object",
+      "required": ["gate_a", "gate_b"],
+      "properties": {
+        "gate_a": { "type": "string", "enum": ["pending", "waiting", "approved", "skipped"] },
+        "gate_b": { "type": "string", "enum": ["pending", "waiting", "approved"] }
+      }
+    },
+    "open_questions": { "type": "array", "items": { "type": "string" } }
+  }
+}

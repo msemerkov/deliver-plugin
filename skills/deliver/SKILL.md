@@ -1,0 +1,335 @@
+---
+name: deliver
+description: End-to-end delivery of one ticket or task in any git repo — worktree, spec with review loop, implementation, tests, green loop, code review, MR/PR with pipeline watch. Supports /deliver resume. Defers to the repo's own deliver skill when one exists.
+argument-hint: "[ticket-id or task description | resume]"
+---
+
+# Deliver Skill (plugin)
+
+Use this skill when the user hands over a ticket (with or without a usable
+description) or a bare task and wants it delivered end to end: spec first,
+then code, then tests, then MR/PR. Also handles `/deliver resume`.
+
+**Repo override first.** If the repository root has
+`.claude/skills/deliver/SKILL.md`, read that file and follow it instead of
+this one — the repo version knows its stack, roles and tracker. Do not mix
+the two.
+
+The flow has two **user gates** where the workflow must stop and wait for
+explicit user review. Never skip or auto-advance past a gate.
+
+**Worktree isolation.** Every edit happens in a dedicated git worktree created
+in Step 1, never in the main checkout (Steps 0–1 are read-only on main,
+`info/exclude` aside). Once `progress.json` records `session_id` in Step 1,
+the plugin's `PreToolUse` hook blocks `Edit`/`Write`/`NotebookEdit` to the
+main checkout for this session automatically. Keep verifying `git status`
+after each dispatch to catch writes made via `Bash`.
+
+Subagent roles (plugin-namespaced): `deliver:deliver-spec-reviewer`,
+`deliver:deliver-implementer`, `deliver:deliver-tester`,
+`deliver:deliver-code-reviewer`.
+
+## Resume (`/deliver resume`)
+
+If the argument starts with `resume` (optionally followed by a worktree or
+branch name):
+
+1. Look for `.agents/deliver/state.json` in the current worktree; otherwise
+   scan `git worktree list --porcelain` for worktrees containing
+   `.agents/deliver/state.json`. If several exist and none was named, ask the
+   user which one to resume. If none exist, report and stop.
+2. Enter the worktree (`EnterWorktree` with `path`, or `cd`).
+3. Read `.agents/deliver/state.json`, `.agents/deliver/profile.md`, all
+   `spec_paths`, and the latest report(s) in `reports`.
+4. Immediately rewrite `.agents/deliver/progress.json` with the current
+   session's `$DELIVER_SESSION_ID` so the main-checkout guard hook protects
+   this session.
+5. Print a short resume summary (ticket, branch, class, current step, cycle
+   counts, gate statuses, open questions) and continue directly at
+   `current_step` without repeating intake.
+
+## Delegation
+
+Dispatch roles with the `Agent` tool, `subagent_type` = the plugin-namespaced
+role name (`deliver:deliver-*`). NEVER substitute generic personas
+(`general-purpose`, `Explore`, `Plan`, …) — they bypass the role contracts.
+When delegation is unavailable, play the role inline: adopt the role file as
+instructions, in order, in the same context.
+
+- Every brief is **self-contained** — the child sees nothing else. Include the
+  **absolute** worktree path, `profile_path`, every other path as an absolute
+  path inside the worktree, the done condition, and constraints. Never pass
+  relative paths.
+- After each child returns, check `git status --short` in both the worktree
+  and the main checkout (catches Bash writes the hook does not intercept). If
+  a child wrote into the main checkout, move its files into the worktree and
+  clean only those files in the main checkout before continuing.
+- Brief keys: `profile_path`, `spec_paths`, `scope_paths`, `report_path`
+  (reviewers, `.json`), `diff_base` (code reviewer), `mode` & `template_path`
+  (spec reviewer), and optional `notes` for context and decisions.
+- Runs are sequential: spec-reviewer → user gate → implementer → tester →
+  green loop → code-reviewer → user gate. Never dispatch two writers in
+  parallel.
+- Per-role model lives in each role file's frontmatter; do not override
+  unless the user asks.
+- **Children never assume.** Relay a child's open questions to the user and
+  wait for answers before dispatching the next role.
+
+## Step 0 — Intake and repo profile
+
+Inputs: optional ticket id, optional task description.
+
+1. **Ticket.** Unless one was given, ask whether a tracker ticket exists. If
+   yes, fetch its summary through the tracker MCP when connected (e.g.
+   `XTracker`); otherwise ask the user to paste the description. If the user
+   says there is no ticket, offer to create one — only in a queue the repo
+   docs name or the user names; never guess a queue. No ticket and none
+   wanted → the repo's no-ticket convention (e.g. `NO_TICKET`).
+2. If neither ticket nor description is enough to name the task, ask now —
+   do not guess scope.
+3. **Repo profile.** Discover, never invent:
+
+   | Item | Where to look |
+   |---|---|
+   | Base branch | repo docs; `git symbolic-ref --short refs/remotes/origin/HEAD` |
+   | Rules and conventions | `AGENTS.md`, `CLAUDE.md` (root and nested in affected dirs), `.claude/rules/`, `CONTRIBUTING.md`, `.specify/memory/constitution.md` |
+   | Build / test / lint / format / typecheck commands per affected module | repo docs, `Makefile`, `package.json` scripts, `go.mod`/`go.work`, `pyproject.toml`, `Cargo.toml`; CI config (`.gitlab-ci.yml`, `.github/workflows/`) is ground truth for what the pipeline runs |
+   | Test file patterns, coverage gate | repo docs, CI config, existing tests |
+   | Commit and branch convention | repo docs; else the style of `git log --oneline -20` |
+   | Spec workflow | a repo spec skill (`.claude/skills/*spec*`), spec-kit (`.specify/`), a specs dir described in the docs; none → lightweight spec (Step 3) |
+   | Forge | `git remote get-url origin` → GitLab (`glab`, read the `glab` skill) or GitHub (`gh`); confirm the CLI is installed (`command -v glab` / `command -v gh`) — a missing CLI is an open question now, not a surprise in Step 9 |
+
+   A command the repo does not document and CI does not run is an open
+   question for the user, not a guess.
+4. Derive the branch name from the repo convention; with a ticket and no
+   convention, `feature/<ticket-id-lowercase>`.
+5. Show one intake block — ticket, description, branch, base, the profile
+   summary, open questions — for the user to correct before anything is
+   created.
+
+## Step 1 — Worktree
+
+1. Make sure `.claude/worktrees/` and `.agents/deliver/` are ignored: for
+   each, `git check-ignore -q <path>` or append it to
+   `$(git rev-parse --git-common-dir)/info/exclude` — local only, never edit
+   the repo's `.gitignore` for this.
+2. Refresh the base first (`git fetch origin <base>`), then create the
+   worktree with the real branch name from the remote-tracking base:
+   `git worktree add .claude/worktrees/<branch with / → +> -b <branch> origin/<base>`,
+   then `EnterWorktree` with `path` = that directory. Without
+   `EnterWorktree`, run everything with that directory as the working
+   directory.
+3. Write the profile to `.agents/deliver/profile.md` in the worktree —
+   children read it from there.
+4. Read `$DELIVER_SESSION_ID` in Bash and write initial
+   `.agents/deliver/progress.json` (with `session_id`) and
+   `.agents/deliver/state.json`.
+5. Verify the switch: `git rev-parse --show-toplevel` prints the worktree
+   path and `git branch --show-current` prints the new branch. Report path,
+   branch and base. All subsequent steps, including commit and push in
+   Step 9, run inside the worktree.
+
+## Step 2 — Classify the change
+
+Announce **major / minor / patch** with a one-line rationale:
+
+| Class | Meaning | Spec depth |
+|---|---|---|
+| **Major** | new contracts, changed guarantees, cross-module or cross-service effects | full spec per the repo workflow |
+| **Minor** | contract-preserving capability | full spec or a change request per the repo workflow |
+| **Patch** | fix that touches no contract | short lightweight spec; ask the user whether to skip the spec review loop |
+
+Ask only when the class is genuinely ambiguous. Record `class` in `state.json`.
+
+## Step 3 — Draft the spec
+
+With a repo spec workflow: follow it (its skill, its commands, its
+locations). Surface open questions to the user **before** drafting.
+
+Without one: draft `.agents/deliver/spec.md` in the worktree from the
+template `templates/spec.md` (alongside this `SKILL.md`) — read it, keep every
+section in that order, replace the placeholder text. It is a working file,
+never committed; its summary goes into the MR/PR description. Record
+`spec_mode` and `spec_paths` in `state.json`.
+
+## Step 4 — Spec review loop (subagent)
+
+Max 3 cycles; each dispatch increments `cycles.spec_review` in `state.json`.
+
+1. Dispatch `deliver:deliver-spec-reviewer` with `profile_path`, `spec_paths`,
+   `mode` = `repo-workflow` | `lightweight`, `template_path` (when
+   lightweight), and `report_path` =
+   `<worktree>/.agents/deliver/reports/spec-review-<cycle>.json`.
+2. Read the JSON report (do not parse prose). Append its path to
+   `reports.spec_review` in `state.json`.
+3. Exit on `verdict == "NO_OBJECTIONS"` (remaining `MINOR` issues may stay).
+4. Otherwise (`verdict == "OBJECTIONS"`), address every `BLOCKER`/`MAJOR`
+   issue (owner `orchestrator`) and dispatch again.
+5. After 3 cycles without `NO_OBJECTIONS`, stop and bring the remaining
+   issues from the JSON report to the user: keep iterating, relax the draft,
+   or go to Gate A with objections.
+
+**User gate A.** Set `gates.gate_a = "waiting"` in `state.json`. Present the
+spec paths and a concise summary built from the final JSON report (`verdict`,
+counts, remaining `MINOR`s). Wait. Apply feedback, re-run the loop after
+edits, return to the gate. Exit only on explicit approval (`gates.gate_a =
+"approved"`).
+
+## Step 5 — Implementation (subagent, no tests)
+
+Derive `scope_paths.implementer` from the spec's Code impact and record it in
+`state.json`. Dispatch `deliver:deliver-implementer` with `profile_path`,
+`spec_paths`, and `scope_paths`.
+
+After it returns:
+
+1. **Scope discipline**: `git status --short` and `git diff --stat <base>` —
+   every changed or new file is inside `scope_paths` and traces to a spec
+   item. One exception: test files the implementer listed under *Test call
+   sites updated* (compile fixes after renames or signature changes) stay, are
+   recorded in `scope_paths.test_call_sites`, and are named in the tester's
+   `notes` for review. Everything else is reverted (`git checkout --` for
+   tracked files, `git clean -f --` for untracked ones) and re-listed in the
+   next dispatch's `notes`, or kept only with user approval.
+2. Relay open questions (record in `state.json`) and wait before Step 6.
+3. Spec deviations go to the next gate — never silently.
+
+## Step 6 — Tests (subagent)
+
+Derive `scope_paths.tester` = test locations for the spec's Code impact
+(existing test files of touched modules plus directories/patterns from the
+profile for new tests) and record it in `state.json`. Dispatch
+`deliver:deliver-tester` with `profile_path`, `spec_paths`, and `scope_paths`.
+It also runs the repo's mechanical hygiene checks from the profile and lists
+those fixes.
+
+## Step 7 — Green loop
+
+Run the profile's build and test commands for every affected module from the
+orchestrator (not the children). On failure:
+
+- a test contradicting the behaviour contracts → the **test is wrong** →
+  dispatch `deliver:deliver-tester` with the contract cited;
+- otherwise → the **code is wrong** → dispatch `deliver:deliver-implementer`
+  with the failure evidence. Never let the tester fix product code, never let
+  the implementer weaken a test.
+
+Max 3 fix cycles (increment `cycles.green_loop` in `state.json`), one line per
+cycle (what failed → who was dispatched). Not green after 3 → stop and report
+the evidence, who was blamed each time, and your suspicion (flaky test,
+environment, design problem).
+
+If the profile names a coverage gate, run the repo's coverage command for
+the touched packages after green and compare with the gate's threshold (the
+CI command and threshold are in the profile). Below the gate → one
+`deliver:deliver-tester` dispatch with the uncovered lines before review. Do
+not reconstruct base coverage with a second checkout; only the gate matters.
+
+## Step 8 — Code review loop (subagent)
+
+Mandatory for every change, patches included — the orchestrator does not
+self-certify compliance. Max 3 cycles; increment `cycles.code_review` in
+`state.json` on each dispatch.
+
+1. Dispatch `deliver:deliver-code-reviewer` with `profile_path`, `diff_base`,
+   `spec_paths`, `scope_paths` = the **union** of `scope_paths.implementer`,
+   `scope_paths.tester`, and `scope_paths.test_call_sites`, and `report_path`
+   = `<worktree>/.agents/deliver/reports/code-review-<cycle>.json`.
+2. Read the JSON report (do not parse prose). Append its path to
+   `reports.code_review` in `state.json`.
+3. Exit on `verdict == "NO_OBJECTIONS"`.
+4. Otherwise (`verdict == "OBJECTIONS"`), route `BLOCKER`/`MAJOR` issues
+   strictly by `issue.owner`:
+   - `owner == "implementer"` → `deliver:deliver-implementer` with the issue's
+     `location`, `rule`, `summary`, and `fix`;
+   - `owner == "tester"` → `deliver:deliver-tester`;
+   - `owner == "orchestrator"` → handle directly or escalate to the user.
+   Re-run Step 7 after each round, then dispatch the reviewer again.
+5. After 3 cycles without `NO_OBJECTIONS`, stop and bring the remaining JSON
+   issues to the user with your recommendation.
+
+**User gate B.** Set `gates.gate_b = "waiting"` in `state.json`. Present
+`git diff --stat <base>`, test results, a summary built from the final JSON
+report (`verdict`, issues by `severity`/`owner`/`source`, remaining `MINOR`s),
+and deviations recorded by the children. Wait. Apply feedback (re-enter
+Step 5/6/7/8 as needed), return to the gate. Exit only on explicit approval
+(`gates.gate_b = "approved"`). An approved **contract deviation** updates the
+spec in the same push — a new dated row in Decisions, never a silent rewrite.
+
+## Step 9 — Commit, MR/PR, pipeline watch
+
+1. Commit per the repo convention. Do not commit `.agents/deliver/`.
+2. Push and open the MR (`glab mr create`) or PR (`gh pr create`): title =
+   first commit subject; description links the ticket, the spec (or its
+   summary for a lightweight spec) and states the review verdict.
+3. Report the URL, then watch the pipeline yourself — never end the turn
+   with only a command for the user to run. Use Bash with
+   `run_in_background` (one notification on a terminal status):
+
+   GitLab, from inside the worktree:
+
+   ```sh
+   s=""
+   for _ in $(seq 1 120); do
+     s=$(glab api "projects/:fullpath/merge_requests/<iid>/pipelines" 2>/dev/null \
+       | jq -r '.[0] // empty | "\(.id) \(.status) \(.web_url)"') || true
+     case "$s" in *" success "*|*" failed "*|*" canceled "*|*" skipped "*|*" manual "*) echo "$s"; exit 0 ;; esac
+     sleep 60
+   done
+   echo "timeout: $s"
+   ```
+
+   GitHub: `gh pr checks <number> --watch --interval 60`.
+
+   On the result: success → done. Failed → fetch the failed jobs
+   (`glab api "projects/:fullpath/pipelines/<id>/jobs?scope[]=failed"`,
+   `glab ci trace <job-id>`; `gh run view <id> --log-failed`), fix only
+   **mechanical** failures (manifest tidy, formatting) with the repo's own
+   commands, push one follow-up commit, watch again. Anything non-mechanical
+   or `manual` → report the job and its trace to the user. Timeout → re-arm
+   while the pipeline is still running.
+
+## Status reporting and state
+
+On every step transition (and before ending any turn inside the flow), update
+both `.agents/deliver/progress.json` and `.agents/deliver/state.json` in the
+worktree. Statusline reads only `progress.json`; `/deliver resume` reads
+`state.json`.
+
+`progress.json`:
+
+```json
+{
+  "flow": "deliver QBACK-1234 — understock email",
+  "session_id": "<$DELIVER_SESSION_ID>",
+  "steps": ["intake", "worktree", "classify", "spec draft", "spec review", "your review", "implement", "tests", "green loop", "code review", "your review", "mr"],
+  "current": 4,
+  "note": "drafting spec"
+}
+```
+
+- `current` is 1-based; set `"done": true` when the MR/PR is created;
+- delete `progress.json` and `state.json` when the flow ends or is aborted;
+- keep `note` short — it is a single status line.
+
+`state.json` (conforms to `schemas/flow-state.schema.json`): stores `version`,
+`ticket`, `description`, `branch`, `base`, `diff_base`, `worktree`, `class`,
+`route`, `current_step`, `cycles` (`spec_review`, `green_loop`, `code_review`),
+`spec_mode`, `spec_paths`, `scope_paths` (`implementer`, `tester`,
+`test_call_sites`), `reports` (`spec_review`, `code_review`), `gates`
+(`gate_a`, `gate_b`), and `open_questions`.
+
+Also keep a one-line-per-step log in chat using the same index as
+`progress.json` (`[3/12] classify: minor — contract-preserving addition`).
+Fixed mapping: 1 intake, 2 worktree, 3 classify, 4 spec draft, 5 spec review,
+6 gate A, 7 implement, 8 tests, 9 green loop, 10 code review, 11 gate B, 12 mr.
+
+## Abort
+
+When the user stops the flow before the MR/PR: delete `progress.json` and
+`state.json`, report the worktree path and branch, and ask whether to keep or
+remove them. Remove only on an explicit answer — `ExitWorktree` with
+`action: remove` if the session entered via `EnterWorktree`, otherwise
+`git worktree remove <path>` and `git branch -D <branch>` from the main
+checkout. Never remove a worktree with uncommitted changes without naming
+them first.

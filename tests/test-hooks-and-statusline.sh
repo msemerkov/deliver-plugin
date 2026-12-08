@@ -1,0 +1,138 @@
+#!/usr/bin/env bash
+# Deterministic unit tests for lib/active-flow.sh, scripts/statusline.sh, and hooks/*.sh.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+TMPDIR_TEST="$(mktemp -d)"
+trap 'rm -rf "$TMPDIR_TEST"' EXIT
+
+PASS=0
+FAIL=0
+
+assert_eq() {
+  local name="$1" expected="$2" actual="$3"
+  if [ "$expected" = "$actual" ]; then
+    echo "PASS: $name"
+    PASS=$((PASS + 1))
+  else
+    echo "FAIL: $name (expected='$expected', actual='$actual')" >&2
+    FAIL=$((FAIL + 1))
+  fi
+}
+
+assert_contains() {
+  local name="$1" needle="$2" haystack="$3"
+  if [[ "$haystack" == *"$needle"* ]]; then
+    echo "PASS: $name"
+    PASS=$((PASS + 1))
+  else
+    echo "FAIL: $name (expected to contain '$needle', got '$haystack')" >&2
+    FAIL=$((FAIL + 1))
+  fi
+}
+
+# Set up a fixture git repo with one worktree.
+REPO="$TMPDIR_TEST/repo"
+mkdir -p "$REPO"
+git -C "$REPO" init -q -b main
+git -C "$REPO" config user.email "test@example.com"
+git -C "$REPO" config user.name "Test"
+echo "hello" > "$REPO/README.md"
+git -C "$REPO" add README.md
+git -C "$REPO" commit -q -m "init"
+
+WT="$REPO/.claude/worktrees/feature+demo"
+git -C "$REPO" worktree add -q "$WT" -b feature/demo
+mkdir -p "$WT/.agents/deliver/reports"
+
+PROGRESS="$WT/.agents/deliver/progress.json"
+cat > "$PROGRESS" <<'EOF'
+{
+  "flow": "deliver DEMO-1 — test",
+  "session_id": "sess-active-1",
+  "steps": ["intake", "worktree", "classify", "implement"],
+  "current": 4,
+  "note": "coding"
+}
+EOF
+
+# 1. session-env.sh
+ENV_FILE="$TMPDIR_TEST/claude.env"
+CLAUDE_ENV_FILE="$ENV_FILE" bash "$ROOT/hooks/session-env.sh" <<< '{"session_id":"sess-abc_123"}'
+assert_contains "session-env exports DELIVER_SESSION_ID" "export DELIVER_SESSION_ID=sess-abc_123" "$(cat "$ENV_FILE")"
+
+# 2. guard-main-checkout.sh — denies write to main checkout for matching session
+out=$(bash "$ROOT/hooks/guard-main-checkout.sh" <<< "{\"session_id\":\"sess-active-1\",\"cwd\":\"$REPO\",\"tool_name\":\"Write\",\"tool_input\":{\"file_path\":\"$REPO/README.md\"}}")
+assert_eq "guard denies main checkout existing file" "deny" "$(jq -r '.hookSpecificOutput.permissionDecision // empty' <<<"$out")"
+assert_contains "guard deny names worktree path" "feature+demo" "$(jq -r '.hookSpecificOutput.permissionDecisionReason // empty' <<<"$out")"
+
+# 3. guard-main-checkout.sh — denies new file in non-existent subdir of main checkout
+out=$(bash "$ROOT/hooks/guard-main-checkout.sh" <<< "{\"session_id\":\"sess-active-1\",\"cwd\":\"$REPO\",\"tool_name\":\"Write\",\"tool_input\":{\"file_path\":\"$REPO/newdir/nested/file.py\"}}")
+assert_eq "guard denies new file in non-existent subdir" "deny" "$(jq -r '.hookSpecificOutput.permissionDecision // empty' <<<"$out")"
+
+# 4. guard-main-checkout.sh — allows write inside worktree for matching session
+out=$(bash "$ROOT/hooks/guard-main-checkout.sh" <<< "{\"session_id\":\"sess-active-1\",\"cwd\":\"$WT\",\"tool_name\":\"Write\",\"tool_input\":{\"file_path\":\"$WT/README.md\"}}")
+assert_eq "guard allows write in worktree" "" "$out"
+
+# 5. guard-main-checkout.sh — allows parallel session with different session_id
+out=$(bash "$ROOT/hooks/guard-main-checkout.sh" <<< "{\"session_id\":\"sess-other-99\",\"cwd\":\"$REPO\",\"tool_name\":\"Write\",\"tool_input\":{\"file_path\":\"$REPO/README.md\"}}")
+assert_eq "guard allows different session_id in main checkout" "" "$out"
+
+# 6. statusline.sh — renders active flow
+sl=$(bash "$ROOT/scripts/statusline.sh" <<< "{\"workspace\":{\"current_dir\":\"$REPO\"},\"model\":{\"display_name\":\"Opus\"}}")
+assert_contains "statusline shows active flow" "deliver DEMO-1" "$sl"
+
+# 7. Completed flow (done: true) is neither shown in statusline nor blocks guard
+jq '.done = true' "$PROGRESS" > "$PROGRESS.tmp" && mv "$PROGRESS.tmp" "$PROGRESS"
+out=$(bash "$ROOT/hooks/guard-main-checkout.sh" <<< "{\"session_id\":\"sess-active-1\",\"cwd\":\"$REPO\",\"tool_name\":\"Write\",\"tool_input\":{\"file_path\":\"$REPO/README.md\"}}")
+assert_eq "guard allows main checkout when done=true" "" "$out"
+sl=$(bash "$ROOT/scripts/statusline.sh" <<< "{\"workspace\":{\"current_dir\":\"$REPO\"},\"model\":{\"display_name\":\"Opus\"}}")
+assert_eq "statusline hides done=true flow (1 line only)" "1" "$(printf '%s\n' "$sl" | wc -l | tr -d ' ')"
+
+# 8. Stale flow (>12h mtime) is neither shown in statusline nor blocks guard
+jq 'del(.done)' "$PROGRESS" > "$PROGRESS.tmp" && mv "$PROGRESS.tmp" "$PROGRESS"
+touch -t 202501010000 "$PROGRESS"
+out=$(bash "$ROOT/hooks/guard-main-checkout.sh" <<< "{\"session_id\":\"sess-active-1\",\"cwd\":\"$REPO\",\"tool_name\":\"Write\",\"tool_input\":{\"file_path\":\"$REPO/README.md\"}}")
+assert_eq "guard allows main checkout when progress is stale" "" "$out"
+sl=$(bash "$ROOT/scripts/statusline.sh" <<< "{\"workspace\":{\"current_dir\":\"$REPO\"},\"model\":{\"display_name\":\"Opus\"}}")
+assert_eq "statusline hides stale flow (1 line only)" "1" "$(printf '%s\n' "$sl" | wc -l | tr -d ' ')"
+
+# 9. validate-review-json.sh — valid JSON passes
+VALID_REPORT="$WT/.agents/deliver/reports/code-review-1.json"
+cat > "$VALID_REPORT" <<'EOF'
+{
+  "reviewer": "deliver-code-reviewer",
+  "verdict": "OBJECTIONS",
+  "issues": [
+    {
+      "id": "CODE-1",
+      "severity": "MAJOR",
+      "owner": "implementer",
+      "location": "src/a.py:10",
+      "rule": "Scope discipline",
+      "summary": "Out of scope edit",
+      "fix": "Revert src/a.py",
+      "source": "deliver-code-reviewer"
+    }
+  ]
+}
+EOF
+rc=0
+bash "$ROOT/hooks/validate-review-json.sh" <<< "{\"agent_type\":\"deliver:deliver-code-reviewer\",\"last_assistant_message\":\"Report: $VALID_REPORT verdict OBJECTIONS\"}" || rc=$?
+assert_eq "validate-review-json passes on valid report" "0" "$rc"
+
+# 10. validate-review-json.sh — invalid verdict/severity combo fails with exit 2
+BAD_REPORT="$WT/.agents/deliver/reports/code-review-bad.json"
+jq '.verdict = "NO_OBJECTIONS"' "$VALID_REPORT" > "$BAD_REPORT"
+rc=0
+bash "$ROOT/hooks/validate-review-json.sh" <<< "{\"agent_type\":\"deliver:deliver-code-reviewer\",\"last_assistant_message\":\"Report: $BAD_REPORT\"}" 2>/dev/null || rc=$?
+assert_eq "validate-review-json rejects NO_OBJECTIONS with MAJOR" "2" "$rc"
+
+# 11. validate-review-json.sh — ignores non-reviewer agent
+rc=0
+bash "$ROOT/hooks/validate-review-json.sh" <<< "{\"agent_type\":\"deliver:deliver-implementer\",\"last_assistant_message\":\"Done\"}" || rc=$?
+assert_eq "validate-review-json ignores implementer" "0" "$rc"
+
+echo "---"
+echo "Results: $PASS passed, $FAIL failed"
+[ "$FAIL" -eq 0 ]

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "deliver-local",
+  "description": "Local marketplace for the deliver Claude Code plugin",
+  "owner": {
+    "name": "m.semerkov"
+  },
+  "plugins": [
+    {
+      "name": "deliver",
+      "description": "End-to-end ticket delivery workflow for any git repository",
+      "version": "0.1.0",
+      "author": {
+        "name": "m.semerkov"
+      },
+      "category": "development",
+      "source": "./"
+    }
+  ]
+}
