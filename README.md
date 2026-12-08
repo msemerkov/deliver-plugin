@@ -1,6 +1,6 @@
 # `deliver` Universal Delivery Skill & Plugin
 
-End-to-end ticket delivery workflow for any git repository: worktree isolation (`.agents/worktrees/`), spec & code review loops with structured JSON verdicts, session-scoped main-checkout guard, `/deliver resume` via `state.json`, and `statusLine` integration.
+End-to-end ticket delivery workflow for any git repository: worktree isolation (`.agents/worktrees/`), four routes (`spec`, `prototype-first`, `contract-first`, `light`), spec & parallel code review loops with structured JSON verdicts, session-scoped main-checkout guard, `/deliver resume` via `state.json`, and `statusLine` integration.
 
 Works from a single source of truth across **Claude Code**, **Antigravity**, **Codex**, and **Kimi Code**.
 
@@ -8,7 +8,7 @@ Works from a single source of truth across **Claude Code**, **Antigravity**, **C
 
 - `skills/deliver/` — agent-neutral orchestrator `SKILL.md` and lightweight `templates/spec.md`
 - `agents/` — role contracts (`deliver-spec-reviewer`, `deliver-implementer`, `deliver-tester`, `deliver-code-reviewer`, `deliver-correctness-reviewer`)
-- `bin/` — portable CLI validators and report tools (`check-main-checkout.sh`, `validate-review-json.sh`, `merge-review-reports.sh`, `notify-gate.sh`, `route-steps.sh`)
+- `bin/` — portable CLI validators and report tools (`check-main-checkout.sh`, `validate-review-json.sh`, `merge-review-reports.sh`, `notify-gate.sh`, `route-steps.sh`, `watch-pipeline.sh`)
 - `docs/spikes/` — architectural spike notes (e.g. `07-code-review-integration.md`, `09-steward-forge-support.md`)
 - `lib/active-flow.sh` — shared active-flow definition (`done != true`, mtime < 12h, worktree exists)
 - `schemas/` — JSON Schemas for review reports and flow state

@@ -16,11 +16,10 @@ if you conclude the code (not the test) is wrong, stop and report instead of fix
 The dispatch brief must provide:
 
 - `profile_path`: the repo profile (test/lint/format commands, test patterns, coverage gate);
-- `spec_paths`: the behavioural contracts under test (labeled entries such as `B1`, `U1`,
-  or the repo spec workflow's equivalent);
+- `spec_paths`: the behavioural contracts under test (`B*`/`U*`, repo workflow equivalent, or `.agents/deliver/plan.md` in route `light`);
 - `scope_paths`: test files you may create/modify (read access to everything);
 - optional `mode`: `"standard"` (default, after implementation) or `"red"`
-  (tests-first mode inside route `spec`, before implementation);
+  (tests-first mode in route `spec` or bug patches in route `light`, before implementation);
 - optional `notes`: known failures from the implementation round, how to run heavy or
   integration suites (Docker availability, tags, env).
 

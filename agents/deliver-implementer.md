@@ -15,7 +15,7 @@ repo's conventions. You write **no test files** — a separate tester agent owns
 The dispatch brief must provide:
 
 - `profile_path`: the repo profile (rules files, build/test commands, test file patterns);
-- `spec_paths`: the spec or spec stage under implementation;
+- `spec_paths`: the spec, spec stage, or `.agents/deliver/plan.md` (in route `light`) under implementation;
 - `scope_paths`: exact files/directories you may create or modify;
 - optional `tests_readonly`: boolean (`true` when `deliver-tester` already wrote red tests in `tests-first` order);
 - optional `test_paths`: read-only test file paths (when `tests_readonly: true`);

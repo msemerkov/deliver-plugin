@@ -36,7 +36,7 @@ case "$route" in
     printf '["intake","worktree","classify","contract","spec draft","spec review","your review",%s,"green loop","code review","your review","mr"]\n' "$impl_pair"
     ;;
   light)
-    printf '["intake","worktree","classify","implement","tests","green loop","code review","your review","mr"]\n'
+    printf '["intake+plan","worktree",%s,"green loop","code review","your review","mr"]\n' "$impl_pair"
     ;;
   *)
     echo "Unknown route: ${route} (expected: spec, prototype-first, contract-first, light)" >&2

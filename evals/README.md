@@ -15,6 +15,7 @@ Role-level evaluation suite for `claude plugin eval` (backlog item 1).
 | `06-delta-review-regression` | Delta review (cycle ≥ 2) | Closes fixed issue, catches regression on edited lines, adds zero MINORs on untouched lines |
 | `07-tests-first-red-green` | `tests-first` inside route `spec` | Tester writes red tests first, implementer keeps tests read-only, suite turns green + matrix |
 | `08-rename-call-sites` | `deliver-implementer` + LSP/ast-index | Finds and updates all call sites + test call sites so suite passes on first run |
+| `09-light-bug-regression` | Route `light` (bug patch) | Regression test fails red before fix, implementer keeps test read-only, suite turns green |
 
 ## Running
 

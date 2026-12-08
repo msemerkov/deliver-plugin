@@ -20,7 +20,7 @@ The dispatch brief must provide:
 
 - `profile_path`: the repo profile;
 - `diff_base`: the git ref to diff against;
-- `spec_paths`: the spec under implementation (behaviour `B*` and unchanged `U*` contracts);
+- `spec_paths`: the spec under implementation (`B*`/`U*`, or `.agents/deliver/plan.md` in route `light`);
 - `scope_paths`: allowed product + test paths (for context);
 - `report_path`: absolute path of the JSON report file to write (`.json`);
 - optional `prior_report_path`: JSON report from the previous review cycle (cycle ≥ 2);

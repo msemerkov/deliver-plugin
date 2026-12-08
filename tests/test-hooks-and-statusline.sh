@@ -315,10 +315,16 @@ steps_cf=$(bash "$ROOT/bin/route-steps.sh" contract-first)
 assert_eq "route-steps contract-first has 13 steps" "13" "$(jq 'length' <<<"$steps_cf")"
 assert_eq "route-steps contract-first has contract" "contract" "$(jq -r '.[3]' <<<"$steps_cf")"
 
-steps_light=$(bash "$ROOT/bin/route-steps.sh" light)
-assert_eq "route-steps light has 9 steps" "9" "$(jq 'length' <<<"$steps_light")"
+steps_light=$(bash "$ROOT/bin/route-steps.sh" light code-first)
+assert_eq "route-steps light code-first has 8 steps" "8" "$(jq 'length' <<<"$steps_light")"
+assert_eq "route-steps light code-first step 3 is implement" "implement" "$(jq -r '.[2]' <<<"$steps_light")"
 
-for r_steps in "$steps_spec" "$steps_tf" "$steps_proto" "$steps_cf" "$steps_light"; do
+steps_light_bug=$(bash "$ROOT/bin/route-steps.sh" light tests-first)
+assert_eq "route-steps light tests-first has 8 steps" "8" "$(jq 'length' <<<"$steps_light_bug")"
+assert_eq "route-steps light tests-first step 3 is tests (red)" "tests (red)" "$(jq -r '.[2]' <<<"$steps_light_bug")"
+assert_eq "route-steps light tests-first step 4 is implement" "implement" "$(jq -r '.[3]' <<<"$steps_light_bug")"
+
+for r_steps in "$steps_spec" "$steps_tf" "$steps_proto" "$steps_cf" "$steps_light" "$steps_light_bug"; do
   assert_eq "route includes your review" "true" "$(jq 'index("your review") != null' <<<"$r_steps")"
   assert_eq "route includes mr" "true" "$(jq 'index("mr") != null' <<<"$r_steps")"
 done
@@ -337,6 +343,25 @@ assert_contains "statusline renders prototype-first [4/14]" "[4/14] spike" "$sl_
 spec_tpl=$(cat "$ROOT/skills/deliver/templates/spec.md")
 assert_contains "spec template uses EARS WHEN" "WHEN " "$spec_tpl"
 assert_contains "spec template uses EARS THE SYSTEM SHALL" "THE SYSTEM SHALL" "$spec_tpl"
+
+# 21. watch-pipeline.sh — dry-run supports gitlab and github, rejects unknown forge
+wp_gl=$(DELIVER_WATCH_DRY_RUN=1 bash "$ROOT/bin/watch-pipeline.sh" gitlab 42)
+assert_contains "watch-pipeline dry-run gitlab" "DRY_RUN: gitlab 42" "$wp_gl"
+wp_gh=$(DELIVER_WATCH_DRY_RUN=1 bash "$ROOT/bin/watch-pipeline.sh" github 17 30 10)
+assert_contains "watch-pipeline dry-run github" "DRY_RUN: github 17 interval=30 max=10" "$wp_gh"
+rc=0
+DELIVER_WATCH_DRY_RUN=1 bash "$ROOT/bin/watch-pipeline.sh" bitbucket 1 2>/dev/null || rc=$?
+assert_eq "watch-pipeline rejects unknown forge" "1" "$rc"
+
+# 22. SKILL.md compression guard (<= 14000 bytes)
+skill_bytes=$(wc -c < "$ROOT/skills/deliver/SKILL.md" | tr -d ' ')
+if [ "$skill_bytes" -le 14000 ]; then
+  echo "PASS: SKILL.md compressed <= 14000 bytes (${skill_bytes})"
+  PASS=$((PASS + 1))
+else
+  echo "FAIL: SKILL.md exceeds 14000 bytes (${skill_bytes})" >&2
+  FAIL=$((FAIL + 1))
+fi
 
 echo "---"
 echo "Results: $PASS passed, $FAIL failed"
