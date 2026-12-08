@@ -19,6 +19,8 @@ The dispatch brief must provide:
 - `spec_paths`: the behavioural contracts under test (labeled entries such as `B1`, `U1`,
   or the repo spec workflow's equivalent);
 - `scope_paths`: test files you may create/modify (read access to everything);
+- optional `mode`: `"standard"` (default, after implementation) or `"red"`
+  (tests-first mode inside route `spec`, before implementation);
 - optional `notes`: known failures from the implementation round, how to run heavy or
   integration suites (Docker availability, tags, env).
 
@@ -47,6 +49,18 @@ The dispatch brief must provide:
   code defect blocks you). Heavy/integration suites only if the brief confirms their
   environment.
 
+## Red mode (when `mode: "red"`)
+
+When dispatched before implementation (`tests-first` inside route `spec`):
+
+1. Write automated tests directly from the spec's `B*`/`U*` EARS contracts and fixed
+   interfaces (`Code impact` signatures, endpoints, schemas) before product code exists.
+2. Run the profile's test command and verify the new tests **fail for the right reason**
+   (missing symbol, unimplemented behaviour, or contract assertion failure — **not** syntax
+   errors, broken fixtures, or missing environment dependencies).
+3. Record the exact red-failure command and failing test output in your report and stop
+   without modifying product code.
+
 ## Static checks (before returning)
 
 After the suite is green, run the checks the profile lists for every touched module (build,
@@ -60,6 +74,14 @@ Pre-existing findings in untouched files are out of scope; list them. List every
 A compact report:
 
 - test files created/modified and which contract entries each covers;
+- **Traceability matrix (`B/U → test`)**:
+
+  | Contract | Test (`file :: test_name`) | Status |
+  |---|---|---|
+  | `B1` | `tests/test_foo.py :: test_b1` | covered / uncovered: `<reason>` |
+
+  List every `B*` and `U*` entry from `spec_paths` so Gate B sees any uncovered item;
+- red-failure evidence (when `mode == "red"`: command + failing test output proving failure for the right reason);
 - static-check results and hygiene fixes (file + reason);
 - final test result per module (counts, skipped, heavy-run status);
 - contracts left uncovered and why;

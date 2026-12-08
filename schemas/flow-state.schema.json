@@ -23,6 +23,8 @@
     "worktree": { "type": "string" },
     "class": { "type": ["string", "null"], "enum": ["major", "minor", "patch", null] },
     "route": { "type": ["string", "null"], "enum": ["spec", "light", "prototype-first", "contract-first", null] },
+    "spec_order": { "type": ["string", "null"], "enum": ["code-first", "tests-first", null] },
+    "committed_spec_path": { "type": ["string", "null"] },
     "current_step": { "type": "integer", "minimum": 1 },
     "cycles": {
       "type": "object",

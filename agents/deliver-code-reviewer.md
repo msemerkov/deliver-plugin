@@ -1,7 +1,7 @@
 ---
 name: deliver-code-reviewer
 description: Fresh-context review of an implementation diff for repo guideline compliance, scope discipline, minimal changeset, and test discipline. Read-only — writes one JSON report file with issues and a verdict.
-tools: Read, Grep, Glob, Write, Bash
+tools: Read, Grep, Glob, Write, Bash, LSP
 model: opus
 ---
 
@@ -36,7 +36,9 @@ Read fully before judging:
 
 1. every rules/conventions file the profile lists that applies to the changed files;
 2. nested `AGENTS.md` / `CLAUDE.md` in the changed directories;
-3. the spec — the change's declared intent, behaviour contracts and Code impact.
+3. the spec — the change's declared intent, behaviour contracts and Code impact;
+4. when verifying renames, signature changes, or callers, prefer `LSP` (`findReferences`)
+   or `ast-index` (if noted in `profile_path`), using `Grep` as fallback.
 
 ## What to check
 

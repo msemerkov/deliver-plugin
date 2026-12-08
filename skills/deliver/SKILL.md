@@ -73,10 +73,11 @@ bypass the role contracts:
   clean only those files in the main checkout before continuing.
 - Brief keys: `profile_path`, `spec_paths`, `scope_paths`, `report_path`
   (reviewers, `.json`), `diff_base` (code/correctness reviewers), `mode` &
-  `template_path` (spec reviewer), optional `prior_report_path` &
-  `prior_snapshot_path` (delta review on cycle ≥ 2), optional
-  `confirmation_pass` (`true` on Opus confirmation pass), and optional `notes`
-  for context and decisions.
+  `template_path` (spec reviewer; `mode: "red"` for tests-first tester),
+  optional `tests_readonly` & `test_paths` (implementer), optional
+  `prior_report_path` & `prior_snapshot_path` (delta review on cycle ≥ 2),
+  optional `confirmation_pass` (`true` on Opus confirmation pass), and
+  optional `notes` for context and decisions.
 - Concurrency: writers (`implementer`, `tester`) are strictly sequential —
   never dispatch two writers in parallel. Read-only reviewers in Step 8
   (`deliver-code-reviewer` and `deliver-correctness-reviewer`) run **in
@@ -117,15 +118,19 @@ Inputs: optional ticket id, optional task description.
    | Test file patterns, coverage gate | repo docs, CI config, existing tests |
    | Commit and branch convention | repo docs; else the style of `git log --oneline -20` |
    | Spec workflow | a repo spec skill (`.claude/skills/*spec*`), spec-kit (`.specify/`), a specs dir described in the docs; none → lightweight spec (Step 3) |
+   | Spec archive dir | docs/ADR/specs directory named in repo docs where committed specs live (used for `major` and opted-in `minor`); if missing and needed, ask on intake — never guess |
+   | Code navigation | whether `ast-index` is initialized (`ast-index` skills/index) and whether an `LSP` plugin is available for the repo's language |
    | Forge | `git remote get-url origin` → GitLab (`glab`, read the `glab` skill) or GitHub (`gh`); confirm the CLI is installed (`command -v glab` / `command -v gh`) — a missing CLI is an open question now, not a surprise in Step 9 |
 
    A command the repo does not document and CI does not run is an open
-   question for the user, not a guess.
+   question for the user, not a guess. If `Spec archive dir` exists, search
+   it for prior specs matching the ticket prefix or feature slug and cite
+   their `Decisions` in the intake block.
 4. Derive the branch name from the repo convention; with a ticket and no
    convention, `feature/<ticket-id-lowercase>`.
 5. Show one intake block — ticket, description, branch, base, the profile
-   summary, open questions — for the user to correct before anything is
-   created.
+   summary, prior spec `Decisions` (if any), open questions — for the user
+   to correct (or override route) before anything is created.
 
 ## Step 1 — Worktree
 
@@ -147,17 +152,27 @@ Inputs: optional ticket id, optional task description.
    branch and base. All subsequent steps, including commit and push in
    Step 9, run inside the worktree.
 
-## Step 2 — Classify the change
+## Step 2 — Classify & choose route
 
-Announce **major / minor / patch** with a one-line rationale:
+Announce **class** (`major` / `minor` / `patch`) and **route**
+(`prototype-first` / `spec` / `contract-first` / `light`) with a one-line
+rationale (route is chosen by type of uncertainty, not size; ask only when
+genuinely ambiguous; user may override on intake):
 
-| Class | Meaning | Spec depth |
+| Route | When | Path |
 |---|---|---|
-| **Major** | new contracts, changed guarantees, cross-module or cross-service effects | full spec per the repo workflow |
-| **Minor** | contract-preserving capability | full spec or a change request per the repo workflow |
-| **Patch** | fix that touches no contract | short lightweight spec; ask the user whether to skip the spec review loop |
+| `prototype-first` | unclear "what": UX, new area, feasibility doubt | disposable spike in worktree (suggest `/prototype` for UI variants) → user preview gate → discard/revert spike (never committed to final branch) → short spec from learnings (or abort) → continue as `spec` |
+| `spec` | "what" is clear, contracts touched (`major`/`minor`) | spec draft → spec review → Gate A → (`tests-first` or `code-first`) → green loop → code review → Gate B → MR/PR |
+| `contract-first` | system boundary changes (API, OpenAPI/proto/schema, public interface) | draft & approve contract artifact at Gate A first → short behaviour spec over approved contract → continue as `spec` |
+| `light` | "what" is clear, small change (`patch`) | streamlined path (intake plan → implement/tests → green loop → code review → Gate B → MR/PR) |
 
-Ask only when the class is genuinely ambiguous. Record `class` in `state.json`.
+Class table: `Major` = new contracts, changed guarantees, cross-module/service
+effects; `Minor` = contract-preserving capability; `Patch` = fix touching no
+contract (ask whether to skip spec review loop if using a spec).
+
+Record `class` and `route` in `state.json`, and build `progress.json` `steps`
+via `bin/route-steps.sh <route> [spec_order]`. Gate B is mandatory on every
+route.
 
 ## Step 3 — Draft the spec
 
@@ -166,9 +181,16 @@ locations). Surface open questions to the user **before** drafting.
 
 Without one: draft `.agents/deliver/spec.md` in the worktree from the
 template `templates/spec.md` (alongside this `SKILL.md`) — read it, keep every
-section in that order, replace the placeholder text. It is a working file,
-never committed; its summary goes into the MR/PR description. Record
-`spec_mode` and `spec_paths` in `state.json`.
+section in that order, use EARS format (`WHEN … THE SYSTEM SHALL …`) for
+`Behaviour` and `Unchanged`, and replace all placeholder text. `.agents/deliver/`
+is never committed; its summary goes into the MR/PR description.
+
+**Spec-anchored exception (`major` / opted-in `minor`):** for `major` (and
+`minor` when requested by the user) without a repo spec workflow, record
+`committed_spec_path = <Spec archive dir>/<ticket-or-slug>.md` in `state.json`
+(ask for the directory on intake if undocumented — never guess); it will be
+copied and committed with the code in Step 9. Record `spec_mode` and
+`spec_paths` in `state.json`.
 
 ## Step 4 — Spec review loop (subagent)
 
@@ -204,11 +226,21 @@ remaining `MINOR`s). Wait. Apply feedback, re-run the loop after edits,
 return to the gate. Exit only on explicit approval (`gates.gate_a =
 "approved"`).
 
+**Order inside `spec` (`code-first` vs `tests-first`):** when the approved
+spec fixes concrete interfaces (signatures, endpoints, schemas in `Code impact`
+and `Behaviour`), set `spec_order = "tests-first"` in `state.json`, refresh
+`progress.json` `steps` via `bin/route-steps.sh <route> tests-first`, and run
+**Step 6 (`deliver-tester`, `mode: "red"`) BEFORE Step 5 (`deliver-implementer`,
+`tests_readonly: true`, `test_paths` = tester's files)** — verifying new tests
+fail for the right reason before dispatching the implementer. Otherwise set
+`spec_order = "code-first"` and run Step 5 → Step 6.
+
 ## Step 5 — Implementation (subagent, no tests)
 
 Derive `scope_paths.implementer` from the spec's Code impact and record it in
 `state.json`. Dispatch `deliver-implementer` (per Delegation) with
-`profile_path`, `spec_paths`, and `scope_paths`.
+`profile_path`, `spec_paths`, `scope_paths`, and (when `spec_order ==
+"tests-first"`) `tests_readonly: true` + `test_paths`.
 
 After it returns:
 
@@ -228,10 +260,11 @@ After it returns:
 Derive `scope_paths.tester` = test locations for the spec's Code impact
 (existing test files of touched modules plus directories/patterns from the
 profile for new tests) and record it in `state.json`. Dispatch
-`deliver-tester` (per Delegation) with `profile_path`, `spec_paths`, and
-`scope_paths`.
-It also runs the repo's mechanical hygiene checks from the profile and lists
-those fixes.
+`deliver-tester` (per Delegation) with `profile_path`, `spec_paths`,
+`scope_paths`, and `mode: "red"` (if `spec_order == "tests-first"`) or
+`"standard"`.
+It returns a `B/U → test` traceability matrix and runs the repo's mechanical
+hygiene checks from the profile, listing those fixes.
 
 ## Step 7 — Green loop
 
@@ -293,17 +326,20 @@ self-certify compliance. Max 3 cycles; increment `cycles.code_review` in
 
 **User gate B.** Set `gates.gate_b = "waiting"` in `state.json`. Send a
 `gate-b` notification (see Notifications). Present `git diff --stat <base>`,
-test results, a unified summary built from the final merged JSON report
-(`verdict`, issues by `severity`/`owner`/`source`/`confidence`, remaining
-`MINOR`s), and deviations recorded by the children. Wait. Apply feedback
-(re-enter Step 5/6/7/8 as needed), return to the gate. Exit only on explicit
-approval (`gates.gate_b = "approved"`). An approved **contract deviation**
-updates the spec in the same push — a new dated row in Decisions, never a
-silent rewrite.
+test results, `deliver-tester`'s **`B/U → test` traceability matrix** (explicitly
+highlighting any uncovered `B*`/`U*` entries), a unified summary built from the
+final merged JSON report (`verdict`, issues by `severity`/`owner`/`source`/
+`confidence`, remaining `MINOR`s), and deviations recorded by the children.
+Wait. Apply feedback (re-enter Step 5/6/7/8 as needed), return to the gate.
+Exit only on explicit approval (`gates.gate_b = "approved"`). An approved
+**contract deviation** updates the spec in the same push (a new dated row in
+Decisions, never a silent rewrite — and updates `committed_spec_path` if set).
 
 ## Step 9 — Commit, MR/PR, pipeline watch
 
-1. Commit per the repo convention. Do not commit `.agents/deliver/`.
+1. If `committed_spec_path` is set in `state.json`, copy the approved spec
+   there and stage it with the code. Commit per the repo convention. Never
+   commit `.agents/deliver/`.
 2. Push and open the MR (`glab mr create`) or PR (`gh pr create`): title =
    first commit subject; description links the ticket, the spec (or its
    summary for a lightweight spec) and states the review verdict.
@@ -376,16 +412,15 @@ worktree. Statusline reads only `progress.json`; `/deliver resume` reads
 
 `state.json` (conforms to `schemas/flow-state.schema.json`): stores `version`,
 `ticket`, `description`, `branch`, `base`, `diff_base`, `worktree`, `class`,
-`route`, `current_step`, `cycles` (`spec_review`, `green_loop`, `code_review`),
-`spec_mode`, `spec_paths`, `scope_paths` (`implementer`, `tester`,
-`test_call_sites`), `reports` (`spec_review`, `code_review`,
-`correctness_review`, `merged_review`), `gates` (`gate_a`, `gate_b`), and
-`open_questions`.
+`route`, `spec_order`, `committed_spec_path`, `current_step`, `cycles`
+(`spec_review`, `green_loop`, `code_review`), `spec_mode`, `spec_paths`,
+`scope_paths` (`implementer`, `tester`, `test_call_sites`), `reports`
+(`spec_review`, `code_review`, `correctness_review`, `merged_review`), `gates`
+(`gate_a`, `gate_b`), and `open_questions`.
 
-Also keep a one-line-per-step log in chat using the same index as
-`progress.json` (`[3/12] classify: minor — contract-preserving addition`).
-Fixed mapping: 1 intake, 2 worktree, 3 classify, 4 spec draft, 5 spec review,
-6 gate A, 7 implement, 8 tests, 9 green loop, 10 code review, 11 gate B, 12 mr.
+Build `progress.json` `steps` dynamically from `bin/route-steps.sh <route> <spec_order>`,
+and keep a one-line-per-step log in chat using the same 1-based index and label
+(`[3/12] classify: minor (spec) — contract-preserving addition`).
 
 ## Abort
 

@@ -7,13 +7,13 @@ One or two sentences: what changes for whom.
 Ticket, links, current behaviour.
 
 ## Behaviour
-Numbered observable contracts, each testable on its own:
-- B1 …
-- B2 …
+Numbered observable EARS contracts (`WHEN … THE SYSTEM SHALL …`), each testable on its own:
+- B1 WHEN <trigger/event> [WHILE <state>] THE SYSTEM SHALL <observable outcome>.
+- B2 IF <unwanted condition> THEN THE SYSTEM SHALL <observable outcome>.
 
 ## Unchanged
-Behaviour the change must explicitly preserve:
-- U1 …
+Preserved behaviour in EARS form:
+- U1 WHILE <existing condition> THE SYSTEM SHALL CONTINUE TO <preserved behaviour>.
 
 ## Code impact
 Concrete files, or a directory plus the files in it. The implementer's

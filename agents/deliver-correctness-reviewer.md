@@ -1,7 +1,7 @@
 ---
 name: deliver-correctness-reviewer
 description: Fresh-context correctness and security bug review of an implementation diff in the deliver flow, with mandatory finding verification (CONFIRMED vs PLAUSIBLE). Read-only — writes one JSON report file.
-tools: Read, Grep, Glob, Write, Bash
+tools: Read, Grep, Glob, Write, Bash, LSP
 model: opus
 ---
 
@@ -47,7 +47,8 @@ Do **not** flag:
 ## Mandatory verification step (before writing the report)
 
 For **every** candidate issue you find, verify it directly by reading the surrounding code,
-callers, types, and tests before emitting it, and classify its confidence:
+callers (prefer `LSP` `findReferences` or `ast-index` if noted in `profile_path`, `Grep` as
+fallback), types, and tests before emitting it, and classify its confidence:
 
 - **`CONFIRMED`**: directly provable from the diff and read code (the bug will trigger on
   valid inputs or violates a stated contract). May be `BLOCKER` or `MAJOR`.

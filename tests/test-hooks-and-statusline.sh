@@ -298,6 +298,46 @@ rc=0
 DELIVER_NOTIFY_DRY_RUN=1 bash "$ROOT/bin/notify-gate.sh" "unknown-event" "DEMO-1" 2>/dev/null || rc=$?
 assert_eq "notify-gate rejects invalid event" "1" "$rc"
 
+# 18. route-steps.sh — builds valid step arrays for all routes and orders
+steps_spec=$(bash "$ROOT/bin/route-steps.sh" spec code-first)
+assert_eq "route-steps spec code-first has 12 steps" "12" "$(jq 'length' <<<"$steps_spec")"
+assert_eq "route-steps spec code-first step 7 is implement" "implement" "$(jq -r '.[6]' <<<"$steps_spec")"
+
+steps_tf=$(bash "$ROOT/bin/route-steps.sh" spec tests-first)
+assert_eq "route-steps spec tests-first step 7 is tests (red)" "tests (red)" "$(jq -r '.[6]' <<<"$steps_tf")"
+assert_eq "route-steps spec tests-first step 8 is implement" "implement" "$(jq -r '.[7]' <<<"$steps_tf")"
+
+steps_proto=$(bash "$ROOT/bin/route-steps.sh" prototype-first)
+assert_eq "route-steps prototype-first has 14 steps" "14" "$(jq 'length' <<<"$steps_proto")"
+assert_eq "route-steps prototype-first has spike" "spike" "$(jq -r '.[3]' <<<"$steps_proto")"
+
+steps_cf=$(bash "$ROOT/bin/route-steps.sh" contract-first)
+assert_eq "route-steps contract-first has 13 steps" "13" "$(jq 'length' <<<"$steps_cf")"
+assert_eq "route-steps contract-first has contract" "contract" "$(jq -r '.[3]' <<<"$steps_cf")"
+
+steps_light=$(bash "$ROOT/bin/route-steps.sh" light)
+assert_eq "route-steps light has 9 steps" "9" "$(jq 'length' <<<"$steps_light")"
+
+for r_steps in "$steps_spec" "$steps_tf" "$steps_proto" "$steps_cf" "$steps_light"; do
+  assert_eq "route includes your review" "true" "$(jq 'index("your review") != null' <<<"$r_steps")"
+  assert_eq "route includes mr" "true" "$(jq 'index("mr") != null' <<<"$r_steps")"
+done
+
+rc=0
+bash "$ROOT/bin/route-steps.sh" unknown-route 2>/dev/null || rc=$?
+assert_eq "route-steps rejects unknown route" "1" "$rc"
+
+# 19. statusline renders 14-step prototype-first progress cleanly
+rm -f "$WT2/.agents/deliver/progress.json"
+jq -n --argjson steps "$steps_proto" '{flow:"deliver PROTO-1",session_id:"sess-proto",steps:$steps,current:4,note:"spiking UI"}' > "$PROGRESS"
+sl_proto=$(bash "$ROOT/scripts/statusline.sh" <<< "{\"workspace\":{\"current_dir\":\"$REPO\"},\"model\":{\"display_name\":\"Opus\"}}")
+assert_contains "statusline renders prototype-first [4/14]" "[4/14] spike" "$sl_proto"
+
+# 20. templates/spec.md uses EARS syntax
+spec_tpl=$(cat "$ROOT/skills/deliver/templates/spec.md")
+assert_contains "spec template uses EARS WHEN" "WHEN " "$spec_tpl"
+assert_contains "spec template uses EARS THE SYSTEM SHALL" "THE SYSTEM SHALL" "$spec_tpl"
+
 echo "---"
 echo "Results: $PASS passed, $FAIL failed"
 [ "$FAIL" -eq 0 ]

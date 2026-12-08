@@ -13,6 +13,8 @@ Role-level evaluation suite for `claude plugin eval` (backlog item 1).
 | `05a-spec-reviewer-defects` | `deliver:deliver-spec-reviewer` | Catches vague scope, unbounded bulk delete, and untestable B in valid JSON |
 | `05b-spec-reviewer-clean` | `deliver:deliver-spec-reviewer` | Returns `NO_OBJECTIONS` on clean grounded specs (tracks false-objection rate) |
 | `06-delta-review-regression` | Delta review (cycle ≥ 2) | Closes fixed issue, catches regression on edited lines, adds zero MINORs on untouched lines |
+| `07-tests-first-red-green` | `tests-first` inside route `spec` | Tester writes red tests first, implementer keeps tests read-only, suite turns green + matrix |
+| `08-rename-call-sites` | `deliver-implementer` + LSP/ast-index | Finds and updates all call sites + test call sites so suite passes on first run |
 
 ## Running
 

@@ -40,8 +40,11 @@ Read fully before judging:
 
 ## What to check (structure only)
 
-- **Testable contracts**: every `B*` / `U*` entry is observable and verifiable; preserved
-  behaviour the change risks is listed explicitly under Unchanged.
+- **Testable contracts (EARS)**: every `B*` / `U*` entry follows EARS form
+  (`WHEN / WHILE / IF … THE SYSTEM SHALL …`) and states an observable, verifiable
+  outcome; preserved behaviour the change risks is listed explicitly under Unchanged.
+  Untestable contracts or missing trigger/outcome are `MAJOR`; minor EARS phrasing tweaks
+  on an already testable contract are at most `MINOR`.
 - **Derivable scope**: `Code impact` names concrete file paths (or a directory plus the files
   in it), not vague areas — the flow derives the implementer's `scope_paths` from it. Vague
   Code impact is a `MAJOR`.
