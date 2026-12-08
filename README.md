@@ -1,32 +1,47 @@
-# `deliver` Claude Code Plugin
+# `deliver` Universal Delivery Skill & Plugin
 
-End-to-end ticket delivery workflow for any git repository: worktree isolation, spec & code review loops with structured JSON verdicts, session-scoped main-checkout guard hook, `/deliver resume` via `state.json`, and `statusLine` integration.
+End-to-end ticket delivery workflow for any git repository: worktree isolation (`.agents/worktrees/`), spec & code review loops with structured JSON verdicts, session-scoped main-checkout guard, `/deliver resume` via `state.json`, and `statusLine` integration.
+
+Works from a single source of truth across **Claude Code**, **Antigravity**, **Codex**, and **Kimi Code**.
 
 ## Structure
 
-- `.claude-plugin/plugin.json` — plugin manifest
-- `.claude-plugin/marketplace.json` — local marketplace (`deliver-local`)
-- `skills/deliver/` — orchestrator `SKILL.md` and lightweight `templates/spec.md`
-- `agents/` — `deliver-spec-reviewer`, `deliver-implementer`, `deliver-tester`, `deliver-code-reviewer`
-- `hooks/` — `SessionStart` (`session-env.sh`), `PreToolUse` (`guard-main-checkout.sh`), `SubagentStop` (`validate-review-json.sh`)
+- `skills/deliver/` — agent-neutral orchestrator `SKILL.md` and lightweight `templates/spec.md`
+- `agents/` — role contracts (`deliver-spec-reviewer`, `deliver-implementer`, `deliver-tester`, `deliver-code-reviewer`)
+- `bin/` — portable CLI validators (`check-main-checkout.sh`, `validate-review-json.sh`)
 - `lib/active-flow.sh` — shared active-flow definition (`done != true`, mtime < 12h, worktree exists)
-- `scripts/statusline.sh` — Claude Code `statusLine` script
 - `schemas/` — JSON Schemas for review reports and flow state
+- `.claude-plugin/` + `hooks/` + `scripts/statusline.sh` — **Claude Code** plugin, hooks, and statusLine
+- `adapters/antigravity/plugin.json` — **Antigravity** plugin manifest
+- `scripts/install.sh` — universal installer for all 4 agents
 - `evals/` — role-level eval suite + spec corpus for `claude plugin eval`
-- `tests/` — deterministic unit tests for hooks and statusline
+- `tests/` — deterministic unit tests for `bin/`, `lib/`, `hooks/`, and `statusline.sh`
 
-## Stable / Dev workflow
+## Installation
 
-- **Stable:** installed from local marketplace `deliver-local`:
-  ```sh
-  claude plugin marketplace add ~/Projects/deliver-plugin
-  claude plugin install deliver@deliver-local
-  ```
-- **Dev:** develop in a git worktree of this repo and test in an isolated Claude Code session:
+Install for all supported agents at once (idempotent):
+
+```sh
+bash scripts/install.sh --target all
+```
+
+Or pick a specific agent:
+
+| Agent | Command | Install location |
+|---|---|---|
+| Claude Code | `bash scripts/install.sh --target claude` | `deliver@deliver-local` (local marketplace) |
+| Antigravity | `bash scripts/install.sh --target antigravity` | `~/.gemini/config/plugins/deliver/` |
+| Codex | `bash scripts/install.sh --target codex` | `~/.codex/skills/deliver/` |
+| Kimi Code | `bash scripts/install.sh --target kimi` | `~/.kimi/skills/deliver/` |
+
+### Claude Code stable / dev workflow
+
+- **Stable:** installed via `deliver@deliver-local`.
+- **Dev:** develop in a git worktree of this repo and test in an isolated session:
   ```sh
   claude --plugin-dir <worktree-path>
   ```
-  The main `/deliver` keeps running the installed stable version until you merge, bump `version` in `.claude-plugin/plugin.json` & `.claude-plugin/marketplace.json`, tag (`claude plugin tag .`), and run `claude plugin marketplace update deliver-local && claude plugin update deliver@deliver-local`.
+  When ready, merge to `main`, bump `version` in `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, and `adapters/antigravity/plugin.json`, tag (`claude plugin tag .`), and re-run `bash scripts/install.sh --target claude`.
 
 ## Verification
 
@@ -34,7 +49,7 @@ End-to-end ticket delivery workflow for any git repository: worktree isolation, 
   ```sh
   bash tests/test-hooks-and-statusline.sh
   ```
-- Plugin validation & token inventory:
+- Claude Code plugin validation & token inventory:
   ```sh
   claude plugin validate .
   claude plugin details deliver@deliver-local

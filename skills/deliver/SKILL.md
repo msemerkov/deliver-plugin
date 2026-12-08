@@ -4,30 +4,30 @@ description: End-to-end delivery of one ticket or task in any git repo — workt
 argument-hint: "[ticket-id or task description | resume]"
 ---
 
-# Deliver Skill (plugin)
+# Deliver Skill
 
 Use this skill when the user hands over a ticket (with or without a usable
 description) or a bare task and wants it delivered end to end: spec first,
 then code, then tests, then MR/PR. Also handles `/deliver resume`.
 
 **Repo override first.** If the repository root has
-`.claude/skills/deliver/SKILL.md`, read that file and follow it instead of
-this one — the repo version knows its stack, roles and tracker. Do not mix
-the two.
+`.agents/skills/deliver/SKILL.md` or `.claude/skills/deliver/SKILL.md`, read
+that file and follow it instead of this one — the repo version knows its
+stack, roles and tracker. Do not mix the two.
 
 The flow has two **user gates** where the workflow must stop and wait for
 explicit user review. Never skip or auto-advance past a gate.
 
 **Worktree isolation.** Every edit happens in a dedicated git worktree created
-in Step 1, never in the main checkout (Steps 0–1 are read-only on main,
-`info/exclude` aside). Once `progress.json` records `session_id` in Step 1,
-the plugin's `PreToolUse` hook blocks `Edit`/`Write`/`NotebookEdit` to the
-main checkout for this session automatically. Keep verifying `git status`
-after each dispatch to catch writes made via `Bash`.
+in Step 1 (`.agents/worktrees/<branch with / → +>`), never in the main
+checkout (Steps 0–1 are read-only on main, `info/exclude` aside). On hosts
+with `PreToolUse` hooks (Claude Code), writing `session_id` to `progress.json`
+enables automatic main-checkout write blocking. On all hosts, verify
+`git status --short` in both the worktree and main checkout after each
+dispatch.
 
-Subagent roles (plugin-namespaced): `deliver:deliver-spec-reviewer`,
-`deliver:deliver-implementer`, `deliver:deliver-tester`,
-`deliver:deliver-code-reviewer`.
+Roles: `deliver-spec-reviewer`, `deliver-implementer`, `deliver-tester`,
+`deliver-code-reviewer` (role contracts live in `agents/deliver-<role>.md`).
 
 ## Resume (`/deliver resume`)
 
@@ -38,23 +38,29 @@ branch name):
    scan `git worktree list --porcelain` for worktrees containing
    `.agents/deliver/state.json`. If several exist and none was named, ask the
    user which one to resume. If none exist, report and stop.
-2. Enter the worktree (`EnterWorktree` with `path`, or `cd`).
+2. Enter the worktree (use the host's worktree tool such as `EnterWorktree` if
+   available, otherwise run all commands in that directory and use absolute
+   paths).
 3. Read `.agents/deliver/state.json`, `.agents/deliver/profile.md`, all
    `spec_paths`, and the latest report(s) in `reports`.
-4. Immediately rewrite `.agents/deliver/progress.json` with the current
-   session's `$DELIVER_SESSION_ID` so the main-checkout guard hook protects
-   this session.
+4. Immediately rewrite `.agents/deliver/progress.json` (refreshing
+   `session_id` from `$DELIVER_SESSION_ID` when set).
 5. Print a short resume summary (ticket, branch, class, current step, cycle
    counts, gate statuses, open questions) and continue directly at
    `current_step` without repeating intake.
 
 ## Delegation
 
-Dispatch roles with the `Agent` tool, `subagent_type` = the plugin-namespaced
-role name (`deliver:deliver-*`). NEVER substitute generic personas
-(`general-purpose`, `Explore`, `Plan`, …) — they bypass the role contracts.
-When delegation is unavailable, play the role inline: adopt the role file as
-instructions, in order, in the same context.
+Dispatch roles using the host agent's native subagent mechanism — NEVER
+substitute generic personas (`general-purpose`, `Explore`, `Plan`, …) that
+bypass the role contracts:
+
+- **Claude Code:** `Agent` tool with `subagent_type` = `deliver:deliver-<role>`.
+- **Antigravity:** `invoke_subagent` with `TypeName` = `deliver-<role>`.
+- **Codex / Kimi Code / other hosts:** spawn a subagent initialized with
+  `agents/deliver-<role>.md` if subagents are available; otherwise play the
+  role inline by reading `agents/deliver-<role>.md` in full and following its
+  instructions in order.
 
 - Every brief is **self-contained** — the child sees nothing else. Include the
   **absolute** worktree path, `profile_path`, every other path as an absolute
@@ -109,21 +115,19 @@ Inputs: optional ticket id, optional task description.
 
 ## Step 1 — Worktree
 
-1. Make sure `.claude/worktrees/` and `.agents/deliver/` are ignored: for
+1. Make sure `.agents/worktrees/` and `.agents/deliver/` are ignored: for
    each, `git check-ignore -q <path>` or append it to
    `$(git rev-parse --git-common-dir)/info/exclude` — local only, never edit
    the repo's `.gitignore` for this.
 2. Refresh the base first (`git fetch origin <base>`), then create the
    worktree with the real branch name from the remote-tracking base:
-   `git worktree add .claude/worktrees/<branch with / → +> -b <branch> origin/<base>`,
-   then `EnterWorktree` with `path` = that directory. Without
-   `EnterWorktree`, run everything with that directory as the working
-   directory.
+   `git worktree add .agents/worktrees/<branch with / → +> -b <branch> origin/<base>`.
+   Enter it with the host's worktree tool (e.g. `EnterWorktree`) if available,
+   otherwise run everything with that directory as the working directory.
 3. Write the profile to `.agents/deliver/profile.md` in the worktree —
    children read it from there.
-4. Read `$DELIVER_SESSION_ID` in Bash and write initial
-   `.agents/deliver/progress.json` (with `session_id`) and
-   `.agents/deliver/state.json`.
+4. Write initial `.agents/deliver/progress.json` (including `"session_id"`
+   from `$DELIVER_SESSION_ID` when set) and `.agents/deliver/state.json`.
 5. Verify the switch: `git rev-parse --show-toplevel` prints the worktree
    path and `git branch --show-current` prints the new branch. Report path,
    branch and base. All subsequent steps, including commit and push in
@@ -156,12 +160,13 @@ never committed; its summary goes into the MR/PR description. Record
 
 Max 3 cycles; each dispatch increments `cycles.spec_review` in `state.json`.
 
-1. Dispatch `deliver:deliver-spec-reviewer` with `profile_path`, `spec_paths`,
-   `mode` = `repo-workflow` | `lightweight`, `template_path` (when
-   lightweight), and `report_path` =
+1. Dispatch `deliver-spec-reviewer` (per Delegation) with `profile_path`,
+   `spec_paths`, `mode` = `repo-workflow` | `lightweight`, `template_path`
+   (when lightweight), and `report_path` =
    `<worktree>/.agents/deliver/reports/spec-review-<cycle>.json`.
-2. Read the JSON report (do not parse prose). Append its path to
-   `reports.spec_review` in `state.json`.
+2. Validate the JSON report (`bin/validate-review-json.sh <report_path>` on
+   hosts without `SubagentStop` hooks) and read it directly (do not parse
+   prose). Append its path to `reports.spec_review` in `state.json`.
 3. Exit on `verdict == "NO_OBJECTIONS"` (remaining `MINOR` issues may stay).
 4. Otherwise (`verdict == "OBJECTIONS"`), address every `BLOCKER`/`MAJOR`
    issue (owner `orchestrator`) and dispatch again.
@@ -178,8 +183,8 @@ edits, return to the gate. Exit only on explicit approval (`gates.gate_a =
 ## Step 5 — Implementation (subagent, no tests)
 
 Derive `scope_paths.implementer` from the spec's Code impact and record it in
-`state.json`. Dispatch `deliver:deliver-implementer` with `profile_path`,
-`spec_paths`, and `scope_paths`.
+`state.json`. Dispatch `deliver-implementer` (per Delegation) with
+`profile_path`, `spec_paths`, and `scope_paths`.
 
 After it returns:
 
@@ -199,7 +204,8 @@ After it returns:
 Derive `scope_paths.tester` = test locations for the spec's Code impact
 (existing test files of touched modules plus directories/patterns from the
 profile for new tests) and record it in `state.json`. Dispatch
-`deliver:deliver-tester` with `profile_path`, `spec_paths`, and `scope_paths`.
+`deliver-tester` (per Delegation) with `profile_path`, `spec_paths`, and
+`scope_paths`.
 It also runs the repo's mechanical hygiene checks from the profile and lists
 those fixes.
 
@@ -209,8 +215,8 @@ Run the profile's build and test commands for every affected module from the
 orchestrator (not the children). On failure:
 
 - a test contradicting the behaviour contracts → the **test is wrong** →
-  dispatch `deliver:deliver-tester` with the contract cited;
-- otherwise → the **code is wrong** → dispatch `deliver:deliver-implementer`
+  dispatch `deliver-tester` with the contract cited;
+- otherwise → the **code is wrong** → dispatch `deliver-implementer`
   with the failure evidence. Never let the tester fix product code, never let
   the implementer weaken a test.
 
@@ -222,7 +228,7 @@ environment, design problem).
 If the profile names a coverage gate, run the repo's coverage command for
 the touched packages after green and compare with the gate's threshold (the
 CI command and threshold are in the profile). Below the gate → one
-`deliver:deliver-tester` dispatch with the uncovered lines before review. Do
+`deliver-tester` dispatch with the uncovered lines before review. Do
 not reconstruct base coverage with a second checkout; only the gate matters.
 
 ## Step 8 — Code review loop (subagent)
@@ -231,18 +237,20 @@ Mandatory for every change, patches included — the orchestrator does not
 self-certify compliance. Max 3 cycles; increment `cycles.code_review` in
 `state.json` on each dispatch.
 
-1. Dispatch `deliver:deliver-code-reviewer` with `profile_path`, `diff_base`,
-   `spec_paths`, `scope_paths` = the **union** of `scope_paths.implementer`,
-   `scope_paths.tester`, and `scope_paths.test_call_sites`, and `report_path`
-   = `<worktree>/.agents/deliver/reports/code-review-<cycle>.json`.
-2. Read the JSON report (do not parse prose). Append its path to
-   `reports.code_review` in `state.json`.
+1. Dispatch `deliver-code-reviewer` (per Delegation) with `profile_path`,
+   `diff_base`, `spec_paths`, `scope_paths` = the **union** of
+   `scope_paths.implementer`, `scope_paths.tester`, and
+   `scope_paths.test_call_sites`, and `report_path` =
+   `<worktree>/.agents/deliver/reports/code-review-<cycle>.json`.
+2. Validate the JSON report (`bin/validate-review-json.sh <report_path>` on
+   hosts without `SubagentStop` hooks) and read it directly (do not parse
+   prose). Append its path to `reports.code_review` in `state.json`.
 3. Exit on `verdict == "NO_OBJECTIONS"`.
 4. Otherwise (`verdict == "OBJECTIONS"`), route `BLOCKER`/`MAJOR` issues
    strictly by `issue.owner`:
-   - `owner == "implementer"` → `deliver:deliver-implementer` with the issue's
+   - `owner == "implementer"` → `deliver-implementer` with the issue's
      `location`, `rule`, `summary`, and `fix`;
-   - `owner == "tester"` → `deliver:deliver-tester`;
+   - `owner == "tester"` → `deliver-tester`;
    - `owner == "orchestrator"` → handle directly or escalate to the user.
    Re-run Step 7 after each round, then dispatch the reviewer again.
 5. After 3 cycles without `NO_OBJECTIONS`, stop and bring the remaining JSON

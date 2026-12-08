@@ -133,6 +133,28 @@ rc=0
 bash "$ROOT/hooks/validate-review-json.sh" <<< "{\"agent_type\":\"deliver:deliver-implementer\",\"last_assistant_message\":\"Done\"}" || rc=$?
 assert_eq "validate-review-json ignores implementer" "0" "$rc"
 
+# 12. Portable CLI bin/validate-review-json.sh directly
+rc=0
+bash "$ROOT/bin/validate-review-json.sh" "$VALID_REPORT" || rc=$?
+assert_eq "bin/validate-review-json passes on valid report" "0" "$rc"
+rc=0
+bash "$ROOT/bin/validate-review-json.sh" "$BAD_REPORT" 2>/dev/null || rc=$?
+assert_eq "bin/validate-review-json rejects invalid report" "1" "$rc"
+
+# 13. Neutral .agents/worktrees/ path is allowed by check-main-checkout.sh
+WT2="$REPO/.agents/worktrees/feature+neutral"
+git -C "$REPO" worktree add -q "$WT2" -b feature/neutral
+mkdir -p "$WT2/.agents/deliver"
+cat > "$WT2/.agents/deliver/progress.json" <<'EOF'
+{"flow":"deliver NEUTRAL-1","session_id":"sess-neutral","steps":["implement"],"current":1,"note":"ok"}
+EOF
+rc=0
+bash "$ROOT/bin/check-main-checkout.sh" "$WT2/README.md" "sess-neutral" "$WT2" >/dev/null || rc=$?
+assert_eq "bin/check-main-checkout allows .agents/worktrees/ write" "0" "$rc"
+rc=0
+bash "$ROOT/bin/check-main-checkout.sh" "$REPO/README.md" "sess-neutral" "$REPO" >/dev/null || rc=$?
+assert_eq "bin/check-main-checkout blocks main checkout for .agents/worktrees/ flow" "2" "$rc"
+
 echo "---"
 echo "Results: $PASS passed, $FAIL failed"
 [ "$FAIL" -eq 0 ]

@@ -1,0 +1,90 @@
+#!/usr/bin/env bash
+# Universal installer for the deliver skill/plugin across:
+#   claude | antigravity | codex | kimi | all (default)
+# Usage: bash scripts/install.sh [--target claude|antigravity|codex|kimi|all]
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+TARGET="all"
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --target|-t)
+      TARGET="${2:-}"
+      shift 2
+      ;;
+    -h|--help)
+      echo "Usage: $0 [--target claude|antigravity|codex|kimi|all]"
+      exit 0
+      ;;
+    *)
+      echo "Unknown argument: $1" >&2
+      exit 1
+      ;;
+  esac
+done
+
+install_skill_dir() {
+  local dest="$1"
+  mkdir -p "$dest"
+  ln -sfn "$ROOT/skills/deliver/SKILL.md" "$dest/SKILL.md"
+  ln -sfn "$ROOT/skills/deliver/templates" "$dest/templates"
+  ln -sfn "$ROOT/agents" "$dest/agents"
+  ln -sfn "$ROOT/bin" "$dest/bin"
+  ln -sfn "$ROOT/schemas" "$dest/schemas"
+}
+
+install_claude() {
+  echo "[claude] Installing/updating deliver@deliver-local..."
+  if ! command -v claude >/dev/null 2>&1; then
+    echo "[claude] SKIP: claude CLI not found in PATH" >&2
+    return 0
+  fi
+  claude plugin marketplace add "$ROOT" >/dev/null 2>&1 || claude plugin marketplace update deliver-local >/dev/null
+  claude plugin install deliver@deliver-local >/dev/null 2>&1 || claude plugin update deliver@deliver-local >/dev/null
+  echo "[claude] OK (deliver@deliver-local)"
+}
+
+install_antigravity() {
+  local dest="$HOME/.gemini/config/plugins/deliver"
+  echo "[antigravity] Linking plugin at $dest..."
+  mkdir -p "$dest"
+  ln -sfn "$ROOT/adapters/antigravity/plugin.json" "$dest/plugin.json"
+  ln -sfn "$ROOT/skills" "$dest/skills"
+  ln -sfn "$ROOT/agents" "$dest/agents"
+  ln -sfn "$ROOT/bin" "$dest/bin"
+  ln -sfn "$ROOT/lib" "$dest/lib"
+  ln -sfn "$ROOT/schemas" "$dest/schemas"
+  echo "[antigravity] OK ($dest)"
+}
+
+install_codex() {
+  local dest="$HOME/.codex/skills/deliver"
+  echo "[codex] Linking skill at $dest..."
+  install_skill_dir "$dest"
+  echo "[codex] OK ($dest)"
+}
+
+install_kimi() {
+  local dest="$HOME/.kimi/skills/deliver"
+  echo "[kimi] Linking skill at $dest..."
+  install_skill_dir "$dest"
+  echo "[kimi] OK ($dest)"
+}
+
+case "$TARGET" in
+  claude)      install_claude ;;
+  antigravity) install_antigravity ;;
+  codex)       install_codex ;;
+  kimi)        install_kimi ;;
+  all)
+    install_claude
+    install_antigravity
+    install_codex
+    install_kimi
+    ;;
+  *)
+    echo "Unknown target: $TARGET (expected: claude, antigravity, codex, kimi, all)" >&2
+    exit 1
+    ;;
+esac
