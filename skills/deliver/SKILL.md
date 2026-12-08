@@ -193,14 +193,15 @@ one Opus confirmation pass on `NO_OBJECTIONS`).
    (`<worktree>/.agents/deliver/reports/spec-snapshot-<cycle>.md`), fix every
    `BLOCKER`/`MAJOR` issue (owner `orchestrator`), and dispatch the next
    delta-review cycle.
-5. After 3 cycles without `NO_OBJECTIONS`, stop and bring the remaining
-   issues from the JSON report to the user: keep iterating, relax the draft,
-   or go to Gate A with objections.
+5. After 3 cycles without `NO_OBJECTIONS`, notify (`cycle-limit`) and stop,
+   bringing the remaining issues from the JSON report to the user: keep
+   iterating, relax the draft, or go to Gate A with objections.
 
-**User gate A.** Set `gates.gate_a = "waiting"` in `state.json`. Present the
-spec paths and a concise summary built from the final JSON report (`verdict`,
-counts, remaining `MINOR`s). Wait. Apply feedback, re-run the loop after
-edits, return to the gate. Exit only on explicit approval (`gates.gate_a =
+**User gate A.** Set `gates.gate_a = "waiting"` in `state.json`. Send a
+`gate-a` notification (see Notifications). Present the spec paths and a
+concise summary built from the final JSON report (`verdict`, counts,
+remaining `MINOR`s). Wait. Apply feedback, re-run the loop after edits,
+return to the gate. Exit only on explicit approval (`gates.gate_a =
 "approved"`).
 
 ## Step 5 — Implementation (subagent, no tests)
@@ -244,9 +245,9 @@ orchestrator (not the children). On failure:
   the implementer weaken a test.
 
 Max 3 fix cycles (increment `cycles.green_loop` in `state.json`), one line per
-cycle (what failed → who was dispatched). Not green after 3 → stop and report
-the evidence, who was blamed each time, and your suspicion (flaky test,
-environment, design problem).
+cycle (what failed → who was dispatched). Not green after 3 → notify
+(`cycle-limit`), stop, and report the evidence, who was blamed each time,
+and your suspicion (flaky test, environment, design problem).
 
 If the profile names a coverage gate, run the repo's coverage command for
 the touched packages after green and compare with the gate's threshold (the
@@ -287,17 +288,18 @@ self-certify compliance. Max 3 cycles; increment `cycles.code_review` in
    - `owner == "tester"` → `deliver-tester`;
    - `owner == "orchestrator"` → handle directly or escalate to the user.
    Re-run Step 7 after each round, then dispatch the next delta-review cycle.
-5. After 3 cycles without `NO_OBJECTIONS`, stop and bring the remaining JSON
-   issues to the user with your recommendation.
+5. After 3 cycles without `NO_OBJECTIONS`, notify (`cycle-limit`) and stop,
+   bringing the remaining JSON issues to the user with your recommendation.
 
-**User gate B.** Set `gates.gate_b = "waiting"` in `state.json`. Present
-`git diff --stat <base>`, test results, a unified summary built from the final
-merged JSON report (`verdict`, issues by `severity`/`owner`/`source`/
-`confidence`, remaining `MINOR`s), and deviations recorded by the children.
-Wait. Apply feedback (re-enter Step 5/6/7/8 as needed), return to the gate.
-Exit only on explicit approval (`gates.gate_b = "approved"`). An approved
-**contract deviation** updates the spec in the same push — a new dated row in
-Decisions, never a silent rewrite.
+**User gate B.** Set `gates.gate_b = "waiting"` in `state.json`. Send a
+`gate-b` notification (see Notifications). Present `git diff --stat <base>`,
+test results, a unified summary built from the final merged JSON report
+(`verdict`, issues by `severity`/`owner`/`source`/`confidence`, remaining
+`MINOR`s), and deviations recorded by the children. Wait. Apply feedback
+(re-enter Step 5/6/7/8 as needed), return to the gate. Exit only on explicit
+approval (`gates.gate_b = "approved"`). An approved **contract deviation**
+updates the spec in the same push — a new dated row in Decisions, never a
+silent rewrite.
 
 ## Step 9 — Commit, MR/PR, pipeline watch
 
@@ -324,13 +326,30 @@ Decisions, never a silent rewrite.
 
    GitHub: `gh pr checks <number> --watch --interval 60`.
 
-   On the result: success → done. Failed → fetch the failed jobs
+   On the result: success → done; if the forge is **GitHub** (and running in
+   Claude Code), append a one-line hint to the final report: *"Run `/steward`
+   if you want Claude to watch this PR for review comments, conflicts, and CI
+   re-runs."* (never attempt to invoke `/steward` yourself; omit on GitLab).
+   Failed → fetch the failed jobs
    (`glab api "projects/:fullpath/pipelines/<id>/jobs?scope[]=failed"`,
    `glab ci trace <job-id>`; `gh run view <id> --log-failed`), fix only
    **mechanical** failures (manifest tidy, formatting) with the repo's own
    commands, push one follow-up commit, watch again. Anything non-mechanical
-   or `manual` → report the job and its trace to the user. Timeout → re-arm
-   while the pipeline is still running.
+   or `manual` → notify (`pipeline-failed`) and report the job and its trace
+   to the user. Timeout → re-arm while the pipeline is still running.
+
+## Notifications
+
+Send a dedicated user-attention alert (distinguishable from generic `Stop`
+hooks) on exactly 4 events: **Gate A** (`gate-a`), **Gate B** (`gate-b`),
+**stop after 3 failed cycles** (`cycle-limit`), and **failed/manual pipeline**
+(`pipeline-failed`). Keep messages ≤ 180 chars using the format
+`"deliver [<ticket>]: … — ждёт тебя"`:
+
+- **Claude Code:** call the built-in `PushNotification` tool with
+  `message: "<formatted>"` and `status: "proactive"`.
+- **Other hosts (or when `PushNotification` is unavailable):** run
+  `bin/notify-gate.sh <gate-a|gate-b|cycle-limit|pipeline-failed> "<ticket>" "<detail>"`.
 
 ## Status reporting and state
 

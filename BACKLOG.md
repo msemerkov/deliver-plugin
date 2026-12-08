@@ -256,7 +256,8 @@ spec-reviewer, ~74 code-reviewer, ~65 implementer, ~51 tester; около 2/3 о
 
 ## Этап 3. Внешние петли
 
-### [ ] 9. `/steward` в конце flow · S · низкий приоритет
+### [x] 9. `/steward` в конце flow · S · низкий приоритет
+*(исследовано в `docs/spikes/09-steward-forge-support.md`: `/steward` поддерживает только GitHub PR, не GitLab; для GitHub в финальном отчёте Step 9 добавлена подсказка набрать `/steward`)*
 
 - **Почему не `Monitor`:** фоновый Bash в Step 9 уже не тратит токенов и даёт
   одно уведомление — менять его не нужно.
@@ -268,7 +269,8 @@ spec-reviewer, ~74 code-reviewer, ~65 implementer, ~51 tester; около 2/3 о
   forge финальный отчёт содержит подсказку `/steward`.
 - **Зависит от:** —
 
-### [ ] 10. `PushNotification` на gate · S
+### [x] 10. `PushNotification` на gate · S
+*(реализовано в секции Notifications через `PushNotification` в Claude Code и `bin/notify-gate.sh` для остальных агентов с форматом `deliver [<ticket>]: … — ждёт тебя`)*
 
 - **Что:** уведомление на gate A, gate B, после 3 неудачных циклов, на упавшем
   пайплайне.

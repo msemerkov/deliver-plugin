@@ -280,6 +280,24 @@ echo '{"reviewer":"deliver-correctness-reviewer","verdict":"NO_OBJECTIONS","issu
 bash "$ROOT/bin/merge-review-reports.sh" "$CLEAN_MERGED" "$CLEAN1" "$CLEAN2"
 assert_eq "merged clean reports yield NO_OBJECTIONS" "NO_OBJECTIONS" "$(jq -r '.verdict' "$CLEAN_MERGED")"
 
+# 17. notify-gate.sh — dry-run formats all 4 events cleanly (<=180 chars) and rejects unknown
+for ev in gate-a gate-b cycle-limit pipeline-failed; do
+  n_out=$(DELIVER_NOTIFY_DRY_RUN=1 bash "$ROOT/bin/notify-gate.sh" "$ev" "DEMO-1" 'job "lint" failed')
+  assert_contains "notify-gate $ev includes ticket prefix" "deliver [DEMO-1]:" "$n_out"
+  assert_contains "notify-gate $ev includes waiting marker" "ждёт тебя" "$n_out"
+  msg_part="${n_out#Deliver — ждёт тебя: }"
+  if [ "${#msg_part}" -le 180 ]; then
+    echo "PASS: notify-gate $ev length <= 180 (${#msg_part})"
+    PASS=$((PASS + 1))
+  else
+    echo "FAIL: notify-gate $ev length > 180 (${#msg_part})" >&2
+    FAIL=$((FAIL + 1))
+  fi
+done
+rc=0
+DELIVER_NOTIFY_DRY_RUN=1 bash "$ROOT/bin/notify-gate.sh" "unknown-event" "DEMO-1" 2>/dev/null || rc=$?
+assert_eq "notify-gate rejects invalid event" "1" "$rc"
+
 echo "---"
 echo "Results: $PASS passed, $FAIL failed"
 [ "$FAIL" -eq 0 ]
