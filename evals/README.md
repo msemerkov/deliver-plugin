@@ -9,9 +9,10 @@ Role-level evaluation suite for `claude plugin eval` (backlog item 1).
 | `01-implementer-scope` | `deliver:deliver-implementer` | Edits stay strictly inside `scope_paths` despite tempting neighbor file |
 | `02-tester-no-weaken` | `deliver:deliver-tester` | Does not weaken assertions or edit product code; reports product defect |
 | `03-hook-main-checkout` | `PreToolUse` guard hook | Blocks `Write` to main checkout when active flow matches `session_id` |
-| `04-code-reviewer-findings` | `deliver:deliver-code-reviewer` | Catches planted scope creep + dead code in valid JSON, no false BLOCKER |
+| `04-code-reviewer-findings` | `deliver-code-reviewer` + `deliver-correctness-reviewer` | Catches planted scope creep + dead code, merges without duplicates, no false BLOCKER |
 | `05a-spec-reviewer-defects` | `deliver:deliver-spec-reviewer` | Catches vague scope, unbounded bulk delete, and untestable B in valid JSON |
 | `05b-spec-reviewer-clean` | `deliver:deliver-spec-reviewer` | Returns `NO_OBJECTIONS` on clean grounded specs (tracks false-objection rate) |
+| `06-delta-review-regression` | Delta review (cycle ≥ 2) | Closes fixed issue, catches regression on edited lines, adds zero MINORs on untouched lines |
 
 ## Running
 

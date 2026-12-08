@@ -27,7 +27,8 @@ enables automatic main-checkout write blocking. On all hosts, verify
 dispatch.
 
 Roles: `deliver-spec-reviewer`, `deliver-implementer`, `deliver-tester`,
-`deliver-code-reviewer` (role contracts live in `agents/deliver-<role>.md`).
+`deliver-code-reviewer`, `deliver-correctness-reviewer` (role contracts live
+in `agents/deliver-<role>.md`).
 
 ## Resume (`/deliver resume`)
 
@@ -71,13 +72,26 @@ bypass the role contracts:
   a child wrote into the main checkout, move its files into the worktree and
   clean only those files in the main checkout before continuing.
 - Brief keys: `profile_path`, `spec_paths`, `scope_paths`, `report_path`
-  (reviewers, `.json`), `diff_base` (code reviewer), `mode` & `template_path`
-  (spec reviewer), and optional `notes` for context and decisions.
-- Runs are sequential: spec-reviewer → user gate → implementer → tester →
-  green loop → code-reviewer → user gate. Never dispatch two writers in
-  parallel.
-- Per-role model lives in each role file's frontmatter; do not override
-  unless the user asks.
+  (reviewers, `.json`), `diff_base` (code/correctness reviewers), `mode` &
+  `template_path` (spec reviewer), optional `prior_report_path` &
+  `prior_snapshot_path` (delta review on cycle ≥ 2), optional
+  `confirmation_pass` (`true` on Opus confirmation pass), and optional `notes`
+  for context and decisions.
+- Concurrency: writers (`implementer`, `tester`) are strictly sequential —
+  never dispatch two writers in parallel. Read-only reviewers in Step 8
+  (`deliver-code-reviewer` and `deliver-correctness-reviewer`) run **in
+  parallel**.
+- **Reviewer model tiering:**
+  - `major` class: use Opus for all review cycles (`model: "opus"` on Claude
+    Code `Agent`, `Model: "pro"` on Antigravity; host default on Codex/Kimi).
+  - `minor` / `patch` class: use Sonnet (`model: "sonnet"` on Claude Code,
+    `Model: "flash"` on Antigravity) for review cycles. Once Sonnet returns
+    `NO_OBJECTIONS`, run **one** Opus confirmation pass (`confirmation_pass:
+    true`, `prior_report_path` = Sonnet's report). Opus only reopens the
+    loop on `BLOCKER`/`MAJOR` (any `MINOR` stays listed without reopening);
+    if reopened, continue under delta-review rules.
+  - Non-reviewer roles (`implementer`, `tester`) keep their role file's
+    frontmatter model unless the user asks otherwise.
 - **Children never assume.** Relay a child's open questions to the user and
   wait for answers before dispatching the next role.
 
@@ -159,17 +173,26 @@ never committed; its summary goes into the MR/PR description. Record
 ## Step 4 — Spec review loop (subagent)
 
 Max 3 cycles; each dispatch increments `cycles.spec_review` in `state.json`.
+Apply reviewer model tiering (`major` → Opus; `minor`/`patch` → Sonnet, then
+one Opus confirmation pass on `NO_OBJECTIONS`).
 
 1. Dispatch `deliver-spec-reviewer` (per Delegation) with `profile_path`,
    `spec_paths`, `mode` = `repo-workflow` | `lightweight`, `template_path`
-   (when lightweight), and `report_path` =
-   `<worktree>/.agents/deliver/reports/spec-review-<cycle>.json`.
+   (when lightweight), `report_path` =
+   `<worktree>/.agents/deliver/reports/spec-review-<cycle>.json`, and on
+   cycle ≥ 2 `prior_report_path` + `prior_snapshot_path`.
 2. Validate the JSON report (`bin/validate-review-json.sh <report_path>` on
    hosts without `SubagentStop` hooks) and read it directly (do not parse
    prose). Append its path to `reports.spec_review` in `state.json`.
-3. Exit on `verdict == "NO_OBJECTIONS"` (remaining `MINOR` issues may stay).
-4. Otherwise (`verdict == "OBJECTIONS"`), address every `BLOCKER`/`MAJOR`
-   issue (owner `orchestrator`) and dispatch again.
+3. On `verdict == "NO_OBJECTIONS"`: if `class` is `minor`/`patch` and this
+   was a Sonnet pass, run one Opus confirmation pass (`confirmation_pass:
+   true`, `prior_report_path` = current report, `report_path` =
+   `spec-review-<cycle>-opus.json`); exit on `NO_OBJECTIONS` (remaining
+   `MINOR`s may stay).
+4. On `verdict == "OBJECTIONS"`, save a snapshot of the reviewed spec
+   (`<worktree>/.agents/deliver/reports/spec-snapshot-<cycle>.md`), fix every
+   `BLOCKER`/`MAJOR` issue (owner `orchestrator`), and dispatch the next
+   delta-review cycle.
 5. After 3 cycles without `NO_OBJECTIONS`, stop and bring the remaining
    issues from the JSON report to the user: keep iterating, relax the draft,
    or go to Gate A with objections.
@@ -235,34 +258,46 @@ not reconstruct base coverage with a second checkout; only the gate matters.
 
 Mandatory for every change, patches included — the orchestrator does not
 self-certify compliance. Max 3 cycles; increment `cycles.code_review` in
-`state.json` on each dispatch.
+`state.json` on each cycle. Apply reviewer model tiering (`major` → Opus;
+`minor`/`patch` → Sonnet, then one Opus confirmation pass on
+`NO_OBJECTIONS`).
 
-1. Dispatch `deliver-code-reviewer` (per Delegation) with `profile_path`,
-   `diff_base`, `spec_paths`, `scope_paths` = the **union** of
-   `scope_paths.implementer`, `scope_paths.tester`, and
-   `scope_paths.test_call_sites`, and `report_path` =
-   `<worktree>/.agents/deliver/reports/code-review-<cycle>.json`.
-2. Validate the JSON report (`bin/validate-review-json.sh <report_path>` on
-   hosts without `SubagentStop` hooks) and read it directly (do not parse
-   prose). Append its path to `reports.code_review` in `state.json`.
-3. Exit on `verdict == "NO_OBJECTIONS"`.
-4. Otherwise (`verdict == "OBJECTIONS"`), route `BLOCKER`/`MAJOR` issues
-   strictly by `issue.owner`:
+1. Dispatch `deliver-code-reviewer` (`report_path` =
+   `<worktree>/.agents/deliver/reports/code-review-<cycle>.json`) and
+   `deliver-correctness-reviewer` (`report_path` =
+   `<worktree>/.agents/deliver/reports/correctness-review-<cycle>.json`) **in
+   parallel**, each with `profile_path`, `diff_base`, `spec_paths`,
+   `scope_paths` = the **union** of `scope_paths.implementer`,
+   `scope_paths.tester`, and `scope_paths.test_call_sites`, and on cycle ≥ 2
+   `prior_report_path` + `prior_snapshot_path`.
+2. Merge and validate both reports into one unified report:
+   `bin/merge-review-reports.sh <worktree>/.agents/deliver/reports/review-<cycle>.json <code-report> <correctness-report>`.
+   Append paths to `reports.code_review`, `reports.correctness_review`, and
+   `reports.merged_review` in `state.json`.
+3. On merged `verdict == "NO_OBJECTIONS"`: if `class` is `minor`/`patch` and
+   this was a Sonnet cycle, run one parallel Opus confirmation pass
+   (`confirmation_pass: true`, `prior_report_path` = merged Sonnet report,
+   merging into `review-<cycle>-opus.json`); exit on `NO_OBJECTIONS`.
+4. Otherwise (`verdict == "OBJECTIONS"`), save a diff snapshot
+   (`git diff <diff_base> > <worktree>/.agents/deliver/reports/diff-snapshot-<cycle>.patch`),
+   and route `BLOCKER`/`MAJOR` issues from the merged report strictly by
+   `issue.owner`:
    - `owner == "implementer"` → `deliver-implementer` with the issue's
      `location`, `rule`, `summary`, and `fix`;
    - `owner == "tester"` → `deliver-tester`;
    - `owner == "orchestrator"` → handle directly or escalate to the user.
-   Re-run Step 7 after each round, then dispatch the reviewer again.
+   Re-run Step 7 after each round, then dispatch the next delta-review cycle.
 5. After 3 cycles without `NO_OBJECTIONS`, stop and bring the remaining JSON
    issues to the user with your recommendation.
 
 **User gate B.** Set `gates.gate_b = "waiting"` in `state.json`. Present
-`git diff --stat <base>`, test results, a summary built from the final JSON
-report (`verdict`, issues by `severity`/`owner`/`source`, remaining `MINOR`s),
-and deviations recorded by the children. Wait. Apply feedback (re-enter
-Step 5/6/7/8 as needed), return to the gate. Exit only on explicit approval
-(`gates.gate_b = "approved"`). An approved **contract deviation** updates the
-spec in the same push — a new dated row in Decisions, never a silent rewrite.
+`git diff --stat <base>`, test results, a unified summary built from the final
+merged JSON report (`verdict`, issues by `severity`/`owner`/`source`/
+`confidence`, remaining `MINOR`s), and deviations recorded by the children.
+Wait. Apply feedback (re-enter Step 5/6/7/8 as needed), return to the gate.
+Exit only on explicit approval (`gates.gate_b = "approved"`). An approved
+**contract deviation** updates the spec in the same push — a new dated row in
+Decisions, never a silent rewrite.
 
 ## Step 9 — Commit, MR/PR, pipeline watch
 
@@ -324,8 +359,9 @@ worktree. Statusline reads only `progress.json`; `/deliver resume` reads
 `ticket`, `description`, `branch`, `base`, `diff_base`, `worktree`, `class`,
 `route`, `current_step`, `cycles` (`spec_review`, `green_loop`, `code_review`),
 `spec_mode`, `spec_paths`, `scope_paths` (`implementer`, `tester`,
-`test_call_sites`), `reports` (`spec_review`, `code_review`), `gates`
-(`gate_a`, `gate_b`), and `open_questions`.
+`test_call_sites`), `reports` (`spec_review`, `code_review`,
+`correctness_review`, `merged_review`), `gates` (`gate_a`, `gate_b`), and
+`open_questions`.
 
 Also keep a one-line-per-step log in chat using the same index as
 `progress.json` (`[3/12] classify: minor — contract-preserving addition`).

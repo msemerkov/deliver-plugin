@@ -11,7 +11,7 @@ stop_hook_active=$(jq -r '.stop_hook_active // false' <<<"$input" 2>/dev/null ||
 
 agent_type=$(jq -r '.agent_type // empty' <<<"$input" 2>/dev/null || true)
 case "$agent_type" in
-  *deliver-spec-reviewer|*deliver-code-reviewer)
+  *deliver-spec-reviewer|*deliver-code-reviewer|*deliver-correctness-reviewer)
     ;;
   *)
     exit 0

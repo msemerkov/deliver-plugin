@@ -47,7 +47,9 @@
       "type": "object",
       "properties": {
         "spec_review": { "type": "array", "items": { "type": "string" } },
-        "code_review": { "type": "array", "items": { "type": "string" } }
+        "code_review": { "type": "array", "items": { "type": "string" } },
+        "correctness_review": { "type": "array", "items": { "type": "string" } },
+        "merged_review": { "type": "array", "items": { "type": "string" } }
       }
     },
     "gates": {

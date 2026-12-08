@@ -196,7 +196,7 @@ spec-reviewer, ~74 code-reviewer, ~65 implementer, ~51 tester; около 2/3 о
 
 ## Этап 2. Циклы ревью
 
-### [ ] 6. Delta-ревью · S
+### [x] 6. Delta-ревью · S
 
 - **Что:** новый ключ брифа `prior_report_path`. На цикле ≥2 ревьюер:
   1. проверяет закрытие каждого прошлого issue;
@@ -208,7 +208,8 @@ spec-reviewer, ~74 code-reviewer, ~65 implementer, ~51 tester; около 2/3 о
   регрессия ловится.
 - **Зависит от:** 3
 
-### [ ] 7. Дополнительные ревьюеры в Step 8 (со спайком) · L
+### [x] 7. Дополнительные ревьюеры в Step 8 (со спайком) · L
+*(спайк задокументирован в `docs/spikes/07-code-review-integration.md`; добавлен `deliver-correctness-reviewer` + параллельный запуск и детерминированный `bin/merge-review-reports.sh`)*
 
 - **Спайк (сначала):** можно ли из оркестратора вызвать `/code-review` и получить
   его находки как данные. Он отдаёт результат через `ReportFindings` в UI и
@@ -224,7 +225,7 @@ spec-reviewer, ~74 code-reviewer, ~65 implementer, ~51 tester; около 2/3 о
   отчёт с `source` и `owner`; на eval-кейсе 4 дублей нет.
 - **Зависит от:** 3
 
-### [ ] 8. Model tiering ревьюеров · S
+### [x] 8. Model tiering ревьюеров · S
 
 - **Что:**
   - minor/patch: циклы ведёт Sonnet; когда Sonnet даёт `NO_OBJECTIONS` —
@@ -238,7 +239,7 @@ spec-reviewer, ~74 code-reviewer, ~65 implementer, ~51 tester; около 2/3 о
   baseline, доля ложных `OBJECTIONS` не выше, стоимость ниже.
 - **Зависит от:** 1, 6
 
-### [ ] 16. Spec-reviewer — только структура · S
+### [x] 16. Spec-reviewer — только структура · S
 
 - **Зачем:** spec-reviewer — самая частая роль, большинство его отчётов —
   `OBJECTIONS`; часть бюджета уходит на шлифовку прозы. Смысл всё равно

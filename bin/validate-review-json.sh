@@ -18,6 +18,7 @@ fi
 err=$(jq -r '
   def valid_sev: . == "BLOCKER" or . == "MAJOR" or . == "MINOR";
   def valid_owner: . == "implementer" or . == "tester" or . == "orchestrator";
+  def valid_conf: . == null or . == "CONFIRMED" or . == "PLAUSIBLE";
   if type != "object" then "root must be a JSON object"
   elif (.verdict != "NO_OBJECTIONS" and .verdict != "OBJECTIONS") then "verdict must be NO_OBJECTIONS or OBJECTIONS"
   elif (.issues | type) != "array" then "issues must be an array"
@@ -31,7 +32,9 @@ err=$(jq -r '
     or ((.summary | type) != "string" or (.summary | length) == 0)
     or ((.fix | type) != "string")
     or ((.source | type) != "string" or (.source | length) == 0)
-  ) then "every issue must have id, severity (BLOCKER|MAJOR|MINOR), owner (implementer|tester|orchestrator), location, rule, summary, fix, source"
+    or ((.confidence | valid_conf) | not)
+  ) then "every issue must have id, severity (BLOCKER|MAJOR|MINOR), owner (implementer|tester|orchestrator), location, rule, summary, fix, source, and valid optional confidence"
+  elif any(.issues[]; .confidence == "PLAUSIBLE" and (.severity == "BLOCKER" or .severity == "MAJOR")) then "PLAUSIBLE issues must be capped at MINOR severity"
   elif (.verdict == "NO_OBJECTIONS" and any(.issues[]; .severity == "BLOCKER" or .severity == "MAJOR")) then "verdict NO_OBJECTIONS cannot contain BLOCKER or MAJOR issues"
   else "OK" end
 ' "$report_path" 2>&1) || {

@@ -7,8 +7,9 @@ Works from a single source of truth across **Claude Code**, **Antigravity**, **C
 ## Structure
 
 - `skills/deliver/` — agent-neutral orchestrator `SKILL.md` and lightweight `templates/spec.md`
-- `agents/` — role contracts (`deliver-spec-reviewer`, `deliver-implementer`, `deliver-tester`, `deliver-code-reviewer`)
-- `bin/` — portable CLI validators (`check-main-checkout.sh`, `validate-review-json.sh`)
+- `agents/` — role contracts (`deliver-spec-reviewer`, `deliver-implementer`, `deliver-tester`, `deliver-code-reviewer`, `deliver-correctness-reviewer`)
+- `bin/` — portable CLI validators and report tools (`check-main-checkout.sh`, `validate-review-json.sh`, `merge-review-reports.sh`)
+- `docs/spikes/` — architectural spike notes (e.g. `07-code-review-integration.md`)
 - `lib/active-flow.sh` — shared active-flow definition (`done != true`, mtime < 12h, worktree exists)
 - `schemas/` — JSON Schemas for review reports and flow state
 - `.claude-plugin/` + `hooks/` + `scripts/statusline.sh` — **Claude Code** plugin, hooks, and statusLine

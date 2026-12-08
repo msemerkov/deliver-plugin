@@ -155,6 +155,131 @@ rc=0
 bash "$ROOT/bin/check-main-checkout.sh" "$REPO/README.md" "sess-neutral" "$REPO" >/dev/null || rc=$?
 assert_eq "bin/check-main-checkout blocks main checkout for .agents/worktrees/ flow" "2" "$rc"
 
+# 14. validate-review-json.sh — correctness reviewer confidence rules
+CORR_VALID="$WT/.agents/deliver/reports/correctness-valid.json"
+cat > "$CORR_VALID" <<'EOF'
+{
+  "reviewer": "deliver-correctness-reviewer",
+  "verdict": "OBJECTIONS",
+  "issues": [
+    {
+      "id": "CORR-1",
+      "severity": "BLOCKER",
+      "owner": "implementer",
+      "location": "src/a.py:43",
+      "rule": "Contract B2",
+      "summary": "Scope bypass or nil dereference in handler",
+      "fix": "Validate input before dereferencing",
+      "source": "deliver-correctness-reviewer",
+      "confidence": "CONFIRMED"
+    },
+    {
+      "id": "CORR-2",
+      "severity": "MINOR",
+      "owner": "tester",
+      "location": "tests/test_a.py:12",
+      "rule": "Edge case",
+      "summary": "Missing boundary check for empty input",
+      "fix": "Add empty input test case",
+      "source": "deliver-correctness-reviewer",
+      "confidence": "PLAUSIBLE"
+    }
+  ]
+}
+EOF
+rc=0
+bash "$ROOT/hooks/validate-review-json.sh" <<< "{\"agent_type\":\"deliver:deliver-correctness-reviewer\",\"last_assistant_message\":\"Report: $CORR_VALID\"}" || rc=$?
+assert_eq "validate-review-json passes on valid correctness report" "0" "$rc"
+
+CORR_BAD="$WT/.agents/deliver/reports/correctness-bad.json"
+jq '.issues[1].severity = "MAJOR"' "$CORR_VALID" > "$CORR_BAD"
+rc=0
+bash "$ROOT/hooks/validate-review-json.sh" <<< "{\"agent_type\":\"deliver:deliver-correctness-reviewer\",\"last_assistant_message\":\"Report: $CORR_BAD\"}" 2>/dev/null || rc=$?
+assert_eq "validate-review-json rejects PLAUSIBLE with MAJOR" "2" "$rc"
+
+# 15. merge-review-reports.sh — deduplicates overlapping findings and merges distinct ones
+CODE_RPT="$WT/.agents/deliver/reports/merge-code.json"
+CORR_RPT="$WT/.agents/deliver/reports/merge-corr.json"
+MERGED_RPT="$WT/.agents/deliver/reports/merged-out.json"
+cat > "$CODE_RPT" <<'EOF'
+{
+  "reviewer": "deliver-code-reviewer",
+  "diff_base": "origin/main",
+  "verdict": "OBJECTIONS",
+  "issues": [
+    {
+      "id": "CODE-1",
+      "severity": "MAJOR",
+      "owner": "implementer",
+      "location": "src/a.py:42",
+      "rule": "Contract B2",
+      "summary": "Handler bypasses input validation before dereferencing",
+      "fix": "Validate input",
+      "source": "deliver-code-reviewer"
+    },
+    {
+      "id": "CODE-2",
+      "severity": "MAJOR",
+      "owner": "implementer",
+      "location": "src/unused.py:5",
+      "rule": "Scope discipline",
+      "summary": "Unrelated edit outside scope_paths",
+      "fix": "Revert src/unused.py",
+      "source": "deliver-code-reviewer"
+    }
+  ],
+  "positive_notes": ["Clean module layout"]
+}
+EOF
+cat > "$CORR_RPT" <<'EOF'
+{
+  "reviewer": "deliver-correctness-reviewer",
+  "diff_base": "origin/main",
+  "verdict": "OBJECTIONS",
+  "issues": [
+    {
+      "id": "CORR-1",
+      "severity": "BLOCKER",
+      "owner": "implementer",
+      "location": "src/a.py:43",
+      "rule": "Contract B2",
+      "summary": "Handler bypasses input validation before dereferencing payload",
+      "fix": "Add guard in handler",
+      "source": "deliver-correctness-reviewer",
+      "confidence": "CONFIRMED"
+    },
+    {
+      "id": "CORR-2",
+      "severity": "MINOR",
+      "owner": "tester",
+      "location": "tests/test_a.py:20",
+      "rule": "Edge case",
+      "summary": "Empty string case not asserted",
+      "fix": "Add assertion for empty string",
+      "source": "deliver-correctness-reviewer",
+      "confidence": "PLAUSIBLE"
+    }
+  ],
+  "positive_notes": ["Good error wrapping"]
+}
+EOF
+bash "$ROOT/bin/merge-review-reports.sh" "$MERGED_RPT" "$CODE_RPT" "$CORR_RPT"
+assert_eq "merged report collapses duplicate to 3 issues" "3" "$(jq '.issues | length' "$MERGED_RPT")"
+assert_eq "merged duplicate keeps higher severity BLOCKER" "BLOCKER" "$(jq -r '.issues[0].severity' "$MERGED_RPT")"
+assert_eq "merged duplicate records both sources" "2" "$(jq '.issues[0].sources | length' "$MERGED_RPT")"
+assert_eq "merged distinct tester issue preserves owner" "tester" "$(jq -r '.issues[2].owner' "$MERGED_RPT")"
+assert_eq "merged distinct tester issue preserves source" "deliver-correctness-reviewer" "$(jq -r '.issues[2].source' "$MERGED_RPT")"
+assert_eq "merged verdict is OBJECTIONS" "OBJECTIONS" "$(jq -r '.verdict' "$MERGED_RPT")"
+
+# 16. merge-review-reports.sh — two clean reports produce NO_OBJECTIONS
+CLEAN1="$WT/.agents/deliver/reports/clean1.json"
+CLEAN2="$WT/.agents/deliver/reports/clean2.json"
+CLEAN_MERGED="$WT/.agents/deliver/reports/clean-merged.json"
+echo '{"reviewer":"deliver-code-reviewer","verdict":"NO_OBJECTIONS","issues":[]}' > "$CLEAN1"
+echo '{"reviewer":"deliver-correctness-reviewer","verdict":"NO_OBJECTIONS","issues":[]}' > "$CLEAN2"
+bash "$ROOT/bin/merge-review-reports.sh" "$CLEAN_MERGED" "$CLEAN1" "$CLEAN2"
+assert_eq "merged clean reports yield NO_OBJECTIONS" "NO_OBJECTIONS" "$(jq -r '.verdict' "$CLEAN_MERGED")"
+
 echo "---"
 echo "Results: $PASS passed, $FAIL failed"
 [ "$FAIL" -eq 0 ]
