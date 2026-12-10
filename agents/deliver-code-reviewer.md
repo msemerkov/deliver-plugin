@@ -27,7 +27,6 @@ The dispatch brief must provide:
 - `report_path`: absolute path of the JSON report file to write (`.json`);
 - optional `prior_report_path`: JSON report from the previous review cycle (cycle ≥ 2);
 - optional `prior_snapshot_path`: diff snapshot from the previous cycle (cycle ≥ 2, for line-level delta);
-- optional `confirmation_pass`: boolean (`true` on an Opus confirmation pass after Sonnet returned `NO_OBJECTIONS`);
 - optional `notes`: user decisions, deviations the user approved.
 
 ## Sources of truth
@@ -46,7 +45,9 @@ Read fully before judging:
   error handling, query building, migrations, metrics, naming, comment register, …).
 - **Scope discipline**: the diff (`git diff <diff_base>` — working tree against the base,
   nothing is committed yet at this stage) touches only files that serve a spec item and only
-  inside `scope_paths`. Opportunistic refactors, renames, reformatting of untouched code,
+  inside `scope_paths`. Newly created untracked files may not appear in plain `git diff <diff_base>`
+  unless marked with `git add -N` — also check `git status --short` and read any untracked
+  in-scope or out-of-scope files. Opportunistic refactors, renames, reformatting of untouched code,
   drive-by fixes are issues even when harmless.
 - **Minimal changeset**: code doing more than the spec asks — speculative abstractions,
   unused helpers, premature configurability, dead code.
@@ -70,12 +71,6 @@ Read `prior_report_path` (and compare current `git diff <diff_base>` against
    raise new issues of any severity (fixes can introduce regressions or new scope creep).
 3. **Unchanged lines:** outside lines modified since the prior cycle, raise **only `BLOCKER`**
    issues — never add new `MAJOR` or `MINOR` issues on code already reviewed and untouched.
-
-## Confirmation pass (when `confirmation_pass: true`)
-
-You are confirming a prior Sonnet `NO_OBJECTIONS` pass. Raise `verdict: "OBJECTIONS"` **only**
-if you find a genuine `BLOCKER` or `MAJOR` violation. Any `MINOR` observations go into
-`issues[]` with `verdict: "NO_OBJECTIONS"` so they do not reopen the review loop.
 
 ## Report format (JSON only)
 

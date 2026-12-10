@@ -6,6 +6,7 @@
   "author": {
     "name": "m.semerkov"
   },
+  "repository": "https://github.com/msemerkov/deliver-plugin",
   "keywords": [
     "deliver",
     "workflow",

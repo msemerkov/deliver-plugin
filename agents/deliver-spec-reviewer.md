@@ -25,7 +25,6 @@ The dispatch brief must provide:
 - optional `template_path`: absolute path to the lightweight spec template (when `mode` is `lightweight`);
 - optional `prior_report_path`: JSON report from the previous review cycle (cycle ≥ 2);
 - optional `prior_snapshot_path`: spec snapshot from the previous cycle (cycle ≥ 2, for line-level delta);
-- optional `confirmation_pass`: boolean (`true` on an Opus confirmation pass after Sonnet returned `NO_OBJECTIONS`);
 - optional `notes`: user decisions, prior review rounds, related specs.
 
 ## Sources of truth
@@ -78,12 +77,6 @@ Read `prior_report_path` (and diff against `prior_snapshot_path` if provided) be
    raise new issues of any severity (edits can introduce regressions or new gaps).
 3. **Unchanged lines:** outside lines modified since the prior cycle, raise **only `BLOCKER`**
    issues — do not add new `MAJOR` or `MINOR` issues on previously reviewed unchanged text.
-
-## Confirmation pass (when `confirmation_pass: true`)
-
-You are confirming a prior Sonnet `NO_OBJECTIONS` pass. Raise `verdict: "OBJECTIONS"` **only**
-if you find a genuine `BLOCKER` or `MAJOR` structural defect. Any `MINOR` observations go into
-`issues[]` with `verdict: "NO_OBJECTIONS"` so they do not reopen the review loop.
 
 ## Report format (JSON only)
 

@@ -25,7 +25,14 @@
     "route": { "type": ["string", "null"], "enum": ["spec", "light", "prototype-first", "contract-first", null] },
     "spec_order": { "type": ["string", "null"], "enum": ["code-first", "tests-first", null] },
     "committed_spec_path": { "type": ["string", "null"] },
-    "current_step": { "type": "integer", "minimum": 1 },
+    "current_step": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "1-based index into progress.json steps[]"
+    },
+    "current_step_name": { "type": ["string", "null"] },
+    "forge": { "type": ["string", "null"], "enum": ["gitlab", "github", null] },
+    "mr_id": { "type": ["string", "null"] },
     "cycles": {
       "type": "object",
       "required": ["spec_review", "green_loop", "code_review"],
@@ -59,7 +66,9 @@
       "required": ["gate_a", "gate_b"],
       "properties": {
         "gate_a": { "type": "string", "enum": ["pending", "waiting", "approved", "skipped"] },
-        "gate_b": { "type": "string", "enum": ["pending", "waiting", "approved"] }
+        "gate_b": { "type": "string", "enum": ["pending", "waiting", "approved"] },
+        "gate_spike": { "type": "string", "enum": ["pending", "waiting", "approved", "discarded", "skipped"] },
+        "gate_contract": { "type": "string", "enum": ["pending", "waiting", "approved", "skipped"] }
       }
     },
     "open_questions": { "type": "array", "items": { "type": "string" } }

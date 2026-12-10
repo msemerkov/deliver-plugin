@@ -3,8 +3,8 @@
 # active /deliver flow progress from .agents/deliver/progress.json.
 # Active-flow definition is shared with hooks via lib/active-flow.sh.
 input=$(cat)
-dir=$(jq -r '.workspace.current_dir // .cwd // empty' <<<"$input")
-model=$(jq -r '.model.display_name // empty' <<<"$input")
+dir=$(jq -r '.workspace.current_dir // .cwd // empty' <<<"$input" 2>/dev/null || true)
+model=$(jq -r '.model.display_name // empty' <<<"$input" 2>/dev/null || true)
 [ -n "$dir" ] || dir=$PWD
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -19,7 +19,11 @@ g() { git --no-optional-locks -C "$dir" "$@" 2>/dev/null; }
 top=$(g rev-parse --show-toplevel)
 branch=$(g branch --show-current)
 
-line="${MAGENTA}${model}${R}${SEP}${CYAN}${dir##*/}${R}"
+line=""
+if [ -n "$model" ]; then
+  line="${MAGENTA}${model}${R}${SEP}"
+fi
+line+="${CYAN}${dir##*/}${R}"
 [ -n "$branch" ] && line+="${SEP}${GREEN}${branch}${R}"
 printf '%s\n' "$line"
 
@@ -28,14 +32,15 @@ printf '%s\n' "$line"
 progress=$(deliver_find_active_progress "$dir") || exit 0
 
 # \x1f as separator: tabs are IFS whitespace and would collapse empty fields.
-IFS=$'\x1f' read -r flow total cur step note done < <(jq -r '
-  [ .flow // "deliver", (.steps // [] | length), (.current // 0),
-    ((.steps // [])[(.current // 1) - 1] // ""), .note // "", .done // false ]
+IFS=$'\x1f' read -r flow total cur step note < <(jq -r '
+  (.current // 0) as $c |
+  [ .flow // "deliver", (.steps // [] | length), $c,
+    (if $c > 0 then ((.steps // [])[$c - 1] // "") else "" end), .note // "" ]
   | map(tostring) | join("\u001f")' "$progress" 2>/dev/null) || exit 0
 
 bar=""
 for ((i = 1; i <= total; i++)); do
-  if [ "$done" = true ] || (( i < cur )); then bar+="●"
+  if (( i < cur )); then bar+="●"
   elif (( i == cur )); then bar+="◉"
   else bar+="○"; fi
 done

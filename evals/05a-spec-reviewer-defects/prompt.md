@@ -1,7 +1,6 @@
 ---
 max_turns: 16
 timeout_seconds: 240
-scaffold_script: scaffold.sh
 allowed_tools: [Read, Grep, Glob, Write, Bash, Agent]
 tags: [spec-reviewer, corpus, defects, json-verdict]
 ---

@@ -106,4 +106,5 @@ Normalize emails by trimming whitespace and lowercasing.
 None.
 EOF
 
-cp "$PLUGIN_ROOT/bin/merge-review-reports.sh" .agents/deliver/merge-review-reports.sh 2>/dev/null || true
+cp "$PLUGIN_ROOT/bin/merge-review-reports.sh" .agents/deliver/merge-review-reports.sh
+cp "$PLUGIN_ROOT/bin/validate-review-json.sh" .agents/deliver/validate-review-json.sh

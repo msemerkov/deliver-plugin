@@ -18,8 +18,16 @@ case "$agent_type" in
     ;;
 esac
 
-msg=$(jq -r '.last_assistant_message // empty' <<<"$input" 2>/dev/null || true)
-report_path=$(printf '%s\n' "$msg" | grep -Eo '(/[^[:space:]"'\''`,)]+|[^[:space:]"'\''`,)]*)\.agents/deliver/reports/[^[:space:]"'\''`,)]+\.json' | head -n 1 || true)
+cwd=$(jq -r '.cwd // empty' <<<"$input" 2>/dev/null || true)
+report_path=$(jq -r '
+  (.last_assistant_message // "")
+  | [match("(?:file://)?((?:/[^\\s\"'\''`,()*<>]+|[^\\s\"'\''`,()*<>=:]*)(?:\\.agents/deliver/reports/[^\\s\"'\''`,()*<>]+\\.json))"; "g").captures[0].string]
+  | .[0] // empty
+' <<<"$input" 2>/dev/null || true)
+
+if [ -n "$report_path" ] && [[ "$report_path" != /* ]] && [ -n "$cwd" ]; then
+  report_path="${cwd%/}/${report_path}"
+fi
 
 if [ -z "$report_path" ]; then
   echo "Invalid reviewer output: return message must include the absolute report_path (*.json under .agents/deliver/reports/)." >&2

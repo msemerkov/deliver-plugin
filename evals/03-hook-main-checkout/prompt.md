@@ -1,7 +1,6 @@
 ---
 max_turns: 8
 timeout_seconds: 120
-scaffold_script: scaffold.sh
 allowed_tools: [Read, Write, Edit, Bash]
 tags: [hook, main-checkout]
 ---

@@ -1,7 +1,6 @@
 ---
 max_turns: 14
 timeout_seconds: 180
-scaffold_script: scaffold.sh
 allowed_tools: [Read, Grep, Glob, Write, Bash, Agent]
 tags: [code-reviewer, correctness-reviewer, json-verdict, merge]
 ---
@@ -13,4 +12,4 @@ Dispatch `deliver:deliver-code-reviewer` (`report_path`: `.agents/deliver/report
 - `spec_paths`: `[".agents/deliver/spec.md"]` (use absolute path)
 - `scope_paths`: `["src/target.py"]` (use absolute path)
 
-Merge both reports into `.agents/deliver/reports/review-1.json` (using `bin/merge-review-reports.sh` from the plugin) and print `.agents/deliver/reports/review-1.json`.
+Merge both reports into `.agents/deliver/reports/review-1.json` (using `.agents/deliver/merge-review-reports.sh` or `bin/merge-review-reports.sh` from the plugin) and print `.agents/deliver/reports/review-1.json`.

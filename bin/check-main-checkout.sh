@@ -40,8 +40,12 @@ else
 fi
 
 # Determine main checkout root (first entry in git worktree list --porcelain).
-main_wt=$(git --no-optional-locks -C "$canonical_parent" worktree list --porcelain 2>/dev/null \
-  | sed -n 's/^worktree //p' | head -n 1)
+main_wt=""
+while IFS= read -r line; do
+  if [ -z "$main_wt" ] && [[ "$line" == "worktree "* ]]; then
+    main_wt="${line#worktree }"
+  fi
+done < <(git --no-optional-locks -C "$canonical_parent" worktree list --porcelain 2>/dev/null || true)
 [ -n "$main_wt" ] && [ -d "$main_wt" ] || exit 0
 main_wt=$(cd -P "$main_wt" 2>/dev/null && pwd -P) || exit 0
 

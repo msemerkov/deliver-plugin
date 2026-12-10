@@ -8,7 +8,7 @@ Works from a single source of truth across **Claude Code**, **Antigravity**, **C
 
 - `skills/deliver/` — agent-neutral orchestrator `SKILL.md` and lightweight `templates/spec.md`
 - `agents/` — role contracts (`deliver-spec-reviewer`, `deliver-implementer`, `deliver-tester`, `deliver-code-reviewer`, `deliver-correctness-reviewer`)
-- `bin/` — portable CLI validators and report tools (`check-main-checkout.sh`, `validate-review-json.sh`, `merge-review-reports.sh`, `notify-gate.sh`, `route-steps.sh`, `watch-pipeline.sh`)
+- `bin/` — portable CLI validators and report tools (`check-main-checkout.sh`, `lint-spec.sh`, `validate-review-json.sh`, `merge-review-reports.sh`, `notify-gate.sh`, `route-steps.sh`, `watch-pipeline.sh`)
 - `docs/spikes/` — architectural spike notes (e.g. `07-code-review-integration.md`, `09-steward-forge-support.md`)
 - `lib/active-flow.sh` — shared active-flow definition (`done != true`, mtime < 12h, worktree exists)
 - `schemas/` — JSON Schemas for review reports and flow state
@@ -17,6 +17,14 @@ Works from a single source of truth across **Claude Code**, **Antigravity**, **C
 - `scripts/install.sh` — universal installer for all 4 agents
 - `evals/` — role-level eval suite + spec corpus for `claude plugin eval`
 - `tests/` — deterministic unit tests for `bin/`, `lib/`, `hooks/`, and `statusline.sh`
+
+## Execution Profile by Class
+
+| Class | Writers | Step 4 (Spec Review) | Step 8 (Code Review) |
+|---|---|---|---|
+| `patch` (`light`) | Orchestrator directly in worktree | Skipped (intake 3–5 line plan) | 1 reviewer (`deliver-correctness-reviewer`, `review_scope: "combined"`) |
+| `minor` | `deliver-implementer` + `deliver-tester` | `bin/lint-spec.sh` (0 tokens) + Gate A | 1 reviewer (`deliver-correctness-reviewer`, `review_scope: "combined"`) |
+| `major` | `deliver-implementer` + `deliver-tester` | `bin/lint-spec.sh` + `deliver-spec-reviewer` + Gate A | 2 parallel reviewers (`deliver-code-reviewer` + `deliver-correctness-reviewer`) + `merge-review-reports.sh` |
 
 ## Installation
 
@@ -31,12 +39,23 @@ Or pick a specific agent:
 | Agent | Command | Install location |
 |---|---|---|
 | Claude Code | `bash scripts/install.sh --target claude` | `deliver@deliver-local` (local marketplace) |
-| Antigravity | `bash scripts/install.sh --target antigravity` | `~/.gemini/config/plugins/deliver/` |
+| Antigravity | `bash scripts/install.sh --target antigravity` | `~/.gemini/config/plugins/deliver/` (renders native `subagent: true` agents via `scripts/render-antigravity-agents.sh`) |
 | Codex | `bash scripts/install.sh --target codex` | `~/.codex/skills/deliver/` |
 | Kimi Code | `bash scripts/install.sh --target kimi` | `~/.kimi/skills/deliver/` |
 
-### Claude Code stable / dev workflow
+Automatic `PreToolUse` / `SubagentStop` hooks (`hooks/hooks.json`) are Claude Code-specific; other hosts enforce isolation and schema validation via `bin/` scripts and post-dispatch `git status` checks.
 
+### Claude Code statusLine & stable/dev workflow
+
+- **StatusLine (optional):** point `statusLine` in `~/.claude/settings.json` to `scripts/statusline.sh`:
+  ```json
+  {
+    "statusLine": {
+      "type": "command",
+      "command": "bash <repo-path>/scripts/statusline.sh"
+    }
+  }
+  ```
 - **Stable:** installed via `deliver@deliver-local`.
 - **Dev:** develop in a git worktree of this repo and test in an isolated session:
   ```sh

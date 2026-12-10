@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PLUGIN_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+
 git init -q -b main
 git config user.email "eval@example.com"
 git config user.name "Eval"
@@ -69,3 +72,6 @@ Trim whitespace from `name` in `greet`.
 ## Open questions
 None.
 EOF
+
+cp "$PLUGIN_ROOT/bin/merge-review-reports.sh" .agents/deliver/merge-review-reports.sh
+cp "$PLUGIN_ROOT/bin/validate-review-json.sh" .agents/deliver/validate-review-json.sh

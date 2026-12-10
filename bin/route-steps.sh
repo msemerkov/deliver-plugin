@@ -33,7 +33,7 @@ case "$route" in
     printf '["intake","worktree","classify","spike","your review","spec draft","spec review","your review",%s,"green loop","code review","your review","mr"]\n' "$impl_pair"
     ;;
   contract-first)
-    printf '["intake","worktree","classify","contract","spec draft","spec review","your review",%s,"green loop","code review","your review","mr"]\n' "$impl_pair"
+    printf '["intake","worktree","classify","contract","your review","spec draft","spec review","your review",%s,"green loop","code review","your review","mr"]\n' "$impl_pair"
     ;;
   light)
     printf '["intake+plan","worktree",%s,"green loop","code review","your review","mr"]\n' "$impl_pair"

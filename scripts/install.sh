@@ -31,6 +31,7 @@ install_skill_dir() {
   ln -sfn "$ROOT/skills/deliver/templates" "$dest/templates"
   ln -sfn "$ROOT/agents" "$dest/agents"
   ln -sfn "$ROOT/bin" "$dest/bin"
+  ln -sfn "$ROOT/lib" "$dest/lib"
   ln -sfn "$ROOT/schemas" "$dest/schemas"
 }
 
@@ -40,18 +41,29 @@ install_claude() {
     echo "[claude] SKIP: claude CLI not found in PATH" >&2
     return 0
   fi
-  claude plugin marketplace add "$ROOT" >/dev/null 2>&1 || claude plugin marketplace update deliver-local >/dev/null
-  claude plugin install deliver@deliver-local >/dev/null 2>&1 || claude plugin update deliver@deliver-local >/dev/null
+  local err
+  if ! err=$(claude plugin marketplace add "$ROOT" 2>&1); then
+    if ! err=$(claude plugin marketplace update deliver-local 2>&1); then
+      echo "[claude] ERROR updating marketplace: $err" >&2
+      return 1
+    fi
+  fi
+  if ! err=$(claude plugin install deliver@deliver-local 2>&1); then
+    if ! err=$(claude plugin update deliver@deliver-local 2>&1); then
+      echo "[claude] ERROR installing/updating plugin: $err" >&2
+      return 1
+    fi
+  fi
   echo "[claude] OK (deliver@deliver-local)"
 }
 
 install_antigravity() {
   local dest="$HOME/.gemini/config/plugins/deliver"
-  echo "[antigravity] Linking plugin at $dest..."
+  echo "[antigravity] Installing plugin at $dest..."
   mkdir -p "$dest"
   ln -sfn "$ROOT/adapters/antigravity/plugin.json" "$dest/plugin.json"
   ln -sfn "$ROOT/skills" "$dest/skills"
-  ln -sfn "$ROOT/agents" "$dest/agents"
+  bash "$ROOT/scripts/render-antigravity-agents.sh" "$ROOT/agents" "$dest/agents"
   ln -sfn "$ROOT/bin" "$dest/bin"
   ln -sfn "$ROOT/lib" "$dest/lib"
   ln -sfn "$ROOT/schemas" "$dest/schemas"

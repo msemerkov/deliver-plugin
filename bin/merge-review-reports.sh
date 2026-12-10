@@ -18,8 +18,11 @@ for in_file in "$@"; do
 done
 
 python3 - "$output" "$@" <<'PYEOF'
+from __future__ import annotations
+
 import datetime
 import json
+import os
 import re
 import sys
 
@@ -28,11 +31,25 @@ CONF_RANK = {"CONFIRMED": 2, "PLAUSIBLE": 1, None: 0}
 
 
 def parse_location(loc: str) -> tuple[str, int | None, str]:
-    norm = loc.strip().lstrip("./")
-    m = re.match(r"^(.*?):(\d+)(?:-\d+)?$", norm)
+    norm = loc.strip()
+    while norm.startswith("./"):
+        norm = norm[2:]
+    m = re.match(r"^(.*?):(\d+)(?::\d+|-\d+(?::\d+)?)?$", norm)
     if m:
         return m.group(1), int(m.group(2)), norm
     return norm, None, norm
+
+
+def paths_match(a: str, b: str) -> bool:
+    if not a or not b:
+        return False
+    if a == b:
+        return True
+    if a.startswith("/") and not b.startswith("/"):
+        return a.endswith("/" + b)
+    if b.startswith("/") and not a.startswith("/"):
+        return b.endswith("/" + a)
+    return False
 
 
 def tokens(text: str) -> set[str]:
@@ -42,7 +59,7 @@ def tokens(text: str) -> set[str]:
 def is_duplicate(a: dict, b: dict) -> bool:
     path_a, line_a, loc_a = parse_location(a.get("location", ""))
     path_b, line_b, loc_b = parse_location(b.get("location", ""))
-    if not path_a or path_a != path_b:
+    if not paths_match(path_a, path_b):
         return False
 
     line_close = (loc_a == loc_b) or (
@@ -150,6 +167,10 @@ report = {
 }
 if diff_base:
     report["diff_base"] = diff_base
+
+out_dir = os.path.dirname(output_path)
+if out_dir:
+    os.makedirs(out_dir, exist_ok=True)
 
 with open(output_path, "w", encoding="utf-8") as fh:
     json.dump(report, fh, indent=2)

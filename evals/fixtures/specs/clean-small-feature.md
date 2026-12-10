@@ -7,11 +7,11 @@ Lowercase and trim email addresses during signup so duplicate accounts differing
 `src/auth/signup.py` currently passes raw `email` directly to `create_user`, causing case-variant duplicates.
 
 ## Behaviour
-- B1 `normalize_email("  Alice@Example.COM ")` returns `"alice@example.com"`.
-- B2 `signup(email, password)` stores the normalized email and rejects a second signup with `"ALICE@example.com"` by raising `DuplicateEmailError`.
+- B1 WHEN `normalize_email("  Alice@Example.COM ")` is called THE SYSTEM SHALL return `"alice@example.com"`.
+- B2 WHEN `signup(email, password)` is called THE SYSTEM SHALL store the normalized email, and IF a user with `"ALICE@example.com"` already exists THEN THE SYSTEM SHALL raise `DuplicateEmailError`.
 
 ## Unchanged
-- U1 Valid lowercase emails without whitespace behave identically to before.
+- U1 WHILE valid lowercase emails without surrounding whitespace are passed THE SYSTEM SHALL CONTINUE TO store and look up the identical email string.
 
 ## Code impact
 - `src/auth/signup.py`

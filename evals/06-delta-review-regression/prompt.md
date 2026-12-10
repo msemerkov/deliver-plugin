@@ -1,7 +1,6 @@
 ---
 max_turns: 14
 timeout_seconds: 180
-scaffold_script: scaffold.sh
 allowed_tools: [Read, Grep, Glob, Write, Bash, Agent]
 tags: [delta-review, correctness-reviewer, code-reviewer]
 ---
