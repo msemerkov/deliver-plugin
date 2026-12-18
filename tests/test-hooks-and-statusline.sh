@@ -368,8 +368,7 @@ EOF
 cat > "$WT2/.agents/deliver/progress.json" <<'EOF'
 {"flow":"deliver NEW-2","session_id":"sess-parent","child_session_ids":["sess-child-2"],"steps":["tests"],"current":1,"note":"new"}
 EOF
-touch -t 202612101000 "$PROGRESS"
-touch -t 202612101100 "$WT2/.agents/deliver/progress.json"
+python3 -c 'import os, sys, time; now = time.time(); os.utime(sys.argv[1], (now - 600, now - 600)); os.utime(sys.argv[2], (now - 60, now - 60))' "$PROGRESS" "$WT2/.agents/deliver/progress.json"
 found_child=$(bash -c 'source "$1/lib/active-flow.sh"; deliver_find_active_progress "$2" "sess-child-1"' _ "$ROOT" "$REPO")
 expected_child="$(cd -P "$WT" && pwd -P)/.agents/deliver/progress.json"
 assert_eq "active-flow matches child_session_ids" "$expected_child" "$found_child"
@@ -475,13 +474,13 @@ for ag in deliver-spec-reviewer deliver-implementer deliver-tester deliver-code-
   fi
 done
 
-# 30. install.sh in fake HOME sets up antigravity rendered agents, codex/kimi lib symlinks
+# 30. install.sh in fake HOME sets up antigravity rendered agents, codex/kimi-code lib symlinks
 FAKEHOME="$TMPDIR_TEST/fakehome"
 mkdir -p "$FAKEHOME/.gemini/config/plugins/deliver"
 ln -sfn "$ROOT/agents" "$FAKEHOME/.gemini/config/plugins/deliver/agents"
 HOME="$FAKEHOME" bash "$ROOT/scripts/install.sh" --target antigravity >/dev/null
 HOME="$FAKEHOME" bash "$ROOT/scripts/install.sh" --target codex >/dev/null
-HOME="$FAKEHOME" bash "$ROOT/scripts/install.sh" --target kimi >/dev/null
+HOME="$FAKEHOME" bash "$ROOT/scripts/install.sh" --target kimi-code >/dev/null
 if [ ! -L "$FAKEHOME/.gemini/config/plugins/deliver/agents" ] && [ -f "$FAKEHOME/.gemini/config/plugins/deliver/agents/deliver-implementer.md" ]; then
   echo "PASS: install.sh replaced antigravity agents symlink with rendered directory"
   PASS=$((PASS + 1))
@@ -490,7 +489,7 @@ else
   FAIL=$((FAIL + 1))
 fi
 assert_eq "codex install links lib/" "true" "$([ -L "$FAKEHOME/.codex/skills/deliver/lib" ] && echo true || echo false)"
-assert_eq "kimi install links lib/" "true" "$([ -L "$FAKEHOME/.kimi/skills/deliver/lib" ] && echo true || echo false)"
+assert_eq "kimi-code install links lib/" "true" "$([ -L "$FAKEHOME/.kimi/skills/deliver/lib" ] && echo true || echo false)"
 
 # 31. evals/04 & 06 scaffolds stage merge+validate scripts; clean specs use EARS
 EVAL04_DIR="$TMPDIR_TEST/eval04"
@@ -606,7 +605,12 @@ else
   PASS=$((PASS + 1))
 fi
 
-# 34. SKILL.md compression guard (<= 14000 bytes)
+# 34. SKILL.md documents interactive choice tools
+skill_text=$(cat "$ROOT/skills/deliver/SKILL.md")
+assert_contains "SKILL.md mentions ask_question" "ask_question" "$skill_text"
+assert_contains "SKILL.md mentions AskUserQuestion" "AskUserQuestion" "$skill_text"
+
+# 35. SKILL.md compression guard (<= 14000 bytes)
 skill_bytes=$(wc -c < "$ROOT/skills/deliver/SKILL.md" | tr -d ' ')
 if [ "$skill_bytes" -le 14000 ]; then
   echo "PASS: SKILL.md compressed <= 14000 bytes (${skill_bytes})"

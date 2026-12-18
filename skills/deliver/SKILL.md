@@ -10,8 +10,9 @@ End-to-end delivery in any git repo: intake → isolated worktree → spec/plan 
 
 - **Repo override:** If `.agents/skills/deliver/SKILL.md` or `.claude/skills/deliver/SKILL.md` exists at repo root, follow it instead — never mix the two.
 - **Gates:** Never skip or auto-advance past a user gate; Gate B is mandatory on every route.
+- **User choices:** Use `ask_question` (Antigravity) / `AskUserQuestion` (Claude Code) with recommended option first for choices (open questions, route ambiguity, `resume` worktree, `cycle-limit`). Keep simple approvals (intake, Gate A, Gate B) in plain text.
 - **Worktree isolation:** All edits happen in `.agents/worktrees/<branch with / → +>`, never main checkout (`info/exclude` aside). `session_id` in `progress.json` enables Claude Code's `PreToolUse` guard (other hosts use `git status --short` + `<plugin_root>/bin/check-main-checkout.sh`); verify `git status --short` in both after every dispatch.
-- **Plugin scripts:** Resolve `<plugin_root>` from this file's dir (`../..` in plugin installs; `.` in Codex/Kimi) → `<plugin_root>/bin/<script>.sh`.
+- **Plugin scripts:** Resolve `<plugin_root>` from this file's dir (`../..` in plugin installs; `.` in Codex/Kimi Code) → `<plugin_root>/bin/<script>.sh`.
 - **Roles** (`agents/deliver-<role>.md`): `deliver-spec-reviewer`, `deliver-implementer`, `deliver-tester`, `deliver-code-reviewer`, `deliver-correctness-reviewer`.
 
 ## Resume (`/deliver resume [branch|worktree]`)

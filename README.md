@@ -41,7 +41,7 @@ Or pick a specific agent:
 | Claude Code | `bash scripts/install.sh --target claude` | `deliver@deliver-local` (local marketplace) |
 | Antigravity | `bash scripts/install.sh --target antigravity` | `~/.gemini/config/plugins/deliver/` (renders native `subagent: true` agents via `scripts/render-antigravity-agents.sh`) |
 | Codex | `bash scripts/install.sh --target codex` | `~/.codex/skills/deliver/` |
-| Kimi Code | `bash scripts/install.sh --target kimi` | `~/.kimi/skills/deliver/` |
+| Kimi Code | `bash scripts/install.sh --target kimi-code` | `~/.kimi/skills/deliver/` |
 
 Automatic `PreToolUse` / `SubagentStop` hooks (`hooks/hooks.json`) are Claude Code-specific; other hosts enforce isolation and schema validation via `bin/` scripts and post-dispatch `git status` checks.
 

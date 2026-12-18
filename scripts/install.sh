@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Universal installer for the deliver skill/plugin across:
-#   claude | antigravity | codex | kimi | all (default)
-# Usage: bash scripts/install.sh [--target claude|antigravity|codex|kimi|all]
+#   claude | antigravity | codex | kimi-code | all (default)
+# Usage: bash scripts/install.sh [--target claude|antigravity|codex|kimi-code|all]
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -14,7 +14,7 @@ while [ $# -gt 0 ]; do
       shift 2
       ;;
     -h|--help)
-      echo "Usage: $0 [--target claude|antigravity|codex|kimi|all]"
+      echo "Usage: $0 [--target claude|antigravity|codex|kimi-code|all]"
       exit 0
       ;;
     *)
@@ -77,26 +77,26 @@ install_codex() {
   echo "[codex] OK ($dest)"
 }
 
-install_kimi() {
+install_kimi_code() {
   local dest="$HOME/.kimi/skills/deliver"
-  echo "[kimi] Linking skill at $dest..."
+  echo "[kimi-code] Linking skill at $dest..."
   install_skill_dir "$dest"
-  echo "[kimi] OK ($dest)"
+  echo "[kimi-code] OK ($dest)"
 }
 
 case "$TARGET" in
-  claude)      install_claude ;;
-  antigravity) install_antigravity ;;
-  codex)       install_codex ;;
-  kimi)        install_kimi ;;
+  claude)         install_claude ;;
+  antigravity)    install_antigravity ;;
+  codex)          install_codex ;;
+  kimi-code|kimi) install_kimi_code ;;
   all)
     install_claude
     install_antigravity
     install_codex
-    install_kimi
+    install_kimi_code
     ;;
   *)
-    echo "Unknown target: $TARGET (expected: claude, antigravity, codex, kimi, all)" >&2
+    echo "Unknown target: $TARGET (expected: claude, antigravity, codex, kimi-code, all)" >&2
     exit 1
     ;;
 esac
