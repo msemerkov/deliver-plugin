@@ -346,7 +346,8 @@ assert_contains "spec template uses EARS WHEN" "WHEN " "$spec_tpl"
 assert_contains "spec template uses EARS THE SYSTEM SHALL" "THE SYSTEM SHALL" "$spec_tpl"
 
 # 21. watch-pipeline.sh — dry-run supports gitlab and github, rejects unknown forge
-wp_gl=$(DELIVER_WATCH_DRY_RUN=1 bash "$ROOT/bin/watch-pipeline.sh" gitlab 42)
+watch_sha=0123456789abcdef0123456789abcdef01234567
+wp_gl=$(DELIVER_WATCH_DRY_RUN=1 bash "$ROOT/bin/watch-pipeline.sh" gitlab 42 "$watch_sha")
 assert_contains "watch-pipeline dry-run gitlab" "DRY_RUN: gitlab 42" "$wp_gl"
 wp_gh=$(DELIVER_WATCH_DRY_RUN=1 bash "$ROOT/bin/watch-pipeline.sh" github 17 30 10)
 assert_contains "watch-pipeline dry-run github" "DRY_RUN: github 17 interval=30 max=10" "$wp_gh"
@@ -451,7 +452,7 @@ assert_eq "statusline silences stderr on invalid JSON stdin" "" "$(cat "$sl_bad_
 
 # 28. watch-pipeline.sh rejects non-numeric interval / max_iters
 rc=0
-DELIVER_WATCH_DRY_RUN=1 bash "$ROOT/bin/watch-pipeline.sh" gitlab 42 abc 10 2>/dev/null || rc=$?
+DELIVER_WATCH_DRY_RUN=1 bash "$ROOT/bin/watch-pipeline.sh" gitlab 42 "$watch_sha" abc 10 2>/dev/null || rc=$?
 assert_eq "watch-pipeline rejects non-numeric interval" "1" "$rc"
 rc=0
 DELIVER_WATCH_DRY_RUN=1 bash "$ROOT/bin/watch-pipeline.sh" github 17 30 0 2>/dev/null || rc=$?
@@ -619,6 +620,12 @@ else
   echo "FAIL: SKILL.md exceeds 14000 bytes (${skill_bytes})" >&2
   FAIL=$((FAIL + 1))
 fi
+
+source "$ROOT/tests/audit-merge.sh"
+source "$ROOT/tests/audit-lint.sh"
+source "$ROOT/tests/audit-validation.sh"
+source "$ROOT/tests/audit-watch.sh"
+source "$ROOT/tests/audit-coverage.sh"
 
 echo "---"
 echo "Results: $PASS passed, $FAIL failed"

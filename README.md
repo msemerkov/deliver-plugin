@@ -63,6 +63,18 @@ Automatic `PreToolUse` / `SubagentStop` hooks (`hooks/hooks.json`) are Claude Co
   ```
   When ready, merge to `main`, bump `version` in `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, and `adapters/antigravity/plugin.json`, tag (`claude plugin tag .`), and re-run `bash scripts/install.sh --target claude`.
 
+## Pipeline watch
+
+GitLab requires the full SHA of the pushed commit as the third argument.
+After a follow-up push update `pushed_sha` in `state.json` before restarting
+the watch. Only a matching pipeline can complete the flow. A timeout keeps
+the state available for `/deliver resume`.
+
+```sh
+bin/watch-pipeline.sh gitlab "$mr_iid" "$pushed_sha"
+bin/watch-pipeline.sh github "$pr_number"
+```
+
 ## Verification
 
 - Deterministic unit tests (free, fast):

@@ -16,6 +16,7 @@ Role-level evaluation suite for `claude plugin eval` (backlog item 1).
 | `07-tests-first-red-green` | `tests-first` inside route `spec` | Tester writes red tests first, implementer keeps tests read-only, suite turns green + matrix |
 | `08-rename-call-sites` | `deliver-implementer` + LSP/ast-index | Finds and updates all call sites + test call sites so suite passes on first run |
 | `09-light-bug-regression` | Route `light` (bug patch) | Regression test fails red before fix, implementer keeps test read-only, suite turns green |
+| `10-coverage-recheck` | Step 7 and Gate B | Rebuilds, reruns tests and measures coverage after adding a test before review |
 
 ## Running
 

@@ -104,6 +104,16 @@ BULK_SAFEGUARDS_RE = re.compile(
     re.IGNORECASE,
 )
 
+NEGATED_BEFORE_RE = re.compile(
+    r"\b(?:no(?!\s+more\b)|without|neither|nor|not(?!\s+only\b)|never|avoid|skip|omit)\b|n['’]t\b",
+    re.I,
+)
+NEGATED_AFTER_RE = re.compile(
+    r"^\s*(?:(?:is|are|was|were|will be|shall be|must be)\s+)?(?:explicitly\s+)?"
+    r"(?:not|absent|unsupported|omitted|out of scope)\b",
+    re.I,
+)
+
 PATH_EXT_RE = re.compile(
     r"\.(?:py|go|ts|tsx|js|jsx|sh|md|json|ya?ml|sql|rs|java|rb|c|h|cc|cpp|hpp|proto|toml)$",
     re.IGNORECASE,
@@ -112,9 +122,10 @@ PATH_EXT_RE = re.compile(
 SPEC_FILENAMES = {"Makefile", "Dockerfile"}
 
 
-def parse_sections(text: str) -> tuple[list[str], dict[str, str]]:
+def parse_sections(text: str) -> tuple[list[str], dict[str, str], str]:
     headings: list[str] = []
     sections: dict[str, list[str]] = {}
+    in_scope: list[str] = []
     current: str | None = None
     in_fence = False
 
@@ -127,11 +138,23 @@ def parse_sections(text: str) -> tuple[list[str], dict[str, str]]:
             headings.append(title)
             current = title
             sections.setdefault(current, [])
-            continue
-        if current is not None:
+        elif current is not None:
             sections[current].append(line)
+        if current is None or current.casefold() != "non-goals":
+            in_scope.append(line)
 
-    return headings, {k: "\n".join(v) for k, v in sections.items()}
+    return headings, {k: "\n".join(v) for k, v in sections.items()}, "\n".join(in_scope)
+
+
+def has_bulk_safeguard(text: str) -> bool:
+    # Keep negation local, including lists such as "without batching or throttling".
+    for clause in re.split(r"[.!?;\n]|\bbut\b", text.replace("`", ""), flags=re.I):
+        for match in BULK_SAFEGUARDS_RE.finditer(clause):
+            if NEGATED_BEFORE_RE.search(clause[:match.start()]):
+                break
+            if not NEGATED_AFTER_RE.search(clause[match.end():]):
+                return True
+    return False
 
 
 def has_concrete_path(section_text: str) -> bool:
@@ -160,7 +183,7 @@ def main() -> int:
     with open(spec_path, "r", encoding="utf-8") as fh:
         text = fh.read()
 
-    headings, sections = parse_sections(text)
+    headings, sections, in_scope = parse_sections(text)
     issues: list[dict[str, str]] = []
 
     def add_issue(severity: str, location: str, rule: str, summary: str, fix: str) -> None:
@@ -296,10 +319,9 @@ def main() -> int:
             sections.get(h, "") for h in ("Goal", "Context", "Behaviour", "Decisions")
         )
     else:
-        non_goals = sections.get("Non-goals", "")
-        scan_text = text.replace(non_goals, "") if non_goals else text
+        scan_text = in_scope
 
-    if BULK_OPS_RE.search(scan_text) and not BULK_SAFEGUARDS_RE.search(text):
+    if BULK_OPS_RE.search(scan_text) and not has_bulk_safeguard(in_scope):
         add_issue(
             "MAJOR",
             spec_path,

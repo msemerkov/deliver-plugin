@@ -52,8 +52,9 @@ def paths_match(a: str, b: str) -> bool:
     return False
 
 
-def tokens(text: str) -> set[str]:
-    return {w for w in re.findall(r"[a-z0-9_]{3,}", text.lower())}
+def summary_tokens(text: str) -> list[str]:
+    # Keep Unicode words, short identifiers, negations and operators in order.
+    return re.findall(r"\w+|[^\w\s]", text.strip().rstrip(".").casefold())
 
 
 def is_duplicate(a: dict, b: dict) -> bool:
@@ -68,20 +69,19 @@ def is_duplicate(a: dict, b: dict) -> bool:
     if not line_close:
         return False
 
-    sum_a = a.get("summary", "").strip().lower()
-    sum_b = b.get("summary", "").strip().lower()
-    if sum_a == sum_b:
-        return True
-
     if a.get("owner") != b.get("owner"):
         return False
 
-    tok_a = tokens(f"{a.get('rule', '')} {a.get('summary', '')}")
-    tok_b = tokens(f"{b.get('rule', '')} {b.get('summary', '')}")
-    if not tok_a or not tok_b:
+    # Shared rule labels are not evidence of duplicate findings. Allow only
+    # a single trailing qualifier after a substantial matching description.
+    short, long = sorted((summary_tokens(a["summary"]), summary_tokens(b["summary"])), key=len)
+    if not any(token.isalnum() for token in short):
         return False
-    jaccard = len(tok_a & tok_b) / len(tok_a | tok_b)
-    return jaccard >= 0.35
+    return short == long or (
+        len(long) == len(short) + 1 and long[:-1] == short
+        and sum(token.isalnum() for token in short) >= 4
+        and long[-1].isalpha()
+    )
 
 
 def issue_priority(item: dict) -> tuple[int, int]:
@@ -126,8 +126,15 @@ for path in input_paths:
     rev = data.get("reviewer") or path
     if rev not in merged_from:
         merged_from.append(rev)
-    if diff_base is None and data.get("diff_base"):
-        diff_base = data["diff_base"]
+    if "diff_base" in data:
+        if diff_base is None:
+            diff_base = data["diff_base"]
+            base_path = path
+        elif diff_base != data["diff_base"]:
+            sys.exit(
+                f"Conflicting diff_base: {base_path} ({diff_base!r}) "
+                f"and {path} ({data['diff_base']!r})"
+            )
 
     for note in data.get("positive_notes") or []:
         if isinstance(note, str) and note and note not in seen_notes:
@@ -165,7 +172,7 @@ report = {
     "issues": merged_issues,
     "positive_notes": positive_notes,
 }
-if diff_base:
+if diff_base is not None:
     report["diff_base"] = diff_base
 
 out_dir = os.path.dirname(output_path)

@@ -19,9 +19,15 @@ case "$agent_type" in
 esac
 
 cwd=$(jq -r '.cwd // empty' <<<"$input" 2>/dev/null || true)
+# Anchor at a line or an explicit label so spaces cannot drop a path prefix.
 report_path=$(jq -r '
   (.last_assistant_message // "")
-  | [match("(?:file://)?((?:/[^\\s\"'\''`,()*<>]+|[^\\s\"'\''`,()*<>=:]*)(?:\\.agents/deliver/reports/[^\\s\"'\''`,()*<>]+\\.json))"; "g").captures[0].string]
+  | split("\n")
+  | map(sub("^[ \\t]*(?:[-*] )?"; "")
+        | sub("^report(_path)?[ \\t]*[:=][ \\t]*"; ""; "i")
+        | sub("^[`*\"<(\\x27]*(?:file://)?"; "")
+        | match("^((?:[^\r\n`\"]*?/)?\\.agents/deliver/reports/[^\r\n`\"]+\\.json)(?=$|[\\s`*\"\\x27,.)>])")
+        | .captures[0].string)
   | .[0] // empty
 ' <<<"$input" 2>/dev/null || true)
 

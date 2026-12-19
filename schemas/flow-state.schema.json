@@ -33,6 +33,11 @@
     "current_step_name": { "type": ["string", "null"] },
     "forge": { "type": ["string", "null"], "enum": ["gitlab", "github", null] },
     "mr_id": { "type": ["string", "null"] },
+    "pushed_sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$",
+      "description": "Full commit SHA of the last successful GitLab push. Reuse when resuming the MR pipeline watch."
+    },
     "cycles": {
       "type": "object",
       "required": ["spec_review", "green_loop", "code_review"],

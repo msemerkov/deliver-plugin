@@ -6,14 +6,11 @@ argument-hint: "[ticket-id or task description | resume]"
 
 # Deliver Skill
 
-End-to-end delivery in any git repo: intake → isolated worktree → spec/plan → implementation → tests → green loop → code review → Gate B → MR/PR. Also handles `/deliver resume`.
-
 - **Repo override:** If `.agents/skills/deliver/SKILL.md` or `.claude/skills/deliver/SKILL.md` exists at repo root, follow it instead — never mix the two.
-- **Gates:** Never skip or auto-advance past a user gate; Gate B is mandatory on every route.
+- **Gates:** Wait for explicit approval at each gate. Gate B is mandatory.
 - **User choices:** Use `ask_question` (Antigravity) / `AskUserQuestion` (Claude Code) with recommended option first for choices (open questions, route ambiguity, `resume` worktree, `cycle-limit`). Keep simple approvals (intake, Gate A, Gate B) in plain text.
 - **Worktree isolation:** All edits happen in `.agents/worktrees/<branch with / → +>`, never main checkout (`info/exclude` aside). `session_id` in `progress.json` enables Claude Code's `PreToolUse` guard (other hosts use `git status --short` + `<plugin_root>/bin/check-main-checkout.sh`); verify `git status --short` in both after every dispatch.
 - **Plugin scripts:** Resolve `<plugin_root>` from this file's dir (`../..` in plugin installs; `.` in Codex/Kimi Code) → `<plugin_root>/bin/<script>.sh`.
-- **Roles** (`agents/deliver-<role>.md`): `deliver-spec-reviewer`, `deliver-implementer`, `deliver-tester`, `deliver-code-reviewer`, `deliver-correctness-reviewer`.
 
 ## Resume (`/deliver resume [branch|worktree]`)
 
@@ -21,7 +18,7 @@ End-to-end delivery in any git repo: intake → isolated worktree → spec/plan 
 2. Enter the worktree (`EnterWorktree` if available, else run all commands there with absolute paths).
 3. Load `state.json`, `profile.md`, `spec_paths`, and latest `reports`.
 4. Rewrite `progress.json` with current `$DELIVER_SESSION_ID` so the guard hook protects this session.
-5. Print summary (ticket, branch, class/route, `current_step`, cycles, gates, open questions) and resume at `current_step` without repeating intake.
+5. Print summary (ticket, branch, class/route, `current_step`, cycles, gates, open questions) and resume at `current_step` without repeating intake. When resuming a watch, skip commit, push and MR/PR creation.
 
 ## Delegation & Review Policy
 
@@ -31,7 +28,7 @@ End-to-end delivery in any git repo: intake → isolated worktree → spec/plan 
   - Codex / Kimi Code / others: subagent initialized with `agents/deliver-<role>.md`, or run inline following that file in order.
 - **Self-contained briefs:** pass absolute worktree paths (`profile_path`, `spec_paths`, `scope_paths`, `report_path` `.json`, `diff_base`, `mode`, `review_scope`, `template_path`, `tests_readonly`, `test_paths`, `prior_report_path`, `prior_snapshot_path`, `notes`).
 - **Post-dispatch hygiene:** check `git status --short` in main checkout + worktree; move any leaked main-checkout edits into worktree and clean only those files in main checkout. Relay child `Open questions` to user and wait before next dispatch.
-- **Concurrency:** writers (`implementer`, `tester`) are sequential on `spec` routes (direct edits in `light`). Step 8 runs `deliver-correctness-reviewer` (`review_scope: "combined"`) on `light`/`minor`, or `deliver-code-reviewer` + `deliver-correctness-reviewer` (`"correctness-only"`) in parallel on `major`.
+- **Concurrency:** run writers sequentially (edit directly on `light`). See Step 8 for reviewer assignments.
 - **Canonical Review Loop Policy (Steps 4 & 8):**
   - Max 3 cycles. Validate reports via `SubagentStop` or `<plugin_root>/bin/validate-review-json.sh <report_path>`; route/exit strictly by JSON (`verdict`, `issues[].owner`). Run reviewers in a single pass on the active strong model (override only if user asks).
   - **Delta review (cycle ≥ 2):** before fixing `OBJECTIONS`, save snapshot (`spec-snapshot-<c>.md` or `diff-snapshot-<c>.patch`) and pass `prior_report_path` + `prior_snapshot_path`.
@@ -108,7 +105,7 @@ Derive `scope_paths.tester` from touched modules + profile test patterns; dispat
 
 ## Step 7 — Green loop
 
-Run profile build + test commands from orchestrator (max 3 cycles, increment `cycles.green_loop`). Test contradicts contract → `deliver-tester`; else → `deliver-implementer`. Never let tester fix product code or implementer weaken tests. Not green after 3 → notify (`cycle-limit`), stop, report evidence + suspicion. Check profile coverage gate if configured; below threshold → one `deliver-tester` dispatch before Step 8.
+Orchestrator runs profile build, tests and configured coverage each cycle (increment `cycles.green_loop`, max 3). Enter Step 8 only if all pass. On third failure notify `cycle-limit`, report evidence and likely cause, stop. Otherwise route low coverage or tests contradicting contract to `deliver-tester`, product faults to `deliver-implementer` (fix directly on `light`). Never weaken tests or let tester edit product code. Repeat all checks after every fix.
 
 ## Step 8 — Code review & Gate B
 
@@ -118,17 +115,17 @@ Mandatory on all routes. Mark untracked in-scope files with `git add -N` before 
 
 Record report paths in `state.json`; route `BLOCKER`/`MAJOR` by `issue.owner` (direct fix on `light`; subagents on `minor`/`major`) and re-run Step 7.
 
-**User gate B.** Set `gates.gate_b = "waiting"`, notify (`gate-b`), present `git diff --stat <base>`, test results, `B/U → test` matrix (highlighting uncovered items), merged JSON summary (`verdict`, `severity`/`owner`/`source`/`confidence`, `MINOR`s), and child deviations. Exit only on explicit approval (`gates.gate_b = "approved"`). Approved contract deviations append a dated row to `Decisions` (and update `committed_spec_path` if set) in the same push.
+**User gate B.** Set `gates.gate_b = "waiting"`, notify (`gate-b`), present `git diff --stat <base>`, latest test results and coverage, `B/U → test` matrix (highlighting uncovered items), merged JSON summary (`verdict`, `severity`/`owner`/`source`/`confidence`, `MINOR`s), and child deviations. Exit only on explicit approval (`gates.gate_b = "approved"`). Approved contract deviations append a dated row to `Decisions` (and update `committed_spec_path` if set) in the same push.
 
 ## Step 9 — Commit, MR/PR, pipeline watch
 
 1. Copy `committed_spec_path` if set; commit per repo convention (never `.agents/deliver/`). Push and open MR (`glab mr create`) or PR (`gh pr create`) with ticket, spec summary/link, and review verdict.
-2. Report URL and run `<plugin_root>/bin/watch-pipeline.sh <gitlab|github> <id>` in background:
-   - `success` → set `"done": true` (then delete `progress.json` + `state.json`); on **GitHub** (Claude Code), suggest `/steward` in one line (never invoke it yourself; omit on GitLab).
+2. Report URL. After each GitLab push (including follow-up), store the full pushed SHA in `state.json` as `pushed_sha` alongside `mr_id`. On resume verify the saved SHA against the MR head before watching. If missing or different, confirm the intended commit first. Run `<plugin_root>/bin/watch-pipeline.sh gitlab <id> <pushed_sha>` or `<plugin_root>/bin/watch-pipeline.sh github <id>` in background:
+   - `success` (GitLab: matching SHA only) → set `"done": true` (then delete `progress.json` + `state.json`); on **GitHub** (Claude Code), suggest `/steward` in one line (never invoke it yourself; omit on GitLab).
    - `failed` → inspect failed jobs (`glab api` / `glab ci trace`; `gh run view --log-failed`); fix **mechanical** issues only, push 1 follow-up, re-watch; non-mechanical/`manual` → notify (`pipeline-failed`) and report trace. `timeout` → re-arm if still running.
 
 ## Notifications, State & Abort
 
 - **Notifications** on 4 events (`gate-a`, `gate-b`, `cycle-limit`, `pipeline-failed`; format `deliver [<ticket>]: … — ждёт тебя`, ≤ 180 chars): Claude Code → `PushNotification` (`status: "proactive"`); other hosts → `<plugin_root>/bin/notify-gate.sh <event> "<ticket>" "<detail>"`.
-- **State:** on every transition/turn end, update `progress.json` (`{"flow":"deliver <ticket>","session_id":"<$DELIVER_SESSION_ID>","steps":[...],"current":1,"note":"..."}`) via Bash + `state.json` (`schemas/flow-state.schema.json`). Omit `"done"` until pipeline `success` (or watch stops). Log `[<cur>/<total>] <step>: <note>`. Delete both on completion/abort.
+- **State:** on every transition/turn end, update `progress.json` (`{"flow":"deliver <ticket>","session_id":"<$DELIVER_SESSION_ID>","steps":[...],"current":1,"note":"..."}`) via Bash + `state.json` (`schemas/flow-state.schema.json`). Keep both files without `done` on timeout or interrupted watch. Log `[<cur>/<total>] <step>: <note>`. Delete both only on pipeline success or abort.
 - **Abort:** delete `progress.json` + `state.json`, report worktree path + branch, and remove only after explicit confirmation (`ExitWorktree` or `git worktree remove` + `git branch -D`; warn on uncommitted changes first).

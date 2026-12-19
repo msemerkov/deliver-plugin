@@ -124,4 +124,5 @@ Rules for the JSON report:
 
 ## Return value
 
-Return only: the absolute `report_path`, the `verdict`, and issue counts by severity.
+Return the absolute `report_path` on its own first line in backticks.
+Then give only the `verdict` and issue counts by severity.
