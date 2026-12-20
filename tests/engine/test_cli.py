@@ -1,0 +1,226 @@
+"""CLI and on-disk recovery, using real temporary Git checkouts."""
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+from unittest.mock import patch
+import uuid
+
+from harness import Sandbox
+from deliver_engine import store
+from deliver_engine.workspace import ROOT
+
+BIN = ROOT / "bin/deliver-engine"
+
+
+class CommandTests(Sandbox):
+    def setUp(self):
+        super().setUp()
+        self.data = self.wt / ".agents/deliver"
+        self.data.mkdir(parents=True)
+        self.state = self.data / "state.json"
+        (self.data / "plan.md").write_text("confirmed plan")
+        self.config = self.data / "config.json"
+        self.cfg = dict(product=["product"], tests=["test.py"],
+                        test=[sys.executable, "-B", "test.py"], expected_failure="broken")
+        self.config.write_text(json.dumps(self.cfg))
+
+    def cmd(self, *args, error=None):
+        p = subprocess.run([BIN, *args], cwd=self.wt, capture_output=True, text=True)
+        if error is not None:
+            self.assertNotEqual(p.returncode, 0, args)
+            self.assertIn(error, p.stderr)
+            return
+        self.assertEqual(p.returncode, 0, (args, p.stderr))
+        return json.loads(p.stdout)
+
+    def start(self, order="code-first", shadow=False, route="light", klass="patch"):
+        return self.cmd(*(["--shadow"] if shadow else []), "init", "--config", self.config,
+                        "--base", "main", "--forge", "github", "--route", route,
+                        "--class", klass, "--order", order, "--host", "test")
+
+    def args(self, state, kind=None):
+        return ["event", kind or state["step"], "--flow", state["flow_id"], "--rev",
+                str(state["revision"]), "--id", uuid.uuid4().hex]
+
+    def advance(self, s):
+        self.assertEqual(self.cmd("resume"), s)
+        return self.cmd(*self.args(s))
+
+    def reports(self, s, stale=False):
+        for role, name in s["reports"].items():
+            if role == "deliver-spec-linter":
+                continue
+            doc = dict(s["report_fields"], reviewer=role, verdict="NO_OBJECTIONS", issues=[])
+            if stale:
+                doc["revision"] -= 1
+            (self.wt / name).write_text(json.dumps(doc))
+
+    def light(self, order):
+        s = self.start(order)
+        test = self.wt / "test.py"
+        if order == "tests-first":
+            test.write_text('from pathlib import Path\nassert Path("product").read_text()=="fixed", "broken"')
+            s = self.advance(s)
+        (self.wt / "product").write_text("fixed")
+        s = self.advance(s)
+        if order == "code-first":
+            test.write_text('from pathlib import Path\nassert Path("product").read_text()=="fixed"')
+            s = self.advance(s)
+        self.assertEqual(s["step"], "green")
+        s = self.advance(s)
+        self.assertEqual(s["step"], "review")
+        self.cmd(*self.args(s), error="missing_or_invalid")
+        self.reports(s, True)
+        self.cmd(*self.args(s), error="stale_report")
+        self.reports(s)
+        s = self.advance(s)
+        self.assertEqual(s["step"], "gate_b")
+        self.cmd(*self.args(s, "approve"), error="operator_terminal_required")
+        self.cmd(*self.args(s, "published"), error="unexpected_event")
+        self.assertEqual(s, self.cmd("resume"))
+        self.assert_main_intact()
+        return s
+
+    def test_persistent_default_and_precedence(self):
+        self.assertEqual(self.cmd("mode")["mode"], "legacy")
+        self.cmd("set-default", "enforce")
+        self.assertEqual(self.cmd("mode")["mode"], "enforce")
+        os.environ["DELIVER_ENGINE"] = "legacy"
+        self.assertEqual(self.cmd("mode")["mode"], "legacy")
+        self.start()
+        self.cmd("set-default", "legacy")
+        self.assertEqual(self.cmd("mode")["mode"], "enforce")
+        self.assert_main_intact()
+
+    def test_patch(self):
+        os.environ["DELIVER_ENGINE"] = "legacy"
+        self.assertEqual(self.cmd("mode")["mode"], "legacy")
+        s = self.light("code-first")
+        self.assertEqual(self.cmd("mode")["mode"], "enforce")
+        self.assertEqual(self.cmd("preflight"), s)
+        (self.wt / "product").write_text("late change")
+        result = self.cmd(*self.args(s, "invalidate"))
+        self.assertEqual(result["step"], "green")
+        self.assertEqual(result["gates"]["gate_b"], "pending")
+
+    def test_regression_patch(self):
+        self.light("tests-first")
+
+    def test_validation_duplicate_race_and_read_only(self):
+        s = self.start()
+        time = self.state.stat().st_mtime_ns
+        self.assertEqual(self.cmd("next"), s)
+        self.assertEqual(self.cmd("status")["base"], "main")
+        self.cmd(*self.args(s, "invented"), error="unexpected_event")
+        self.assertEqual(time, self.state.stat().st_mtime_ns)
+        args = [self.args(s), self.args(s)]
+        procs = [subprocess.Popen([BIN, *a], cwd=self.wt, stdout=subprocess.PIPE,
+                                  stderr=subprocess.PIPE) for a in args]
+        replies = [p.communicate() for p in procs]
+        self.assertEqual(sorted(p.returncode for p in procs), [0, 1], replies)
+        i = next(i for i, p in enumerate(procs) if not p.returncode)
+        self.assertIn(b"stale_revision", replies[1-i][1])
+        self.assertTrue(self.cmd(*args[i])["duplicate"])
+        args[i][1] = "abort"
+        self.cmd(*args[i], error="conflicting_event_id")
+        self.assertEqual(self.cmd("next")["revision"], 1)
+
+    def test_corruption_and_atomic_write(self):
+        self.start()
+        original = self.state.read_bytes()
+        with patch("os.replace", side_effect=OSError("interruption")), self.assertRaises(OSError):
+            store.atomic(self.state, {})
+        self.assertEqual(original, self.state.read_bytes())
+        d = json.loads(original)
+        d["step"] = "publish"
+        self.state.write_text(json.dumps(d))
+        self.cmd("resume", error="checksum")
+        self.state.write_text('{"version":99}')
+        self.cmd("next", error="unsupported_state")
+
+    def test_scope_and_main(self):
+        s = self.start()
+        other = self.wt / "test.py"
+        other.write_text("test")
+        self.cmd(*self.args(s), error="outside_scope")
+        other.unlink()
+        (self.wt / "product").unlink()
+        (self.wt / "product").symlink_to(self.main / "product")
+        self.cmd(*self.args(s), error="outside_scope")
+        self.assert_main_intact()
+        (self.main / "product").write_text("additional unsaved work")
+        self.cmd(*self.args(s), error="main_checkout_changed:product")
+        self.assertEqual((self.main / "product").read_text(), "additional unsaved work")
+
+    def test_legacy_migration(self):
+        v1 = dict(version=1, route="light", branch="feature/demo", worktree=str(self.wt),
+                  base="main", diff_base="main", current_step=7, current_step_name="implement",
+                  cycles=dict(spec_review=0, code_review=1, green_loop=1), gates=dict(gate_b="waiting"))
+        original = json.dumps(v1)
+        self.state.write_text(original)
+        args = ["migrate", "--config", self.config]
+        self.cmd(*args, error="ambiguous")
+        s = self.cmd(*args, "--from-step", "gate_b")
+        self.assertEqual((s["legacy_step"], s["step"]), ("gate_b", "green"))
+        self.assertEqual(s, self.cmd(*args))
+        self.assertEqual((self.data / "state.v1.json").read_text(), original)
+
+    def test_legacy_watch_and_rollback(self):
+        sha = self.git("rev-parse", "HEAD")
+        v1 = dict(version=1, route="light", branch="feature/demo", worktree=str(self.wt),
+                  base="main", diff_base="main", current_step=8, mr_id="123", forge="github",
+                  pushed_sha=sha, cycles=dict(spec_review=0, code_review=1, green_loop=1),
+                  gates=dict(gate_b="approved"))
+        self.state.write_text(json.dumps(v1))
+        s = self.cmd("migrate", "--config", self.config)
+        self.assertEqual(s["step"], "ci")
+        os.environ["DELIVER_ENGINE"] = "legacy"
+        self.assertEqual(self.cmd("mode")["mode"], "enforce")
+        self.assertEqual(self.cmd("resume"), s)
+        self.assertEqual(s["pushed_sha"], sha)
+        self.cmd(*self.args(s, "published"), error="unexpected_event")
+
+    def test_coverage_retry_limit_survives_resume(self):
+        self.cfg["coverage"] = [sys.executable, "-c", "raise SystemExit(1)"]
+        self.config.write_text(json.dumps(self.cfg))
+        s = self.advance(self.start())
+        (self.wt / "test.py").write_text("assert True")
+        for attempt in range(3):
+            self.assertEqual(s["step"], "tests")
+            s = self.advance(s)
+            self.assertEqual(s["step"], "green")
+            s = self.advance(s)
+            self.assertEqual(s["last_checks"]["test"]["exit"], 0)
+            self.assertEqual(s["last_checks"]["coverage"]["exit"], 1)
+            self.assertEqual(s["cycles"]["green_loop"], attempt + 1)
+        self.assertEqual(self.cmd("resume")["reason"], "green_loop_limit")
+        self.assertEqual(s["expected"], ["abort"])
+        self.assert_main_intact()
+
+    def test_scope_rename_and_branch(self):
+        s = self.start()
+        (self.wt / "product").rename(self.wt / "unexpected")
+        self.cmd(*self.args(s), error="outside_scope:unexpected")
+        self.git("branch", "-m", "different")
+        self.cmd("preflight", error="wrong_worktree_or_branch")
+        self.assertTrue((self.wt / "unexpected").is_file())
+        self.assert_main_intact()
+
+    def test_shadow(self):
+        s = self.start(shadow=True)
+        for step in ("implement", "tests", "green", "review", "gate_b", "publish", "ci"):
+            self.assertEqual(s["step"], step)
+            event = {"passed": True, "verdict": "NO_OBJECTIONS",
+                     "reviewers": ["deliver-correctness-reviewer"], "mr_id": "1",
+                     "pushed_sha": "a"*40, "sha": "a"*40, "status": "success"}
+            if step == "implement":
+                event["next_step"] = "gate_b"
+            kind = {"gate_b": "approve", "publish": "published"}.get(step, step)
+            s = self.cmd("--shadow", *self.args(s, kind), "--observed", json.dumps(event))
+        self.assertEqual(s["step"], "done")
+        self.assertEqual(s["divergences"], [dict(observed="gate_b", expected="tests", revision=1)])
+        self.assertFalse(self.state.exists())
+        self.assertFalse((self.data / "progress.json").exists())
+        self.assert_main_intact()

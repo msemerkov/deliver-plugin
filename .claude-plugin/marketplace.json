@@ -9,7 +9,7 @@
     {
       "name": "deliver",
       "description": "End-to-end ticket delivery workflow for any git repository",
-      "version": "1.0.0",
+      "version": "2.0.0",
       "author": {
         "name": "m.semerkov"
       },

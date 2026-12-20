@@ -1,0 +1,73 @@
+# Engine host support
+
+All v2 host adapters are **experimental**. The installation tests run the CLI
+from each installed layout. They do not prove that the real client loads the
+skill, dispatches every role correctly or isolates its credentials.
+
+| Installer target | Engine path relative to the user home | Local client check | Role and write controls |
+|---|---|---|---|
+| claude | `$CLAUDE_PLUGIN_ROOT/bin/deliver-engine` in the active plugin | Claude Code 2.1.341, local manifest validation passed with warnings. Marketplace simulated. | Native roles. Session hook covers Edit, Write and NotebookEdit. Shell writes still need post-action inspection. |
+| antigravity | `.gemini/config/plugins/deliver/bin/deliver-engine` | agy 1.5.10, version only | Rendered native roles. Check scope after dispatch. |
+| codex | `.codex/skills/deliver/bin/deliver-engine` | Bundled codex-cli 0.179.0-alpha.5.1, version only | Follow installed role files inline or via permitted subagents. Check scope after dispatch. |
+| kimi-code | `.kimi/skills/deliver/bin/deliver-engine` | No client available on PATH | Follow installed role files inline or via permitted subagents. Check scope after dispatch. |
+
+The Claude Code validator reported the existing bin directory compatibility
+warning for claude.ai and the missing catalog icon. The local installer uses
+Claude Code. The remaining targets link to the checkout, so keep that checkout
+available and stable across upgrades.
+
+## Chat decisions
+
+The bundled [Claude Code prompt hook](https://code.claude.com/docs/en/hooks#userpromptsubmit)
+uses DELIVER_SESSION_ID from the session start hook. For
+[local Codex hooks](https://developers.openai.com/codex/hooks/), run
+`bash scripts/install.sh --target codex --chat-approvals` from the plugin
+checkout. This adds one command to UserPromptSubmit in $CODEX_HOME/hooks.json
+(default ~/.codex/hooks.json). A previous file is backed up as
+hooks.json.before-deliver on first registration. Existing hooks remain.
+To disable it remove only the group referencing hooks/chat-gate.py.
+Use the Codex CLI `/hooks` screen to review and trust the new command, then start a fresh session. The usual skill-only
+install does not change hook registration. The adapter uses CODEX_THREAD_ID
+or CODEX_SESSION_ID and requires a matching session_id in the host event.
+Cloud orchestration and clients without local prompt hooks need the fallback.
+
+Pass the correct --host at init. In a v2 flow, next offers two choices at
+the prototype, contract, specification and final gates. For example, send
+`да A3F921` to approve or `нет A3F921` to reject. English approve and reject
+with the same code also work. Standalone replies only. A bare yes, a quote,
+an extra sentence or a stale code leaves the gate waiting. On changing
+session run resume and read the new choices. Ordinary prompts are ignored.
+The journal records the decision and source, not the original chat text.
+
+The code identifies a request, it is not a password. Hook registration does
+not prove the client actually ran the hook. If next still shows the gate,
+verify the installation or use the terminal fallback. A local process with
+the same access could simulate a hook. The adapter tests use synthetic host
+events. No real host has been certified for identity isolation.
+
+## Consent and publication
+
+Set `"terminal_only": true` in the flow config before init to disable
+chat decisions. Always keep publication in an operator-controlled terminal. Do not send an
+approval response on behalf of the user. The CLI cannot stop another program
+with the same filesystem and Git access from changing its inputs or pushing
+directly. Keep publication credentials outside all agent sessions. Use
+human publication and verify the resulting request until the host's
+permissions have been independently confirmed. See [publication](publication.md).
+
+## Repeatable checks
+
+Run `python3 -m unittest discover -s tests/engine -p test_install.py -v`.
+This creates disposable home directories and linked worktrees, installs and
+updates the four layouts, checks that the installed CLI resolves and verifies
+that an existing light flow retains its identity and expected action on resume.
+The Claude stub tests command routing and fallback updates only.
+
+Before promoting a host, record the client version, plugin revision, OS, date
+and a real session transcript with sensitive data removed. In a disposable
+repository start a light task, stop at Gate B, resume in a new session and
+reject the request. Verify the expected step, unchanged main checkout and zero
+outbound writes. Then exercise approval in the operator terminal and verify
+the final SHA and request in a test repository with explicit permission.
+Record whether direct shell writes and publication were prevented, detected
+or unrestricted. Keep unverified capabilities experimental.

@@ -15,6 +15,10 @@ belongs to the user at Gate A, not the spec reviewer.
 
 ## Inputs
 
+For engine v2, copy every supplied `report_fields` key and value into the root
+of the report unchanged, including the exact diff_base SHA. Use the assigned
+report_path. Legacy briefs omit these extra fields.
+
 The dispatch brief must provide:
 
 - `profile_path`: the repo profile (spec workflow, rules files);

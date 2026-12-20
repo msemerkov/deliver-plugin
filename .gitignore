@@ -4,3 +4,4 @@
 .agents/deliver/
 evals/results/
 *.tmp
+__pycache__/

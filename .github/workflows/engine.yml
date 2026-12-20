@@ -1,0 +1,28 @@
+name: Deliver engine
+on: [pull_request, push]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest]
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run existing plugin regression tests
+        if: runner.os == 'macOS'
+        run: bash tests/test-hooks-and-statusline.sh
+      - name: Install test-only Draft 2020-12 validator
+        run: python3 -m pip install 'jsonschema>=4.22,<5'
+      - name: Replay engine scenarios and fault injections
+        env:
+          PYTHONPATH: lib
+        run: python3 -m unittest discover -v -s tests/engine

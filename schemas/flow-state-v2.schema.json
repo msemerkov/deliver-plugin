@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local/deliver/flow-state-v2.schema.json",
+  "title": "Deliver persisted state and journal v2",
+  "type": "object",
+  "required": [
+    "version", "mode", "host", "flow_id", "session_id", "revision", "journal",
+    "route", "class", "spec_order", "step", "gates", "approvals", "cycles",
+    "branch", "base", "diff_base", "forge", "config", "main", "worktree",
+    "before", "main_before", "snapshot", "spec_hash", "contract_hash", "checksum"
+  ],
+  "$defs": {
+    "nonempty": {"type": "string", "minLength": 1},
+    "digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "sha": {"type": "string", "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$"},
+    "list": {"type": "array", "items": {"$ref": "#/$defs/nonempty"}, "minItems": 1},
+    "checkout": {
+      "type": "object",
+      "required": ["head", "branch", "index", "files"],
+      "properties": {
+        "head": {"$ref": "#/$defs/sha"},
+        "branch": {"type": "string"},
+        "index": {"$ref": "#/$defs/digest"},
+        "files": {"type": "object", "additionalProperties": {"type": "string"}}
+      }
+    }
+  },
+  "properties": {
+    "version": {"const": 2},
+    "mode": {"enum": ["shadow", "enforce"]},
+    "host": {"$ref": "#/$defs/nonempty"},
+    "data_class": {"enum": ["fixture", "live", "eval", "unknown"]},
+    "flow_id": {"$ref": "#/$defs/nonempty"},
+    "session_id": {"type": "string"},
+    "revision": {"type": "integer", "minimum": 0},
+    "journal": {"type": "array", "minItems": 1, "items": {"$ref": "flow-event-v2.schema.json"}},
+    "route": {"enum": ["light", "spec", "prototype-first", "contract-first"]},
+    "class": {"enum": ["patch", "minor", "major"]},
+    "spec_order": {"enum": ["tests-first", "code-first"]},
+    "step": {"$ref": "flow-event-v2.schema.json#/$defs/step"},
+    "gates": {
+      "type": "object",
+      "required": ["gate_a", "gate_b", "gate_spike", "gate_contract"],
+      "properties": {"gate_b": {"enum": ["pending", "waiting", "approved"]}},
+      "additionalProperties": {"enum": ["pending", "waiting", "approved", "skipped"]}
+    },
+    "approvals": {"type": "object", "additionalProperties": {"type": "object"}},
+    "cycles": {
+      "type": "object",
+      "required": ["spec_review", "green_loop", "code_review"],
+      "additionalProperties": {"type": "integer", "minimum": 0}
+    },
+    "branch": {"$ref": "#/$defs/nonempty"},
+    "base": {"$ref": "#/$defs/nonempty"},
+    "diff_base": {"$ref": "#/$defs/sha"},
+    "forge": {"enum": ["github", "gitlab", null]},
+    "config": {
+      "type": "object",
+      "required": ["product", "tests", "specs", "test"],
+      "properties": {
+        "product": {"$ref": "#/$defs/list"},
+        "tests": {"$ref": "#/$defs/list"},
+        "specs": {"$ref": "#/$defs/list"},
+        "build": {"$ref": "#/$defs/list"},
+        "test": {"$ref": "#/$defs/list"},
+        "coverage": {"$ref": "#/$defs/list"}
+      }
+    },
+    "worktree": {"$ref": "#/$defs/nonempty"},
+    "main": {"$ref": "#/$defs/nonempty"},
+    "before": {"$ref": "#/$defs/checkout"},
+    "main_before": {"$ref": "#/$defs/checkout"},
+    "snapshot": {"$ref": "#/$defs/digest"},
+    "spec_hash": {"$ref": "#/$defs/digest"},
+    "contract_hash": {"$ref": "#/$defs/digest"},
+    "checksum": {"$ref": "#/$defs/digest"},
+    "mr_id": {"type": "string", "pattern": "^[0-9]+$"},
+    "pushed_sha": {"$ref": "#/$defs/sha"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"route": {"const": "light"}}},
+      "then": {"properties": {"class": {"const": "patch"}}},
+      "else": {"properties": {"class": {"enum": ["minor", "major"]}}}
+    },
+    {
+      "if": {"properties": {"route": {"const": "contract-first"}}},
+      "then": {"properties": {"class": {"const": "major"}}}
+    },
+    {
+      "if": {"properties": {"step": {"const": "publish"}}},
+      "then": {"properties": {"gates": {"properties": {"gate_b": {"const": "approved"}}}}}
+    },
+    {
+      "if": {"properties": {"step": {"enum": ["ci", "done"]}}},
+      "then": {"required": ["mr_id", "pushed_sha"]}
+    }
+  ]
+}

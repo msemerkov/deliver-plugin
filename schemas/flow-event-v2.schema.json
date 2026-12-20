@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local/deliver/flow-event-v2.schema.json",
+  "title": "Deliver committed journal entry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["event_id", "request", "type", "step", "next_step", "revision", "source", "outcome", "reason", "at"],
+  "$defs": {
+    "step": {
+      "enum": ["intake", "worktree", "classify", "spike", "gate_spike", "contract", "gate_contract", "spec", "spec_review", "gate_a", "red", "implement", "tests", "green", "review", "gate_b", "publish", "ci", "blocked", "aborted", "done"]
+    }
+  },
+  "properties": {
+    "event_id": {"type": "string", "minLength": 1},
+    "evidence": {"type": "object"},
+    "request": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "type": {"type": "string", "minLength": 1},
+    "step": {"anyOf": [{"enum": ["init", "migrate"]}, {"$ref": "#/$defs/step"}]},
+    "next_step": {"$ref": "#/$defs/step"},
+    "revision": {"type": "integer", "minimum": 0},
+    "source": {"type": "string", "minLength": 1},
+    "outcome": {"const": "accepted"},
+    "reason": {"type": "string", "minLength": 1},
+    "at": {"type": "string", "format": "date-time", "pattern": "Z$"}
+  }
+}

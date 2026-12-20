@@ -1,0 +1,150 @@
+"""Filesystem evidence. Detect drift without cleaning or stashing user files."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import stat
+import subprocess
+
+ROOT = Path(__file__).resolve().parents[2]
+DATA = Path(".agents/deliver")
+EXCLUDE = (str(DATA), ".agents/worktrees", ".claude/worktrees")
+
+
+def git(*args, cwd="."):
+    run = subprocess.run(["git", "--no-optional-locks", *args], cwd=cwd,
+                         stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    if run.returncode:
+        raise ValueError("git_" + args[0] + "_failed")
+    return run.stdout.decode(errors="surrogateescape").rstrip("\n")
+
+
+def identity():
+    here = Path.cwd()
+    if here != Path(git("rev-parse", "--show-toplevel")).resolve():
+        raise ValueError("run_from_worktree_root")
+    main = Path(git("worktree", "list", "--porcelain", "-z").split("\0")[0][9:]).resolve()
+    if main == here:
+        raise ValueError("linked_worktree_required")
+    if DATA.resolve() != here / DATA:
+        raise ValueError("unsafe_state_directory")
+    return {"worktree": str(here), "main": str(main), "branch": git("symbolic-ref", "--short", "HEAD")}
+
+
+def digest(value):
+    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def under(name, roots):
+    return any(name == r or name.startswith(r + "/") for r in roots)
+
+
+def safe(name):
+    if not isinstance(name, str) or not name or Path(name).is_absolute() or any(
+            x in ("", ".", "..", ".git") for x in name.split("/")):
+        raise ValueError("unsafe_path")
+    file = Path(name)
+    if file.resolve() != Path.cwd() / file:
+        raise ValueError("symlink_path:" + name)
+    return file
+
+
+def fingerprint(file):
+    if file.parent.resolve() != file.absolute().parent:
+        raise ValueError("symlink_parent:" + str(file))
+    try:
+        mode = file.lstat().st_mode
+    except FileNotFoundError:
+        return None
+    if stat.S_ISLNK(mode):
+        return "link:" + os.readlink(file)
+    if not stat.S_ISREG(mode):
+        raise ValueError("unsupported_file:" + str(file))
+    h = hashlib.sha256()
+    with file.open("rb") as f:
+        for chunk in iter(lambda: f.read(131072), b""):
+            h.update(chunk)
+    return str(mode & 0o777) + ":" + h.hexdigest()
+
+
+def tree(root="."):
+    names = git("ls-files", "-z", "-co", "--exclude-standard", cwd=root).split("\0")
+    result = {}
+    for name in set(names):
+        if name and not under(name, EXCLUDE):
+            value = fingerprint(Path(root) / name)
+            if value is not None:
+                result[name] = value
+    return result
+
+
+def checkout(root):
+    return {"head": git("rev-parse", "HEAD", cwd=root),
+            "branch": git("branch", "--show-current", cwd=root),
+            "index": digest(git("ls-files", "-s", "-z", cwd=root)),
+            "files": tree(root)}
+
+
+def changed(before, after):
+    return sorted(k for k in before.keys() | after.keys() if before.get(k) != after.get(k))
+
+
+def inspect(state):
+    if any(state[k] != v for k, v in identity().items()):
+        raise ValueError("wrong_worktree_or_branch")
+    main = checkout(state["main"])
+    if main != state["main_before"]:
+        paths = changed(state["main_before"]["files"], main["files"])
+        raise ValueError("main_checkout_changed:" + ",".join(paths or ["HEAD/index"]))
+    return checkout(".")
+
+
+def config_check(c):
+    if not isinstance(c, dict):
+        raise ValueError("invalid_config")
+    for key in ("product", "tests", "specs", "contracts"):
+        paths = c.get(key, [])
+        if not isinstance(paths, list) or (key in ("product", "tests") and not paths):
+            raise ValueError("invalid_scope:" + key)
+        for name in paths:
+            safe(name)
+            if under(name, EXCLUDE) and not (key == "specs" and name in
+                    (".agents/deliver/spec.md", ".agents/deliver/plan.md")):
+                raise ValueError("reserved_scope")
+    if type(c.get("timeout", 900)) is not int or c.get("timeout", 900) < 1:
+        raise ValueError("invalid_timeout")
+    if "expected_failure" in c and not isinstance(c["expected_failure"], str):
+        raise ValueError("invalid_expected_failure")
+    for key in ("build", "test", "coverage"):
+        if key != "test" and key not in c:
+            continue
+        argv = c.get(key)
+        if not isinstance(argv, list) or not argv or not all(isinstance(x, str) and x for x in argv):
+            raise ValueError("invalid_command:" + key)
+
+
+def evidence(s, files):
+    def group(paths):
+        return {p: fingerprint(safe(p)) for p in paths}
+    return {"snapshot": digest(files), "spec_hash": digest(group(s["config"]["specs"])),
+            "contract_hash": digest(group(s["config"].get("contracts", []))),
+            "base": s["diff_base"]}
+
+
+def guard(s, now, action):
+    before = s["before"]
+    if now["head"] != before["head"] or now["index"] != before["index"]:
+        raise ValueError("HEAD_or_index_changed")
+    c = s["config"]
+    scope = {"implement": c["product"], "spike": c["product"] + c["tests"],
+             "red": c["tests"], "tests": c["tests"], "spec": c["specs"],
+             "contract": c.get("contracts", [])}.get(action, [])
+    forbidden = []
+    for path in changed(before["files"], now["files"]):
+        if (not under(path, scope) or
+                (action == "implement" and under(path, c["tests"])) or
+                (action in ("implement", "tests", "red") and under(path, c["specs"] + c.get("contracts", []))) or
+                any(t["files"].get(path, "").startswith("link:") for t in (before, now))):
+            forbidden.append(path)
+    if forbidden:
+        raise ValueError("outside_scope:" + ",".join(forbidden))

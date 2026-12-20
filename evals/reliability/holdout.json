@@ -1,0 +1,8 @@
+[
+  {"case":1,"class":"patch","rollback_risk":false,"defects":["sign"],"first":["sign"],"extra":["sign"]},
+  {"case":2,"class":"minor","rollback_risk":true,"defects":["duplicate"],"first":["duplicate"],"extra":["duplicate"]},
+  {"case":3,"class":"minor","rollback_risk":true,"defects":[],"first":[],"extra":[]},
+  {"case":4,"class":"patch","rollback_risk":false,"defects":[],"first":[],"extra":[]},
+  {"case":5,"class":"major","rollback_risk":true,"defects":["precision","race"],"first":["precision","race"],"extra":["precision","race"]},
+  {"case":6,"class":"minor","rollback_risk":false,"defects":["rounding"],"first":["rounding"],"extra":["rounding"]}
+]

@@ -1,0 +1,345 @@
+"""Public engine commands. No arbitrary event payloads in enforcement mode."""
+import argparse
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import uuid
+
+from . import checks, core, decisions, metrics, publish, store
+from .workspace import (DATA, checkout, config_check, digest, evidence,
+                        git, guard, identity, inspect, safe, tree)
+
+
+def create(args, old=None):
+    info = identity()
+    config = json.loads(Path(args.config).read_text())
+    config_check(config)
+    opt = old or {}
+    route = opt.get("route") or args.route
+    klass = opt.get("class") or args.klass or ("patch" if route == "light" else None)
+    order = opt.get("spec_order") or args.order
+    s = core.initial(route, klass, order, uuid.uuid4().hex)
+    config.setdefault("specs", [str(DATA / ("plan.md" if route == "light" else "spec.md"))])
+    if not config["specs"] or (route == "contract-first" and not config.get("contracts")):
+        raise ValueError("spec_or_contract_paths_required")
+    if route == "light" and not all(safe(p).is_file() for p in config["specs"]):
+        raise ValueError("confirmed_plan_required")
+    if order == "tests-first" and not config.get("expected_failure"):
+        raise ValueError("expected_failure_required")
+    base = opt.get("base") or args.base
+    if not base or base == info["branch"] or base.startswith("-"):
+        raise ValueError("invalid_base")
+    ref = opt.get("diff_base") or args.diff_base or base
+    sha = git("rev-parse", "--verify", "--end-of-options", ref + "^{commit}")
+    before = checkout(".")
+    if not old and (git("status", "--porcelain", "--untracked-files=all",
+            "--", ".", ":(exclude).agents/deliver", ":(exclude).agents/worktrees", ":(exclude).claude/worktrees")):
+        raise ValueError("clean_initial_worktree_required")
+    s.update(info, version=2, base=base, diff_base=sha, config=config, before=before,
+             host=args.host, mode="shadow" if args.shadow else "enforce",
+             data_class=args.data_class, session_id=decisions.session(args.host),
+             main_before=checkout(info["main"]), journal=[], forge=opt.get("forge") or args.forge)
+    hashes = evidence(s, before["files"])
+    s.update({k: v for k, v in hashes.items() if k != "base"})
+    s["initial_files"] = before["files"] if route == "prototype-first" else {}
+    if old:
+        migrate(s, old, args)
+    kind = args.command
+    store.append(s, kind, digest(vars(args)), kind, kind, "engine")
+    if not args.shadow:
+        safe(str(DATA / "reports")).mkdir(exist_ok=True)
+    return s
+
+
+def migrate(s, old, args):
+    if (old.get("version") != 1 or old["branch"] != s["branch"]
+            or Path(old["worktree"]).resolve() != Path.cwd()):
+        raise ValueError("invalid_legacy_identity")
+    seq = core.steps(s["route"], s["spec_order"])
+    i = old.get("current_step")
+    labels = core.labels(s["route"], s["spec_order"])
+    if type(i) is not int or not 1 <= i <= len(seq):
+        raise ValueError("invalid_legacy_index")
+    name = old.get("current_step_name")
+    if not args.from_step and name and name not in (seq[i-1], labels[i-1]):
+        raise ValueError("ambiguous_legacy_step_supply_from_step")
+    previous = args.from_step or seq[i-1]
+    if previous not in seq + ["ci"]:
+        raise ValueError("invalid_legacy_step")
+    if old.get("mr_id") or previous == "ci":
+        if not (str(old.get("mr_id")).isdigit() and re.fullmatch("[a-f0-9]{40}([a-f0-9]{24})?", old.get("pushed_sha") or "")
+                and old["gates"]["gate_b"] == "approved" and s["forge"]):
+            raise ValueError("verify_legacy_mr_and_sha_first")
+        s.update(step="ci", pushed_sha=old["pushed_sha"], mr_id=str(old["mr_id"]))
+    elif previous == "publish":
+        raise ValueError("reconcile_legacy_publication_first")
+    elif previous in ("intake", "worktree", "classify"):
+        raise ValueError("finish_intake_first")
+    elif s["route"] == "light":
+        # A v1 verdict cannot prove which snapshot was reviewed.
+        if s["spec_order"] == "tests-first" and previous != "red":
+            raise ValueError("legacy_red_evidence_required_restart_from_clean_checkout")
+        s["step"] = "green" if previous in ("green", "review", "gate_b") else previous
+    elif previous in ("spike", "gate_spike") and s["route"] == "prototype-first":
+        raise ValueError("discard_or_finish_legacy_spike_first")
+    else:
+        s["step"] = seq[3]
+    s["legacy_step"] = previous
+    for name in s["cycles"]:
+        count = old["cycles"][name]
+        if type(count) is not int or count < 0:
+            raise ValueError("invalid_legacy_cycles")
+        s["cycles"][name] = count
+    backup = DATA / "state.v1.json"
+    if backup.exists():
+        if backup.is_symlink() or backup.read_bytes() != store.STATE.read_bytes():
+            raise ValueError("legacy_backup_conflict")
+    else:
+        with backup.open("xb") as f:
+            f.write(store.STATE.read_bytes())
+            f.flush()
+            os.fsync(f.fileno())
+
+
+def confirm(s, kind):
+    challenge = kind + " " + decisions.token(s)
+    if not sys.stdin.isatty() or not sys.stderr.isatty():
+        raise ValueError("operator_terminal_required")
+    print(f"{s['branch']} · {s['step']} · revision {s['revision']} · {s['snapshot'][:12]}", file=sys.stderr)
+    print("Verify files and reports independently. Type to confirm:", file=sys.stderr)
+    print(challenge, file=sys.stderr)
+    if input() != challenge:
+        raise ValueError("confirmation_mismatch")
+
+
+def execute(s, args, chat=None):
+    kind = args.type
+    if kind not in core.expected(s):
+        raise ValueError("unexpected_event")
+    if kind == "abort" and s.get("publication", {}).get("intent"):
+        raise ValueError("publication_requires_reconciliation")
+    if kind == "abort":
+        return core.apply(s, {"type": kind}), {}
+    now = inspect(s)
+    e = dict(evidence(s, now["files"]), type=kind)
+    if s["step"] == "spec" and s["journal"][-1]["step"] == "gate_spike":
+        guard(dict(s, before=dict(s["before"], files=s["initial_files"])), now, "spec")
+    elif kind == "invalidate" and s["step"] in ("red", "tests", "implement", "spike", "contract", "spec"):
+        guard(s, now, s["step"])
+    elif kind == "invalidate":
+        allowed = s["config"]
+        scope = sum((allowed.get(k, []) for k in ("product", "tests", "specs", "contracts")), [])
+        guard(dict(s, config=dict(allowed, product=scope, tests=[])), now, "spike")
+    elif kind != "published":
+        guard(s, now, kind)
+    if kind == "contract" and not all(safe(p).is_file() for p in s["config"]["contracts"]):
+        raise ValueError("missing_contract")
+    if kind == "spec" and not all(safe(p).is_file() for p in s["config"]["specs"]):
+        raise ValueError("missing_spec")
+    if kind in ("approve", "reject"):
+        if any(s[k] != e[k] for k in ("snapshot", "spec_hash", "contract_hash")):
+            raise ValueError("stale_evidence")
+        if chat is None:
+            confirm(s, kind)
+        elif not decisions.matches(s, *chat):
+            raise ValueError("stale_chat_decision")
+        e.update(gate=s["step"], trusted=True, flow_id=s["flow_id"])
+    if kind in ("green", "red"):
+        e.update(checks.commands(s, red=kind == "red"))
+    if kind in ("review", "spec_review"):
+        e.update(checks.review(s))
+    if kind == "published":
+        # Check the transition before calling any external writer.
+        core.authorize_publication(s, e)
+        if args.mr_id:
+            e.update(publish.verify(s, now["head"], args.mr_id))
+        else:
+            if not s["config"].get("message"):
+                raise ValueError("publication_message_required")
+            confirm(s, kind)
+            def snapshot():
+                current = evidence(s, inspect(s)["files"])
+                if current != {k: e[k] for k in current}:
+                    raise ValueError("changed_during_publication")
+                return current["snapshot"]
+            e.update(publish.reconcile(s, lambda: store.persist(s), snapshot))
+        now = inspect(s)
+    if kind == "ci":
+        e.update(sha=s["pushed_sha"], status=publish.poll(s))
+    if kind in ("green", "red", "review", "spec_review", "approve", "reject", "published", "ci"):
+        after = inspect(s)
+        if after != now or any(e[k] != v for k, v in evidence(s, after["files"]).items()):
+            raise ValueError("changed_during_action")
+    result = core.apply(s, e)
+    if kind == "ci" and e["status"] == "failed" and s.get("legacy_step"):
+        result.update(step="blocked", reason="legacy_failure_requires_reassessment")
+    result["before"] = now
+    return result, e
+
+
+def view(s):
+    keys = ("flow_id", "revision", "mode", "host", "step", "route", "class", "spec_order",
+            "snapshot", "spec_hash", "diff_base", "cycles", "owners", "legacy_step",
+            "ci_status", "divergences", "mr_id", "pushed_sha", "publication", "reason", "gates", "last_checks")
+    result = {k: s[k] for k in keys if k in s}
+    result.update(expected=core.expected(s), reports=checks.reports(s),
+                  reason=s.get("reason", "awaiting_operator" if s["step"] in core.GATES else "ok"))
+    if s["step"] in ("review", "spec_review"):
+        result["report_fields"] = {k: s[k] for k in ("flow_id", "revision", "snapshot", "spec_hash", "diff_base")}
+    replies = decisions.choices(s)
+    if replies:
+        result.update(chat_replies=replies, reason="awaiting_chat_decision")
+    return result
+
+
+def update(args, chat=None):
+    path = store.SHADOW if args.shadow else store.STATE
+    if args.command in ("init", "migrate"):
+        old = None
+        if path.is_symlink():
+            raise ValueError("unsafe_state_file")
+        if args.command == "migrate" and not args.shadow:
+            old = json.loads(path.read_text())
+            if old.get("version") == 2 and "legacy_step" in old:
+                return view(store.load(path))
+            if old.get("version") != 1:
+                raise ValueError("expected_v1")
+        elif path.exists() or args.command == "migrate":
+            raise ValueError("state_exists_or_wrong_mode")
+        s = create(args, old)
+    else:
+        s = store.load(path)
+        if args.command == "resume":
+            inspect(s)
+            session = decisions.session(s["host"])
+            if session:
+                s["session_id"] = session
+        else:
+            if args.flow != s["flow_id"] or not re.fullmatch(r"[a-zA-Z0-9_.-]{1,128}", args.id):
+                raise ValueError("invalid_flow_or_event_id")
+            request = digest(vars(args))
+            for row in s["journal"]:
+                if row["event_id"] == args.id:
+                    if request != row["request"]:
+                        raise ValueError("conflicting_event_id")
+                    store.project(s)
+                    return dict(view(s), duplicate=True)
+            if args.rev != s["revision"]:
+                raise ValueError("stale_revision")
+            prior = s["step"]
+            if args.shadow:
+                e = json.loads(args.observed or "{}")
+                if not isinstance(e, dict):
+                    raise ValueError("invalid_observation")
+                event = dict(evidence(s, tree()), **e)
+                event.update(type=args.type, trusted=True, flow_id=s["flow_id"], gate=prior)
+                s = core.apply(s, event)
+                observed = e.get("next_step")
+                if observed and observed != s["step"]:
+                    s.setdefault("divergences", []).append(dict(
+                        revision=s["revision"] + 1, observed=observed, expected=s["step"]))
+                source = "shadow"
+            else:
+                if args.observed is not None:
+                    raise ValueError("observation_in_enforce")
+                s, e = execute(s, args, chat)
+                source = "operator" if args.type in ("approve", "reject", "published") else "engine"
+                if chat is not None:
+                    source = "chat_hook"
+            if "checks" in e:
+                s["last_checks"] = e["checks"]
+            reason = s.get("reason", e.get("status", "ok"))
+            if e.get("passed") is False and s["step"] != "blocked":
+                reason = "check_failed"
+            elif e.get("verdict") == "OBJECTIONS" and s["step"] != "blocked":
+                reason = "objections"
+            store.append(s, args.id, request, args.type, prior, source, reason)
+            s["journal"][-1]["evidence"] = e
+    store.persist(s)
+    store.project(s)
+    return view(s)
+
+
+def main():
+    parser = argparse.ArgumentParser(prog="deliver-engine")
+    parser.add_argument("--shadow", action="store_true", help="isolated simulation without actions")
+    sub = parser.add_subparsers(dest="command", required=True)
+    steps = sub.add_parser("steps")
+    steps.add_argument("route")
+    steps.add_argument("order", nargs="?", default="code-first")
+    for name in ("init", "migrate"):
+        p = sub.add_parser(name)
+        p.add_argument("--config", required=True)
+        p.add_argument("--route", choices=core.CLASSES)
+        p.add_argument("--class", dest="klass")
+        p.add_argument("--order", default="code-first")
+        p.add_argument("--base")
+        p.add_argument("--diff-base")
+        p.add_argument("--host", choices=sorted(metrics.HOSTS), default="unknown")
+        p.add_argument("--data-class", choices=("fixture","eval","live"), default="live")
+        p.add_argument("--forge", choices=("github","gitlab"))
+        if name == "migrate":
+            p.add_argument("--from-step")
+    for name in ("status", "next", "resume", "mode", "preflight"):
+        sub.add_parser(name)
+    defaults = sub.add_parser("set-default", help="select engine mode for new flows in this user profile")
+    defaults.add_argument("mode", choices=("legacy", "enforce"))
+    p = sub.add_parser("event")
+    p.add_argument("type")
+    p.add_argument("--flow", required=True)
+    p.add_argument("--rev", required=True, type=int)
+    p.add_argument("--id", required=True)
+    p.add_argument("--observed", help="JSON simulation payload, shadow only")
+    p.add_argument("--mr-id", help="verify an existing PR/MR instead of publishing")
+    args = parser.parse_args()
+    try:
+        if args.command == "steps":
+            answer = core.labels(args.route, args.order)
+        elif args.command in ("mode", "set-default"):
+            preference = Path.home() / ".config/deliver/engine-mode.json"
+            if args.command == "set-default":
+                if args.shadow or preference.is_symlink():
+                    raise ValueError("invalid_preference_target")
+                preference.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+                store.atomic(preference, {"mode": args.mode})
+                mode = args.mode
+            elif store.STATE.exists():
+                identity()
+                if store.STATE.is_symlink():
+                    raise ValueError("unsafe_state_file")
+                existing = json.loads(store.STATE.read_text())
+                mode = "legacy" if existing.get("version") == 1 else store.load(store.STATE)["mode"]
+            elif os.getenv("DELIVER_ENGINE"):
+                mode = os.environ["DELIVER_ENGINE"]
+            elif preference.exists():
+                mode = json.loads(preference.read_text())["mode"]
+            else:
+                mode = "legacy"
+            if mode not in ("legacy", "enforce"):
+                raise ValueError("invalid_engine_mode")
+            answer = {"mode": mode}
+        elif args.command == "preflight":
+            s = store.load(store.SHADOW if args.shadow else store.STATE)
+            now = inspect(s)
+            current = evidence(s, now["files"])
+            if s["step"] == "publish":
+                core.authorize_publication(s, current)
+            else:
+                guard(s, now, "read_only")
+                if any(s.get(k) != v for k, v in current.items() if k != "base"):
+                    raise ValueError("stale_evidence")
+            answer = view(s)
+        elif args.command in ("status", "next"):
+            s = store.load(store.SHADOW if args.shadow else store.STATE)
+            answer = view(s) if args.command == "next" else s
+        else:
+            with store.lock():
+                answer = update(args)
+        print(json.dumps(answer, ensure_ascii=True))
+        return 0
+    except (ValueError, KeyError, TypeError, AttributeError, OSError, EOFError, subprocess.SubprocessError) as err:
+        print(json.dumps({"reason": str(err), "accepted": False}), file=sys.stderr)
+        return 1

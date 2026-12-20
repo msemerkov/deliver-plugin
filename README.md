@@ -4,6 +4,30 @@ End-to-end ticket delivery workflow for any git repository: worktree isolation (
 
 Works from a single source of truth across **Claude Code**, **Antigravity**, **Codex**, and **Kimi Code**.
 
+## Experimental workflow engine
+
+Run `bin/deliver-engine set-default enforce` to opt into v2 for this user.
+Use `bin/deliver-engine set-default legacy` to roll back. Existing flows keep their mode. The default stays on the legacy
+workflow during the pilot. Review [the operator guide](docs/engine.md),
+[transition rules](docs/engine-routes.md), [host limitations](docs/hosts.md)
+and [measurement results](docs/reliability.md) before enabling it.
+Keep Git publication credentials under operator control.
+
+- `bin/deliver-engine` owns v2 state, approvals, checks and recovery.
+- `bin/deliver-metrics` summarizes local measurements.
+- `lib/deliver_engine/` contains the Python 3.9+ runtime.
+- `schemas/flow-{state,event}-v2.schema.json` describe persisted records.
+
+### Chat decisions in v2
+
+Claude Code uses the bundled UserPromptSubmit hook. For local Codex, opt in
+during installation with `bash scripts/install.sh --target codex --chat-approvals`.
+Review the new chat-gate.py command in [Codex /hooks](https://developers.openai.com/codex/hooks/)
+and start a fresh session. Select v2 as described above. At a gate, reply
+with the exact displayed choice such as
+`да A3F921` or `нет A3F921`. The chat reply never initiates a push.
+See [configuration and limits](docs/hosts.md#chat-decisions).
+
 ## Structure
 
 - `skills/deliver/` — agent-neutral orchestrator `SKILL.md` and lightweight `templates/spec.md`
@@ -63,7 +87,7 @@ Automatic `PreToolUse` / `SubagentStop` hooks (`hooks/hooks.json`) are Claude Co
   ```
   When ready, merge to `main`, bump `version` in `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, and `adapters/antigravity/plugin.json`, tag (`claude plugin tag .`), and re-run `bash scripts/install.sh --target claude`.
 
-## Pipeline watch
+## Legacy pipeline watch
 
 GitLab requires the full SHA of the pushed commit as the third argument.
 After a follow-up push update `pushed_sha` in `state.json` before restarting
@@ -76,6 +100,13 @@ bin/watch-pipeline.sh github "$pr_number"
 ```
 
 ## Verification
+
+Run the offline engine suite from the repository root with
+`python3 -m unittest discover -s tests/engine -v`. The optional full JSON
+Schema check uses the test-only dependency described in
+[reliability.md](docs/reliability.md). The local tests use temporary Git
+remotes and simulated operator and forge responses.
+
 
 - Deterministic unit tests (free, fast):
   ```sh

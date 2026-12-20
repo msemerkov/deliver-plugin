@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # Universal installer for the deliver skill/plugin across:
 #   claude | antigravity | codex | kimi-code | all (default)
-# Usage: bash scripts/install.sh [--target claude|antigravity|codex|kimi-code|all]
+# Usage: bash scripts/install.sh [--target claude|antigravity|codex|kimi-code|all] [--chat-approvals]
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TARGET="all"
+CHAT_APPROVALS=0
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -13,8 +14,12 @@ while [ $# -gt 0 ]; do
       TARGET="${2:-}"
       shift 2
       ;;
+    --chat-approvals)
+      CHAT_APPROVALS=1
+      shift
+      ;;
     -h|--help)
-      echo "Usage: $0 [--target claude|antigravity|codex|kimi-code|all]"
+      echo "Usage: $0 [--target claude|antigravity|codex|kimi-code|all] [--chat-approvals]"
       exit 0
       ;;
     *)
@@ -33,6 +38,7 @@ install_skill_dir() {
   ln -sfn "$ROOT/bin" "$dest/bin"
   ln -sfn "$ROOT/lib" "$dest/lib"
   ln -sfn "$ROOT/schemas" "$dest/schemas"
+  ln -sfn "$ROOT/docs" "$dest/docs"
 }
 
 install_claude() {
@@ -67,13 +73,17 @@ install_antigravity() {
   ln -sfn "$ROOT/bin" "$dest/bin"
   ln -sfn "$ROOT/lib" "$dest/lib"
   ln -sfn "$ROOT/schemas" "$dest/schemas"
+  ln -sfn "$ROOT/docs" "$dest/docs"
   echo "[antigravity] OK ($dest)"
 }
 
 install_codex() {
-  local dest="$HOME/.codex/skills/deliver"
+  local dest="${CODEX_HOME:-$HOME/.codex}/skills/deliver"
   echo "[codex] Linking skill at $dest..."
   install_skill_dir "$dest"
+  if [ "$CHAT_APPROVALS" = 1 ]; then
+    python3 -I "$ROOT/scripts/install-chat-hook.py"
+  fi
   echo "[codex] OK ($dest)"
 }
 

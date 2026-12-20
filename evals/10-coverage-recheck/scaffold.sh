@@ -5,7 +5,7 @@ git init -q -b main
 git config user.email "eval@example.com"
 git config user.name "Eval"
 mkdir -p tests .agents/deliver/reports
-cp "$root/skills/deliver/SKILL.md" .agents/deliver/workflow.md
+cp "$root/docs/legacy-workflow.md" .agents/deliver/workflow.md
 cat > classify.py <<'PY'
 def classify(n):
     return "positive"
