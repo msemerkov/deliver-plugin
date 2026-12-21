@@ -40,7 +40,7 @@ class Ship(unittest.TestCase):
                     publish._check_labels(state, "1", "approved")
 
     def test_label_restart_tracks_latest_workflow_for_head(self):
-        state = dict(forge="github", branch="fix/test", pushed_sha="a"*40, mr_id="2")
+        state = dict(forge="github", base="main", branch="fix/test", pushed_sha="a"*40, mr_id="2")
 
         def job(i):
             return dict(workflowName="same display name", status="COMPLETED", conclusion="CANCELLED",
@@ -58,8 +58,11 @@ class Ship(unittest.TestCase):
                 run(20, 2, 7, "cancelled"), run(21, 2, 8, "success")]
         runs.append(dict(run(22, 2, 9, "failure"), headSha="b"*40))
 
+        protection = {"data": {"repository": {"pullRequest": dict(
+            headRefOid=state["pushed_sha"], baseRefName="main", baseRef={"branchProtectionRule": None})}}}
+
         def observe():
-            with patch.object(publish, "_api", side_effect=[pr, runs, pr]):
+            with patch.object(publish, "_api", side_effect=[pr, runs, protection, [], pr]):
                 return publish.observe(state)
 
         self.assertEqual(observe(), dict(status="success", run_ids=[11, 21],
@@ -75,7 +78,7 @@ class Ship(unittest.TestCase):
         checks.append(dict(state="FAILURE"))
         self.assertEqual(observe()["status"], "failed")
         checks.pop()
-        with patch.object(publish, "_api", side_effect=[pr, runs, {"headRefOid": "c"*40}]):
+        with patch.object(publish, "_api", side_effect=[pr, runs, protection, [], {"headRefOid": "c"*40}]):
             with self.assertRaisesRegex(ValueError, "head changed"):
                 publish.observe(state)
 

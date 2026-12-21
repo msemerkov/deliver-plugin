@@ -39,6 +39,8 @@ def registered():
 def token(s):
     fields = [s[k] for k in ("flow_id", "revision", "step", "host", "session_id",
                                   "snapshot", "spec_hash", "contract_hash", "diff_base")]
+    if s.get("plugin_version"):
+        fields.append(s["config"])
     if s["step"] == "gate_b" and s["config"].get("auto_publish"):
         fields.append(publish.plan(s))
     return digest(fields)[:6].upper()
@@ -110,7 +112,47 @@ def main():
     try:
         message = handle(sys.argv[1], json.load(sys.stdin))
     except (ValueError, KeyError, TypeError, AttributeError, OSError, IndexError, RuntimeError):
-        message = "Deliver: could not confirm a gate transition. Check deliver-engine next and preflight."
+        message = ("Deliver: no verified transition. Read deliver-engine next. If still waiting for "
+                   "this reply, run deliver-engine sync-chat after the host records the message.")
     if message:
         print(json.dumps({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit",
                                                 "additionalContext": message}}))
+
+
+def witness(s, kind, sid, code, receipt=None):
+    from . import receipts
+    row = receipts.message(s, sid, s["journal"][-1]["at"], receipt)
+    match = REPLY.fullmatch(row[0]) if row else None
+    if (not match or match[2].upper() != code or
+            (match[1].casefold() in ("да", "approve")) != (kind == "approve")):
+        raise ValueError("host_message_not_verified")
+    return row[1]
+
+
+def verify_publication(s):
+    """Reconstruct the approved gate and recheck the independent message before writes."""
+    e = s["journal"][-1]["evidence"]
+    if not e.get("receipt") or not e.get("decision_session"):
+        return False
+    gate = dict(s, journal=s["journal"][:-1], revision=s["revision"]-1,
+                step="gate_b", session_id=e["decision_session"])
+    try:
+        return witness(gate, "approve", gate["session_id"], token(gate), e["receipt"]) == e["receipt"]
+    except ValueError:
+        return False
+
+
+def sync(s):
+    """Some hosts flush the submitted message only after UserPromptSubmit completes."""
+    from . import receipts, cli
+    from argparse import Namespace
+    if not choices(s) or session(s["host"]) != s["session_id"]:
+        raise ValueError("no_bound_chat_decision")
+    row = receipts.message(s, s["session_id"], s["journal"][-1]["at"])
+    match = REPLY.fullmatch(row[0]) if row else None
+    if not match:
+        raise ValueError("host_message_not_verified")
+    kind = "approve" if match[1].casefold() in ("да", "approve") else "reject"
+    args = Namespace(command="event", shadow=False, flow=s["flow_id"], rev=s["revision"],
+                     type=kind, id="chat-" + str(s["revision"]), mr_id=None, observed=None)
+    return cli.update(args, chat=(s["host"], s["session_id"], match[2].upper()))

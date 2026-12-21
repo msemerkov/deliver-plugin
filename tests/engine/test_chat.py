@@ -1,4 +1,5 @@
 """Real hook processes, isolated home directories and local linked worktrees."""
+from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
@@ -18,20 +19,28 @@ class Chat(Sandbox):
         super().setUp()
         self.data = self.wt / ".agents/deliver"
         self.data.mkdir(parents=True)
+        self.diff_base = "main"
         (self.data / "plan.md").write_text("confirmed")
         self.sid = "primary"
         os.environ["DELIVER_SESSION_ID"] = self.sid
         self.host = "claude"
 
+    def host_command(self, *args):
+        # Substitute only the OS account home for isolated fake-host transcripts.
+        bootstrap = ("import sys,runpy,pathlib; sys.path.insert(0,sys.argv.pop(1)); "
+                     "from deliver_engine import receipts; receipts.account_home=pathlib.Path.home; "
+                     "sys.argv.pop(0); runpy.run_path(sys.argv[0],run_name='__main__')")
+        return [sys.executable, "-I", "-c", bootstrap, ROOT / "lib", *args]
+
     def run_cli(self, *args):
-        return json.loads(subprocess.check_output([BIN, *args], cwd=self.wt))
+        return json.loads(subprocess.check_output(self.host_command(BIN, *args), cwd=self.wt))
 
     def gate(self, terminal=False, **options):
         config = self.data / "config.json"
         config.write_text(json.dumps(dict(product=["product"], tests=["test.py"],
                                          test=["true"], terminal_only=terminal, **options)))
         state = self.run_cli("init", "--host", self.host, "--config", config, "--base", "main",
-                             "--forge", "github", "--route", "light", "--data-class", "fixture")
+                             "--forge", "github", "--diff-base", self.diff_base, "--route", "light", "--data-class", "fixture")
         (self.wt / "product").write_text("updated")
         for kind in ("implement", "tests", "green", "review"):
             if kind == "review":
@@ -43,11 +52,31 @@ class Chat(Sandbox):
         self.assertEqual(state["step"], "gate_b")
         return state
 
-    def send(self, message, **extra):
+    def record_message(self, message, role="user"):
+        now = datetime.now(timezone.utc).isoformat()
+        if self.host == "claude":
+            path = self.root / f".claude/projects/demo/{self.sid}.jsonl"
+            rows = [dict(type=role, timestamp=now, sessionId=self.sid, cwd=str(self.main),
+                         message=dict(role=role, content=message))]
+        else:
+            path = self.root / f".codex/sessions/2026/01/01/rollout-demo-{self.sid}.jsonl"
+            rows = [dict(type="session_meta", payload=dict(id=self.sid, cwd=str(self.main))),
+                    dict(type="response_item", timestamp=now, payload=dict(type="message", role=role,
+                         content=[dict(type="input_text", text=message)]))]
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("a") as out:
+            for row in rows:
+                print(json.dumps(row), file=out)
+        path.chmod(0o600)
+        return path
+
+    def send(self, message, record=True, **extra):
+        if record and not extra:
+            self.record_message(message)
         payload = dict(prompt=message, session_id=self.sid, cwd=str(self.main),
                        hook_event_name="UserPromptSubmit")
         payload.update(extra)
-        return subprocess.check_output([sys.executable, "-I", ROOT / "hooks/chat-gate.py", self.host],
+        return subprocess.check_output(self.host_command(ROOT / "hooks/chat-gate.py", self.host),
                                        input=json.dumps(payload), cwd=self.main, text=True)
 
     def test_chat_once(self):
@@ -115,6 +144,12 @@ class Chat(Sandbox):
         return self.gate(auto_publish=True, labels=["gate-change", "team one"], message="fix demo")
 
     def test_ship_chat_to_ci(self):
+        self.ship_flow(False)
+
+    def test_recover_lost_create_and_late_ci(self):
+        self.ship_flow(True)
+
+    def ship_flow(self, interrupt):
         gate = self.auto_gate()
         self.assertEqual(gate["publication_plan"]["labels"], ["gate-change", "team one"])
         self.assertIn("deliver-engine ship", self.send(gate["chat_replies"]["approve"]))
@@ -128,16 +163,24 @@ from pathlib import Path
 a = sys.argv[1:]
 sha = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
 pr = Path.home() / "request"
-if a[1] == "list":
+if a[1] == "graphql":
+    print(json.dumps({"data": {"repository": {"pullRequest": {
+        "headRefOid": sha, "baseRefName": "main", "baseRef": {"branchProtectionRule": None}}}}}))
+elif a[0] == "api":
+    print(json.dumps([{"type":"required_status_checks","parameters":{"required_status_checks":[{"context":"test"}]}}]))
+elif a[1] == "list":
     print(json.dumps([dict(number=42, headRefOid=sha, isCrossRepository=False)] if pr.exists() else []))
 elif a[1] == "create":
     assert not pr.exists()
     pr.write_text(a[a.index("--label")+1])
+    if (Path.home() / "interrupt").exists():
+        sys.exit(1)
 elif a[-1] == "headRefOid,labels":
     print(json.dumps(dict(headRefOid=sha, labels=[dict(name=x) for x in pr.read_text().split(",")])))
 else:
     seen = Path.home() / "poll"
-    checks = [dict(status="COMPLETED", conclusion="SUCCESS")] if seen.exists() else []
+    result = "FAILURE" if (Path.home() / "interrupt").exists() else "SUCCESS"
+    checks = [dict(name="test", status="COMPLETED", conclusion=result)] if seen.exists() else []
     seen.touch()
     print(json.dumps(dict(headRefOid=sha, statusCheckRollup=checks)))
 """)
@@ -146,22 +189,47 @@ else:
         def batch(state):
             return self.run_cli("ship", "--flow", state["flow_id"], "--rev", str(state["revision"]),
                                 "--polls", "1")
+        if interrupt:
+            (self.root / "interrupt").touch()
+            with self.assertRaises(subprocess.CalledProcessError):
+                batch(ready)
+            self.assertEqual(self.run_cli("status")["publication"]["intent"], "request")
+            ready = self.run_cli("resume")
+            self.assertEqual(ready["step"], "ci")
         waiting = batch(ready)
         self.assertEqual(waiting["ci_status"], "running")
         self.assertEqual((self.root / "request").read_text(), "gate-change,team one")
         final = batch(waiting)
+        if interrupt:
+            self.assertEqual((final["step"], final["failure_kind"]), ("ci", "unknown"))
+            retry = self.run_cli("event", "fix_ci", "--id", "diagnosed", "--flow", final["flow_id"],
+                                 "--rev", str(final["revision"]))
+            self.assertEqual(retry["step"], "implement")
+            (self.root / "interrupt").unlink()
+            (self.wt / "product").write_text("unfinished")
+            preserved = self.run_cli("resume")
+            self.assertEqual(preserved["step"], "implement")
+            self.assertEqual(preserved["previous_ci"]["status"], "success")
+            self.assertEqual((self.wt / "product").read_text(), "unfinished")
+            (self.wt / "product").write_text("updated")
+            final = self.run_cli("resume")
         self.assertEqual(final["step"], "done")
         self.assertEqual(final["mr_id"], "42")
         self.assertEqual(final["pushed_sha"], self.git("rev-parse", "feature/demo", cwd=self.remote))
         self.assertEqual(self.git("rev-list", "--count", "main..HEAD"), "1")
         journal = self.run_cli("status")["journal"]
+        if interrupt:
+            self.assertEqual(journal[-1]["type"], "sync_ci")
+            self.assertEqual(sum(r["type"] == "published" for r in journal), 1)
+            self.assert_main_intact()
+            return
         self.assertEqual(journal[-3]["evidence"]["authorization"], "chat_gate_b")
         self.assertEqual([r["type"] for r in journal[-4:]], ["approve", "published", "ci", "ci"])
         self.assert_main_intact()
 
     def assert_ship_denied(self, reason):
         state = self.run_cli("status")
-        run = subprocess.run([BIN, "ship", "--flow", state["flow_id"], "--rev", str(state["revision"])],
+        run = subprocess.run(self.host_command(BIN, "ship", "--flow", state["flow_id"], "--rev", str(state["revision"])),
                              cwd=self.wt, capture_output=True, text=True)
         self.assertNotEqual(run.returncode, 0)
         self.assertIn(reason, run.stderr)
@@ -190,3 +258,30 @@ else:
                        {"auto_publish": True, "terminal_only": True, "message": "fix"}]:
             with self.assertRaisesRegex(ValueError, "invalid_auto"):
                 config_check(config)
+
+
+    def test_hook_needs_host_user_turn(self):
+        gate = self.auto_gate()
+        reply = gate["chat_replies"]["approve"]
+        self.assertNotIn("recorded approve", self.send(reply, record=False))
+        self.record_message(reply, "assistant")
+        self.assertNotIn("recorded approve", self.send(reply, record=False))
+        self.assertEqual(self.run_cli("next"), gate)
+        path = self.record_message(reply)
+        self.assertTrue(self.run_cli("sync-chat")["auto_publish"])
+        path.write_text("")
+        self.assert_ship_denied("chat_publication_not_authorized")
+
+    def test_auto_labels_and_required_checks_from_base(self):
+        policy = self.wt / ".github/deliver.json"
+        policy.parent.mkdir()
+        policy.write_text(json.dumps(dict(label_rules={"patch": ["product"]},
+                                          required_checks=["base-test"])))
+        self.git("add", ".github/deliver.json")
+        self.git("commit", "-m", "policy")
+        self.diff_base = "HEAD"
+        gate = self.gate(auto_publish=True, auto_labels=True, labels=["requested"],
+                         message="patch", required_checks=["extra"])
+        self.assertEqual(gate["publication_plan"]["labels"], ["patch", "requested"])
+        self.assertEqual(gate["analysis"]["required_checks"], ["base-test", "extra"])
+        self.assertEqual(gate["analysis"]["label_matches"], {"patch": ["product"]})

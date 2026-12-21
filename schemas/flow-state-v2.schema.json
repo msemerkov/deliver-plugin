@@ -27,6 +27,9 @@
   },
   "properties": {
     "version": {"const": 2},
+    "plugin_version": {"type": "string", "pattern": "^[0-9]+[.][0-9]+[.][0-9]+$"},
+    "session_changed": {"type": "boolean"},
+    "failure_kind": {"enum": ["code", "flaky", "infrastructure", "unknown"]},
     "mode": {"enum": ["shadow", "enforce"]},
     "host": {"$ref": "#/$defs/nonempty"},
     "data_class": {"enum": ["fixture", "live", "eval", "unknown"]},
@@ -58,6 +61,10 @@
       "type": "object",
       "required": ["product", "tests", "specs", "test"],
       "properties": {
+        "required_checks": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/nonempty"}},
+        "failure_checks": {"type": "object", "additionalProperties": {"enum": ["code", "flaky", "infrastructure"]}},
+        "notifications": {"type": "boolean"},
+        "auto_labels": {"type": "boolean"},
         "auto_publish": {"type": "boolean"},
         "terminal_only": {"type": "boolean"},
         "message": {"type": "string"},

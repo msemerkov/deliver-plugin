@@ -1,0 +1,54 @@
+# GitHub CI evidence
+
+An example fragment of the intake configuration follows.
+
+```json
+{
+  "required_checks": ["unit", "lint", "security-scan"],
+  "failure_checks": {
+    "runner-health": "infrastructure",
+    "detect-flaky-tests": "flaky",
+    "report-compiler-errors": "code"
+  }
+}
+```
+
+Use exact job names or commit status contexts. Choose checks that always run
+on the selected route. Conditional jobs can be skipped. List their unconditional
+summary job instead. Review the names and diagnostic signals before init.
+
+## Completeness
+
+The engine combines required_checks with [classic branch protection](https://docs.github.com/en/graphql/reference/branches)
+and [active rulesets for the base branch](https://docs.github.com/en/rest/repos/rules#get-rules-for-a-branch).
+For a specific GitHub App requirement, the matching head commit must also
+have a successful check run from that App. A missing, skipped or neutral
+required context cannot satisfy this policy. The journal stores missing_checks
+while waiting. Only jobs from current Actions runs contribute to coverage.
+A changed PR head or target, unavailable rules, unsupported required-workflow
+rules or truncated rule lists stop verification. Inspect GitHub before resuming.
+The engine does not rewrite protection settings.
+
+When no names are declared, two matching successful check sets at least
+15 seconds apart are needed for a journaled flow. A quiet period cannot
+prove that every future check has been scheduled. Declare mandatory contexts
+explicitly for that guarantee. Empty check sets remain pending.
+
+## Diagnosis
+
+Only assign a failure_checks entry when the check fails exclusively for that
+cause. A job that may fail for several reasons should have no mapping.
+STARTUP_FAILURE signals infrastructure. A failing ordinary test alone does
+not prove a defect or flakiness. Unmapped and conflicting failures become
+unknown. The journal stores failure_kind and failure_evidence with the name,
+conclusion and classification of each failed check. Missing job details
+fall back to the failing run conclusion. GitLab pipeline failures currently
+use unknown. This feature does not download logs or run untrusted diagnostics.
+
+## Temporary read failures
+
+GitHub PR and run reads and the engine's read-only policy requests use at
+most three attempts with delays of one and two seconds. Retryable errors
+include timeouts, specific transport interruptions and HTTP 408, 429, 500,
+502, 503 and 504. Permission denials, malformed data and writes are never
+retried by this policy. On exhaustion, check connectivity and resume.

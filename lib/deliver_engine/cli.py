@@ -9,7 +9,7 @@ import sys
 import time
 import uuid
 
-from . import checks, core, decisions, metrics, publish, store
+from . import alerts, checks, ci, core, decisions, diagnostics, metrics, publish, recovery, store
 from .workspace import (DATA, checkout, config_check, digest, evidence,
                         git, guard, identity, inspect, safe, tree)
 
@@ -35,14 +35,21 @@ def create(args, old=None):
         raise ValueError("invalid_base")
     ref = opt.get("diff_base") or args.diff_base or base
     sha = git("rev-parse", "--verify", "--end-of-options", ref + "^{commit}")
+    ci.validate_config(config)
+    required = diagnostics.base_requirements(sha)
+    if required:
+        config["required_checks"] = sorted(set(required + config.get("required_checks", [])))
+        ci.validate_config(config)
     before = checkout(".")
     if not old and (git("status", "--porcelain", "--untracked-files=all",
             "--", ".", ":(exclude).agents/deliver", ":(exclude).agents/worktrees", ":(exclude).claude/worktrees")):
         raise ValueError("clean_initial_worktree_required")
-    s.update(info, version=2, base=base, diff_base=sha, config=config, before=before,
+    s.update(info, version=2, plugin_version="2.2.0", base=base, diff_base=sha, config=config, before=before,
              host=args.host, mode="shadow" if args.shadow else "enforce",
              data_class=args.data_class, session_id=decisions.session(args.host),
              main_before=checkout(info["main"]), journal=[], forge=opt.get("forge") or args.forge)
+    if config.get("auto_labels"):
+        s["explicit_labels"] = config.get("labels", [])
     if config.get("auto_publish") and not s["forge"]:
         raise ValueError("publication_forge_required")
     hashes = evidence(s, before["files"])
@@ -125,7 +132,8 @@ def chat_authorized(s):
     row = s["journal"][-1]
     return (row["source"] == "chat_hook" and row["step"] == "gate_b"
             and row["type"] == "approve" and row["next_step"] == "publish"
-            and row["evidence"].get("publication_plan") == publish.plan(s))
+            and row["evidence"].get("publication_plan") == publish.plan(s)
+            and decisions.verify_publication(s))
 
 
 def execute(s, args, chat=None):
@@ -136,7 +144,8 @@ def execute(s, args, chat=None):
         raise ValueError("publication_requires_reconciliation")
     if kind == "abort":
         return core.apply(s, {"type": kind}), {}
-    now = inspect(s)
+    # CI observation is read-only and can follow a merge in the main checkout.
+    now = checkout(".") if kind == "ci" else inspect(s)
     e = dict(evidence(s, now["files"]), type=kind)
     if s["step"] == "spec" and s["journal"][-1]["step"] == "gate_spike":
         guard(dict(s, before=dict(s["before"], files=s["initial_files"])), now, "spec")
@@ -159,8 +168,10 @@ def execute(s, args, chat=None):
             confirm(s, kind)
         elif not decisions.matches(s, *chat):
             raise ValueError("stale_chat_decision")
-        elif kind == "approve" and s["step"] == "gate_b" and s["config"].get("auto_publish"):
-            e["publication_plan"] = publish.plan(s)
+        else:
+            e.update(receipt=decisions.witness(s, kind, chat[1], chat[2]), decision_session=chat[1])
+            if kind == "approve" and s["step"] == "gate_b" and s["config"].get("auto_publish"):
+                e["publication_plan"] = publish.plan(s)
         e.update(gate=s["step"], trusted=True, flow_id=s["flow_id"])
     if kind in ("green", "red"):
         e.update(checks.commands(s, red=kind == "red"))
@@ -193,10 +204,17 @@ def execute(s, args, chat=None):
     if kind == "ci":
         e.update(sha=s["pushed_sha"], **publish.observe(s))
     if kind in ("green", "red", "review", "spec_review", "approve", "reject", "published", "ci"):
-        after = inspect(s)
+        after = checkout(".") if kind == "ci" else inspect(s)
         if after != now or any(e[k] != v for k, v in evidence(s, after["files"]).items()):
             raise ValueError("changed_during_action")
+    if kind == "fix_ci":
+        e["intervention"] = True
     result = core.apply(s, e)
+    if result["step"] == "gate_b" and kind == "review" and result["config"].get("auto_labels"):
+        analysis = diagnostics.analyze(result)
+        labels = sorted(set(result["explicit_labels"] + analysis["recommended_labels"]))
+        result["config"]["labels"] = labels
+        config_check(result["config"])
     if kind == "ci" and e["status"] == "failed" and s.get("legacy_step"):
         result.update(step="blocked", reason="legacy_failure_requires_reassessment")
     result["before"] = now
@@ -206,12 +224,17 @@ def execute(s, args, chat=None):
 def view(s):
     keys = ("flow_id", "revision", "mode", "host", "step", "route", "class", "spec_order",
             "snapshot", "spec_hash", "diff_base", "cycles", "owners", "legacy_step",
-            "ci_status", "divergences", "mr_id", "pushed_sha", "publication", "reason", "gates", "last_checks")
+            "plugin_version", "failure_kind", "previous_ci", "ci_status", "divergences", "mr_id", "pushed_sha", "publication", "reason", "gates", "last_checks")
     result = {k: s[k] for k in keys if k in s}
     result.update(expected=core.expected(s), reports=checks.reports(s),
                   reason=s.get("reason", "awaiting_operator" if s["step"] in core.GATES else "ok"))
     if s["step"] in ("review", "spec_review"):
         result["report_fields"] = {k: s[k] for k in ("flow_id", "revision", "snapshot", "spec_hash", "diff_base")}
+    if s["step"] == "gate_b":
+        result["analysis"] = diagnostics.analyze(s)
+    if s["journal"][-1]["type"] in ("ci", "sync_ci"):
+        last = s["journal"][-1].get("evidence", {})
+        result.update({k: last[k] for k in ("missing_checks", "failure_evidence", "candidate_since") if k in last})
     if s["step"] == "gate_b" and s["config"].get("auto_publish"):
         result["publication_plan"] = publish.plan(s)
     if s["step"] == "publish":
@@ -240,13 +263,19 @@ def update(args, chat=None):
     else:
         s = store.load(path)
         if args.command == "resume":
-            inspect(s)
+            if not s.get("pushed_sha") or s["step"] == "publish":
+                inspect(s)
             session = decisions.session(s["host"])
-            if session:
-                s["session_id"] = session
-            if (not args.shadow and s["step"] == "ci" and s["forge"] == "github"
-                    and not s.get("legacy_step")):
-                args = ci_event(s, "resume")
+            if session and session != s["session_id"] and s["step"] not in core.TERMINAL:
+                s.update(session_id=session, session_changed=True)
+            if not args.shadow and s["step"] not in core.TERMINAL:
+                if s["step"] == "publish" and s.get("publication") and chat_authorized(s):
+                    args = publication_event(s, "recover")
+                elif s["forge"] == "github" and s.get("pushed_sha") and not s.get("legacy_step"):
+                    if s["step"] == "ci":
+                        args = ci_event(s, "resume")
+                    else:
+                        recovery.refresh(s)
         if args.command != "resume":
             if args.flow != s["flow_id"] or not re.fullmatch(r"[a-zA-Z0-9_.-]{1,128}", args.id):
                 raise ValueError("invalid_flow_or_event_id")
@@ -292,7 +321,14 @@ def update(args, chat=None):
             s["journal"][-1]["evidence"] = e
     store.persist(s)
     store.project(s)
+    alerts.notify(s)
     return view(s)
+
+
+def publication_event(s, command):
+    rev = s["revision"]
+    return argparse.Namespace(command="ship", shadow=False, flow=s["flow_id"], rev=rev,
+                              type="published", id=f"{command}-published-{rev}", mr_id=None, observed=None)
 
 
 def ci_event(s, command):
@@ -316,10 +352,7 @@ def ship(args):
             if s["step"] not in ("publish", "ci"):
                 raise ValueError("unexpected_ship_step")
             kind = "published" if s["step"] == "publish" else "ci"
-            event = ci_event(s, "ship")
-            if kind == "published":
-                event = argparse.Namespace(command="ship", shadow=False, flow=args.flow, rev=rev,
-                                           type=kind, id=f"ship-{kind}-{rev}", mr_id=None, observed=None)
+            event = publication_event(s, "ship") if kind == "published" else ci_event(s, "ship")
             result = update(event)
         rev = result["revision"]
         if kind == "published":
@@ -330,6 +363,8 @@ def ship(args):
         # A labeled event can cancel the first run before its replacement is visible.
         grace = s.get("forge") == "github" and 0 < cancellations < 3
         if not remaining or (not grace and status not in ("pending", "running")):
+            if status in ("pending", "running") and args.polls >= 120:
+                alerts.notify_stall(s, result["revision"])
             return result
         time.sleep(15)
 
@@ -354,7 +389,11 @@ def main():
         p.add_argument("--forge", choices=("github","gitlab"))
         if name == "migrate":
             p.add_argument("--from-step")
-    for name in ("status", "next", "resume", "mode", "preflight"):
+    sub.add_parser("status").add_argument("--all", action="store_true")
+    watch = sub.add_parser("watchdog")
+    watch.add_argument("--minutes", type=int, default=60)
+    watch.add_argument("--interval", type=int, help="repeat scans every N seconds in foreground")
+    for name in ("doctor", "analyze", "sync-chat", "next", "resume", "mode", "preflight"):
         sub.add_parser(name)
     defaults = sub.add_parser("set-default", help="select engine mode for new flows in this user profile")
     defaults.add_argument("mode", choices=("legacy", "enforce"))
@@ -371,7 +410,25 @@ def main():
     p.add_argument("--mr-id", help="verify an existing PR/MR instead of publishing")
     args = parser.parse_args()
     try:
-        if args.command == "steps":
+        if args.command == "doctor":
+            answer = diagnostics.doctor()
+        elif args.command == "status" and args.all:
+            answer = diagnostics.status_all()
+        elif args.command == "watchdog":
+            if args.interval is not None and args.interval < 10:
+                raise ValueError("watchdog_interval_minimum_10_seconds")
+            while args.interval:
+                print(json.dumps(alerts.scan(args.minutes)), flush=True)
+                time.sleep(args.interval)
+            answer = alerts.scan(args.minutes)
+        elif args.command == "analyze":
+            answer = diagnostics.analyze(store.load(store.SHADOW if args.shadow else store.STATE))
+        elif args.command == "sync-chat":
+            if args.shadow:
+                raise ValueError("shadow_chat_forbidden")
+            with store.lock():
+                answer = decisions.sync(store.load(store.STATE))
+        elif args.command == "steps":
             answer = core.labels(args.route, args.order)
         elif args.command in ("mode", "set-default"):
             preference = Path.home() / ".config/deliver/engine-mode.json"
@@ -418,5 +475,10 @@ def main():
         print(json.dumps(answer, ensure_ascii=True))
         return 0
     except (ValueError, KeyError, TypeError, AttributeError, OSError, EOFError, subprocess.SubprocessError) as err:
+        if args.command in ("ship", "resume", "event") and not args.shadow:
+            try:
+                alerts.notify(store.load(store.STATE), error=True)
+            except (ValueError, KeyError, TypeError, OSError, AttributeError):
+                pass
         print(json.dumps({"reason": str(err), "accepted": False}), file=sys.stderr)
         return 1

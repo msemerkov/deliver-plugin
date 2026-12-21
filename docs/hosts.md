@@ -39,11 +39,26 @@ an extra sentence or a stale code leaves the gate waiting. On changing
 session run resume and read the new choices. Ordinary prompts are ignored.
 The journal records the decision and source, not the original chat text.
 
-The code identifies a request, it is not a password. Hook registration does
-not prove the client actually ran the hook. If next still shows the gate,
-verify the installation or use the terminal fallback. A local process with
-the same access could simulate a hook. The adapter tests use synthetic host
-events. No real host has been certified for identity isolation.
+### Verifying a reply
+
+A hook payload alone cannot grant approval. Deliver reads the OS account's
+local Codex session or Claude project JSONL file for the bound session and
+checkout. It accepts a standalone user message after the gate opened. The
+journal stores a digest of the matching turn. Automatic publication checks
+the receipt again, including after interrupted writes. A previous 2.1 approval
+without a receipt cannot authorize a 2.2 automatic push.
+
+If the host flushes messages after the hook, use `deliver-engine sync-chat`
+from the same session and worktree. The command accepts no supplied message.
+A missing, ambiguous or unreadable transcript, nonstandard storage, a symlink
+or a group/world-writable log prevents verification. Use terminal confirmation
+if verification is unavailable.
+
+The trust boundary is the host account and its protected log. Keep the agent
+sandbox from writing to the host session directory, plugin or credentials.
+An unrestricted process running with the same account privileges can rewrite
+those files or use Git directly. Use an isolated publisher for that threat
+model. Offline fixtures verify input handling and do not certify OS isolation.
 
 ## Consent and publication
 

@@ -1,0 +1,81 @@
+# Local diagnostics
+
+Run `bin/deliver-engine doctor` from the checkout being diagnosed. Check
+`ok`, then the individual booleans. The command checks the engine and skill,
+Python, Git, Bash, jq, origin URLs and chat integration. For Codex it verifies
+the installed skill copy, engine link and prompt hook registration. In a
+Claude plugin environment it checks the hook manifest and session. A
+registered hook still needs to be trusted and dispatched by the client.
+
+On github.com and gitlab.com it runs the corresponding CLI's
+`auth status` with a 12 second timeout and discards stdout and stderr. This
+may contact the forge. A successful account check does not establish write
+access to the current project. For a self-hosted forge verify credentials
+separately. The diagnostic never prints the remote URL or credentials.
+
+Run `bin/deliver-engine status --all` from any checkout of a repository to
+list its nonterminal v2 tasks, including blocked tasks. It checks each state
+file independently and returns a separate `errors` list. Legacy entries have
+limited fields and need manual verification. The command does not poll CI,
+change sessions or repair any files.
+
+## Review before publication
+
+The optional base-commit file `.github/deliver.json` declares project policy.
+
+```json
+{
+  "label_rules": {
+    "documentation": ["docs/**", "README.md"],
+    "mobile": ["mobile/**"]
+  },
+  "required_checks": ["lint", "test"]
+}
+```
+
+The analyzer applies repository-relative Git glob pathspecs to modified,
+deleted and untracked paths. Renames include the source and destination.
+When a base workflow references both `gate-files-check.sh` and `gate-change`,
+it also reads the base `.claude/settings.json` entries of the form
+`permissions.ask` → `Edit(/pattern)`. The analysis lists each suggested
+label and its matched files. Review any effect on CI, particularly gate
+exemptions, before including labels in the approved publication plan.
+By default suggestions are informational. With auto_labels=true and
+auto_publish=true, the engine combines matching labels with the explicit
+list after review and recomputes them after any correction. Check the
+result before approving Gate B. At init the engine
+combines base requirements with explicit `required_checks` in the flow
+configuration. A malformed policy stops initialization.
+
+`ci_commands` lists recognizable simple commands from local GitHub Actions
+`run` steps and GitLab `script` blocks. `missing_local` shows commands without
+a literal equivalent among the configured build, test and coverage commands.
+This comparison is advisory. It includes setup and conditional commands,
+does not expand matrices, evaluate shell, resolve includes or know which
+paths trigger a job, and may miss tools, wrappers and dynamic commands.
+No workflow command is executed. Review workflows manually for equivalent
+coverage and treat any warning as incomplete analysis.
+
+## Local notifications
+
+A live enforced flow sends a local desktop notification on completion,
+blocked execution, failed checks, manual jobs or command errors. A ship batch
+of 120 or more polls also signals an unfinished CI wait when the batch ends.
+The helper uses osascript or notify-send when available. OS notification
+settings control delivery. No external messaging service is used. Notices
+contain the branch and category, never API diagnostics or logs. Delivery is
+best effort, with one marker per event and revision in .agents/deliver.
+Set `"notifications": false` at intake to disable them.
+
+For inactive worktrees run the following in a checkout of the repository.
+
+```sh
+bin/deliver watchdog --minutes 60
+bin/deliver watchdog --minutes 60 --interval 300
+```
+
+The first invocation scans once and can be run by an existing scheduler.
+The second stays in the foreground and scans every five minutes until stopped.
+It ignores human gates, blocked and finished tasks, and fixtures. Inactivity
+means no journal update during the threshold. Installation starts no daemon.
+Inspect JSON results when the desktop has no notification service.

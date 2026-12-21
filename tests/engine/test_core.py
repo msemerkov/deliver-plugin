@@ -39,6 +39,16 @@ def start(route="spec", klass="major", order="tests-first"):
 
 
 class Transitions(unittest.TestCase):
+    def test_non_code_failure_waits_for_diagnosis(self):
+        for kind in ("infrastructure", "flaky", "unknown"):
+            state = advance(until(start(), "ci"), status="failed", failure_kind=kind)
+            self.assertEqual(state["step"], "ci")
+            self.assertNotIn("follow_up", state)
+            self.assertEqual(advance(state)["step"], "done")
+            self.assertEqual(advance(state, type="fix_ci")["step"], "implement")
+        retry = advance(until(start(), "ci"), status="failed", failure_kind="code")
+        self.assertEqual(retry["step"], "implement")
+
     def test_routes(self):
         for route, prefix, classes in [
             ("light", [], ["patch"]),

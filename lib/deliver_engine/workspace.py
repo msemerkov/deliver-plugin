@@ -102,12 +102,14 @@ def inspect(state):
 def config_check(c):
     if not isinstance(c, dict):
         raise ValueError("invalid_config")
-    for key in ("auto_publish", "terminal_only"):
+    for key in ("auto_publish", "terminal_only", "notifications", "auto_labels"):
         if key in c and type(c[key]) is not bool:
             raise ValueError("invalid_" + key)
     if c.get("auto_publish") and (c.get("terminal_only") or
             not isinstance(c.get("message"), str) or not c["message"].strip() or "\0" in c["message"]):
         raise ValueError("invalid_auto_publication")
+    if c.get("auto_labels") and not c.get("auto_publish"):
+        raise ValueError("auto_labels_requires_publication_plan")
     labels = c.get("labels", [])
     if (not isinstance(labels, list) or any(
             not isinstance(x, str) or not x or x != x.strip() or not x.isprintable()

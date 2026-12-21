@@ -131,10 +131,18 @@ commit. Host values include claude, antigravity, codex and kimi-code. Use
    Submit `ci` for one observation at a time, with a fresh ID and revision.
    On API errors, timeout or manual jobs keep the state and inspect the forge.
    Stop on non-mechanical failures. A follow-up change requires fresh evidence
-   and approval. Repeated failure blocks the workflow.
+   and approval. Infrastructure, flaky and unknown failures stay at ci.
+   Use `event fix_ci` with the usual flow, revision and ID after diagnosing
+   a code defect. A second confirmed code failure blocks the workflow.
 6. `resume` refreshes the session and derived progress. At ci in native
    GitHub enforce flows it also records one fresh observation for the
-   published SHA. Success closes the flow and updates metrics. A repeated
+   published SHA. Success closes the flow and updates metrics. During a
+   follow-up it reconciles the previous PR. Only an unchanged published
+   tree without corrective work can return to ci or done. Otherwise inspect
+   previous_ci. Resuming a checkpointed chat publication can complete
+   authorized writes after verifying the host receipt and remote evidence.
+   Ambiguous writes require manual inspection. See [CI policy](ci.md) and
+   [diagnostics](diagnostics.md). A repeated
    resume of a finished task only refreshes projections. Submit `abort` on
    explicit cancellation. A pending external write needs reconciliation first.
    Terminal records are retained for diagnosis and marked done in progress.

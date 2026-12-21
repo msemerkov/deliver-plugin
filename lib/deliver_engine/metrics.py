@@ -6,6 +6,7 @@ import hashlib
 import json
 import math
 import os
+import re
 import subprocess
 import tempfile
 from collections import Counter, defaultdict
@@ -14,10 +15,13 @@ from pathlib import Path
 
 HOSTS = {"codex", "claude", "antigravity", "kimi-code", "local", "test", "unknown"}
 ROUTES = {"light", "spec", "prototype-first", "contract-first"}
-GROUPS = ("version", "route", "host", "mode", "data_class")
+STAGES = {"intake", "worktree", "classify", "spike", "gate_spike", "contract", "gate_contract",
+          "spec", "spec_review", "gate_a", "tests", "red", "implement", "green", "review",
+          "gate_b", "publish", "ci", "blocked", "done", "aborted"}
+GROUPS = ("version", "plugin_version", "route", "host", "mode", "data_class")
 CRITICAL = ("unapproved_publish", "false_ci_success", "duplicate_effect", "lost_edits")
 LABELS = (*CRITICAL, "expected_match", "intervention", "defects", "missed", "clean",
-          "false_objections", "tokens", "cost_usd", "recoveries", "attempts")
+          "false_objections", "manual_interventions", "tokens", "cost_usd", "recoveries", "attempts")
 
 
 def utc(value):
@@ -27,6 +31,18 @@ def utc(value):
 
 def key(flow_id):
     return hashlib.sha256(flow_id.encode()).hexdigest()
+
+
+def failure(event):
+    """Allowlist categories only. Never project arbitrary reasons or command output."""
+    evidence = event.get("evidence", {})
+    if event.get("type") in ("ci", "sync_ci") and evidence.get("status") == "failed":
+        kind = evidence.get("failure_kind")
+        return "ci_" + (kind if kind in ("infrastructure", "code", "flaky") else "unknown")
+    if event.get("reason") in ("objections", "check_failed", "green_loop_limit",
+                               "spec_review_limit", "code_review_limit", "pipeline_failed"):
+        return event["reason"]
+    return None
 
 
 def project(state):
@@ -40,7 +56,7 @@ def project(state):
     # time in the journal but cap elapsed time at verified completion.
     cutoff = utc(events[-1]["at"])
     evidence = events[-1].get("evidence", {})
-    if (state["step"] == "done" and events[-1].get("type") == "ci"
+    if (state["step"] == "done" and events[-1].get("type") in ("ci", "sync_ci")
             and evidence.get("status") == "success" and evidence.get("completed_at")
             and evidence.get("sha") == state.get("pushed_sha")):
         finished = utc(evidence["completed_at"])
@@ -48,16 +64,31 @@ def project(state):
                           and e.get("type") == "published"), None)
         if published and published <= finished <= cutoff:
             cutoff = finished
+    failures = Counter(filter(None, map(failure, events)))
+    interventions = sum(1 for event in events
+                        if (event.get("type") == "published" and event.get("source") == "operator")
+                        or event.get("evidence", {}).get("intervention") is True)
+    durations = Counter()
     seconds = 0.0
     for start, end in zip(events, events[1:]):
-        if not start["next_step"].startswith("gate_") and start["next_step"] not in ("blocked", "done", "aborted"):
-            seconds += max(0, (min(utc(end["at"]), cutoff) - utc(start["at"])).total_seconds())
+        elapsed = max(0, (min(utc(end["at"]), cutoff) - utc(start["at"])).total_seconds())
+        stage = start["next_step"]
+        durations[stage if stage in STAGES else "unknown"] += elapsed
+        if not stage.startswith("gate_") and stage not in ("blocked", "done", "aborted"):
+            seconds += elapsed
     host = state.get("host")
     source = state.get("data_class")
     if source is None and host in {"test", "local"}:
         source = "fixture"
     step = state["step"]
-    return dict(version=2, route=state["route"] if state["route"] in ROUTES else "unknown",
+    version = state.get("plugin_version", "unknown")
+    if not isinstance(version, str) or not re.fullmatch(r"\d+\.\d+\.\d+", version):
+        version = "unknown"
+    sid = state.get("session_id")
+    return dict(version=2, plugin_version=version, stage_seconds=dict(durations),
+                failures=dict(failures), recorded_interventions=interventions,
+                session_hash=key(sid) if host == "codex" and sid and not state.get("session_changed") else None,
+                route=state["route"] if state["route"] in ROUTES else "unknown",
                 host=host if host in HOSTS else "unknown",
                 mode=state["mode"] if state["mode"] in ("enforce", "shadow") else "unknown",
                 data_class=source if source in ("fixture", "eval", "live") else "unknown",
@@ -123,7 +154,19 @@ def summarize(rows, now):
             status = "stale"
         counts[status] += 1
     completed = [r for r in rows if r["status"] == "done"]
+    totals, affected = Counter(), Counter()
+    for row in rows:
+        totals.update(row.get("failures", {}))
+        affected.update(row.get("failures", {}).keys())
+    stages = [row.get("stage_seconds", {}) for row in completed]
     return dict(n=len(rows), status=dict(counts),
+                failure_counts=dict(totals),
+                recurring_failures={cause: dict(flows=n, events=totals[cause])
+                                    for cause, n in sorted(affected.items()) if n >= 2},
+                stage_seconds={stage: distribution(stages, stage)
+                               for stage in sorted({s for row in stages for s in row})},
+                recorded_interventions=distribution(completed, "recorded_interventions"),
+                manual_interventions=distribution(completed, "manual_interventions"),
                 critical={k: dict(n=sum(k in r for r in rows),
                                   count=sum(r.get(k, 0) for r in rows)) for k in CRITICAL},
                 recovery=ratio(rows, "recoveries", "attempts"), correctness=ratio(rows, "expected_match"),
@@ -132,16 +175,98 @@ def summarize(rows, now):
                 **{k: distribution(completed, k) for k in ("seconds", "tokens", "cost_usd")})
 
 
-def report(path, labels=None, since=None, until=None, now=None):
+def import_usage(rows, path):
+    """Import per-action deltas only. Never count duplicates or incomplete fields."""
+    events = defaultdict(dict)
+    with path.open() as stream:
+        for line in stream:
+            item = json.loads(line)
+            flow, event = item.pop("flow_id"), item.pop("event_id")
+            at = utc(item.pop("at"))
+            if not all(isinstance(x, str) and x for x in (flow, event)):
+                raise ValueError("invalid usage identity")
+            token = key(flow)
+            if token not in rows or not item or set(item) - {"tokens", "cost_usd"}:
+                raise ValueError("unknown flow or invalid usage fields")
+            validate_labels(item)
+            row = rows[token]
+            if not utc(row["started"]) <= at <= utc(row["updated"]):
+                raise ValueError("usage outside flow window")
+            if events[token].setdefault(event, (at, item)) != (at, item):
+                raise ValueError("conflicting usage event")
+    totals = {}
+    for flow, records in events.items():
+        values = [entry for _, entry in records.values()]
+        totals[flow] = {k: sum(v[k] for v in values) for k in ("tokens", "cost_usd")
+                        if all(k in v for v in values)}
+        validate_labels(totals[flow])
+    return totals
+
+
+def codex_usage(rows, path):
+    """Explicit local import. Ignore messages. Require a pre-flow counter baseline."""
+    session = None
+    samples = []
+    with path.open() as stream:
+        for line in stream:
+            item = json.loads(line)
+            payload = item.get("payload", {})
+            if item.get("type") == "session_meta":
+                sid = key(payload["id"])
+                if session and session != sid:
+                    raise ValueError("multiple Codex sessions")
+                session = sid
+            elif item.get("type") == "event_msg" and payload.get("type") == "token_count":
+                info = payload.get("info") or {}
+                count = (info.get("total_token_usage") or {}).get("total_tokens")
+                if count is not None:
+                    validate_labels({"tokens": count})
+                    samples.append((utc(item["timestamp"]), count))
+    windows = sorted((utc(r["started"]), utc(r["updated"]), flow)
+                     for flow, r in rows.items() if session and r.get("session_hash") == session)
+    if not windows or not samples:
+        raise ValueError("no matching Codex session or counters")
+    if any(a[1] > b[0] for a, b in zip(windows, windows[1:])):
+        raise ValueError("overlapping Codex flows require explicit usage")
+    if any(a[0] > b[0] for a, b in zip(samples, samples[1:])):
+        raise ValueError("unordered Codex counters")
+    result = {}
+    for start, end, flow in windows:
+        baseline = next((v for t, v in reversed(samples) if t <= start), None)
+        values = [v for t, v in samples if start < t <= end]
+        if baseline is None or not values:
+            continue
+        if any(a > b for a, b in zip([baseline] + values, values)):
+            raise ValueError("Codex counter reset requires explicit usage")
+        result[flow] = values[-1] - baseline
+    return result
+
+
+def report(path, labels=None, since=None, until=None, now=None, usage=None, codex_rollout=None):
     now = now or datetime.now(timezone.utc)
     grouped = defaultdict(list)
-    for f in path.glob("*.json"):
-        row = json.loads(f.read_text())
+    rows = {f.stem: json.loads(f.read_text()) for f in path.glob("*.json")}
+    imported = import_usage(rows, usage) if usage else {}
+    if codex_rollout:
+        for flow, tokens in codex_usage(rows, codex_rollout).items():
+            if "tokens" in imported.get(flow, {}):
+                raise ValueError("ambiguous token sources")
+            imported.setdefault(flow, {})["tokens"] = tokens
+    for flow, row in rows.items():
+        row.setdefault("plugin_version", "unknown")
         start = utc(row["started"])
         if (since and start < since) or (until and start >= until):
             continue
-        extra = (labels or {}).get(f.stem, {})
+        extra = (labels or {}).get(flow, {})
+        if set(extra).intersection(imported.get(flow, {})):
+            raise ValueError("ambiguous usage sources")
+        row.update(imported.get(flow, {}))
         validate_labels(extra)
+        if "manual_interventions" in extra:
+            flag = int(extra["manual_interventions"] > 0)
+            if extra.get("intervention", flag) != flag:
+                raise ValueError("conflicting intervention annotations")
+            extra = dict(extra, intervention=flag)
         grouped[tuple(row[k] for k in GROUPS)].append({**row, **extra})
     return [dict(zip(GROUPS, group), **summarize(rows, now))
             for group, rows in sorted(grouped.items())]
@@ -152,8 +277,14 @@ def main():
     parser.add_argument("--since", type=utc)
     parser.add_argument("--until", type=utc)
     parser.add_argument("--labels", type=Path, help="Local annotations keyed by SHA256(flow_id)")
+    parser.add_argument("--usage", type=Path, help="Per-flow token and billing events in JSONL")
+    parser.add_argument("--codex-rollout", type=Path, help="Read cumulative Codex token counters locally")
     args = parser.parse_args()
     common = subprocess.check_output(["git", "rev-parse", "--git-common-dir"], text=True).strip()
     labels = json.loads(args.labels.read_text()) if args.labels else {}
-    groups = report(Path(common) / "deliver-metrics", labels, args.since, args.until)
+    try:
+        groups = report(Path(common) / "deliver-metrics", labels, args.since, args.until,
+                        usage=args.usage, codex_rollout=args.codex_rollout)
+    except (ValueError, KeyError, TypeError, OSError, AttributeError) as exc:
+        parser.error(str(exc))
     print(json.dumps({"groups": groups, "status": "ok" if groups else "нет данных"}, indent=2, ensure_ascii=False))

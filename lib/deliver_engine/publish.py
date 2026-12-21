@@ -9,6 +9,8 @@ import re
 import subprocess
 from urllib.parse import urlencode
 
+from . import ci
+
 
 def _require(ok, reason):
     if not ok:
@@ -24,7 +26,7 @@ def _run(*args):
 
 
 def _api(*args):
-    return json.loads(_run(*args))
+    return json.loads(ci.read(_run, args))
 
 
 def _git(*args):
@@ -212,7 +214,7 @@ def _github_status(check):
         return "running"
     return {
         "SUCCESS": "success", "FAILURE": "failed", "ERROR": "failed",
-        "TIMED_OUT": "failed", "CANCELLED": "canceled", "ACTION_REQUIRED": "manual",
+        "STARTUP_FAILURE": "failed", "TIMED_OUT": "failed", "CANCELLED": "canceled", "ACTION_REQUIRED": "manual",
         "SKIPPED": "skipped", "NEUTRAL": "skipped",
     }.get(value, "running")
 
@@ -229,7 +231,7 @@ def _github_observation(state, checks):
             other.append(check)
 
     latest = {}
-    visible = set(jobs)
+    visible = dict(jobs)
     if jobs:
         runs = _api("gh", "run", "list", "--commit", sha, "--branch", state["branch"],
                     "--event", "pull_request", "--limit", "100", "--json",
@@ -251,6 +253,8 @@ def _github_observation(state, checks):
     results = {_github_status(c) for c in other}
     times = [c.get("completedAt") or c.get("createdAt") for c in other]
     ids = []
+    current = list(other)
+    failures = [c for c in other if _github_status(c) == "failed"]
     for _, run in latest.values():
         if int(run["databaseId"]) not in visible:
             # The run list may lead the PR rollup. Never use an unattached
@@ -258,15 +262,24 @@ def _github_observation(state, checks):
             results.add("running")
             continue
         ids.append(run["databaseId"])
-        results.add(_github_status(dict(status=run["status"].upper(),
-                                        conclusion=(run["conclusion"] or "").upper())))
+        details = visible[int(run["databaseId"])]
+        current.extend(details)
+        summary = dict(status=run["status"].upper(), conclusion=(run["conclusion"] or "").upper())
+        outcome = _github_status(summary)
+        results.add(outcome)
+        if outcome == "failed":
+            failures.extend([c for c in details if _github_status(c) == "failed"] or [summary])
         times.append(run["updatedAt"])
     status = next((value for value in ("failed", "manual", "running", "canceled", "success", "skipped")
                    if value in results), "running")
     observation = dict(status=status)
     if ids:
         observation["run_ids"] = sorted(ids)
-    if status == "success" and times and all(times):
+    if status == "failed":
+        observation.update(ci.classify(state, failures))
+    if status == "success":
+        ci.enforce(state, current, observation, _api)
+    if observation["status"] == "success" and times and all(times):
         observation["completed_at"] = max(times)
     return observation
 
@@ -286,7 +299,10 @@ def observe(state):
             head = _api("gh", "pr", "view", number, "--json", "headRefOid")
             _require(head.get("headRefOid") == sha, "PR head changed")
         return observation
-    return dict(status=_gitlab_status(sha, number))
+    status = _gitlab_status(sha, number)
+    if status == "failed":
+        return dict(status=status, failure_kind="unknown", failure_evidence=[])
+    return dict(status=status)
 
 
 def poll(state):

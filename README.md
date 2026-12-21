@@ -18,6 +18,14 @@ Keep Git publication credentials under operator control.
 - `lib/deliver_engine/` contains the Python 3.9+ runtime.
 - `schemas/flow-{state,event}-v2.schema.json` describe persisted records.
 
+### Deliver 2.2
+
+Use `bin/deliver` as a short alias for `bin/deliver-engine`.
+Run `doctor` to check the installation and `status --all` to inspect active
+worktrees. Run `analyze` inside a flow to compare commands and preview label
+rules. See [diagnostics and local alerts](docs/diagnostics.md), [required CI
+checks](docs/ci.md), [recovery](docs/engine.md) and [versioned metrics](docs/reliability.md).
+
 ### Chat decisions in v2
 
 Claude Code uses the bundled UserPromptSubmit hook. For local Codex, opt in

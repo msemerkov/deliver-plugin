@@ -73,7 +73,7 @@ def expected(state):
     if step == "blocked":
         return ["abort"]
     if step == "ci":
-        return ["ci", "abort"]
+        return ["ci", "abort"] + (["fix_ci"] if state.get("ci_status") == "failed" else [])
     events = ["approve", "reject"] if step in GATES else ["published" if step == "publish" else step]
     return events + ["invalidate", "abort"]
 
@@ -192,9 +192,15 @@ def _ci(state, event):
     if not state.get("pushed_sha") or event.get("sha") != state["pushed_sha"]:
         raise ValueError("stale_ci")
     status = event.get("status")
+    state.pop("failure_kind", None)
     if status == "success":
         _move(state, "done")
     elif status == "failed":
+        if event.get("failure_kind"):
+            state["failure_kind"] = event["failure_kind"]
+        if event.get("failure_kind") in ("infrastructure", "flaky", "unknown"):
+            state["ci_status"] = status
+            return
         if state.get("follow_up"):
             _block(state, "pipeline_failed")
         else:
@@ -291,9 +297,14 @@ def apply(state, event):
             if not event.get("pushed_sha") or not event.get("mr_id"):
                 raise ValueError("missing_publication")
             s.update(pushed_sha=event["pushed_sha"], mr_id=str(event["mr_id"]))
+            for key in ("previous_ci", "ci_status", "failure_kind"):
+                s.pop(key, None)
             _move(s, "ci")
         elif step == "ci":
-            _ci(s, event)
+            if kind == "fix_ci":
+                _ci(s, dict(event, sha=s["pushed_sha"], status="failed", failure_kind="code"))
+            else:
+                _ci(s, event)
         elif step in ("implement", "tests") and "owners" in s:
             owners = s.pop("owners")
             if step == "implement" and "tester" in owners:

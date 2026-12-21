@@ -34,12 +34,18 @@ class Flow(Sandbox):
             self.request = True
             return ""
         sha = self.sha or self.git("rev-parse", "feature/demo", cwd=self.remote)
+        if args[:2] == ("gh", "api"):
+            if args[2] == "graphql":
+                return json.dumps({"data": {"repository": {"pullRequest": {
+                    "headRefOid": sha, "baseRefName": "main", "baseRef": {"branchProtectionRule": None}}}}})
+            return json.dumps([{"type": "required_status_checks",
+                                "parameters": {"required_status_checks": [{"context": "test"}]}}])
         if args[2] == "list" or "?" in args[2]:
             return json.dumps([dict(number=5, headRefOid=sha, isCrossRepository=False,
                                     iid=5, sha=sha, source_project_id=1,
                                     target_project_id=1)] if self.request else [])
         if args[2] == "view":
-            check = {"status": "COMPLETED", "conclusion": {
+            check = {"name": "test", "status": "COMPLETED", "conclusion": {
                 "success": "SUCCESS", "manual": "ACTION_REQUIRED",
                 "failed": "FAILURE", "canceled": "CANCELLED",
                 "skipped": "SKIPPED", "running": None}[self.status]}
