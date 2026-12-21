@@ -23,12 +23,26 @@ Use an isolated linked worktree with one matching fetch and push URL for
 from repository URLs. Fork-based workflows, merged-results pipelines with a
 synthetic SHA and repositories with custom publication steps need separate
 operator verification. A process with direct Git or filesystem write access
-can bypass this protocol. Restrict credentials to the operator environment.
+can bypass this protocol. Grant only the permissions needed for the selected mode.
+
+The chat Gate B code binds the snapshot and publication plan, including a
+digest of origin, both branches, forge, message and labels. The journal records
+the plan. The ship command checks it before writing. Requested labels are
+passed on creation and verified on the matching PR/MR. A pre-existing request
+missing labels needs reconciliation. Correct its labels and resume ship at
+the current revision. The engine never recreates a confirmed request.
 
 Each poll observes the recorded PR/MR and pushed SHA. A changed request head
 or unavailable API blocks success. GitLab selects the highest pipeline ID
-matching the SHA, and GitHub inspects the head and check rollup in one query.
-An empty check list remains pending. These observations cannot predict
+matching the SHA. GitHub combines the PR rollup with Actions runs for the
+same SHA, branch and pull_request event. Each workflow ID contributes its
+latest run number and attempt. External checks remain independent. A newer
+run absent from the rollup keeps the observation pending. The engine
+rechecks the head before accepting Actions success. Truncated run lists
+(100 or more runs) require inspection. An empty check list remains pending.
+During ship, an isolated GitHub cancellation gets two more polls at 15 second
+intervals to allow a replacement after labeling. Persistent cancellation
+keeps the task open. Resume rechecks GitHub without publishing again. These observations cannot predict
 checks that the forge has yet to schedule. Keep required checks configured
 on the forge. A new approved push needs a new SHA and observation.
 

@@ -58,6 +58,10 @@
       "type": "object",
       "required": ["product", "tests", "specs", "test"],
       "properties": {
+        "auto_publish": {"type": "boolean"},
+        "terminal_only": {"type": "boolean"},
+        "message": {"type": "string"},
+        "labels": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/nonempty"}},
         "product": {"$ref": "#/$defs/list"},
         "tests": {"$ref": "#/$defs/list"},
         "specs": {"$ref": "#/$defs/list"},

@@ -85,6 +85,34 @@ def _check_local(state):
     _forge(state)
 
 
+def origin_hash():
+    origin = _git("remote", "get-url", "--push", "--all", "origin")
+    _require(origin and "\n" not in origin and origin == _git("remote", "get-url", "origin"),
+             "publication requires a single matching fetch and push URL")
+    return hashlib.sha256(origin.encode()).hexdigest()
+
+
+def plan(state):
+    return dict(forge=_forge(state), origin_hash=origin_hash(), branch=state["branch"],
+                base=state["base"], message=state["config"]["message"],
+                labels=state["config"].get("labels", []))
+
+
+def _check_labels(state, number, sha):
+    wanted = state["config"].get("labels", [])
+    if not wanted:
+        return
+    if state["forge"] == "github":
+        row = _api("gh", "pr", "view", number, "--json", "headRefOid,labels")
+        _require(row["headRefOid"] == sha, "PR head changed")
+        actual = [label["name"] for label in row["labels"]]
+    else:
+        row = _api("glab", "api", "projects/:fullpath/merge_requests/" + number)
+        _require(row["sha"] == sha, "MR head changed")
+        actual = row["labels"]
+    _require(isinstance(actual, list) and set(wanted).issubset(actual), "missing request labels")
+
+
 def verify(state, sha, mr_id):
     """Read-only check of an operator's publication in the current worktree."""
     _check_local(state)
@@ -94,6 +122,7 @@ def verify(state, sha, mr_id):
              "unpublished changes remain")
     number = _lookup(state, sha)
     _require(number and number == str(mr_id), "unexpected request")
+    _check_labels(state, number, sha)
     return {"pushed_sha": sha, "mr_id": number}
 
 
@@ -103,11 +132,8 @@ def reconcile(state, save, snapshot):
     branch, base = state["branch"], state["base"]
     message = state["config"].get("message")
     _require(isinstance(message, str) and message.strip(), "empty publication message")
-    origin = _git("remote", "get-url", "--push", "--all", "origin")
-    _require(origin and "\n" not in origin and origin == _git("remote", "get-url", "origin"),
-             "publication requires a single matching fetch and push URL")
-    binding = [state["flow_id"], state["snapshot"], branch, base, state["forge"],
-               hashlib.sha256(origin.encode()).hexdigest()]
+    labels = state["config"].get("labels", [])
+    binding = [state["flow_id"], state["snapshot"], branch, base, state["forge"], origin_hash()]
     pub = state.setdefault("publication", {})
     _require(pub.get("binding", binding) == binding, "publication binding changed")
     pub["binding"] = binding
@@ -162,12 +188,13 @@ def reconcile(state, save, snapshot):
         save()
         check()
         title = message.strip().splitlines()[0]
+        label_args = ["--label", ",".join(labels)] if labels else []
         if state["forge"] == "github":
             _run("gh", "pr", "create", "--head", branch, "--base", base,
-                 "--title", title, "--body", message)
+                 "--title", title, "--body", message, *label_args)
         else:
             _run("glab", "mr", "create", "--source-branch", branch,
-                 "--target-branch", base, "--title", title, "--description", message, "--yes")
+                 "--target-branch", base, "--title", title, "--description", message, "--yes", *label_args)
         number = _lookup(state, head)
     _require(number and number == pub.get("mr_id", number), "request not confirmed")
     pub.update(mr_id=number, intent=None)
@@ -190,7 +217,61 @@ def _github_status(check):
     }.get(value, "running")
 
 
-def poll(state):
+def _github_observation(state, checks):
+    """Replace superseded pull_request jobs only when Actions identifies their runs."""
+    sha = state["pushed_sha"]
+    jobs, other = {}, []
+    for check in checks:
+        match = re.search(r"/actions/runs/(\d+)(?:/|$)", check.get("detailsUrl") or "")
+        if match and check.get("workflowName"):
+            jobs.setdefault(int(match[1]), []).append(check)
+        else:
+            other.append(check)
+
+    latest = {}
+    visible = set(jobs)
+    if jobs:
+        runs = _api("gh", "run", "list", "--commit", sha, "--branch", state["branch"],
+                    "--event", "pull_request", "--limit", "100", "--json",
+                    "databaseId,workflowDatabaseId,number,attempt,headSha,headBranch,event,status,conclusion,updatedAt")
+        _require(isinstance(runs, list) and len(runs) < 100, "incomplete Actions run list")
+        for run in runs:
+            if (run["headSha"] != sha or run["headBranch"] != state["branch"]
+                    or run["event"] != "pull_request"):
+                continue
+            workflow = int(run["workflowDatabaseId"])
+            run_id = int(run["databaseId"])
+            jobs.pop(run_id, None)
+            rank = (int(run["number"]), int(run["attempt"]))
+            if workflow not in latest or rank > latest[workflow][0]:
+                latest[workflow] = rank, run
+
+    # Retain external checks, push workflows and jobs not covered by Actions metadata.
+    other.extend(check for group in jobs.values() for check in group)
+    results = {_github_status(c) for c in other}
+    times = [c.get("completedAt") or c.get("createdAt") for c in other]
+    ids = []
+    for _, run in latest.values():
+        if int(run["databaseId"]) not in visible:
+            # The run list may lead the PR rollup. Never use an unattached
+            # run as proof of success for this PR.
+            results.add("running")
+            continue
+        ids.append(run["databaseId"])
+        results.add(_github_status(dict(status=run["status"].upper(),
+                                        conclusion=(run["conclusion"] or "").upper())))
+        times.append(run["updatedAt"])
+    status = next((value for value in ("failed", "manual", "running", "canceled", "success", "skipped")
+                   if value in results), "running")
+    observation = dict(status=status)
+    if ids:
+        observation["run_ids"] = sorted(ids)
+    if status == "success" and times and all(times):
+        observation["completed_at"] = max(times)
+    return observation
+
+
+def observe(state):
     """One bounded observation, with no transition on uncertain or stale evidence."""
     sha, number = state["pushed_sha"], str(state["mr_id"])
     _require(number.isdigit() and re.fullmatch(r"[a-f0-9]{40}(?:[a-f0-9]{24})?", sha),
@@ -200,12 +281,19 @@ def poll(state):
         _require(isinstance(pr, dict) and pr.get("headRefOid") == sha, "PR head changed")
         checks = pr.get("statusCheckRollup")
         _require(isinstance(checks, list), "invalid checks response")
-        results = {_github_status(c) for c in checks}
-        for status in ("failed", "canceled", "manual", "running", "success", "skipped"):
-            if status in results:
-                return status
-        return "running"
+        observation = _github_observation(state, checks)
+        if observation.get("run_ids") and observation["status"] == "success":
+            head = _api("gh", "pr", "view", number, "--json", "headRefOid")
+            _require(head.get("headRefOid") == sha, "PR head changed")
+        return observation
+    return dict(status=_gitlab_status(sha, number))
 
+
+def poll(state):
+    return observe(state)["status"]
+
+
+def _gitlab_status(sha, number):
     path = "projects/:fullpath/merge_requests/" + number
     pipelines = _api("glab", "api", path + "/pipelines")
     _require(isinstance(pipelines, list), "invalid pipeline response")

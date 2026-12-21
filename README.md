@@ -25,7 +25,9 @@ during installation with `bash scripts/install.sh --target codex --chat-approval
 Review the new chat-gate.py command in [Codex /hooks](https://developers.openai.com/codex/hooks/)
 and start a fresh session. Select v2 as described above. At a gate, reply
 with the exact displayed choice such as
-`да A3F921` or `нет A3F921`. The chat reply never initiates a push.
+`да A3F921` or `нет A3F921`. For new v2 chat flows the skill shows the publication
+plan at Gate B. Approval authorizes the engine to commit, push, create the
+labeled PR/MR and watch CI without another terminal prompt.
 See [configuration and limits](docs/hosts.md#chat-decisions).
 
 ## Structure
@@ -66,6 +68,11 @@ Or pick a specific agent:
 | Antigravity | `bash scripts/install.sh --target antigravity` | `~/.gemini/config/plugins/deliver/` (renders native `subagent: true` agents via `scripts/render-antigravity-agents.sh`) |
 | Codex | `bash scripts/install.sh --target codex` | `~/.codex/skills/deliver/` |
 | Kimi Code | `bash scripts/install.sh --target kimi-code` | `~/.kimi/skills/deliver/` |
+
+In Codex CLI, invoke `$deliver` or select it from `/skills`. In ChatGPT, use
+`@` to look up the skill. The installer copies
+`SKILL.md` because Codex skips symlinked skill files. Re-run the Codex installer
+after updating the skill. The supporting directories remain linked.
 
 Automatic `PreToolUse` / `SubagentStop` hooks (`hooks/hooks.json`) are Claude Code-specific; other hosts enforce isolation and schema validation via `bin/` scripts and post-dispatch `git status` checks.
 

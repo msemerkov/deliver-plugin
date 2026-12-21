@@ -24,7 +24,7 @@ Existing state determines its mode. For new tasks the operator opts in with
   all plugin and template paths relative to this installed skill as before.
 - `enforce`: follow this file and `<plugin_root>/docs/engine.md`. Only the CLI
   writes state, progress and the journal. Never fall back on error, synthesize
-  a decision, manually change a revision or call a publication tool yourself.
+  a decision, manually change a revision or publish outside the engine.
 - On v2 resume, run `deliver-engine resume` from the linked worktree, summarize
   state, current checks, outstanding decisions and next action. Continue there
   without repeating intake. Never migrate implicitly.
@@ -75,7 +75,13 @@ Existing state determines its mode. For new tasks the operator opts in with
    Confirm branch and root. Run every engine command in that root.
 3. Save profile.md and the engine config under .agents/deliver/. For light also
    save the confirmed plan.md. Use verified command arrays and explicit paths
-   from intake. For major without a repo spec workflow use the final archive path
+   from intake. For new Codex/Claude chat flows with a supported forge, set
+   auto_publish=true in config unless the user wants manual publication.
+   Set --forge, a reviewed message (first line is the PR/MR title), and labels
+   from explicit user instructions and applicable repository rules. Verify the
+   labels exist and the forge CLI targets origin. Use [] if none apply. Never
+   infer a label that disables a check just to make CI pass.
+   For major without a repo spec workflow use the final archive path
    as a spec path so it is reviewed before publication. Initialize with
    `deliver-engine init --host <claude|codex|antigravity|kimi-code>` for this client as documented in docs/engine.md. Stop on any error.
 
@@ -107,16 +113,29 @@ for the identical request. Use the resulting step, never infer progression.
 - `gate_spike`, `gate_contract`, `gate_a`, `gate_b`: present the artifact and
   ask for an explicit operator decision. For Gate B include all changes (including
   untracked files), latest test/coverage results, matrix, objections and minor
-  notes. When next returns chat_replies, show both values exactly, in the user's
+  notes. If publication_plan and chat_replies are present, explicitly say that
+  approval authorizes commit, push, PR/MR and CI watch. Show repository, source
+  and target, message, exact labels and any checks they suppress. Show reply
+  choices as plain text on separate lines without Markdown. When next returns chat_replies, show both values exactly, in the user's
   language if available, and wait for a standalone reply in chat. Never submit
   a reply yourself, invoke the prompt hook or treat free text as a decision.
   After a reply read next and confirm the same flow advanced from the displayed
   revision. If unchanged, show current choices and offer the operator terminal
   commands in docs/engine.md. Use those commands if chat_replies is absent.
   Never enter terminal confirmation or grant authority on the user's behalf.
-- `publish`: hand publication to the operator. Supply a draft description,
-  ticket, spec link and verdict. Refresh with next after the operator acts.
-- `ci`: submit one ci event per observation. Pause between polls. Never repeat
+- `publish`: when next returns auto_publish=true, immediately run
+  `deliver-engine ship --flow <flow_id> --rev <revision>` in this worktree.
+  No second confirmation. Follow the CI result in the same turn. If false,
+  hand publication to the operator per docs/engine.md.
+- `ci`: use the same ship command with the current revision to resume polling.
+  Continue pending/running batches automatically while checks are active.
+  GitHub labeling may replace canceled runs. Use resume to reconcile CI
+  after an interruption or a later rerun. Report success only when the
+  engine records done for the published SHA. Never substitute a separate
+  forge CLI result for this transition.
+  If no checks appear after a full batch, inspect the forge and report the
+  missing checks. Stop on manual, skipped, canceled or uncertain outcomes.
+  Report PR/MR link, SHA and final CI result. Never repeat
   a push on resume. For a failed job inspect traces, notify and stop for
   non-mechanical changes. Mechanical fixes must pass the full workflow and a
   fresh Gate B. On GitHub success Claude Code may suggest /steward once.

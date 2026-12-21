@@ -146,12 +146,15 @@ class Flow(Sandbox):
             self.assertEqual(invoke("resume")["publication"]["intent"], "push")
             state = send(state, "published")
         self.assertEqual(state["step"], "ci")
-        self.assertEqual(invoke("resume"), state)
+        self.status = "canceled"
+        state = send(state, "ci")
+        self.assertEqual(state["ci_status"], "canceled")
         self.status = "running"
-        state = send(state, "ci")
-        self.assertEqual(state["step"], "ci")
+        state = invoke("resume")
+        self.assertEqual(state["ci_status"], "running")
         self.status = "success"
-        state = send(state, "ci")
+        state = invoke("resume")
+        self.assertEqual(invoke("resume"), state)
         self.assertEqual(state["step"], "done")
         self.assertTrue(json.loads((data / "progress.json").read_text())["done"])
         self.assertEqual(self.writes, ["commit", "push", "create"])

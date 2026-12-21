@@ -41,6 +41,21 @@ class Measurements(unittest.TestCase):
         self.assertNotIn("private", file.name)
         self.assertEqual(metrics.report(self.directory), first)
 
+    def test_late_ci_sync_uses_forge_completion(self):
+        state = sample("late", 5, "ci")
+        state.update(step="done", pushed_sha="a"*40, revision=4)
+        state["journal"][-1]["type"] = "published"
+        state["journal"].append(dict(event_id="4", type="ci", next_step="done",
+            at="2026-01-02T10:01:30Z", evidence=dict(status="success", sha="a"*40,
+                                                     completed_at="2026-01-01T10:01:20Z")))
+        metrics.record(state, self.directory)
+        metrics.record(state, self.directory)
+        [group] = metrics.report(self.directory)
+        self.assertEqual(group["status"], {"done": 1})
+        self.assertEqual(group["seconds"]["mean"], 20)
+        state["journal"][-1]["evidence"]["sha"] = "b"*40
+        self.assertEqual(metrics.project(state)["seconds"], 86430)
+
     def test_ratios(self):
         labels = {}
         for i in range(1, 21):

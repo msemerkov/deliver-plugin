@@ -32,7 +32,16 @@ done
 install_skill_dir() {
   local dest="$1"
   mkdir -p "$dest"
-  ln -sfn "$ROOT/skills/deliver/SKILL.md" "$dest/SKILL.md"
+  if [ "${2:-}" = codex ]; then
+    # Codex discovery skips a symlinked SKILL.md. Replace the old link
+    # atomically without writing through it into the source checkout.
+    local entry
+    entry=$(mktemp "$dest/.SKILL.md.XXXXXX")
+    cp "$ROOT/skills/deliver/SKILL.md" "$entry"
+    mv -f "$entry" "$dest/SKILL.md"
+  else
+    ln -sfn "$ROOT/skills/deliver/SKILL.md" "$dest/SKILL.md"
+  fi
   ln -sfn "$ROOT/skills/deliver/templates" "$dest/templates"
   ln -sfn "$ROOT/agents" "$dest/agents"
   ln -sfn "$ROOT/bin" "$dest/bin"
@@ -79,8 +88,8 @@ install_antigravity() {
 
 install_codex() {
   local dest="${CODEX_HOME:-$HOME/.codex}/skills/deliver"
-  echo "[codex] Linking skill at $dest..."
-  install_skill_dir "$dest"
+  echo "[codex] Installing skill at $dest..."
+  install_skill_dir "$dest" codex
   if [ "$CHAT_APPROVALS" = 1 ]; then
     python3 -I "$ROOT/scripts/install-chat-hook.py"
   fi

@@ -96,5 +96,19 @@ esac
     def test_codex_layout(self):
         self.check_resume("codex")
 
+    def test_codex_replaces_symlink_and_refreshes_skill(self):
+        entry = self.destinations["codex"] / "SKILL.md"
+        entry.parent.mkdir(parents=True)
+        old = self.root / "previous.md"
+        old.write_text("previous checkout")
+        entry.symlink_to(old)
+        for _ in range(2):
+            subprocess.run(["bash", ROOT / "scripts/install.sh", "--target", "codex"],
+                           cwd=self.root, stdout=subprocess.PIPE, check=True)
+            self.assertFalse(entry.is_symlink())
+            self.assertEqual(entry.read_bytes(), (ROOT / "skills/deliver/SKILL.md").read_bytes())
+            self.assertEqual(old.read_text(), "previous checkout")
+            entry.write_text("installed old version")
+
     def test_kimi_layout(self):
         self.check_resume("kimi-code")

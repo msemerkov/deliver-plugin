@@ -48,12 +48,13 @@ events. No real host has been certified for identity isolation.
 ## Consent and publication
 
 Set `"terminal_only": true` in the flow config before init to disable
-chat decisions. Always keep publication in an operator-controlled terminal. Do not send an
-approval response on behalf of the user. The CLI cannot stop another program
-with the same filesystem and Git access from changing its inputs or pushing
-directly. Keep publication credentials outside all agent sessions. Use
-human publication and verify the resulting request until the host's
-permissions have been independently confirmed. See [publication](publication.md).
+chat decisions and omit auto_publish. In trusted Codex and Claude sessions,
+the skill enables auto_publish for new chat flows. Only the final Gate B chat
+approval grants publication of the displayed plan. The hook records consent
+and returns immediately. The active agent runs ship in the worktree.
+Never submit a reply for the user. Host permissions and forge authentication
+still apply. Use manual publication when local processes cannot be trusted.
+See [publication](publication.md).
 
 ## Repeatable checks
 

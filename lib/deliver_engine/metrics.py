@@ -36,10 +36,22 @@ def project(state):
         if event["event_id"] not in seen:
             events.append(event)
             seen.add(event["event_id"])
+    # A late resume observes CI after it finished. Keep the actual observation
+    # time in the journal but cap elapsed time at verified completion.
+    cutoff = utc(events[-1]["at"])
+    evidence = events[-1].get("evidence", {})
+    if (state["step"] == "done" and events[-1].get("type") == "ci"
+            and evidence.get("status") == "success" and evidence.get("completed_at")
+            and evidence.get("sha") == state.get("pushed_sha")):
+        finished = utc(evidence["completed_at"])
+        published = next((utc(e["at"]) for e in reversed(events) if e["next_step"] == "ci"
+                          and e.get("type") == "published"), None)
+        if published and published <= finished <= cutoff:
+            cutoff = finished
     seconds = 0.0
     for start, end in zip(events, events[1:]):
         if not start["next_step"].startswith("gate_") and start["next_step"] not in ("blocked", "done", "aborted"):
-            seconds += max(0, (utc(end["at"]) - utc(start["at"])).total_seconds())
+            seconds += max(0, (min(utc(end["at"]), cutoff) - utc(start["at"])).total_seconds())
     host = state.get("host")
     source = state.get("data_class")
     if source is None and host in {"test", "local"}:
@@ -50,7 +62,7 @@ def project(state):
                 mode=state["mode"] if state["mode"] in ("enforce", "shadow") else "unknown",
                 data_class=source if source in ("fixture", "eval", "live") else "unknown",
                 status=step if step in ("blocked", "done", "aborted") else "open",
-                started=utc(events[0]["at"]).isoformat(), updated=utc(events[-1]["at"]).isoformat(),
+                started=utc(events[0]["at"]).isoformat(), updated=cutoff.isoformat(),
                 revision=state["revision"], seconds=seconds)
 
 

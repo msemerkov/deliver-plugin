@@ -33,6 +33,8 @@ plan in .agents/deliver/profile.md and .agents/deliver/plan.md. Example
   "coverage": ["python3", "measure.py"],
   "expected_failure": "hello---world",
   "timeout": 600,
+  "auto_publish": true,
+  "labels": [],
   "message": "fix: normalize repeated spaces"
 }
 ```
@@ -102,7 +104,22 @@ commit. Host values include claude, antigravity, codex and kimi-code. Use
    Never delegate a decision or terminal input to a model. After any late authorized edits
    submit `invalidate` to repeat checks. Resolve unexpected edits first.
    A changed light plan requires a new intake. Do not edit the state file.
-5. On publish the operator may publish manually and then verify the result:
+5. For chat publication, set auto_publish at intake with --forge, a commit
+   message and the requested existing labels (unique names without commas).
+   Present publication_plan before Gate B, including effects on CI. Only a
+   matching Gate B chat approval authorizes automatic writes. On publish with
+   auto_publish=true in next, immediately run the following command, also
+   used to resume ci with the latest revision.
+
+   ```sh
+   "$D" ship --flow "$flow" --rev "$rev"
+   ```
+
+   Each batch observes CI up to 120 times at 15 second intervals. Use --polls
+   1 through 240 to adjust. Continue active checks with the latest revision.
+   Only step=done indicates success. Inspect missing checks and any other
+   outcome. Existing approvals without a bound plan, terminal approvals and
+   flows with auto_publish omitted keep manual publication. Verify with
 
    ```sh
    "$D" event published --mr-id "$number" --flow "$flow" --rev "$rev" --id "verify-$rev"
@@ -115,7 +132,10 @@ commit. Host values include claude, antigravity, codex and kimi-code. Use
    On API errors, timeout or manual jobs keep the state and inspect the forge.
    Stop on non-mechanical failures. A follow-up change requires fresh evidence
    and approval. Repeated failure blocks the workflow.
-6. `resume` refreshes the session and derived progress. Submit `abort` on
+6. `resume` refreshes the session and derived progress. At ci in native
+   GitHub enforce flows it also records one fresh observation for the
+   published SHA. Success closes the flow and updates metrics. A repeated
+   resume of a finished task only refreshes projections. Submit `abort` on
    explicit cancellation. A pending external write needs reconciliation first.
    Terminal records are retained for diagnosis and marked done in progress.
    Back up wanted local artifacts before approved worktree removal.

@@ -6,7 +6,7 @@ import re
 import shlex
 import sys
 
-from . import core, store
+from . import core, publish, store
 from .workspace import ROOT, digest, git
 
 HOOK = ROOT / "hooks" / "chat-gate.py"
@@ -37,8 +37,11 @@ def registered():
 
 
 def token(s):
-    return digest([s[k] for k in ("flow_id", "revision", "step", "host", "session_id",
-                                  "snapshot", "spec_hash", "contract_hash", "diff_base")])[:6].upper()
+    fields = [s[k] for k in ("flow_id", "revision", "step", "host", "session_id",
+                                  "snapshot", "spec_hash", "contract_hash", "diff_base")]
+    if s["step"] == "gate_b" and s["config"].get("auto_publish"):
+        fields.append(publish.plan(s))
+    return digest(fields)[:6].upper()
 
 
 def choices(s):
@@ -96,7 +99,10 @@ def handle(host, payload):
             return
         args = Namespace(command="event", shadow=False, flow=s["flow_id"], rev=s["revision"],
                          type=kind, id="chat-" + str(s["revision"]), mr_id=None, observed=None)
-        cli.update(args, chat=(host, sid, code))
+        result = cli.update(args, chat=(host, sid, code))
+    if result.get("auto_publish"):
+        return ("Deliver: recorded approve for gate_b. Run deliver-engine next in the linked "
+                "worktree, then deliver-engine ship --flow <flow_id> --rev <revision> to publish and wait for CI now.")
     return f"Deliver: recorded {kind} for {s['step']}. Read deliver-engine next. No publication was requested."
 
 
