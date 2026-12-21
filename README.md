@@ -18,7 +18,12 @@ Keep Git publication credentials under operator control.
 - `lib/deliver_engine/` contains the Python 3.9+ runtime.
 - `schemas/flow-{state,event}-v2.schema.json` describe persisted records.
 
-### Deliver 2.2
+### Deliver 2.3
+
+Preview repository-wide GitHub reconciliation with
+`bin/deliver reconcile --all --dry-run`. Run `bin/deliver reconcile --all`
+to record verified results. The engine tracks CI success, PR merge and
+delivery completion separately. See [reconciliation](docs/diagnostics.md#reconcile-a-github-publication).
 
 Use `bin/deliver` as a short alias for `bin/deliver-engine`.
 Run `doctor` to check the installation and `status --all` to inspect active

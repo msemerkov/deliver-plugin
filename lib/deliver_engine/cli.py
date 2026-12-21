@@ -9,7 +9,7 @@ import sys
 import time
 import uuid
 
-from . import alerts, checks, ci, core, decisions, diagnostics, metrics, publish, recovery, store
+from . import alerts, batch, checks, ci, core, decisions, diagnostics, metrics, outcome, publish, recovery, store
 from .workspace import (DATA, checkout, config_check, digest, evidence,
                         git, guard, identity, inspect, safe, tree)
 
@@ -44,7 +44,7 @@ def create(args, old=None):
     if not old and (git("status", "--porcelain", "--untracked-files=all",
             "--", ".", ":(exclude).agents/deliver", ":(exclude).agents/worktrees", ":(exclude).claude/worktrees")):
         raise ValueError("clean_initial_worktree_required")
-    s.update(info, version=2, plugin_version="2.2.0", base=base, diff_base=sha, config=config, before=before,
+    s.update(info, version=2, plugin_version="2.3.0", base=base, diff_base=sha, config=config, before=before,
              host=args.host, mode="shadow" if args.shadow else "enforce",
              data_class=args.data_class, session_id=decisions.session(args.host),
              main_before=checkout(info["main"]), journal=[], forge=opt.get("forge") or args.forge)
@@ -210,6 +210,11 @@ def execute(s, args, chat=None):
     if kind == "fix_ci":
         e["intervention"] = True
     result = core.apply(s, e)
+    if kind == "published" and result["forge"] == "github":
+        # verify() has just required a single open same-repository request.
+        outcome.update(result, {"pr_status": "open"})
+    if kind == "ci":
+        outcome.update(result, e)
     if result["step"] == "gate_b" and kind == "review" and result["config"].get("auto_labels"):
         analysis = diagnostics.analyze(result)
         labels = sorted(set(result["explicit_labels"] + analysis["recommended_labels"]))
@@ -224,7 +229,7 @@ def execute(s, args, chat=None):
 def view(s):
     keys = ("flow_id", "revision", "mode", "host", "step", "route", "class", "spec_order",
             "snapshot", "spec_hash", "diff_base", "cycles", "owners", "legacy_step",
-            "plugin_version", "failure_kind", "previous_ci", "ci_status", "divergences", "mr_id", "pushed_sha", "publication", "reason", "gates", "last_checks")
+            "plugin_version", "pr_status", "merged_at", "delivery_status", "failure_kind", "previous_ci", "ci_status", "divergences", "mr_id", "pushed_sha", "publication", "reason", "gates", "last_checks")
     result = {k: s[k] for k in keys if k in s}
     result.update(expected=core.expected(s), reports=checks.reports(s),
                   reason=s.get("reason", "awaiting_operator" if s["step"] in core.GATES else "ok"))
@@ -319,6 +324,7 @@ def update(args, chat=None):
                 reason = "objections"
             store.append(s, args.id, request, args.type, prior, source, reason)
             s["journal"][-1]["evidence"] = e
+    outcome.update(s)
     store.persist(s)
     store.project(s)
     alerts.notify(s)
@@ -390,7 +396,11 @@ def main():
         if name == "migrate":
             p.add_argument("--from-step")
     sub.add_parser("status").add_argument("--all", action="store_true")
+    reconcile = sub.add_parser("reconcile")
+    reconcile.add_argument("--all", action="store_true", help="all published GitHub flows in this repo")
+    reconcile.add_argument("--dry-run", action="store_true", help="preview without recording changes")
     watch = sub.add_parser("watchdog")
+    watch.add_argument("--local-only", action="store_true", help="do not query GitHub")
     watch.add_argument("--minutes", type=int, default=60)
     watch.add_argument("--interval", type=int, help="repeat scans every N seconds in foreground")
     for name in ("doctor", "analyze", "sync-chat", "next", "resume", "mode", "preflight"):
@@ -414,13 +424,31 @@ def main():
             answer = diagnostics.doctor()
         elif args.command == "status" and args.all:
             answer = diagnostics.status_all()
+        elif args.command == "reconcile":
+            if args.shadow:
+                raise ValueError("shadow_reconciliation_forbidden")
+            if args.all:
+                answer = batch.reconcile_all(dry_run=args.dry_run)
+            else:
+                if not (DATA / "engine.lock").is_file():
+                    raise ValueError("missing_flow_lock")
+                with store.lock():
+                    answer = recovery.sync(store.load(store.STATE), dry_run=args.dry_run)
         elif args.command == "watchdog":
+            if args.shadow:
+                raise ValueError("shadow_watchdog_forbidden")
+            def scan():
+                summary = alerts.scan(args.minutes)
+                if not args.local_only:
+                    summary["github"] = batch.detect()
+                return summary
+
             if args.interval is not None and args.interval < 10:
                 raise ValueError("watchdog_interval_minimum_10_seconds")
             while args.interval:
-                print(json.dumps(alerts.scan(args.minutes)), flush=True)
+                print(json.dumps(scan()), flush=True)
                 time.sleep(args.interval)
-            answer = alerts.scan(args.minutes)
+            answer = scan()
         elif args.command == "analyze":
             answer = diagnostics.analyze(store.load(store.SHADOW if args.shadow else store.STATE))
         elif args.command == "sync-chat":
@@ -473,7 +501,7 @@ def main():
             with store.lock():
                 answer = update(args)
         print(json.dumps(answer, ensure_ascii=True))
-        return 0
+        return int(args.command == "reconcile" and bool(answer.get("errors")))
     except (ValueError, KeyError, TypeError, AttributeError, OSError, EOFError, subprocess.SubprocessError) as err:
         if args.command in ("ship", "resume", "event") and not args.shadow:
             try:

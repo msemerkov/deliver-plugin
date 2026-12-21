@@ -16,6 +16,13 @@ argument-hint: "[ticket-id or task description | resume]"
 
 Use `deliver-engine doctor` for installation or authentication issues and
 `deliver-engine status --all` for the repository's active flows.
+For GitHub status discrepancies or a reported merge, run
+`deliver-engine reconcile --dry-run` in the matching worktree, including
+flows at done. When asked to synchronize, use `deliver-engine reconcile`.
+Use --all only for a repository-wide request. Report any errors separately.
+Use ci_status for checks, pr_status for the pull request and delivery_status
+for completion. Report completed delivery only for completed. A green open
+PR is awaiting_merge. Never use reconciliation to merge a PR.
 For resume, locate the requested linked worktree by `.agents/deliver/state.json`
 or `git worktree list --porcelain` (ask on ambiguity). Skip finished flows.
 Run `<plugin_root>/bin/deliver-engine mode` there, or at repo root for a new task.

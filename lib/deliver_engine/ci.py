@@ -45,7 +45,7 @@ def _temporary(exc):
 
 def read(run, args):
     # Only the read-only adapter can retry. Never retry a mutation or arbitrary GraphQL.
-    allowed = (args[:3] in (("gh", "pr", "view"), ("gh", "pr", "list"), ("gh", "run", "list"))
+    allowed = (args[:3] in (("gh", "pr", "view"), ("gh", "pr", "checks"), ("gh", "pr", "list"), ("gh", "run", "list"))
                or (args[:3] == ("gh", "api", "graphql") and args[3:5] == ("-f", "query=" + RULE_QUERY))
                or (args[:2] == ("gh", "api") and len(args) == 3 and args[2].startswith("repos/")))
     for attempt in range(3):

@@ -9,7 +9,7 @@ import re
 import subprocess
 from urllib.parse import urlencode
 
-from . import ci
+from . import ci, github_runs
 
 
 def _require(ok, reason):
@@ -22,6 +22,10 @@ def _run(*args):
         return subprocess.run(args, text=True, capture_output=True, check=True,
                               timeout=90, stdin=subprocess.DEVNULL).stdout.strip()
     except (OSError, subprocess.SubprocessError) as exc:
+        # gh pr checks also uses nonzero exits for failed or pending checks.
+        if (args[:3] == ("gh", "pr", "checks") and isinstance(exc, subprocess.CalledProcessError)
+                and exc.returncode in (1, 8) and (exc.stdout or "").lstrip().startswith("[")):
+            return exc.stdout.strip()
         raise ValueError(f"{args[0]} {args[1]} failed; verify remote state") from exc
 
 
@@ -230,12 +234,12 @@ def _github_observation(state, checks):
         else:
             other.append(check)
 
-    latest = {}
+    groups = {}
     visible = dict(jobs)
     if jobs:
         runs = _api("gh", "run", "list", "--commit", sha, "--branch", state["branch"],
                     "--event", "pull_request", "--limit", "100", "--json",
-                    "databaseId,workflowDatabaseId,number,attempt,headSha,headBranch,event,status,conclusion,updatedAt")
+                    "databaseId,workflowDatabaseId,number,attempt,headSha,headBranch,event,status,conclusion,createdAt,updatedAt")
         _require(isinstance(runs, list) and len(runs) < 100, "incomplete Actions run list")
         for run in runs:
             if (run["headSha"] != sha or run["headBranch"] != state["branch"]
@@ -244,9 +248,14 @@ def _github_observation(state, checks):
             workflow = int(run["workflowDatabaseId"])
             run_id = int(run["databaseId"])
             jobs.pop(run_id, None)
-            rank = (int(run["number"]), int(run["attempt"]))
-            if workflow not in latest or rank > latest[workflow][0]:
-                latest[workflow] = rank, run
+            groups.setdefault(workflow, []).append(run)
+
+    pr_checks = []
+    named_jobs = any(c.get("name") for group in visible.values() for c in group)
+    if named_jobs:
+        pr_checks = _api("gh", "pr", "checks", str(state["mr_id"]), "--json", "name,state,link,workflow")
+        _require(isinstance(pr_checks, list), "invalid current PR checks")
+    latest, superseded = github_runs.resolve(_api, groups, visible, pr_checks)
 
     # Retain external checks, push workflows and jobs not covered by Actions metadata.
     other.extend(check for group in jobs.values() for check in group)
@@ -255,7 +264,7 @@ def _github_observation(state, checks):
     ids = []
     current = list(other)
     failures = [c for c in other if _github_status(c) == "failed"]
-    for _, run in latest.values():
+    for run in latest:
         if int(run["databaseId"]) not in visible:
             # The run list may lead the PR rollup. Never use an unattached
             # run as proof of success for this PR.
@@ -270,9 +279,26 @@ def _github_observation(state, checks):
         if outcome == "failed":
             failures.extend([c for c in details if _github_status(c) == "failed"] or [summary])
         times.append(run["updatedAt"])
+    if named_jobs:
+        # Include every active context, even a new external failure that
+        # appeared between the PR rollup and the current checks query.
+        for check in pr_checks:
+            result = _github_status(check)
+            results.add(result)
+            if result == "failed":
+                failures.append(check)
+        if results <= {"success", "skipped"}:
+            selected = {(github_runs.job_key(c), _github_status(c))
+                        for c in current if c.get("workflowName")}
+            active = {(github_runs.check_key(c), _github_status(c))
+                      for c in pr_checks if c.get("workflow")}
+            if selected != active or not selected:
+                results.add("running")
     status = next((value for value in ("failed", "manual", "running", "canceled", "success", "skipped")
                    if value in results), "running")
     observation = dict(status=status)
+    if superseded:
+        observation["superseded_run_ids"] = superseded
     if ids:
         observation["run_ids"] = sorted(ids)
     if status == "failed":
@@ -290,11 +316,15 @@ def observe(state):
     _require(number.isdigit() and re.fullmatch(r"[a-f0-9]{40}(?:[a-f0-9]{24})?", sha),
              "invalid publication reference")
     if _forge(state) == "github":
-        pr = _api("gh", "pr", "view", number, "--json", "headRefOid,statusCheckRollup")
+        pr = _api("gh", "pr", "view", number, "--json", "headRefOid,statusCheckRollup,state,mergedAt")
         _require(isinstance(pr, dict) and pr.get("headRefOid") == sha, "PR head changed")
         checks = pr.get("statusCheckRollup")
         _require(isinstance(checks, list), "invalid checks response")
         observation = _github_observation(state, checks)
+        if pr.get("state"):
+            observation["pr_status"] = pr["state"].lower()
+            if pr["state"] == "MERGED":
+                observation["merged_at"] = pr["mergedAt"]
         if observation.get("run_ids") and observation["status"] == "success":
             head = _api("gh", "pr", "view", number, "--json", "headRefOid")
             _require(head.get("headRefOid") == sha, "PR head changed")

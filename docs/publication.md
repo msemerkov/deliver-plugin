@@ -35,8 +35,8 @@ the current revision. The engine never recreates a confirmed request.
 Each poll observes the recorded PR/MR and pushed SHA. A changed request head
 or unavailable API blocks success. GitLab selects the highest pipeline ID
 matching the SHA. GitHub combines the PR rollup with Actions runs for the
-same SHA, branch and pull_request event. Each workflow ID contributes its
-latest run number and attempt. External checks remain independent. A newer
+same SHA, branch and pull_request event. For simultaneous cancellations follow the
+[PR evidence rules](ci.md#concurrent-cancellations-and-pr-checks). External checks remain independent. A newer
 run absent from the rollup keeps the observation pending. The engine
 rechecks the head before accepting Actions success. Truncated run lists
 (100 or more runs) require inspection. An empty check list remains pending.

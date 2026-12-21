@@ -9,7 +9,7 @@ ticket="${2:-NO_TICKET}"
 detail="${3:-}"
 
 if [ -z "$event" ]; then
-  echo "Usage: notify-gate.sh <gate-a|gate-b|cycle-limit|pipeline-failed|completed|engine-error|stalled> <ticket> [detail]" >&2
+  echo "Usage: notify-gate.sh <gate-a|gate-b|cycle-limit|pipeline-failed|completed|engine-error|stalled|drift> <ticket> [detail]" >&2
   exit 1
 fi
 
@@ -22,6 +22,9 @@ case "$event" in
     ;;
   engine-error)
     msg="deliver [${ticket}] — ошибка, проверь состояние задачи"
+    ;;
+  drift)
+    msg="deliver [${ticket}] — статус на GitHub отличается, проверь reconcile --dry-run"
     ;;
   stalled)
     msg="deliver [${ticket}] — нет прогресса, проверь состояние задачи"

@@ -52,3 +52,21 @@ most three attempts with delays of one and two seconds. Retryable errors
 include timeouts, specific transport interruptions and HTTP 408, 429, 500,
 502, 503 and 504. Permission denials, malformed data and writes are never
 retried by this policy. On exhaustion, check connectivity and resume.
+
+## Concurrent cancellations and PR checks
+
+For GitHub Actions the engine compares the jobs in the head rollup with
+`gh pr checks` on the same PR, including the job URL, name, workflow and
+normalized result. A new failure, missing current jobs, a changed head or
+unavailable evidence cannot prove success.
+
+Normally the latest workflow run and attempt win. GitHub sometimes creates
+simultaneous runs for opening and labeling one PR, then cancels the run with
+the higher number. Deliver accepts its preceding sibling only when both
+first attempts share the same creation second, workflow ID, branch, event and
+SHA, the sibling covers the canceled jobs, the PR lists the sibling's jobs
+and excludes the canceled ones, and GitHub reports a higher-priority
+pending request in a cancellation annotation. The engine checks up to five
+canceled jobs. It records the excluded run in `superseded_run_ids`.
+An unrecognized annotation or insufficient evidence leaves the cancellation
+in effect. A failed or pending replacement cannot pass.

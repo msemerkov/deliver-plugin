@@ -79,3 +79,30 @@ The second stays in the foreground and scans every five minutes until stopped.
 It ignores human gates, blocked and finished tasks, and fixtures. Inactivity
 means no journal update during the threshold. Installation starts no daemon.
 Inspect JSON results when the desktop has no notification service.
+
+## Reconcile a GitHub publication
+
+From a linked worktree, use `bin/deliver reconcile --dry-run` to preview and
+`bin/deliver reconcile` to record. From any checkout in the repository use
+`bin/deliver reconcile --all --dry-run` or `bin/deliver reconcile --all`.
+Use the absolute path of the installed binary outside the plugin checkout.
+
+Reconciliation only reads GitHub. It verifies the head, publication evidence
+and local state under each flow lock. It preserves the chat session and
+never commits, pushes, opens or merges requests. It can take two samples
+15 seconds apart per PR without declared required checks. A preview leaves
+state and metrics untouched. Applying changes updates state, progress and
+metrics. `discrepancy` describes the difference found before recording.
+A second unchanged reconciliation leaves the revision unchanged.
+
+Batch scans include completed CI runs to capture later merges. They skip
+unpublished, canceled-by-user, migrated, shadow, non-GitHub and pending
+publication flows. Busy or invalid worktrees appear in `errors` and cause a
+nonzero exit after the remaining worktrees have been checked. An active
+follow-up keeps its work and receives the prior CI observation separately.
+
+The watchdog also scans GitHub for discrepancies and emits a local alert
+once per flow revision. It uses a single sample for detection and cannot
+record a delivery. A tentative success appears as `confirming`. Use
+`watchdog --local-only` for offline inactivity checks. The installer does
+not start a background service.

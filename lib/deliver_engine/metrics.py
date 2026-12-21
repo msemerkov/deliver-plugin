@@ -92,6 +92,9 @@ def project(state):
                 host=host if host in HOSTS else "unknown",
                 mode=state["mode"] if state["mode"] in ("enforce", "shadow") else "unknown",
                 data_class=source if source in ("fixture", "eval", "live") else "unknown",
+                ci_status=state.get("ci_status", "unknown"),
+                pr_status=state.get("pr_status", "unknown"),
+                delivery_status=state.get("delivery_status", "unknown"),
                 status=step if step in ("blocked", "done", "aborted") else "open",
                 started=utc(events[0]["at"]).isoformat(), updated=cutoff.isoformat(),
                 revision=state["revision"], seconds=seconds)
@@ -160,6 +163,8 @@ def summarize(rows, now):
         affected.update(row.get("failures", {}).keys())
     stages = [row.get("stage_seconds", {}) for row in completed]
     return dict(n=len(rows), status=dict(counts),
+                **{field: dict(Counter(r.get(field, "unknown") for r in rows))
+                   for field in ("ci_status", "pr_status", "delivery_status")},
                 failure_counts=dict(totals),
                 recurring_failures={cause: dict(flows=n, events=totals[cause])
                                     for cause, n in sorted(affected.items()) if n >= 2},

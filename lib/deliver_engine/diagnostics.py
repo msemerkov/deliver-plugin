@@ -83,7 +83,7 @@ def status_all():
             if s["step"] in core.TERMINAL:
                 continue
             keys = ("version", "flow_id", "worktree", "branch", "revision", "step", "reason",
-                    "route", "ci_status", "mr_id", "host", "data_class")
+                    "route", "ci_status", "pr_status", "delivery_status", "mr_id", "host", "data_class")
             flows.append(dict({k: s[k] for k in keys if k in s}, updated=s["journal"][-1]["at"], notifications=s["config"].get("notifications", True)))
         except (OSError, ValueError, RuntimeError, KeyError, TypeError, IndexError, AttributeError):
             errors.append(dict(worktree=str(root), reason="invalid_or_unreadable_state"))

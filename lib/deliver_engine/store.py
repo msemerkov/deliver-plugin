@@ -101,7 +101,8 @@ def progress(s):
     current = seq.index(step) + 1 if step in seq else len(seq)
     return dict(flow="deliver " + s["branch"], session_id=s["session_id"],
                 steps=core.labels(*args), current=current, note=s.get("reason", s["step"]),
-                done=s["step"] in core.TERMINAL)
+                done=s["step"] in core.TERMINAL, ci_status=s.get("ci_status"),
+                pr_status=s.get("pr_status"), delivery_status=s.get("delivery_status"))
 
 
 def persist(s):
