@@ -94,11 +94,15 @@ def compact(view):
     if "expected" not in view and "journal" not in view:
         return view  # Other command contracts such as handoff or reconciliation.
     keep = ("flow_id", "step", "revision", "route", "mode", "reason", "expected", "owners",
-            "task_budget", "decision", "operation", "observations", "duplicate", "git", "last_checks", "reports",
+            "evidence", "evidence_blockers", "matrix", "task_budget", "decision", "operation", "observations", "duplicate", "git", "last_checks", "reports",
             "report_fields", "ci_status", "pr_status", "delivery_status", "mr_id", "pushed_sha",
             "missing_checks", "candidate_since", "failure_kind", "failure_evidence", "merged_at",
             "auto_publish", "chat_replies", "publication_plan", "analysis", "gates", "divergences")
     result = {k: view[k] for k in keep if k in view and view[k] not in ({}, [])}
+    if "expected" in view and "local_checks" in view:
+        result["local_checks"] = view["local_checks"]
+    if view.get("optional_failures"):
+        result["optional_failures"] = view["optional_failures"]
     if view["step"] in core.GATES:
         for k in ("snapshot", "diff_base", "spec_hash", "cycles"):
             if k in view:
@@ -111,7 +115,7 @@ def compact(view):
         # A nonzero test exit in RED can be the expected result. Distinguish
         # that stage from a failed GREEN check without exposing log contents.
         failed = [k for k, check in view["last_checks"].items()
-                  if check["exit"] and check.get("reason") != "expected_failure"]
+                  if check.get("required", True) and check["exit"] and check.get("reason") != "expected_failure"]
         if not view.get("duplicate"):
             if view.get("operation") == "red":
                 result["expected_failure"] = True

@@ -67,6 +67,25 @@ class Regression(Sandbox):
         self.view = initial
         self.assertTrue(self.event("red")["duplicate"])
         self.assertEqual(len(list(DATA.rglob("*.log"))), 2)
+        attempts = json.loads(subprocess.check_output([BIN, "evidence"]))["attempts"]
+        self.assertEqual([a["accepted"] for a in attempts], [False, True])
+        self.assertTrue(attempts[0]["rejected"])
+        self.assertEqual(attempts[0]["checks"]["test"]["reason"], "expected_failure_missing")
+
+    def test_recover_missing_red_log(self):
+        self.start()
+        red = self.event("red")
+        Path("product").write_text("fixed")
+        self.event("implement")
+        review = self.event("green")
+        for role, name in review["reports"].items():
+            Path(name).write_text(json.dumps(dict(review["report_fields"], reviewer=role,
+                                                   verdict="NO_OBJECTIONS", issues=[])))
+        self.event("review")
+        Path(red["last_checks"]["test"]["log"]).unlink()
+        self.event("approve", "invalid_red")
+        self.event("invalidate")
+        self.assertIn("recheck", self.event("green")["last_checks"])
 
     def test_invalidated_red_uses_original_head(self):
         self.start()
@@ -251,12 +270,21 @@ class Reports(unittest.TestCase):
                         doc = dict(tests=[case])
                     else:
                         case = dict(fullName="target", status=outcome, failureMessages=[message])
-                        doc = dict(testResults=[dict(assertionResults=[case])])
+                        doc = dict(testResults=[dict(name="test.js", assertionResults=[case])])
                     observed = tuple(regression.verified(cfg, Path.cwd(), json.dumps(doc), red)
                                      for red in (True, False))
                     self.assertEqual(observed, wanted)
                     self.assertFalse(regression.verified(cfg, Path.cwd(), b"{}", False))
                     self.assertFalse(regression.verified(cfg, Path.cwd(), b"not-json", True))
+
+    def test_jest_source_required_for_regression(self):
+        cfg = dict(expected_failure="broken", regression=dict(format="jest", id="target", path="test.js"))
+        for red in (True, False):
+            case = dict(fullName="target", status="failed" if red else "passed",
+                        failureMessages=["AssertionError: broken"] if red else [])
+            for fields in ({}, {"name": ""}, {"name": None}, {"name": "test.js"}):
+                report = json.dumps(dict(testResults=[dict(fields, assertionResults=[case])]))
+                self.assertEqual(regression.verified(cfg, Path.cwd(), report, red), fields.get("name") == "test.js")
 
     def test_same_id_from_other_file(self):
         for fmt, report in [

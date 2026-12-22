@@ -14,6 +14,20 @@
     "digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
     "sha": {"type": "string", "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$"},
     "list": {"type": "array", "items": {"$ref": "#/$defs/nonempty"}, "minItems": 1},
+    "local_checks": {
+      "type": "array", "uniqueItems": true,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "argv", "required"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z][a-z0-9_-]{0,63}$", "not": {"enum": ["recheck", "rejected"]}},
+          "argv": {"$ref": "#/$defs/list"},
+          "required": {"type": "boolean"}
+        },
+        "if": {"properties": {"id": {"const": "test"}}},
+        "then": {"properties": {"required": {"const": true}}}
+      }
+    },
     "checkout": {
       "type": "object",
       "required": ["head", "branch", "index", "files"],
@@ -60,10 +74,18 @@
     "base": {"$ref": "#/$defs/nonempty"},
     "diff_base": {"$ref": "#/$defs/sha"},
     "forge": {"enum": ["github", "gitlab", null]},
+    "local_checks": {"$ref": "#/$defs/local_checks"},
     "config": {
       "type": "object",
-      "required": ["product", "tests", "specs", "test"],
+      "required": ["product", "tests", "specs"],
+      "oneOf": [
+        {"required": ["test"]},
+        {"required": ["local_checks"], "properties": {
+          "local_checks": {"contains": {"properties": {"id": {"const": "test"}}}, "maxContains": 1}
+        }}
+      ],
       "properties": {
+        "local_checks": {"$ref": "#/$defs/local_checks"},
         "task_budget": {
           "type": "object", "minProperties": 1, "additionalProperties": false,
           "properties": {

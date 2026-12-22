@@ -80,7 +80,10 @@ A compact report:
   |---|---|---|
   | `B1` | `tests/test_foo.py :: test_b1` | covered / uncovered: `<reason>` |
 
-  List every `B*` and `U*` entry from `spec_paths` so Gate B sees any uncovered item;
+  List every `B*` and `U*` entry from `spec_paths` and applicable project IDs.
+  For engine v2 return exact runner IDs and gap reasons to the orchestrator for
+  `matrix --template`. The engine derives outcomes from GREEN. Leave the private
+  mapping and state to the orchestrator.
 - red-failure evidence (when `mode == "red"`: command + failing test output proving failure for the right reason);
 - static-check results and hygiene fixes (file + reason);
 - final test result per module (counts, skipped, heavy-run status);

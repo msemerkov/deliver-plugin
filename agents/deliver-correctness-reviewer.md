@@ -119,6 +119,8 @@ Write valid JSON to `report_path` (no Markdown file needed):
 ```
 
 Rules for the JSON report:
+- Include known departures from the agreed plan in `deviations` as short strings.
+  Omit secrets and raw output. Report unresolved problems in `issues` too.
 - `verdict`: `"NO_OBJECTIONS"` if there are zero `BLOCKER` and zero `MAJOR` issues; otherwise `"OBJECTIONS"`.
 - `issues`: always an array (`[]` when clean). Every issue MUST contain all 8 required fields
   (`id` = `CORR-1`, `CORR-2`, …, `severity`, `owner`, `location`, `rule`, `summary`, `fix`,

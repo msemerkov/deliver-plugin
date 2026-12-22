@@ -21,13 +21,54 @@ each new batch.
   `preflight` for a strict read-only check after recording edits.
 - At RED, `run` checks the tester's scope and records the configured
   expected failure. At GREEN it validates the snapshot and runs configured
-  build, test and coverage checks in order until the first failure.
+  checks in order until the first required failure.
   Both paths use the normal event handler. The result gives the next step
   and includes exact review report paths and fields when review is due.
 - At CI, `run` waits for observations. At any other step it inspects the
   state and stops, including at a gate or publication. Record writer and
   review events explicitly. Only use [ship](publication.md) to start
   automatic publication after the required approval.
+
+## Named local checks
+
+Use `local_checks` in the intake profile for additional GREEN commands.
+The following fragment adds a mandatory lint check and an optional type check.
+
+```json
+{
+  "test": ["python3", "-m", "unittest", "discover"],
+  "local_checks": [
+    {"id": "lint", "argv": ["ruff", "check", "src"], "required": true},
+    {"id": "typecheck", "argv": ["mypy", "src"], "required": false}
+  ]
+}
+```
+
+- `init` (including compact output) shows the resolved `local_checks` plan.
+  Check the commands before running them. The legacy fields `build`, `test`
+  and `coverage` run once each in that order when present. They are required.
+  Entries from the list follow in declaration order. To choose another
+  order, put all commands in the list. Exactly one required `test` must
+  exist across both forms. Only that command runs at RED and on base rechecks.
+- Each entry needs a unique ID, a nonempty argument array and a boolean
+  `required`. Start an ID with a lowercase ASCII letter and use up to 64
+  lowercase letters, digits, underscores or hyphens. `recheck` and `rejected`
+  are reserved. Unknown profile keys, extra entry fields and duplicate JSON
+  keys fail intake. Move top-level `lint` and `typecheck` into the list.
+- Exit 0 means success. Use exit 77 in a wrapper to report a skipped check.
+  A required skip, missing result, timeout or failure blocks GREEN.
+  Wrappers must propagate unsuccessful results. The engine cannot detect
+  a skip hidden behind exit 0 for an arbitrary command.
+- An optional failure, skip, timeout or missing executable is recorded in
+  `last_checks` with its reason and log. `optional_failures` lists those IDs
+  separately from blocking failures. Subsequent checks still run. All
+  commands remain subject to workspace and regression evidence checks.
+  The engine compares the checkout, spec and contract after each command.
+  A change stops the attempt before the next command can run. Inspect the
+  edits before retrying. Keep transient output outside the snapshot.
+- `analyze` compares configured commands to CI text. It never schedules a
+  discovered command. Review it with the operator before adding it at intake.
+  Remote job requirements remain in `required_checks`.
 
 ## Waiting and recovery
 
@@ -98,6 +139,105 @@ regression test before retrying. For older states without test hashes use
 `invalidate` to return from review or a gate to GREEN and recheck against
 the recorded diff base. Restart with an explicit target if the old runner
 cannot supply evidence. Never edit the stored state to add proof.
+
+## Requirement matrix
+
+Before GREEN the orchestrator records the tester's mapping. On light, the
+orchestrator does this directly from the confirmed plan. Run `"$D" matrix
+--template` in the worktree and save the JSON as
+`.agents/deliver/matrix.json`. Both matrix commands are read-only.
+Keep the generated `flow_id`, `spec_hash` and `contract_hash`. Edit the
+`format` and `requirements` fields, for example:
+
+```json
+{
+  "format": "pytest",
+  "requirements": [
+    {"id": "B1", "tests": ["tests/test_slug.py::test_spaces"]},
+    {"id": "U1", "tests": [], "gap": "Manual keyboard check pending"},
+    {"id": "AUTH-401", "tests": ["tests/test_slug.py::test_spaces", "tests/test_slug.py::test_case"]}
+  ]
+}
+```
+
+- The template extracts numbered B/U entries from the specification. For
+  light it numbers top-level list items P1, P2, … in order. A prose-only
+  plan starts at P1. Add project-specific IDs explicitly. Review the
+  inventory against the source, particularly for custom formats. Omitted
+  detected IDs remain uncovered. Use unique IDs and one row per requirement.
+  B/U IDs must be unique across the full set of specification files.
+  Both template generation and GREEN with a mapping reject repeated IDs
+  with `duplicate_requirement`. Resolve collisions in the specs and renew
+  the affected approvals before regenerating the mapping.
+- Enter exact test IDs from the [runner report](#regression-evidence).
+  Never enter outcomes. Use short gap descriptions without sensitive text.
+  The mapping describes intended coverage. Reviewers still check whether the
+  assertions prove the requirement.
+- GREEN reads only the current `test` attempt. In code-first mode choose
+  `pytest`, `junit` or `jest` and have the runner write to
+  `DELIVER_TEST_REPORT`. With `none`, mapped tests remain unverified.
+  For tests-first keep the generated format. In `script` mode use the
+  relative script path as the test ID. Keep reported paths inside the test
+  scope. Each Jest suite must supply its source path in `name`. Missing or
+  blank names invalidate the report for RED, GREEN regression verification
+  and coverage. When JUnit omits file paths, IDs must be unique across the suite.
+- A requirement is covered only when it has tests, each passed exactly
+  once and no gap was declared. Missing, skipped, failed, ambiguous or
+  unverified tests leave a gap. A passing command alone cannot confer
+  coverage. An absent mapping leaves older flows usable without a matrix.
+- After GREEN use `"$D" matrix` for the individual outcomes, reasons, source
+  hashes, snapshot and GREEN revision. `next` and `resume` include covered
+  and uncovered IDs. The engine reads the accepted journal entry, so
+  editing the input later cannot change the recorded result. To update the
+  mapping during review, invalidate and rerun GREEN. Regenerate the template
+  after requirements change and review all links before reusing them.
+- Use only a `current` matrix. A `stale` or `missing` result supplies no
+  coverage evidence. Report gaps at Gate B. The matrix does not grant
+  approval or replace required checks.
+
+## Gate B evidence
+
+Run `"$D" evidence` in the linked worktree before asking for Gate B approval
+and again after a restart. In enforce mode both `next` and `resume` include
+the command in `evidence`, including in compact output. The command reads
+local state without advancing the flow, executing checks or contacting a
+forge. It also works when a task budget is paused.
+
+- Compare `diff_base`, `snapshot`, `spec_hash`, `contract_hash` and
+  `changed_files` with the proposed change. The file list includes untracked
+  files and deletions relative to the base. It excludes workflow data.
+- `attempts` lists retained local attempts by input revision and attempt
+  number. `accepted` means the journal recorded that attempt, including a
+  failed check. A rejected or interrupted attempt cannot prove success.
+  Inspect `red`, `checks`, `optional_failures` and `matrix` for the results.
+  Explain coverage gaps and optional failures to the operator.
+- `review` holds the latest completed code review, including MINOR findings.
+  Check `review_revision` and `reviewed_snapshot` when reading history outside
+  Gate B. `reviews` includes earlier rounds and specification reviews.
+  Reviewers may record departures from the plan in a top-level `deviations`
+  array of strings. The engine keeps these notes from both reviewers when
+  merging reports. The accepted journal entry survives removal or replacement
+  of the original report files.
+- Inspect `publication_plan`, `required_checks`, `warnings` and
+  `missing_local_count`. Review the exact commands locally in `next`.
+  The summary excludes command lines, log bodies, raw runner output, remote
+  URLs and extra report fields. It masks common credential patterns, including
+  sensitive flags with space-separated or equals-separated values. Keep
+  secrets out of free text, test IDs, labels, messages and paths.
+
+At Gate B, `blockers` must be empty. Outside Gate B it contains
+`not_at_gate_b`. The engine checks the workspace, review binding, accepted
+GREEN, required logs and associated runner reports, RED for tests-first
+and the publication plan. It checks again when accepting a decision from
+chat or a terminal. A clean summary still needs explicit operator approval.
+
+If `next` reports `incomplete_gate_evidence`, inspect `evidence_blockers`.
+The orchestrator handoff, `next` and `resume` exclude approval while these
+blockers remain.
+Resolve unexpected changes first. For missing artifacts or older reviews
+without recorded findings, use `invalidate`, rerun GREEN and repeat review.
+A missing RED artifact triggers a fresh regression check against the
+original base. A changed light plan requires a new intake.
 
 ## Diagnostics
 

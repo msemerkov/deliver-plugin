@@ -22,6 +22,8 @@ jobs:
         run: bash tests/test-hooks-and-statusline.sh
       - name: Install test-only Draft 2020-12 validator
         run: python3 -m pip install 'jsonschema>=4.22,<5'
+      - name: Replay audit decisions without a model
+        run: python3 evals/audit/test_audit.py > "$RUNNER_TEMP/audit-117.json"
       - name: Replay engine scenarios and fault injections
         env:
           PYTHONPATH: lib

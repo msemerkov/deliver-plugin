@@ -5,8 +5,8 @@ import hashlib
 import json
 import re
 
-from . import core
-from .workspace import DATA, safe
+from . import core, local_checks
+from .workspace import DATA, fingerprint, safe
 
 
 def _folder(state):
@@ -52,6 +52,19 @@ def record(folder, key, output, code, reason, **fields):
     return result
 
 
+def valid_artifacts(record):
+    try:
+        for path, key in (("log", "sha256"), ("report", "report_sha256")):
+            if path == "report" and not (record.get(path) or record.get(key)):
+                continue
+            actual = fingerprint(safe(record[path]))
+            if not actual or actual.split(":")[-1] != record[key]:
+                return False
+    except (OSError, KeyError, ValueError, RuntimeError):
+        return False
+    return True
+
+
 def prune(state, now=None):
     """Only prune this worktree's terminal flow after its retention window."""
     if state["step"] not in core.TERMINAL:
@@ -60,6 +73,8 @@ def prune(state, now=None):
     if (now or datetime.now(timezone.utc)) < end + timedelta(days=30):
         return {"removed": 0, "reason": "retention_window"}
     root = _folder(state)
+    names = {row["id"] for row in state.get("local_checks", [])}
+    names.update((*local_checks.LEGACY, "recheck"))
     removed = 0
     if root.is_dir():
         for revision in root.iterdir():
@@ -69,9 +84,54 @@ def prune(state, now=None):
                 if not folder.name.isdecimal() or folder.is_symlink() or not folder.is_dir():
                     continue
                 for item in folder.iterdir():
-                    owned = item.name == "rejected.json" or re.fullmatch(
-                        r"(build|test|coverage|recheck)\.(log|json|report)", item.name)
+                    owned = item.name == "rejected.json" or (
+                        item.stem in names and item.suffix in (".log", ".json", ".report"))
                     if owned and not item.is_symlink() and item.is_file():
                         item.unlink()
                         removed += 1
     return {"removed": removed}
+
+
+def _numbered(parent):
+    return sorted((p for p in parent.iterdir() if p.name.isdecimal() and len(p.name) <= 16
+                   and not p.is_symlink() and p.is_dir()), key=lambda p: int(p.name))
+
+
+def _metadata(path):
+    if not path.is_symlink() and path.is_file() and path.stat().st_size <= 65536:
+        try:
+            doc = json.loads(path.read_text())
+            if isinstance(doc, dict):
+                return doc
+        except (ValueError, OSError, RecursionError):
+            pass
+    return {}
+
+
+def history(state):
+    """Use the journal for accepted results. Sidecars only describe unaccepted tries."""
+    root = _folder(state)
+    if not root.is_dir():
+        return
+    names = {item["id"] for item in local_checks.confirmed(state)} | {"recheck"}
+    accepted = {record.get("log"): record for row in state["journal"]
+                for record in row.get("evidence", {}).get("checks", {}).values()}
+    reasons = {"command_start_failed", "command_timeout", "command_failed", "expected_failure",
+               "expected_failure_missing", "target_not_passed", "passed", "skipped"}
+    for revision in _numbered(root):
+        for folder in _numbered(revision):
+            records = {}
+            linked = False
+            for key in sorted(names):
+                doc = accepted.get(str(folder / (key + ".log")))
+                if doc:
+                    linked = True
+                else:
+                    doc = _metadata(folder / (key + ".json"))
+                if doc:
+                    reason = doc.get("reason")
+                    code = doc.get("exit")
+                    records[key] = dict(exit=code if type(code) is int else None,
+                                        reason=reason if isinstance(reason, str) and reason in reasons else "unknown")
+            yield dict(revision=int(revision.name), attempt=int(folder.name), accepted=linked,
+                       rejected=(folder / "rejected.json").is_file(), checks=records)

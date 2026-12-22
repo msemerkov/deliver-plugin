@@ -108,7 +108,23 @@ class Chat(ChatFixture):
         self.sid = "new"
         (self.wt / "product").write_text("late")
         self.assertNotIn("recorded approve", self.send(rebound["chat_replies"]["approve"]))
+        blocked = self.run_cli("next")
+        self.assertNotIn("chat_replies", blocked)
+        self.assertIn("stale_snapshot", blocked["evidence_blockers"])
+        (self.wt / "product").write_text("updated")
         self.assertEqual(self.run_cli("next"), rebound)
+
+    def test_gate_b_requires_reviewed_plan_and_intact_log(self):
+        gate = self.auto_gate()
+        proof = self.run_cli("evidence")
+        self.assertEqual(proof["publication_plan"], dict(gate["publication_plan"], mode="auto"))
+        self.git("remote", "set-url", "origin", str(self.root / "other.git"))
+        self.assertIn("stale_publication_plan", self.run_cli("evidence")["blockers"])
+        self.assertNotIn("chat_replies", self.run_cli("next"))
+        self.git("remote", "set-url", "origin", str(self.remote))
+        (self.wt / gate["last_checks"]["test"]["log"]).unlink()
+        self.assertNotIn("recorded approve", self.send(gate["chat_replies"]["approve"]))
+        self.assertEqual(self.run_cli("status")["revision"], gate["revision"])
 
     def test_codex_install_and_reject(self):
         self.host = "codex"

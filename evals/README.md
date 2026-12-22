@@ -2,6 +2,8 @@
 
 Role-level evaluation suite for `claude plugin eval` (backlog item 1).
 
+The [audit decision suite](audit/README.md) runs offline in CI and exports paired questions for optional model evaluation.
+
 ## Cases
 
 | Case | Role / Mechanism | What it verifies |

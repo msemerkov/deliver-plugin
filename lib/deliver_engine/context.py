@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import re
 
-from . import checks, core, store
+from . import checks, gate_evidence, store
 from .workspace import (DATA, EXCLUDE, ROOT, check_writer_scopes, digest, evidence,
                         git, guard, inspect, safe, under)
 
@@ -75,7 +75,7 @@ def handoff(s, role="orchestrator", budget=None, used=None):
     brief["role_path"] = str(ROOT / ("skills/deliver/SKILL.md" if role == "orchestrator"
                                      else f"agents/{agent}.md"))
     if role == "orchestrator":
-        brief.update(expected=core.expected(s), gates=s["gates"], cycles=s["cycles"],
+        brief.update(gate_evidence.actions(s), gates=s["gates"], cycles=s["cycles"],
                      state_path=_absolute(str(store.STATE)), owners=s.get("owners", []),
                      reports={k: _absolute(v) for k, v in reports.items()})
         for key in ("mr_id", "pushed_sha", "ci_status", "pr_status", "delivery_status", "reason"):
@@ -101,7 +101,8 @@ def handoff(s, role="orchestrator", budget=None, used=None):
                     brief[key] = _absolute(file)
                 else:
                     brief["warnings"].append("missing_" + key)
-    brief["checks"] = {name: dict(exit=item["exit"], log=_absolute(item["log"]))
+    brief["checks"] = {name: dict(exit=item["exit"], log=_absolute(item["log"]),
+                                  required=item.get("required", True), reason=item.get("reason"))
                        for name, item in s.get("last_checks", {}).items()}
     # Include the static role, profile and spec sizes in the estimate, not the contents.
     startup = [brief["role_path"], brief["profile_path"], *brief["spec_paths"], *brief["contract_paths"]]

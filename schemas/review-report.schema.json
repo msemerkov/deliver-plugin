@@ -50,6 +50,7 @@
       "type": "array",
       "items": { "type": "string" }
     },
+    "deviations": {"type": "array", "items": {"type": "string"}},
     "positive_notes": {
       "type": "array",
       "items": { "type": "string" }

@@ -93,7 +93,7 @@ def _script(path, report, marker, red):
 ASSERTION_TYPE = r"(?:[\w.]+\.)?(?:AssertionError|AssertionFailedError|JestAssertionError)"
 
 
-def _junit(data, cwd, target):
+def _junit(data):
     root = ET.fromstring(data)
     if root.tag not in ("testsuites", "testsuite"):
         raise ValueError
@@ -111,8 +111,7 @@ def _junit(data, cwd, target):
             raise ValueError
     for test in root.iter("testcase"):
         name = ".".join(filter(None, (test.get("classname"), test.attrib["name"])))
-        if name == target["id"] and test.get("file") and (cwd / test.get("file")).resolve() != cwd / target["path"]:
-            raise ValueError
+        source = test.get("file")
         failures = test.findall("failure")
         if test.find("error") is not None or len(failures) > 1:
             raise ValueError
@@ -121,7 +120,7 @@ def _junit(data, cwd, target):
         if (failures and (skipped or status == "passed")) or (skipped and status in ("passed", "failed")):
             raise ValueError
         if skipped:
-            yield name, "skipped", ""
+            yield name, "skipped", "", source
         elif failures:
             f = failures[0]
             # An explicit exception type takes precedence over nested tracebacks.
@@ -132,14 +131,14 @@ def _junit(data, cwd, target):
                 diagnostic = f.get("message", "").strip() or (f.text or "").strip()
                 if not re.match(rf"{ASSERTION_TYPE}\b", diagnostic):
                     raise ValueError
-            yield name, "failed", "\n".join((f.get("type", ""), f.get("message", ""), f.text or ""))
+            yield name, "failed", "\n".join((f.get("type", ""), f.get("message", ""), f.text or "")), source
         elif test.get("status") == "failed":
             raise ValueError
         else:
-            yield name, "passed", ""
+            yield name, "passed", "", source
 
 
-def _pytest(data, cwd, target):
+def _pytest(data):
     doc = json.loads(data)
     summary = doc.get("summary", {})
     if summary.get("total") == 0 or summary.get("error") or summary.get("errors"):
@@ -150,22 +149,39 @@ def _pytest(data, cwd, target):
         if status != "skipped" and (call.get("outcome") != status or any(
                 test.get(phase, {}).get("outcome", "passed") != "passed" for phase in ("setup", "teardown"))):
             raise ValueError
-        yield test["nodeid"], status, call.get("crash", {}).get("message") or call.get("longrepr", "")
+        message = call.get("crash", {}).get("message") or call.get("longrepr", "")
+        yield test["nodeid"], status, message, test["nodeid"].split("::")[0]
 
 
-def _jest(data, cwd, target):
+def _jest(data):
     doc = json.loads(data)
     if doc.get("numTotalTests") == 0 or doc.get("numRuntimeErrorTestSuites"):
         raise ValueError
     for suite in doc["testResults"]:
+        source = suite.get("name")
+        if not isinstance(source, str) or not source.strip():
+            raise ValueError
         for test in suite["assertionResults"]:
-            if (test["fullName"] == target["id"] and suite.get("name")
-                    and (cwd / suite["name"]).resolve() != cwd / target["path"]):
-                raise ValueError
             message = "\n".join(test.get("failureMessages", []))
             if any(isinstance(d, dict) and d.get("matcherResult") for d in test.get("failureDetails", [])):
                 message = "AssertionError " + message
-            yield test["fullName"], test["status"], message
+            yield test["fullName"], test["status"], message, source
+
+
+REPORT_ERRORS = (ET.ParseError, ValueError, KeyError, TypeError, IndexError, AttributeError,
+                 OSError, SyntaxError, LookupError, RecursionError)
+
+
+def rows(fmt, report, cwd, target=None, tests=None):
+    reader = {"junit": _junit, "pytest": _pytest, "jest": _jest}[fmt]
+    for name, status, message, source in reader(report):
+        if source and (tests is not None or (target and target.get("path") and name == target["id"])):
+            path = (cwd / source).resolve()
+            if target and name == target["id"] and path != cwd / target["path"]:
+                raise ValueError
+            if tests is not None and (not path.is_relative_to(cwd) or str(path.relative_to(cwd)) not in tests):
+                status = "missing"
+        yield name, status, message
 
 
 def verified(cfg, cwd, report, red):
@@ -175,16 +191,14 @@ def verified(cfg, cwd, report, red):
         if "regression" not in cfg:
             return _script(cwd / cfg["test"][-1], report, marker, red)
         spec = cfg["regression"]
-        reader = {"junit": _junit, "pytest": _pytest, "jest": _jest}[spec["format"]]
-        rows = list(reader(report, cwd, spec))
+        cases = list(rows(spec["format"], report, cwd, spec))
         if any(status not in ("passed", "skipped", "pending", "todo", "disabled")
-               for name, status, _ in rows if name != spec["id"]):
+               for name, status, _ in cases if name != spec["id"]):
             return False
-        (status, message), = [(status, msg) for name, status, msg in rows if name == spec["id"]]
+        (status, message), = [(status, msg) for name, status, msg in cases if name == spec["id"]]
         if not red:
             return status == "passed"
         assertion = rf"^{ASSERTION_TYPE}\b|^Error: expect\("
         return status == "failed" and marker in message and bool(re.search(assertion, message, re.M))
-    except (ET.ParseError, ValueError, KeyError, TypeError, IndexError, AttributeError,
-            OSError, SyntaxError, LookupError, RecursionError):
+    except REPORT_ERRORS:
         return False

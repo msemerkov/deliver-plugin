@@ -8,7 +8,7 @@ import shutil
 import subprocess
 import sys
 
-from . import core, decisions, store
+from . import core, decisions, local_checks, store
 from .workspace import ROOT, digest, git
 
 
@@ -212,7 +212,7 @@ def analyze(s):
         warnings.append("no_simple_ci_commands_detected")
     if labels:
         warnings.append("review_label_effects_before_approval")
-    local = {shlex.join(config[k]) for k in ("build", "test", "coverage") if k in config}
+    local = {shlex.join(row["argv"]) for row in local_checks.entries(config)}
     return dict(recommended_labels=sorted(labels), label_matches=labels, required_checks=sorted(required),
                 ci_commands=sorted(commands), missing_local=sorted(commands - local),
                 comparison="literal_commands_only", warnings=warnings)

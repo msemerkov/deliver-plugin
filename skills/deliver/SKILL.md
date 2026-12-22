@@ -83,7 +83,8 @@ Existing state determines its mode. For new tasks the operator opts in with
    Confirm branch and root. Run every engine command in that root.
 3. Save profile.md and the engine config under .agents/deliver/. For light also
    save the confirmed plan.md. Use verified command arrays and explicit paths
-   from intake. For new Codex/Claude chat flows with a supported forge, set
+   from intake. Confirm local_checks (docs/operations.md) before use.
+   For new Codex/Claude chat flows with a supported forge, set
    auto_publish=true in config unless the user wants manual publication.
    Set --forge, a reviewed message (first line is the PR/MR title), and labels
    from explicit user instructions and applicable repository rules. Verify the
@@ -114,13 +115,14 @@ for the identical request. Use the resulting step, never infer progression.
 - `spec`: follow the repo workflow or templates/spec.md, numbered EARS B/U
   contracts, explicit paths, no placeholders. Resolve open questions first.
 - `red`, `tests`, `implement`: edit directly on light. Otherwise dispatch
-  deliver-tester (red or standard) or deliver-implementer as directed. Preserve
-  test assertions, keep tests read-only to the implementer and collect B/U → test
-  traceability. No staging, committing or editing outside assigned scope.
-- For tests-first, configure a specific regression target and fresh report per `<plugin_root>/docs/operations.md`, or use the supported single-assert Python script. A printed failure marker alone is insufficient.
-- After RED edits and at GREEN use `deliver-engine --compact run --flow <flow_id> --rev <revision> --id <unique-id>` once in place of that event. Verify the expected RED failure and all configured GREEN checks (build, tests and coverage). Inspect logs.
-  Fix by returned owner, repeating all checks. Stop and surface any wrong
-  attribution rather than letting a role cross its scope.
+  deliver-tester (red or standard) or deliver-implementer. Preserve assertions.
+  Implementers cannot edit tests. Stay in scope. Never stage or commit.
+- Before GREEN use `matrix --template` per docs/operations.md with tester links
+  or your own on light. Read `deliver-engine evidence` before Gate B and on resume. Resolve blockers first.
+- Tests-first needs a regression target and fresh report per docs/operations.md
+  or a single-assert Python script. Printed markers alone are insufficient.
+- After RED edits and at GREEN use `deliver-engine --compact run --flow <flow_id> --rev <revision> --id <unique-id>` once in place of that event. Verify the expected RED failure and required GREEN checks. Report optional_failures. Inspect logs.
+  Retry all checks after fixes by the returned owner. Stop on misattribution.
 - `spec_review`, `review`: use the reviewers and report paths in `next`.
   The engine runs the spec linter itself. Pass report_fields verbatim for inclusion
   in each JSON report. Use combined correctness review for patch/minor,

@@ -75,6 +75,10 @@ class MajorRoutes(Sandbox):
         if order == "tests-first":
             Path("test.py").write_text(script)
             self.send("red")
+            mapping = self.invoke("matrix", "--template")
+            self.assertEqual(mapping["format"], "script")
+            mapping["requirements"][0]["tests"] = ["test.py"]
+            Path(".agents/deliver/matrix.json").write_text(json.dumps(mapping))
         product.write_text("alice@example.com")
         self.send("implement")
         if order == "code-first":
@@ -86,6 +90,12 @@ class MajorRoutes(Sandbox):
         self.send("review", error="missing_or_invalid_report")
         self.report("deliver-code-reviewer")
         self.send("review")
+        proof = self.invoke("evidence")
+        self.assertFalse(proof["blockers"])
+        self.assertEqual(len(proof["review"]["reviewers"]), 2)
+        if order == "tests-first":
+            self.assertEqual(proof["matrix"]["covered"], ["B1"])
+            self.assertEqual(proof["red"]["reason"], "expected_failure")
         self.send("gate_b")
         self.assertEqual(self.view["step"], "publish", self.trace)
         self.assertEqual(self.operator.call_count, 2 if route == "spec" else 3)
@@ -103,3 +113,8 @@ class MajorRoutes(Sandbox):
 
     def test_contract_first(self):
         self.play("contract-first", "tests-first")
+        result = self.invoke("matrix")
+        self.assertEqual(result["covered"], ["B1"])
+        self.assertEqual(result["uncovered"], ["B2", "U1"])
+        Path("contract.txt").write_text("different interface")
+        self.assertEqual(self.invoke("matrix")["status"], "stale")

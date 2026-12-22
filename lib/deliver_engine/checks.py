@@ -8,8 +8,8 @@ import shutil
 import subprocess
 import tempfile
 
-from . import check_logs, core, regression
-from .workspace import DATA, ROOT, safe, digest, git, under, tree
+from . import check_logs, core, gate_evidence, local_checks, matrix, regression
+from .workspace import DATA, ROOT, safe, digest, evidence, git, inspect, under, tree
 
 
 @contextmanager
@@ -34,14 +34,16 @@ def _base(s, tests, head):
         yield root, snapshot
 
 
-def _run(cfg, folder, key, cwd, tests, binding, red=False):
-    argv = cfg["test" if key == "recheck" else key]
+def _run(cfg, folder, key, cwd, tests, binding, red=False, *, argv=None, required=True, mapping=None):
+    if argv is None:
+        argv = cfg["test"]
     env = os.environ.copy()
     report = folder / (key + ".report")
-    metadata = {}
+    metadata = dict(required=required)
     if binding:
         metadata.update(binding)
         argv = regression.command(cfg, tests)
+    if binding or mapping:
         env["DELIVER_TEST_REPORT"] = str(report.absolute())
     try:
         p = subprocess.run(argv, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
@@ -49,14 +51,19 @@ def _run(cfg, folder, key, cwd, tests, binding, red=False):
     except (subprocess.TimeoutExpired, OSError) as err:
         reason = "command_timeout" if isinstance(err, subprocess.TimeoutExpired) else "command_start_failed"
         result = check_logs.record(folder, key, getattr(err, "output", None) or b"", None, reason, **metadata)
+        if not required:
+            return result
         raise ValueError(reason + ":" + result["log"]) from None
 
     reason = "command_failed" if p.returncode else "passed"
-    if binding:
+    if p.returncode == 77:
+        reason = "skipped"
+    if binding or mapping:
         data = b""
         if report.is_file() and not report.is_symlink():
             data = report.read_bytes()
             metadata.update(report=str(report), report_sha256=hashlib.sha256(data).hexdigest())
+    if binding:
         if red:
             reason = "expected_failure_missing"
             if p.returncode == 1 and binding["test_sha256"] and regression.verified(cfg, cwd, data, True):
@@ -66,14 +73,18 @@ def _run(cfg, folder, key, cwd, tests, binding, red=False):
     result = check_logs.record(folder, key, p.stdout, p.returncode, reason, **metadata)
     if reason in ("expected_failure_missing", "target_not_passed"):
         raise ValueError(reason + ":" + result["log"])
+    if mapping and reason == "passed":
+        result["matrix"] = matrix.evaluate(mapping, data, result, tests)
     return result
 
 
 def commands(s, red=False, files=None, folder=None):
-    cfg = s["config"]
+    plan = local_checks.confirmed(s)
+    cfg = local_checks.test_profile(s["config"])
     folder = folder or check_logs.attempt(s)
     tests = regression.files(cfg, files if files is not None else s["before"]["files"])
     binding = regression.binding(cfg, tests) if red or s["spec_order"] == "tests-first" else None
+    mapping = None if red else matrix.load(s)
     results = {}
     if binding:
         # Invalidation clears red_evidence, but the first accepted RED still
@@ -82,7 +93,8 @@ def commands(s, red=False, files=None, folder=None):
         if red and first is None:
             results["test"] = _run(cfg, folder, "test", Path.cwd(), tests,
                                    dict(binding, base_head=s["before"]["head"]), red=True)
-        elif red or any(s.get("red_evidence", {}).get(k) != v for k, v in binding.items()):
+        elif (red or not check_logs.valid_artifacts(s.get("red_evidence", {}))
+              or any(s.get("red_evidence", {}).get(k) != v for k, v in binding.items())):
             original = (first or {}).get("evidence", {}).get("checks", {}).get("test", {})
             head = original.get("base_head", s["diff_base"])
             key = "test" if red else "recheck"
@@ -94,16 +106,28 @@ def commands(s, red=False, files=None, folder=None):
         if red:
             return {"expected_failure": True, "checks": results}
 
-    for key in ("build", "test", "coverage"):
-        if key not in cfg:
-            continue
-        results[key] = _run(cfg, folder, key, Path.cwd(), tests, binding if key == "test" else None)
-        if binding and key in ("build", "test") and regression.files(cfg, tree()) != tests:
-            raise ValueError("changed_during_action")
-        if results[key]["exit"]:
+    trace = None
+    for item in plan:
+        # The CLI checks the final command on return. Check every intervening
+        # boundary too, before another command can undo a tracked edit.
+        if results:
+            current = inspect(s)
+            if (current != s["before"] or any(
+                    s[k] != v for k, v in evidence(s, current["files"]).items() if k != "base")):
+                raise ValueError("changed_during_action")
+        key = item["id"]
+        results[key] = _run(cfg, folder, key, Path.cwd(), tests, binding if key == "test" else None,
+                            argv=item["argv"], required=item["required"],
+                            mapping=mapping if key == "test" else None)
+        if key == "test":
+            trace = results[key].pop("matrix", None)
+        if item["required"] and results[key]["exit"]:
             owner = "tester" if key == "coverage" else "implementer"
             return {"passed": False, "owner": owner, "checks": results}
-    return {"passed": True, "checks": results}
+    event = {"passed": True, "checks": results}
+    if trace:
+        event["matrix"] = trace
+    return event
 
 
 def reports(s):
@@ -136,6 +160,12 @@ def review(s):
                 or doc.get("flow_id") != s["flow_id"] or doc.get("spec_hash") != s["spec_hash"]):
             raise ValueError("stale_report:" + name)
         docs.append(doc)
+    deviations = []
+    for doc in docs:
+        notes = doc.get("deviations", [])
+        if not isinstance(notes, list) or not all(isinstance(note, str) for note in notes):
+            raise ValueError("invalid_review_deviations")
+        deviations.extend(notes)
     if s["step"] == "review" and len(paths) > 1:
         out = safe(str(DATA / "reports" / f"merged-{s['revision']}.json"))
         out.unlink(missing_ok=True)
@@ -144,4 +174,5 @@ def review(s):
     owners = sorted({i["owner"] for doc in docs for i in doc["issues"]
                      if i["severity"] in ("BLOCKER", "MAJOR")})
     return dict(reviewers=list(paths), owners=owners, reports_hash=digest(docs),
+                issues=gate_evidence.findings(docs), deviations=gate_evidence.clean(deviations),
                 verdict="OBJECTIONS" if owners else "NO_OBJECTIONS")

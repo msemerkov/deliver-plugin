@@ -42,7 +42,8 @@ plan in .agents/deliver/profile.md and .agents/deliver/plan.md. Example
 Use actual agreed commands for the repo. Each command is an argument array
 and executes with the caller's permissions. Do not copy untrusted commands
 or place credentials into the profile. Test is required. Omit build or coverage
-only when the project has no such check. Coverage must exit nonzero below
+only when the project has no such check. See [named checks](operations.md#named-local-checks) for lint, type checks and optional commands.
+Coverage must exit nonzero below
 threshold. Build products and caches must be ignored or external. The example
 uses a single Python script ending in an assertion with `hello---world` in
 its failure message. For suites, configure a [target and report](operations.md#regression-evidence)
@@ -175,7 +176,9 @@ reviews, Gate B and publication checks still apply.
    its assigned JSON file with reviewer set to the exact role, and copies
    all report_fields into the root. The engine supplies the linter report.
    Check the individual reports and merged result before showing the gate.
-4. Review the requested artifact independently. When next returns
+4. Review the requested artifact independently. For Gate B read
+   [`deliver-engine evidence`](operations.md#gate-b-evidence) again after resume.
+   Resolve any evidence blockers before requesting approval. When next returns
    [chat_replies](hosts.md#chat-decisions), send just one displayed choice
    in that chat. Check next for the recorded transition before proceeding.
    Otherwise the operator runs one of these commands in a separate terminal

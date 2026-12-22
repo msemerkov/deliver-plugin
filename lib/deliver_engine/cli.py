@@ -9,15 +9,24 @@ import sys
 import time
 import uuid
 
-from . import budget, check_logs, regression
+from . import budget, check_logs, gate_evidence, local_checks, matrix, regression
 from . import alerts, batch, checks, ci, context, core, operations, decisions, diagnostics, metrics, outcome, publish, recovery, store
 from .workspace import (DATA, checkout, config_check, digest, evidence,
                         git, guard, identity, inspect, safe, tree)
 
 
+def _config_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate_config_key:" + key)
+        result[key] = value
+    return result
+
+
 def create(args, old=None):
     info = identity()
-    config = json.loads(Path(args.config).read_text())
+    config = json.loads(Path(args.config).read_text(), object_pairs_hook=_config_object)
     config_check(config)
     if "task_budget" in config:
         budget.validate(config["task_budget"])
@@ -33,7 +42,7 @@ def create(args, old=None):
         raise ValueError("confirmed_plan_required")
     if order == "tests-first" and not config.get("expected_failure", "").strip():
         raise ValueError("expected_failure_required")
-    regression.validate(config, required=order == "tests-first" and not args.shadow)
+    regression.validate(local_checks.test_profile(config), required=order == "tests-first" and not args.shadow)
     base = opt.get("base") or args.base
     if not base or base == info["branch"] or base.startswith("-"):
         raise ValueError("invalid_base")
@@ -48,10 +57,11 @@ def create(args, old=None):
     if not old and (git("status", "--porcelain", "--untracked-files=all",
             "--", ".", ":(exclude).agents/deliver", ":(exclude).agents/worktrees", ":(exclude).claude/worktrees")):
         raise ValueError("clean_initial_worktree_required")
-    s.update(info, version=2, plugin_version="2.5.0", base=base, diff_base=sha, config=config, before=before,
+    s.update(info, version=2, plugin_version="2.6.0", base=base, diff_base=sha, config=config, before=before,
              host=args.host, mode="shadow" if args.shadow else "enforce",
              data_class=args.data_class, session_id=decisions.session(args.host),
              main_before=checkout(info["main"]), journal=[], forge=opt.get("forge") or args.forge)
+    s["local_checks"] = local_checks.entries(config)
     budget.bind(s)
     if config.get("auto_labels"):
         s["explicit_labels"] = config.get("labels", [])
@@ -169,6 +179,8 @@ def execute(s, args, chat=None):
     if kind in ("approve", "reject"):
         if any(s[k] != e[k] for k in ("snapshot", "spec_hash", "contract_hash")):
             raise ValueError("stale_evidence")
+        if kind == "approve" and s["step"] == "gate_b":
+            gate_evidence.require(s, now)
         if chat is None:
             confirm(s, kind)
         elif not decisions.matches(s, *chat):
@@ -216,6 +228,8 @@ def execute(s, args, chat=None):
                 raise ValueError("changed_during_action")
         if kind == "fix_ci":
             e["intervention"] = True
+        if kind == "approve" and s["step"] == "gate_b":
+            gate_evidence.require(s, after)
         result = core.apply(s, e)
     if kind == "published" and publish.supports(result, "merge_status"):
         # verify() has just required a single open same-repository request.
@@ -227,6 +241,8 @@ def execute(s, args, chat=None):
         labels = sorted(set(result["explicit_labels"] + analysis["recommended_labels"]))
         result["config"]["labels"] = labels
         config_check(result["config"])
+    if kind == "review" and result["step"] == "gate_b":
+        gate_evidence.seal(result, e)
     if kind == "ci" and e["status"] == "failed" and s.get("legacy_step"):
         result.update(step="blocked", reason="legacy_failure_requires_reassessment")
     result["before"] = now
@@ -238,8 +254,18 @@ def view(s, *, status=None):
             "snapshot", "spec_hash", "diff_base", "cycles", "owners", "legacy_step",
             "plugin_version", "pr_status", "merged_at", "delivery_status", "failure_kind", "previous_ci", "ci_status", "divergences", "mr_id", "pushed_sha", "publication", "reason", "gates", "last_checks")
     result = {k: s[k] for k in keys if k in s}
-    result.update(expected=core.expected(s), reports=checks.reports(s),
+    trace = matrix.project(s, summary=True)
+    if trace:
+        result["matrix"] = trace
+    if s["revision"] == 0 and "local_checks" in s:
+        result["local_checks"] = s["local_checks"]
+    # State serialization sorts object keys. Keep the approved execution order.
+    optional = gate_evidence.optional_failures(s)
+    if optional:
+        result["optional_failures"] = optional
+    result.update(reports=checks.reports(s),
                   reason=s.get("reason", "awaiting_operator" if s["step"] in core.GATES else "ok"))
+    result.update(gate_evidence.actions(s))
     if status is None:
         status = budget.report(s)
     if status:
@@ -252,6 +278,8 @@ def view(s, *, status=None):
         result["report_fields"] = {k: s[k] for k in ("flow_id", "revision", "snapshot", "spec_hash", "diff_base")}
     if s["step"] == "gate_b":
         result["analysis"] = diagnostics.analyze(s)
+        if result.get("evidence_blockers"):
+            return result
     if s["journal"][-1]["type"] in ("ci", "sync_ci"):
         last = s["journal"][-1].get("evidence", {})
         result.update({k: last[k] for k in ("missing_checks", "failure_evidence", "candidate_since") if k in last})
@@ -423,6 +451,8 @@ def main():
     extension.add_argument("--flow", required=True)
     extension.add_argument("--rev", required=True, type=int)
     extension.add_argument("--limits", required=True, help="JSON with higher absolute limits")
+    sub.add_parser("evidence")
+    sub.add_parser("matrix").add_argument("--template", action="store_true")
     sub.add_parser("prune-logs")
     sub.add_parser("status").add_argument("--all", action="store_true")
     reconcile = sub.add_parser("reconcile")
@@ -537,6 +567,15 @@ def main():
             answer = {"mode": mode}
         elif args.command == "ship":
             answer = ship(args)
+        elif args.command == "evidence":
+            if args.shadow:
+                raise ValueError("enforce_only")
+            answer = gate_evidence.project(store.load(store.STATE))
+        elif args.command == "matrix":
+            if args.shadow:
+                raise ValueError("enforce_only")
+            s = store.load(store.STATE)
+            answer = matrix.template(s) if args.template else matrix.project(s)
         elif args.command == "preflight":
             answer = operations.preflight(store.load(store.SHADOW if args.shadow else store.STATE))
         elif args.command == "extend-budget":

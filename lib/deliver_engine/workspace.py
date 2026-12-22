@@ -6,6 +6,8 @@ from pathlib import Path
 import stat
 import subprocess
 
+from . import local_checks
+
 ROOT = Path(__file__).resolve().parents[2]
 DATA = Path(".agents/deliver")
 EXCLUDE = (str(DATA), ".agents/worktrees", ".claude/worktrees")
@@ -141,12 +143,7 @@ def config_check(c):
         raise ValueError("invalid_timeout")
     if "expected_failure" in c and not isinstance(c["expected_failure"], str):
         raise ValueError("invalid_expected_failure")
-    for key in ("build", "test", "coverage"):
-        if key != "test" and key not in c:
-            continue
-        argv = c.get(key)
-        if not isinstance(argv, list) or not argv or not all(isinstance(x, str) and x for x in argv):
-            raise ValueError("invalid_command:" + key)
+    local_checks.validate(c)
 
 
 def evidence(s, files):

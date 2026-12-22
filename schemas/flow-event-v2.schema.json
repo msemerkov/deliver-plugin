@@ -6,13 +6,64 @@
   "additionalProperties": false,
   "required": ["event_id", "request", "type", "step", "next_step", "revision", "source", "outcome", "reason", "at"],
   "$defs": {
+    "hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "matrix": {
+      "type": "object",
+      "required": ["format", "report_sha256", "requirements"],
+      "additionalProperties": false,
+      "properties": {
+        "format": {"enum": ["junit", "pytest", "jest", "script", "none"]},
+        "report_sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+        "requirements": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object", "required": ["id", "status", "tests"], "additionalProperties": false,
+            "properties": {
+              "id": {"type": "string", "minLength": 1, "maxLength": 128},
+              "status": {"enum": ["covered", "uncovered"]},
+              "gap": {"type": "string", "minLength": 1, "maxLength": 512},
+              "tests": {
+                "type": "array", "uniqueItems": true,
+                "items": {
+                  "type": "object", "required": ["id", "status"], "additionalProperties": false,
+                  "properties": {
+                    "id": {"type": "string", "minLength": 1, "maxLength": 512},
+                    "status": {"enum": ["passed", "failed", "skipped", "missing", "ambiguous", "unverified"]}
+                  }
+                }
+              }
+            },
+            "if": {"properties": {"status": {"const": "covered"}}},
+            "then": {
+              "not": {"required": ["gap"]},
+              "properties": {"tests": {"minItems": 1, "items": {"properties": {"status": {"const": "passed"}}}}}
+            },
+            "else": {"required": ["gap"]}
+          }
+        }
+      }
+    },
     "step": {
       "enum": ["intake", "worktree", "classify", "spike", "gate_spike", "contract", "gate_contract", "spec", "spec_review", "gate_a", "red", "implement", "tests", "green", "review", "gate_b", "publish", "ci", "blocked", "aborted", "done"]
     }
   },
   "properties": {
     "event_id": {"type": "string", "minLength": 1},
-    "evidence": {"type": "object"},
+    "evidence": {
+      "type": "object",
+      "properties": {
+        "matrix": {"$ref": "#/$defs/matrix"},
+        "green_hash": {"$ref": "#/$defs/hash"},
+        "plan_hash": {"$ref": "#/$defs/hash"},
+        "review_hash": {"$ref": "#/$defs/hash"},
+        "changed_files": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+        "deviations": {"type": "array", "items": {"type": "string"}},
+        "issues": {"type": "array", "items": {"type": "object", "required": ["id", "severity", "owner", "summary"]}}
+      },
+      "dependentRequired": {
+        "review_hash": ["issues", "deviations", "reviewers", "reports_hash", "verdict", "changed_files", "green_hash", "plan_hash"]
+      }
+    },
     "request": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
     "type": {"type": "string", "minLength": 1},
     "step": {"anyOf": [{"enum": ["init", "migrate"]}, {"$ref": "#/$defs/step"}]},

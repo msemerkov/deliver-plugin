@@ -1,6 +1,8 @@
 """Pure workflow rules. The CLI authenticates decisions and collects evidence."""
 from copy import deepcopy
 
+from . import local_checks
+
 CLASSES = {
     "light": ("patch",),
     "spec": ("minor", "major"),
@@ -244,6 +246,7 @@ def authorize_publication(state, evidence):
     if state["step"] != "publish":
         raise ValueError("unexpected_event")
     _require_red(state)
+    local_checks.require_green(state, state.get("last_checks", {}))
     for key in ("snapshot", "spec_hash", "base"):
         if not evidence.get(key) or evidence[key] != state.get("diff_base" if key == "base" else key):
             raise ValueError("stale_" + key)
@@ -278,6 +281,8 @@ def apply(state, event):
     s["diff_base"] = event["base"]
     if step in ("implement", "tests", "green", "review", "gate_b", "publish"):
         _require_red(s, invalidating=kind == "invalidate")
+        if step in ("review", "gate_b") and kind != "invalidate":
+            local_checks.require_green(s, s.get("last_checks", {}))
         if "gate_a" in seq:
             _require(s, "gate_a", "spec_hash", "flow_id")
     if "gate_spike" in seq and step not in ("spike", "gate_spike", "ci"):
@@ -308,6 +313,8 @@ def apply(state, event):
                     s["red_evidence"].update(_proof(event, "recheck"))
                 if event["passed"]:
                     _match_green(s["red_evidence"], event.get("checks", {}).get("test", {}))
+            if event["passed"]:
+                local_checks.require_green(s, event.get("checks", {}))
             if _limit(s, "green_loop", event["passed"]):
                 _block(s, "green_loop_limit")
             elif event["passed"]:
