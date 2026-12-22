@@ -1,4 +1,4 @@
-# GitHub CI evidence
+# CI evidence for GitHub and GitLab
 
 An example fragment of the intake configuration follows.
 
@@ -17,9 +17,39 @@ Use exact job names or commit status contexts. Choose checks that always run
 on the selected route. Conditional jobs can be skipped. List their unconditional
 summary job instead. Review the names and diagnostic signals before init.
 
+## GitLab required jobs
+
+`required_checks` contains exact job names. Use the complete name shown by
+GitLab, including matrix suffixes. The engine selects the highest ID among
+[MR pipelines](https://docs.gitlab.com/api/merge_requests/#list-merge-request-pipelines)
+with the pushed SHA. A different SHA cannot satisfy the requirement. If no
+job names are required, pipeline success and the MR head check are sufficient.
+
+For a successful pipeline with required jobs, Deliver reads the
+[pipeline jobs](https://docs.gitlab.com/api/jobs/#list-all-jobs-by-pipeline)
+with `include_retried=false`. GitLab excludes superseded attempts. Every
+current job with a required name must succeed, including jobs marked
+`allow_failure`. A failed required job yields `failed` with unknown cause.
+Missing, skipped, canceled, manual or unfinished jobs keep the observation
+at `running`. Check `missing_checks` in the CLI for unsatisfied names.
+
+The adapter verifies each job's pipeline ID, pipeline SHA and commit ID.
+Before accepting success it rereads the required jobs, then checks the
+latest pipeline ID and status again after the last jobs page. It verifies
+the MR head and target branch, plus `head_pipeline` when exposed. A retry
+that changes job IDs during the observation requires a new poll. The journal
+records `pipeline_id` and the successful required `job_ids`.
+
+Each list request uses 100 rows per page. A short page ends the list. Ten
+full pages without a short page, repeated IDs, malformed rows and API errors
+stop verification. Inspect GitLab and repeat the observation after resolving
+the problem. This check covers jobs in the selected pipeline. Use a summary
+job there for downstream pipelines. Pipelines on synthetic merge SHAs need
+separate verification.
+
 ## Completeness
 
-The engine combines required_checks with [classic branch protection](https://docs.github.com/en/graphql/reference/branches)
+On GitHub the engine combines required_checks with [classic branch protection](https://docs.github.com/en/graphql/reference/branches)
 and [active rulesets for the base branch](https://docs.github.com/en/rest/repos/rules#get-rules-for-a-branch).
 For a specific GitHub App requirement, the matching head commit must also
 have a successful check run from that App. A missing, skipped or neutral

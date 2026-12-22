@@ -18,9 +18,10 @@ def _validate(s, now):
 
 
 def preflight(s):
-    from . import cli
+    from . import budget, cli
+    status = budget.require(s, persist=False)
     _validate(s, inspect(s))
-    return cli.view(s)
+    return cli.view(s, status=status)
 
 
 def _git(s, now):
@@ -93,7 +94,7 @@ def compact(view):
     if "expected" not in view and "journal" not in view:
         return view  # Other command contracts such as handoff or reconciliation.
     keep = ("flow_id", "step", "revision", "route", "mode", "reason", "expected", "owners",
-            "operation", "observations", "duplicate", "git", "last_checks", "reports",
+            "task_budget", "decision", "operation", "observations", "duplicate", "git", "last_checks", "reports",
             "report_fields", "ci_status", "pr_status", "delivery_status", "mr_id", "pushed_sha",
             "missing_checks", "candidate_since", "failure_kind", "failure_evidence", "merged_at",
             "auto_publish", "chat_replies", "publication_plan", "analysis", "gates", "divergences")
@@ -109,11 +110,12 @@ def compact(view):
     if view.get("last_checks"):
         # A nonzero test exit in RED can be the expected result. Distinguish
         # that stage from a failed GREEN check without exposing log contents.
-        failed = [k for k, check in view["last_checks"].items() if check["exit"]]
-        if failed:
-            if (view.get("operation") == "red" and not view.get("duplicate")):
+        failed = [k for k, check in view["last_checks"].items()
+                  if check["exit"] and check.get("reason") != "expected_failure"]
+        if not view.get("duplicate"):
+            if view.get("operation") == "red":
                 result["expected_failure"] = True
-            elif view.get("operation") == "green" and not view.get("duplicate"):
+            elif view.get("operation") == "green" and failed:
                 result["failed_checks"] = failed
     return result
 
@@ -129,6 +131,7 @@ def error(reason):
     result = dict(accepted=False, reason=message[:480])
     if len(message) > 480:
         result["truncated"] = True
-    if message.startswith(("expected_failure_missing:", "command_timeout:")):
+    if message.startswith(("expected_failure_missing:", "target_not_passed:",
+                           "command_start_failed:", "command_timeout:")):
         result["log"] = message.split(":", 1)[1]
     return result

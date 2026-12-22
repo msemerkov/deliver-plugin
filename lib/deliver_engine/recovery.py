@@ -2,7 +2,7 @@
 from copy import deepcopy
 import time
 
-from . import core, outcome, publish, store
+from . import budget, core, outcome, publish, store
 from .workspace import checkout, digest, evidence
 
 
@@ -63,19 +63,21 @@ def refresh(s, observed=None):
 
 def sync(s, dry_run=False, probe_only=False):
     """Observe GitHub under the caller's lock. Never resume writes or rebind a chat."""
-    if (s["mode"] != "enforce" or s["forge"] != "github" or s.get("legacy_step")
+    if (s["mode"] != "enforce" or not publish.supports(s, "reconcile") or s.get("legacy_step")
             or s["step"] in ("aborted", "publish") or s.get("publication", {}).get("intent")
             or not s.get("pushed_sha") or not s.get("mr_id")):
         raise ValueError("no_reconcilable_github_publication")
     binding = s.get("publication", {}).get("binding")
     if binding and binding[-1] != publish.origin_hash():
         raise ValueError("publication_origin_changed")
+    budget.require(s, persist=not (dry_run or probe_only))
     original = deepcopy(s)
     observed = publish.observe(s)
     if observed.get("candidate") and not probe_only:
         # Keep the first sample in memory, including for a dry run. The same
         # quiet period applies as in ship, even for an already merged PR.
         time.sleep(15)
+        budget.require(s, persist=False)
         sample = dict(s, journal=[*s["journal"], {"evidence": observed}])
         observed = publish.observe(sample)
         if observed.get("candidate"):

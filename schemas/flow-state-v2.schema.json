@@ -64,6 +64,15 @@
       "type": "object",
       "required": ["product", "tests", "specs", "test"],
       "properties": {
+        "task_budget": {
+          "type": "object", "minProperties": 1, "additionalProperties": false,
+          "properties": {
+            "seconds": {"type": "integer", "minimum": 1},
+            "review_cycles": {"type": "integer", "minimum": 1},
+            "tokens": {"type": "integer", "minimum": 1},
+            "cost_usd": {"type": "number", "exclusiveMinimum": 0}
+          }
+        },
         "required_checks": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/nonempty"}},
         "failure_checks": {"type": "object", "additionalProperties": {"enum": ["code", "flaky", "infrastructure"]}},
         "notifications": {"type": "boolean"},
@@ -77,7 +86,16 @@
         "specs": {"$ref": "#/$defs/list"},
         "build": {"$ref": "#/$defs/list"},
         "test": {"$ref": "#/$defs/list"},
-        "coverage": {"$ref": "#/$defs/list"}
+        "coverage": {"$ref": "#/$defs/list"},
+        "regression": {
+          "type": "object",
+          "required": ["format", "path", "id"],
+          "properties": {
+            "format": {"enum": ["junit", "pytest", "jest"]},
+            "path": {"$ref": "#/$defs/nonempty"},
+            "id": {"$ref": "#/$defs/nonempty"}
+          }
+        }
       }
     },
     "worktree": {"$ref": "#/$defs/nonempty"},

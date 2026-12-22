@@ -7,9 +7,15 @@ import hashlib
 import json
 import re
 import subprocess
-from urllib.parse import urlencode
 
-from . import ci, github_runs
+from . import ci, github, gitlab
+
+ADAPTERS = {"github": github, "gitlab": gitlab}
+
+
+def supports(state, capability):
+    adapter = ADAPTERS.get(state.get("forge"))
+    return adapter is not None and capability in adapter.CAPABILITIES
 
 
 def _require(ok, reason):
@@ -22,10 +28,6 @@ def _run(*args):
         return subprocess.run(args, text=True, capture_output=True, check=True,
                               timeout=90, stdin=subprocess.DEVNULL).stdout.strip()
     except (OSError, subprocess.SubprocessError) as exc:
-        # gh pr checks also uses nonzero exits for failed or pending checks.
-        if (args[:3] == ("gh", "pr", "checks") and isinstance(exc, subprocess.CalledProcessError)
-                and exc.returncode in (1, 8) and (exc.stdout or "").lstrip().startswith("[")):
-            return exc.stdout.strip()
         raise ValueError(f"{args[0]} {args[1]} failed; verify remote state") from exc
 
 
@@ -49,24 +51,12 @@ def _remote(branch):
 
 def _forge(state):
     forge = state["forge"]
-    _require(forge in ("github", "gitlab"), "unsupported forge")
+    _require(forge in ADAPTERS, "unsupported forge")
     return forge
 
 
 def _lookup(state, sha):
-    branch, base = state["branch"], state["base"]
-    if _forge(state) == "github":
-        rows = _api("gh", "pr", "list", "--head", branch, "--base", base,
-                    "--state", "open", "--json", "number,headRefOid,isCrossRepository")
-        _require(isinstance(rows, list), "invalid PR response")
-        candidates = [(row.get("number"), row.get("headRefOid")) for row in rows
-                      if row.get("isCrossRepository") is False]
-    else:
-        query = urlencode(dict(state="opened", source_branch=branch, target_branch=base))
-        rows = _api("glab", "api", "projects/:fullpath/merge_requests?" + query)
-        _require(isinstance(rows, list), "invalid MR response")
-        candidates = [(row.get("iid"), row.get("sha")) for row in rows
-                      if row.get("source_project_id") == row.get("target_project_id")]
+    candidates = ADAPTERS[_forge(state)].lookup(state, _api)
     if not candidates:
         return None
     _require(len(candidates) == 1, "ambiguous pull requests")
@@ -108,14 +98,7 @@ def _check_labels(state, number, sha):
     wanted = state["config"].get("labels", [])
     if not wanted:
         return
-    if state["forge"] == "github":
-        row = _api("gh", "pr", "view", number, "--json", "headRefOid,labels")
-        _require(row["headRefOid"] == sha, "PR head changed")
-        actual = [label["name"] for label in row["labels"]]
-    else:
-        row = _api("glab", "api", "projects/:fullpath/merge_requests/" + number)
-        _require(row["sha"] == sha, "MR head changed")
-        actual = row["labels"]
+    actual = ADAPTERS[_forge(state)].labels(number, sha, _api)
     _require(isinstance(actual, list) and set(wanted).issubset(actual), "missing request labels")
 
 
@@ -195,12 +178,7 @@ def reconcile(state, save, snapshot):
         check()
         title = message.strip().splitlines()[0]
         label_args = ["--label", ",".join(labels)] if labels else []
-        if state["forge"] == "github":
-            _run("gh", "pr", "create", "--head", branch, "--base", base,
-                 "--title", title, "--body", message, *label_args)
-        else:
-            _run("glab", "mr", "create", "--source-branch", branch,
-                 "--target-branch", base, "--title", title, "--description", message, "--yes", *label_args)
+        ADAPTERS[_forge(state)].create(state, title, message, label_args, _run)
         number = _lookup(state, head)
     _require(number and number == pub.get("mr_id", number), "request not confirmed")
     pub.update(mr_id=number, intent=None)
@@ -209,146 +187,13 @@ def reconcile(state, save, snapshot):
     return verify(state, head, number)
 
 
-def _github_status(check):
-    if check.get("state"):
-        value = check["state"]
-    elif check.get("status") == "COMPLETED":
-        value = check.get("conclusion")
-    else:
-        return "running"
-    return {
-        "SUCCESS": "success", "FAILURE": "failed", "ERROR": "failed",
-        "STARTUP_FAILURE": "failed", "TIMED_OUT": "failed", "CANCELLED": "canceled", "ACTION_REQUIRED": "manual",
-        "SKIPPED": "skipped", "NEUTRAL": "skipped",
-    }.get(value, "running")
-
-
-def _github_observation(state, checks):
-    """Replace superseded pull_request jobs only when Actions identifies their runs."""
-    sha = state["pushed_sha"]
-    jobs, other = {}, []
-    for check in checks:
-        match = re.search(r"/actions/runs/(\d+)(?:/|$)", check.get("detailsUrl") or "")
-        if match and check.get("workflowName"):
-            jobs.setdefault(int(match[1]), []).append(check)
-        else:
-            other.append(check)
-
-    groups = {}
-    visible = dict(jobs)
-    if jobs:
-        runs = _api("gh", "run", "list", "--commit", sha, "--branch", state["branch"],
-                    "--event", "pull_request", "--limit", "100", "--json",
-                    "databaseId,workflowDatabaseId,number,attempt,headSha,headBranch,event,status,conclusion,createdAt,updatedAt")
-        _require(isinstance(runs, list) and len(runs) < 100, "incomplete Actions run list")
-        for run in runs:
-            if (run["headSha"] != sha or run["headBranch"] != state["branch"]
-                    or run["event"] != "pull_request"):
-                continue
-            workflow = int(run["workflowDatabaseId"])
-            run_id = int(run["databaseId"])
-            jobs.pop(run_id, None)
-            groups.setdefault(workflow, []).append(run)
-
-    pr_checks = []
-    named_jobs = any(c.get("name") for group in visible.values() for c in group)
-    if named_jobs:
-        pr_checks = _api("gh", "pr", "checks", str(state["mr_id"]), "--json", "name,state,link,workflow")
-        _require(isinstance(pr_checks, list), "invalid current PR checks")
-    latest, superseded = github_runs.resolve(_api, groups, visible, pr_checks)
-
-    # Retain external checks, push workflows and jobs not covered by Actions metadata.
-    other.extend(check for group in jobs.values() for check in group)
-    results = {_github_status(c) for c in other}
-    times = [c.get("completedAt") or c.get("createdAt") for c in other]
-    ids = []
-    current = list(other)
-    failures = [c for c in other if _github_status(c) == "failed"]
-    for run in latest:
-        if int(run["databaseId"]) not in visible:
-            # The run list may lead the PR rollup. Never use an unattached
-            # run as proof of success for this PR.
-            results.add("running")
-            continue
-        ids.append(run["databaseId"])
-        details = visible[int(run["databaseId"])]
-        current.extend(details)
-        summary = dict(status=run["status"].upper(), conclusion=(run["conclusion"] or "").upper())
-        outcome = _github_status(summary)
-        results.add(outcome)
-        if outcome == "failed":
-            failures.extend([c for c in details if _github_status(c) == "failed"] or [summary])
-        times.append(run["updatedAt"])
-    if named_jobs:
-        # Include every active context, even a new external failure that
-        # appeared between the PR rollup and the current checks query.
-        for check in pr_checks:
-            result = _github_status(check)
-            results.add(result)
-            if result == "failed":
-                failures.append(check)
-        if results <= {"success", "skipped"}:
-            selected = {(github_runs.job_key(c), _github_status(c))
-                        for c in current if c.get("workflowName")}
-            active = {(github_runs.check_key(c), _github_status(c))
-                      for c in pr_checks if c.get("workflow")}
-            if selected != active or not selected:
-                results.add("running")
-    status = next((value for value in ("failed", "manual", "running", "canceled", "success", "skipped")
-                   if value in results), "running")
-    observation = dict(status=status)
-    if superseded:
-        observation["superseded_run_ids"] = superseded
-    if ids:
-        observation["run_ids"] = sorted(ids)
-    if status == "failed":
-        observation.update(ci.classify(state, failures))
-    if status == "success":
-        ci.enforce(state, current, observation, _api)
-    if observation["status"] == "success" and times and all(times):
-        observation["completed_at"] = max(times)
-    return observation
-
-
 def observe(state):
     """One bounded observation, with no transition on uncertain or stale evidence."""
     sha, number = state["pushed_sha"], str(state["mr_id"])
     _require(number.isdigit() and re.fullmatch(r"[a-f0-9]{40}(?:[a-f0-9]{24})?", sha),
              "invalid publication reference")
-    if _forge(state) == "github":
-        pr = _api("gh", "pr", "view", number, "--json", "headRefOid,statusCheckRollup,state,mergedAt")
-        _require(isinstance(pr, dict) and pr.get("headRefOid") == sha, "PR head changed")
-        checks = pr.get("statusCheckRollup")
-        _require(isinstance(checks, list), "invalid checks response")
-        observation = _github_observation(state, checks)
-        if pr.get("state"):
-            observation["pr_status"] = pr["state"].lower()
-            if pr["state"] == "MERGED":
-                observation["merged_at"] = pr["mergedAt"]
-        if observation.get("run_ids") and observation["status"] == "success":
-            head = _api("gh", "pr", "view", number, "--json", "headRefOid")
-            _require(head.get("headRefOid") == sha, "PR head changed")
-        return observation
-    status = _gitlab_status(sha, number)
-    if status == "failed":
-        return dict(status=status, failure_kind="unknown", failure_evidence=[])
-    return dict(status=status)
+    return ADAPTERS[_forge(state)].observe(state, _api)
 
 
 def poll(state):
     return observe(state)["status"]
-
-
-def _gitlab_status(sha, number):
-    path = "projects/:fullpath/merge_requests/" + number
-    pipelines = _api("glab", "api", path + "/pipelines")
-    _require(isinstance(pipelines, list), "invalid pipeline response")
-    mr = _api("glab", "api", path)
-    _require(isinstance(mr, dict) and mr.get("sha") == sha, "MR head changed")
-    matching = [p for p in pipelines if p.get("sha") == sha]
-    if not matching:
-        return "running"
-    status = max(matching, key=lambda p: int(p["id"])).get("status")
-    if status in ("success", "failed", "manual", "canceled", "skipped"):
-        return status
-    return "running"

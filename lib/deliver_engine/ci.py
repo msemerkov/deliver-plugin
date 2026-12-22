@@ -52,6 +52,11 @@ def read(run, args):
         try:
             return run(*args)
         except ValueError as exc:
+            # gh pr checks also uses nonzero exits for failed or pending checks.
+            cause = exc.__cause__
+            if (args[:3] == ("gh", "pr", "checks") and isinstance(cause, subprocess.CalledProcessError)
+                    and cause.returncode in (1, 8) and (cause.stdout or "").lstrip().startswith("[")):
+                return cause.stdout.strip()
             if not allowed or attempt == 2 or not _temporary(exc.__cause__):
                 raise
             time.sleep(2**attempt)

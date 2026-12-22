@@ -29,7 +29,7 @@ plan in .agents/deliver/profile.md and .agents/deliver/plan.md. Example
   "product": ["src/slug.py"],
   "tests": ["tests/test_slug.py"],
   "build": ["python3", "-m", "py_compile", "src/slug.py"],
-  "test": ["python3", "-m", "unittest", "discover", "-s", "tests"],
+  "test": ["python3", "-B", "tests/test_slug.py"],
   "coverage": ["python3", "measure.py"],
   "expected_failure": "hello---world",
   "timeout": 600,
@@ -43,12 +43,30 @@ Use actual agreed commands for the repo. Each command is an argument array
 and executes with the caller's permissions. Do not copy untrusted commands
 or place credentials into the profile. Test is required. Omit build or coverage
 only when the project has no such check. Coverage must exit nonzero below
-threshold. Build products and caches must be ignored or external. The
-tests-first marker must identify the expected failure in test output.
+threshold. Build products and caches must be ignored or external. The example
+uses a single Python script ending in an assertion with `hello---world` in
+its failure message. For suites, configure a [target and report](operations.md#regression-evidence)
+before starting a tests-first flow.
 
 Product and test scopes are exact paths or directories relative to this
-worktree. Keep them separate. List test paths within broader source folders
-explicitly. For non-light workflows `specs` is an array of files defaulting to
+worktree. Declare test files or subdirectories inside a product directory explicitly.
+For example, `product=["src"]` and `tests=["src/tests", "src/test_app.py"]`
+reserve both test paths for the tester. The implementer can edit `src/app.py`
+and `src/tests_extra.py`. Directory boundaries matter.
+
+A test root equal to or containing a product root is ambiguous. For example,
+`tests=["src"]` with `product=["src/app.py"]` fails with
+`scope_conflict:product=src/app.py,tests=src`. Narrow the test scope before
+`init`. For older flows, writer handoffs and changes at `red`, `tests` and
+`implement` also reject the conflict. Preserve pending edits and start a new
+flow with corrected scopes. Do not edit the stored state to change permissions.
+
+Manifests and lockfiles follow their configured paths. Include shared dependency
+files in `product` when needed. A tester may update a test fixture's dependencies
+inside `tests` only. Check the files a dependency command will rewrite before
+running it. The engine validates changes after edits and does not undo them.
+
+For non-light workflows `specs` is an array of files defaulting to
 `[".agents/deliver/spec.md"]`. For major projects with an archive, use the
 final repository spec path from the start. Use `spec_mode` of `lightweight`
 (default) or `repo-workflow`. Contract-first also requires `contracts` listing
@@ -64,6 +82,72 @@ the actual interface files. Scope, class, base and order are fixed at intake.
 Base is the destination branch. The engine resolves diff-base to an immutable
 commit. Host values include claude, antigravity, codex and kimi-code. Use
 `--data-class fixture` or `--data-class eval` for non-live runs.
+
+## Task budget
+
+Set any agreed positive limits in the config before `init`. Omit
+`task_budget` to keep the default workflow.
+
+```json
+{"task_budget":{"seconds":3600,"review_cycles":4,"tokens":1800000,"cost_usd":25}}
+```
+
+- `seconds` measures wall time from the first v2 journal entry, including
+  waits and time between sessions. `review_cycles` adds completed spec and
+  code review rounds, including successful ones. Parallel reviewers count as
+  one round. The existing consecutive failure rule still applies.
+- `tokens` counts host input (including cache once) plus output. Reasoning
+  is part of output. `cost_usd` requires reported USD amounts for every
+  selected response. Context estimates and `--used` cannot supply either.
+- The engine checks before starting work, including worker handoff, checks,
+  publication and each CI poll. A running model call or command can finish
+  above the limit. Set the stop threshold low enough to cover that margin.
+
+For tokens or cost, the operator or host must maintain a private cumulative
+`.agents/deliver/budget-usage.json` in the linked worktree. Replace this
+example with real values after `init`, then refresh before dispatch.
+
+```json
+{
+  "flow_id": "flow-from-init",
+  "measured_at": "2026-01-02T12:00:00Z",
+  "turns": {"session-id": ["root-turn-id"]},
+  "rollouts": ["/private/main.jsonl", "/private/child.jsonl", "/private/guardian.jsonl"],
+  "cost_usd": {"response-1": 0.02, "response-2": 0.01, "response-3": 0.001}
+}
+```
+
+Use a dedicated session and list only the task's root turns. Include all
+Codex rollout files for those turns, including nested workers and automatic
+reviews. Relative paths resolve beside the manifest. Each turn needs a main
+`token_usage_record` after flow start. Records outside the selected turns
+are ignored. After changing sessions, run `resume` and add the new session
+and turns alongside the old ones. Every bound session must be represented,
+even when its usage was only previewed. If `missing_session` appears, restore
+the previous turns and rollouts and run `resume` again. Repeated response IDs count once.
+The engine cannot discover omitted sources or verify host prices. It never
+scans other sessions. Omit the price map when only tokens are available.
+
+Use an actual UTC measurement time within the last five minutes.
+Missing, stale, conflicting or reduced readings pause work when required.
+`next`, `status` and `preflight` preview live usage without writing state. `resume` and
+work admission persist verified totals and hashed response identities.
+When `unavailable` lists a meter, any displayed previous value is historical.
+Check `usage_issue`, `measured_at`, `actors` and `reached` in `task_budget`.
+
+At or above any limit, stop and ask the operator whether to raise the
+limit or abort. Restore missing readings before retrying. To raise limits,
+the operator runs the following command and confirms the displayed values
+in a terminal. Supply higher absolute totals only for existing limits.
+
+```sh
+"$D" extend-budget --flow "$FLOW" --rev "$REV" --limits '{"tokens":2200000}'
+"$D" resume
+```
+
+The extension history stays in `budget_extensions`. It preserves the step,
+review evidence and revision. Continue only when `paused` is false. All
+reviews, Gate B and publication checks still apply.
 
 ## Action protocol
 

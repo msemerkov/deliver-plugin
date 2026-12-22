@@ -99,6 +99,17 @@ def inspect(state):
     return checkout(".")
 
 
+def check_writer_scopes(config):
+    # Tests can carve out a subtree of product, never the reverse.
+    tests = set(config["tests"])
+    for product in config["product"]:
+        root = product
+        while root:
+            if root in tests:
+                raise ValueError(f"scope_conflict:product={product},tests={root}")
+            root = root.rpartition("/")[0]
+
+
 def config_check(c):
     if not isinstance(c, dict):
         raise ValueError("invalid_config")
@@ -125,6 +136,7 @@ def config_check(c):
             if under(name, EXCLUDE) and not (key == "specs" and name in
                     (".agents/deliver/spec.md", ".agents/deliver/plan.md")):
                 raise ValueError("reserved_scope")
+    check_writer_scopes(c)
     if type(c.get("timeout", 900)) is not int or c.get("timeout", 900) < 1:
         raise ValueError("invalid_timeout")
     if "expected_failure" in c and not isinstance(c["expected_failure"], str):
@@ -150,6 +162,9 @@ def guard(s, now, action):
     if now["head"] != before["head"] or now["index"] != before["index"]:
         raise ValueError("HEAD_or_index_changed")
     c = s["config"]
+    if action in ("implement", "red", "tests"):
+        # Flows created before 2.5 may have passed intake with overlapping roots.
+        check_writer_scopes(c)
     scope = {"implement": c["product"], "spike": c["product"] + c["tests"],
              "red": c["tests"], "tests": c["tests"], "spec": c["specs"],
              "contract": c.get("contracts", [])}.get(action, [])

@@ -3,7 +3,25 @@
 The engine treats publication as three operations with durable checkpoints.
 The caller holds the flow lock, obtains operator authority, supplies the approved
 snapshot function and persists the current state whenever `save()` runs.
-The adapter rechecks Gate B and the worktree before it writes.
+The shared publisher rechecks Gate B and the worktree before it writes.
+
+## Forge adapters
+
+[The publisher](../lib/deliver_engine/publish.py) owns approval binding,
+commit, push, request intent and recovery. Each adapter implements `lookup`,
+`create`, `labels` and `observe`. Only `create` receives the write command
+runner. Select the adapter with `--forge` at intake.
+
+| Capability | [GitHub](../lib/deliver_engine/github.py) | [GitLab](../lib/deliver_engine/gitlab.py) |
+|---|---|---|
+| Find or create an open same-project request and verify labels | PR via gh | MR via glab |
+| Required checks on the pushed SHA | Check runs, commit contexts and branch rules | Current jobs in the latest matching MR pipeline |
+| Concurrent runs and retries | Actions cancellation evidence and grace polls | Superseded jobs excluded by GitLab, current IDs rechecked |
+| Observe CI without another publication | Supported | Supported |
+| Merge status, automatic CI refresh on resume and batch reconciliation | Supported | Use explicit CI polling, merge status stays unverified |
+| Automatic retry of transient API reads | Selected reads only | No automatic retry |
+
+## Durable checkpoints
 
 | Operation | Evidence recorded before the call | Recovery after an interruption |
 |---|---|---|
@@ -34,7 +52,7 @@ the current revision. The engine never recreates a confirmed request.
 
 Each poll observes the recorded PR/MR and pushed SHA. A changed request head
 or unavailable API blocks success. GitLab selects the highest pipeline ID
-matching the SHA. GitHub combines the PR rollup with Actions runs for the
+matching the SHA and verifies [required jobs](ci.md#gitlab-required-jobs). GitHub combines the PR rollup with Actions runs for the
 same SHA, branch and pull_request event. For simultaneous cancellations follow the
 [PR evidence rules](ci.md#concurrent-cancellations-and-pr-checks). External checks remain independent. A newer
 run absent from the rollup keeps the observation pending. The engine

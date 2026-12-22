@@ -17,7 +17,7 @@ The dispatch brief must provide:
 - `profile_path`: the repo profile (rules files, build/test commands, test file patterns);
 - `spec_paths`: the spec, spec stage, or `.agents/deliver/plan.md` (in route `light`) under implementation;
 - `scope_paths`: exact files/directories you may create or modify;
-- optional `tests_readonly`: boolean (`true` when `deliver-tester` already wrote red tests in `tests-first` order);
+- optional `tests_readonly`: boolean (always `true` for engine v2 implementer handoffs);
 - optional `test_paths`: read-only test file paths (when `tests_readonly: true`);
 - optional `notes`: decisions from review rounds the spec text may not fully capture.
 
@@ -33,11 +33,14 @@ The dispatch brief must provide:
 
 - **No test files** (patterns from the profile — e.g. `*_test.go`, `*.test.ts`,
   `test_*.py`, `__tests__/`). When `tests_readonly: true`, NEVER modify any file in
-  `test_paths` (even the compile-fix call-site exception is disabled for newly written red
-  tests — the implementation must conform to the fixed interface and tests). Otherwise, if a
-  change makes an existing test fail to compile (renames, signature changes), you may update
-  those call sites minimally — list every such file under *Test call sites updated* in the
-  report; unlisted test edits are reverted.
+  `test_paths`, including nested files. Report any required test call-site fixes to the
+  tester. In legacy workflows with writable tests, you may make minimal call-site
+  updates when a rename or signature change breaks compilation of an existing test.
+  List every such file under *Test call sites updated* in the report. Unlisted test
+  edits are reverted.
+- Dependency manifests and lockfiles follow the same scope rules. Use the repo's
+  dependency tooling only within assigned product paths. Test paths nested inside a
+  product directory remain reserved for the tester.
 - **Reference discovery (LSP / ast-index)**: for renames, signature changes, and call-site
   updates, use `LSP` (`findReferences`) or `ast-index` (when listed in `profile_path`) first
   to locate every call site across the repo; fall back to `Grep` only when neither is

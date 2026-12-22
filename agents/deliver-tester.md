@@ -34,10 +34,11 @@ The dispatch brief must provide:
 ## Constraints
 
 - Do not weaken or delete existing assertions to make tests pass.
-- Do not modify product code — the one exception is **mechanical hygiene** of dependency
-  manifests and lockfiles, fixed only via the repo's own commands (e.g. `go mod tidy`).
-  Formatting, import grouping and EOF newlines you fix in your own test files only; a
-  product file that needs them is a finding for the report, not an edit.
+- Write only within the assigned test paths, including when they sit inside a product
+  directory. Do not modify product files. Dependency manifests and lockfiles follow the
+  same scope rules. Use the repo's own commands only for test dependencies in scope.
+  If a command would rewrite a product manifest or lockfile, report the required change
+  to the implementer instead. Limit formatting and import fixes to your test files.
 - Test fails and the **code** violates a contract → stop: report the contract, the evidence,
   and which agent must fix what.
 - Test fails, the **code is correct**, and the test encodes outdated behaviour → update the
@@ -63,7 +64,7 @@ When dispatched before implementation (`tests-first` inside route `spec`):
 ## Static checks (before returning)
 
 After the suite is green, run the checks the profile lists for every touched module (build,
-vet/typecheck, format, import grouping, linter, manifest tidy). Fix findings in **your**
+vet/typecheck, format, import grouping, linter, read-only dependency checks). Fix findings in **your**
 test files only, always via the formatter or the tool's autofix — never by hand, never logic.
 Pre-existing findings in untouched files are out of scope; list them. List every hygiene fix
 (file + reason) — the orchestrator relies on it to predict CI.

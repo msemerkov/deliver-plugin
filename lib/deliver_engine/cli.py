@@ -9,6 +9,7 @@ import sys
 import time
 import uuid
 
+from . import budget, check_logs, regression
 from . import alerts, batch, checks, ci, context, core, operations, decisions, diagnostics, metrics, outcome, publish, recovery, store
 from .workspace import (DATA, checkout, config_check, digest, evidence,
                         git, guard, identity, inspect, safe, tree)
@@ -18,6 +19,8 @@ def create(args, old=None):
     info = identity()
     config = json.loads(Path(args.config).read_text())
     config_check(config)
+    if "task_budget" in config:
+        budget.validate(config["task_budget"])
     opt = old or {}
     route = opt.get("route") or args.route
     klass = opt.get("class") or args.klass or ("patch" if route == "light" else None)
@@ -28,8 +31,9 @@ def create(args, old=None):
         raise ValueError("spec_or_contract_paths_required")
     if route == "light" and not all(safe(p).is_file() for p in config["specs"]):
         raise ValueError("confirmed_plan_required")
-    if order == "tests-first" and not config.get("expected_failure"):
+    if order == "tests-first" and not config.get("expected_failure", "").strip():
         raise ValueError("expected_failure_required")
+    regression.validate(config, required=order == "tests-first" and not args.shadow)
     base = opt.get("base") or args.base
     if not base or base == info["branch"] or base.startswith("-"):
         raise ValueError("invalid_base")
@@ -44,10 +48,11 @@ def create(args, old=None):
     if not old and (git("status", "--porcelain", "--untracked-files=all",
             "--", ".", ":(exclude).agents/deliver", ":(exclude).agents/worktrees", ":(exclude).claude/worktrees")):
         raise ValueError("clean_initial_worktree_required")
-    s.update(info, version=2, plugin_version="2.4.0", base=base, diff_base=sha, config=config, before=before,
+    s.update(info, version=2, plugin_version="2.5.0", base=base, diff_base=sha, config=config, before=before,
              host=args.host, mode="shadow" if args.shadow else "enforce",
              data_class=args.data_class, session_id=decisions.session(args.host),
              main_before=checkout(info["main"]), journal=[], forge=opt.get("forge") or args.forge)
+    budget.bind(s)
     if config.get("auto_labels"):
         s["explicit_labels"] = config.get("labels", [])
     if config.get("auto_publish") and not s["forge"]:
@@ -173,8 +178,6 @@ def execute(s, args, chat=None):
             if kind == "approve" and s["step"] == "gate_b" and s["config"].get("auto_publish"):
                 e["publication_plan"] = publish.plan(s)
         e.update(gate=s["step"], trusted=True, flow_id=s["flow_id"])
-    if kind in ("green", "red"):
-        e.update(checks.commands(s, red=kind == "red"))
     if kind in ("review", "spec_review"):
         e.update(checks.review(s))
     if kind == "published":
@@ -199,18 +202,22 @@ def execute(s, args, chat=None):
                 if current != {k: e[k] for k in current}:
                     raise ValueError("changed_during_publication")
                 return current["snapshot"]
+            budget.require(s)
             e.update(publish.reconcile(s, lambda: store.persist(s), snapshot))
         now = inspect(s)
     if kind == "ci":
         e.update(sha=s["pushed_sha"], **publish.observe(s))
-    if kind in ("green", "red", "review", "spec_review", "approve", "reject", "published", "ci"):
-        after = checkout(".") if kind == "ci" else inspect(s)
-        if after != now or any(e[k] != v for k, v in evidence(s, after["files"]).items()):
-            raise ValueError("changed_during_action")
-    if kind == "fix_ci":
-        e["intervention"] = True
-    result = core.apply(s, e)
-    if kind == "published" and result["forge"] == "github":
+    with check_logs.capture(s, kind) as folder:
+        if folder is not None:
+            e.update(checks.commands(s, red=kind == "red", files=now["files"], folder=folder))
+        if kind in ("green", "red", "review", "spec_review", "approve", "reject", "published", "ci"):
+            after = checkout(".") if kind == "ci" else inspect(s)
+            if after != now or any(e[k] != v for k, v in evidence(s, after["files"]).items()):
+                raise ValueError("changed_during_action")
+        if kind == "fix_ci":
+            e["intervention"] = True
+        result = core.apply(s, e)
+    if kind == "published" and publish.supports(result, "merge_status"):
         # verify() has just required a single open same-repository request.
         outcome.update(result, {"pr_status": "open"})
     if kind == "ci":
@@ -226,13 +233,21 @@ def execute(s, args, chat=None):
     return result, e
 
 
-def view(s):
+def view(s, *, status=None):
     keys = ("flow_id", "revision", "mode", "host", "step", "route", "class", "spec_order",
             "snapshot", "spec_hash", "diff_base", "cycles", "owners", "legacy_step",
             "plugin_version", "pr_status", "merged_at", "delivery_status", "failure_kind", "previous_ci", "ci_status", "divergences", "mr_id", "pushed_sha", "publication", "reason", "gates", "last_checks")
     result = {k: s[k] for k in keys if k in s}
     result.update(expected=core.expected(s), reports=checks.reports(s),
                   reason=s.get("reason", "awaiting_operator" if s["step"] in core.GATES else "ok"))
+    if status is None:
+        status = budget.report(s)
+    if status:
+        result["task_budget"] = status
+        if status["paused"]:
+            result.update(reason="task_budget_paused", expected=["abort"], reports={},
+                          decision="refresh usage, extend-budget or abort")
+            return result
     if s["step"] in ("review", "spec_review"):
         result["report_fields"] = {k: s[k] for k in ("flow_id", "revision", "snapshot", "spec_hash", "diff_base")}
     if s["step"] == "gate_b":
@@ -273,10 +288,12 @@ def update(args, chat=None):
             session = decisions.session(s["host"])
             if session and session != s["session_id"] and s["step"] not in core.TERMINAL:
                 s.update(session_id=session, session_changed=True)
-            if not args.shadow and s["step"] not in core.TERMINAL:
+                budget.bind(s)
+            status = budget.report(s)
+            if not args.shadow and s["step"] not in core.TERMINAL and not (status and status["paused"]):
                 if s["step"] == "publish" and s.get("publication") and chat_authorized(s):
                     args = publication_event(s, "recover")
-                elif s["forge"] == "github" and s.get("pushed_sha") and not s.get("legacy_step"):
+                elif publish.supports(s, "reconcile") and s.get("pushed_sha") and not s.get("legacy_step"):
                     if s["step"] == "ci":
                         args = ci_event(s, "resume")
                     else:
@@ -293,6 +310,8 @@ def update(args, chat=None):
                     return dict(view(s), duplicate=True)
             if args.rev != s["revision"]:
                 raise ValueError("stale_revision")
+            if args.type != "abort":
+                budget.require(s)
             prior = s["step"]
             if args.shadow:
                 e = json.loads(args.observed or "{}")
@@ -325,10 +344,11 @@ def update(args, chat=None):
             store.append(s, args.id, request, args.type, prior, source, reason)
             s["journal"][-1]["evidence"] = e
     outcome.update(s)
+    status = budget.report(s, capture=True)
     store.persist(s)
     store.project(s)
     alerts.notify(s)
-    return view(s)
+    return view(s, status=status)
 
 
 def publication_event(s, command):
@@ -363,13 +383,15 @@ def ship(args):
             event = publication_event(s, "ship") if kind == "published" else ci_event(s, "ship")
             result = update(event)
         rev = result["revision"]
+        if result.get("task_budget", {}).get("paused"):
+            return result
         if kind == "published":
             continue
         remaining -= 1
         status = result.get("ci_status")
         cancellations = cancellations + 1 if status == "canceled" else 0
         # A labeled event can cancel the first run before its replacement is visible.
-        grace = s.get("forge") == "github" and 0 < cancellations < 3
+        grace = publish.supports(s, "cancellation_grace") and 0 < cancellations < 3
         if not remaining or (not grace and status not in ("pending", "running")):
             if status in ("pending", "running") and args.polls >= 120:
                 alerts.notify_stall(s, result["revision"])
@@ -394,9 +416,14 @@ def main():
         p.add_argument("--diff-base")
         p.add_argument("--host", choices=sorted(metrics.HOSTS), default="unknown")
         p.add_argument("--data-class", choices=("fixture","eval","live"), default="live")
-        p.add_argument("--forge", choices=("github","gitlab"))
+        p.add_argument("--forge", choices=tuple(publish.ADAPTERS))
         if name == "migrate":
             p.add_argument("--from-step")
+    extension = sub.add_parser("extend-budget")
+    extension.add_argument("--flow", required=True)
+    extension.add_argument("--rev", required=True, type=int)
+    extension.add_argument("--limits", required=True, help="JSON with higher absolute limits")
+    sub.add_parser("prune-logs")
     sub.add_parser("status").add_argument("--all", action="store_true")
     reconcile = sub.add_parser("reconcile")
     reconcile.add_argument("--all", action="store_true", help="all published GitHub flows in this repo")
@@ -442,7 +469,12 @@ def main():
     compact = args.compact
     del args.compact  # Presentation must never affect journal request digests.
     try:
-        if args.command == "doctor":
+        if args.command == "prune-logs":
+            if args.shadow:
+                raise ValueError("enforce_only")
+            with store.lock():
+                answer = check_logs.prune(store.load(store.STATE))
+        elif args.command == "doctor":
             answer = diagnostics.doctor()
         elif args.command == "status" and args.all:
             answer = diagnostics.status_all()
@@ -507,6 +539,17 @@ def main():
             answer = ship(args)
         elif args.command == "preflight":
             answer = operations.preflight(store.load(store.SHADOW if args.shadow else store.STATE))
+        elif args.command == "extend-budget":
+            with store.lock():
+                s = store.load(store.SHADOW if args.shadow else store.STATE)
+                if args.flow != s["flow_id"] or args.rev != s["revision"]:
+                    raise ValueError("stale_budget_request")
+                if "task_budget" not in s["config"] or s["step"] in (*core.TERMINAL, "blocked"):
+                    raise ValueError("no_active_budget")
+                budget.extend(s, json.loads(args.limits), confirm)
+                status = budget.report(s, capture=True)
+                store.persist(s)
+                answer = view(s, status=status)
         elif args.command == "run":
             answer = operations.run(args)
         elif args.command in ("git-check", "handoff", "read"):
@@ -517,6 +560,7 @@ def main():
             else:
                 with store.lock():
                     s = store.load(store.STATE)
+                    budget.require(s)
                     if args.command == "handoff":
                         answer = context.handoff(s, args.role, args.budget, args.used)
                         if compact:
@@ -526,6 +570,8 @@ def main():
         elif args.command in ("status", "next"):
             s = store.load(store.SHADOW if args.shadow else store.STATE)
             answer = view(s) if args.command == "next" else s
+            if args.command == "status" and "task_budget" in s["config"]:
+                answer["task_budget"] = budget.report(s)
         else:
             with store.lock():
                 answer = update(args)

@@ -1,0 +1,190 @@
+"""Bind one assertion to a fresh runner result and the complete test scope."""
+import ast
+import json
+from pathlib import Path
+import re
+import xml.etree.ElementTree as ET
+
+from .workspace import digest, safe, under
+
+
+def _single_script(argv):
+    return (len(argv) in (2, 3) and argv[1:-1] in ([], ["-B"])
+            and re.fullmatch(r"python(?:3(?:\.\d+)?)?", Path(argv[0]).name)
+            and argv[-1].endswith(".py"))
+
+
+def validate(cfg, required):
+    if "regression" not in cfg:
+        if required:
+            if not _single_script(cfg["test"]) or not under(cfg["test"][-1], cfg["tests"]):
+                raise ValueError("regression_report_required")
+            safe(cfg["test"][-1])
+        return
+    value = cfg["regression"]
+    if (not isinstance(value, dict) or value.get("format") not in ("junit", "pytest", "jest")
+            or not isinstance(value.get("id"), str) or not value["id"].strip()
+            or not isinstance(value.get("path"), str) or not under(value["path"], cfg["tests"])):
+        raise ValueError("invalid_regression")
+    safe(value["path"])
+    if value["format"] == "pytest" and value["id"].split("::")[0] != value["path"]:
+        raise ValueError("regression_path_mismatch")
+
+
+def files(cfg, snapshot):
+    return {name: value for name, value in snapshot.items() if under(name, cfg["tests"])}
+
+
+def binding(cfg, tests):
+    spec = cfg.get("regression", {})
+    path = spec.get("path", cfg["test"][-1])
+    fingerprint = tests.get(path, "")
+    return dict(test_id=spec.get("id", path), test_path=path,
+                test_hash=digest(tests), test_sha256=fingerprint.partition(":")[2]
+                if not fingerprint.startswith("link:") else "")
+
+
+# A zero exit alone cannot distinguish normal completion from sys.exit(0).
+# Support the existing one-script profile only for a single final assert.
+SCRIPT = """import json, os, runpy, sys
+from pathlib import Path
+path = Path(sys.argv[1])
+sys.argv = sys.argv[1:]
+sys.path[0] = str(path.resolve().parent)
+def record(outcome, message):
+    Path(os.environ['DELIVER_TEST_REPORT']).write_text(json.dumps([outcome, message]))
+try:
+    runpy.run_path(str(path), run_name='__main__')
+except AssertionError as exc:
+    tb = exc.__traceback__
+    while tb.tb_next:
+        tb = tb.tb_next
+    if Path(tb.tb_frame.f_code.co_filename).resolve() == path.resolve():
+        record('failed', [tb.tb_lineno, str(exc)])
+    raise
+else:
+    if __debug__:
+        record('passed', '')
+"""
+
+
+def command(cfg, tests):
+    argv = cfg["test"]
+    if "regression" in cfg:
+        return argv
+    if _single_script(argv) and argv[-1] in tests:
+        return [*argv[:-1], "-c", SCRIPT, argv[-1]]
+    return argv
+
+
+def _script(path, report, marker, red):
+    tree = ast.parse(path.read_bytes())
+    assertions = [node for node in ast.walk(tree) if isinstance(node, ast.Assert)]
+    if len(assertions) != 1 or assertions[0] is not tree.body[-1]:
+        return False
+    if len(tree.body) > 1 and tree.body[-2].end_lineno == assertions[0].lineno:
+        return False
+    status, detail = json.loads(report)
+    if red:
+        return status == "failed" and detail[0] == assertions[0].lineno and marker in detail[1]
+    return status == "passed"
+
+
+ASSERTION_TYPE = r"(?:[\w.]+\.)?(?:AssertionError|AssertionFailedError|JestAssertionError)"
+
+
+def _junit(data, cwd, target):
+    root = ET.fromstring(data)
+    if root.tag not in ("testsuites", "testsuite"):
+        raise ValueError
+    for suite in root.iter():
+        if suite.tag not in ("testsuite", "testsuites"):
+            continue
+        cases = list(suite.iter("testcase"))
+        counts = dict(tests=len(cases), failures=0, skipped=0, errors=0)
+        for case in cases:
+            if case.find("failure") is not None:
+                counts["failures"] += 1
+            if case.find("skipped") is not None or case.get("status") == "skipped":
+                counts["skipped"] += 1
+        if any(key in suite.attrib and int(suite.get(key)) != n for key, n in counts.items()):
+            raise ValueError
+    for test in root.iter("testcase"):
+        name = ".".join(filter(None, (test.get("classname"), test.attrib["name"])))
+        if name == target["id"] and test.get("file") and (cwd / test.get("file")).resolve() != cwd / target["path"]:
+            raise ValueError
+        failures = test.findall("failure")
+        if test.find("error") is not None or len(failures) > 1:
+            raise ValueError
+        status = test.get("status", "run")
+        skipped = test.find("skipped") is not None or status not in ("run", "passed", "failed")
+        if (failures and (skipped or status == "passed")) or (skipped and status in ("passed", "failed")):
+            raise ValueError
+        if skipped:
+            yield name, "skipped", ""
+        elif failures:
+            f = failures[0]
+            # An explicit exception type takes precedence over nested tracebacks.
+            if "type" in f.attrib:
+                if not re.fullmatch(ASSERTION_TYPE, f.get("type")):
+                    raise ValueError
+            else:
+                diagnostic = f.get("message", "").strip() or (f.text or "").strip()
+                if not re.match(rf"{ASSERTION_TYPE}\b", diagnostic):
+                    raise ValueError
+            yield name, "failed", "\n".join((f.get("type", ""), f.get("message", ""), f.text or ""))
+        elif test.get("status") == "failed":
+            raise ValueError
+        else:
+            yield name, "passed", ""
+
+
+def _pytest(data, cwd, target):
+    doc = json.loads(data)
+    summary = doc.get("summary", {})
+    if summary.get("total") == 0 or summary.get("error") or summary.get("errors"):
+        raise ValueError
+    for test in doc["tests"]:
+        status = test["outcome"]
+        call = test.get("call", {})
+        if status != "skipped" and (call.get("outcome") != status or any(
+                test.get(phase, {}).get("outcome", "passed") != "passed" for phase in ("setup", "teardown"))):
+            raise ValueError
+        yield test["nodeid"], status, call.get("crash", {}).get("message") or call.get("longrepr", "")
+
+
+def _jest(data, cwd, target):
+    doc = json.loads(data)
+    if doc.get("numTotalTests") == 0 or doc.get("numRuntimeErrorTestSuites"):
+        raise ValueError
+    for suite in doc["testResults"]:
+        for test in suite["assertionResults"]:
+            if (test["fullName"] == target["id"] and suite.get("name")
+                    and (cwd / suite["name"]).resolve() != cwd / target["path"]):
+                raise ValueError
+            message = "\n".join(test.get("failureMessages", []))
+            if any(isinstance(d, dict) and d.get("matcherResult") for d in test.get("failureDetails", [])):
+                message = "AssertionError " + message
+            yield test["fullName"], test["status"], message
+
+
+def verified(cfg, cwd, report, red):
+    """Runner output is untrusted. Missing, ambiguous or malformed evidence fails closed."""
+    marker = cfg["expected_failure"]
+    try:
+        if "regression" not in cfg:
+            return _script(cwd / cfg["test"][-1], report, marker, red)
+        spec = cfg["regression"]
+        reader = {"junit": _junit, "pytest": _pytest, "jest": _jest}[spec["format"]]
+        rows = list(reader(report, cwd, spec))
+        if any(status not in ("passed", "skipped", "pending", "todo", "disabled")
+               for name, status, _ in rows if name != spec["id"]):
+            return False
+        (status, message), = [(status, msg) for name, status, msg in rows if name == spec["id"]]
+        if not red:
+            return status == "passed"
+        assertion = rf"^{ASSERTION_TYPE}\b|^Error: expect\("
+        return status == "failed" and marker in message and bool(re.search(assertion, message, re.M))
+    except (ET.ParseError, ValueError, KeyError, TypeError, IndexError, AttributeError,
+            OSError, SyntaxError, LookupError, RecursionError):
+        return False

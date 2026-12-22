@@ -33,6 +33,8 @@ Existing state determines its mode. For new tasks the operator opts in with
 - On v2 resume, run `deliver-engine resume` from the linked worktree, summarize
   state, current checks, outstanding decisions and next action. Continue there
   without repeating intake. Never migrate implicitly.
+- Set agreed task_budget (docs/engine.md#task-budget). Refresh before dispatch.
+  On budget pause stop, show usage and limits, ask to restore readings, extend or abort.
 
 ## Delegation & Review Policy
 
@@ -115,6 +117,7 @@ for the identical request. Use the resulting step, never infer progression.
   deliver-tester (red or standard) or deliver-implementer as directed. Preserve
   test assertions, keep tests read-only to the implementer and collect B/U → test
   traceability. No staging, committing or editing outside assigned scope.
+- For tests-first, configure a specific regression target and fresh report per `<plugin_root>/docs/operations.md`, or use the supported single-assert Python script. A printed failure marker alone is insufficient.
 - After RED edits and at GREEN use `deliver-engine --compact run --flow <flow_id> --rev <revision> --id <unique-id>` once in place of that event. Verify the expected RED failure and all configured GREEN checks (build, tests and coverage). Inspect logs.
   Fix by returned owner, repeating all checks. Stop and surface any wrong
   attribution rather than letting a role cross its scope.

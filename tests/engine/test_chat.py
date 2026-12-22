@@ -14,7 +14,7 @@ from deliver_engine.workspace import ROOT
 BIN = ROOT / "bin/deliver-engine"
 
 
-class Chat(Sandbox):
+class ChatFixture(Sandbox):
     def setUp(self):
         super().setUp()
         self.data = self.wt / ".agents/deliver"
@@ -79,6 +79,8 @@ class Chat(Sandbox):
         return subprocess.check_output(self.host_command(ROOT / "hooks/chat-gate.py", self.host),
                                        input=json.dumps(payload), cwd=self.main, text=True)
 
+
+class Chat(ChatFixture):
     def test_chat_once(self):
         s = self.gate()
         reply = s["chat_replies"]["approve"]

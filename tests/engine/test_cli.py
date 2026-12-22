@@ -4,14 +4,42 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import unittest
 from unittest.mock import patch
 import uuid
 
 from harness import Sandbox
 from deliver_engine import store
-from deliver_engine.workspace import ROOT
+from deliver_engine.workspace import ROOT, guard
 
 BIN = ROOT / "bin/deliver-engine"
+
+
+class WriterScopes(unittest.TestCase):
+    def test_conflict_at_each_writer_step(self):
+        before = dict(head="main", index="same", files={"src/app.py": "original"})
+        now = dict(before, files={"src/app.py": "edited"})
+        for action in ("red", "tests", "implement"):
+            for product in ("src", "src/app.py"):
+                with self.subTest(action=action, product=product):
+                    config = dict(product=[product], tests=["src"], specs=[])
+                    with self.assertRaisesRegex(ValueError, "scope_conflict"):
+                        guard(dict(before=before, config=config), now, action)
+
+    def test_nested_and_sibling_paths(self):
+        config = dict(product=["src", "tests-extra"], tests=["src/tests", "tests"], specs=[])
+        before = dict(head="main", index="same", files={})
+        state = dict(before=before, config=config)
+        for action in ("red", "tests", "implement"):
+            for path, test_only in [("src/app.py", False), ("tests-extra/app.py", False),
+                                    ("src/tests/package.json", True), ("tests/go.sum", True)]:
+                with self.subTest(action=action, path=path):
+                    now = dict(before, files={path: "new"})
+                    if test_only == (action in ("red", "tests")):
+                        guard(state, now, action)
+                    else:
+                        with self.assertRaisesRegex(ValueError, "outside_scope"):
+                            guard(state, now, action)
 
 
 class CommandTests(Sandbox):
@@ -139,6 +167,61 @@ class CommandTests(Sandbox):
         self.cmd("resume", error="checksum")
         self.state.write_text('{"version":99}')
         self.cmd("next", error="unsupported_state")
+
+    def test_conflicting_writer_roots(self):
+        for product, tests in [("src", "src"), ("src/app.py", "src"),
+                               ("src/tests/helpers", "src/tests")]:
+            self.cfg.update(product=["lib", product], tests=["unit", tests])
+            self.config.write_text(json.dumps(self.cfg))
+            self.cmd("init", "--config", self.config, "--base", "main", "--host", "test",
+                     "--route", "light", error=f"scope_conflict:product={product},tests={tests}")
+            self.assertFalse(self.state.exists())
+
+    def test_legacy_broad_tests_scope(self):
+        # 2.4 accepted a tester root containing an explicitly assigned product file.
+        self.cfg.update(product=["src/app.py"], tests=["unit"], test=[sys.executable, "-B", "unit/test.py"])
+        self.config.write_text(json.dumps(self.cfg))
+        current = self.start("tests-first")
+        state = self.cmd("status")
+        state["config"]["tests"] = ["src"]
+        with patch.object(store, "STATE", self.state):
+            store.persist(state)
+        before = self.state.read_bytes()
+        conflict = "scope_conflict:product=src/app.py,tests=src"
+        self.cmd("handoff", "--role", "tester", error=conflict)
+        (self.wt / "src").mkdir()
+        (self.wt / "src/app.py").write_text("changed by tester")
+        self.cmd("git-check", error=conflict)
+        self.cmd("run", "--flow", current["flow_id"], "--rev", "0", "--id", "red", error=conflict)
+        self.cmd(*self.args(current), error=conflict)
+        self.cmd(*self.args(current, "invalidate"), error=conflict)
+        self.assertEqual(self.state.read_bytes(), before)
+        self.assertEqual(self.cmd("next"), current)
+        self.assert_main_intact()
+
+    def test_nested_tests_and_dependency_files(self):
+        self.cfg.update(product=["src", "package.json", "package-lock.json"],
+                        tests=["src/tests", "src/test_app.py"])
+        self.config.write_text(json.dumps(self.cfg))
+        current = self.start()
+        (self.wt / "src/tests").mkdir(parents=True)
+        test = self.wt / "src/test_app.py"
+        test.write_text("test")
+        self.cmd(*self.args(current), error="outside_scope:src/test_app.py")
+        test.unlink()
+        for name in ("src/app.py", "src/tests_extra.py", "package.json", "package-lock.json"):
+            (self.wt / name).write_text("product")
+        current = self.cmd(*self.args(current))
+        self.assertEqual(current["step"], "tests")
+        for name in ("src/app.py", "package.json", "package-lock.json"):
+            path = self.wt / name
+            path.write_text("tester edit")
+            self.cmd(*self.args(current), error="outside_scope:" + name)
+            path.write_text("product")
+        test.write_text("test")
+        (self.wt / "src/tests/fixture").write_text("fixture")
+        self.assertEqual(self.cmd(*self.args(current))["step"], "green")
+        self.assert_main_intact()
 
     def test_scope_and_main(self):
         s = self.start()

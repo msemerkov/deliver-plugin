@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 import subprocess
 
-from . import alerts, recovery, store
+from . import alerts, publish, recovery, store
 from .workspace import DATA, git
 
 
@@ -50,7 +50,7 @@ def _scan(dry_run, notify):
                 fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
                 reason = "invalid_state"
                 state = store.load(store.STATE)
-                if (state["mode"] != "enforce" or state["forge"] != "github"
+                if (state["mode"] != "enforce" or not publish.supports(state, "reconcile")
                         or state["step"] in ("aborted", "publish") or state.get("legacy_step")
                         or state.get("publication", {}).get("intent")
                         or not (state.get("mr_id") and state.get("pushed_sha"))):

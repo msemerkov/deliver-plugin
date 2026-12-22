@@ -212,7 +212,21 @@ def _ci(state, event):
     state["ci_status"] = status
 
 
-def _require_red(state):
+def _proof(event, key):
+    proof = event.get("checks", {}).get(key, {})
+    if (proof.get("reason") != "expected_failure" or proof.get("exit") != 1 or
+            not all(proof.get(k) for k in ("log", "sha256", "test_id", "test_hash"))):
+        raise ValueError("red_required")
+    return proof
+
+
+def _match_green(red, green):
+    if (green.get("exit") != 0 or green.get("reason") != "passed" or
+            any(not red.get(k) or red[k] != green.get(k) for k in ("test_id", "test_hash", "test_sha256", "test_path"))):
+        raise ValueError("regression_mismatch")
+
+
+def _require_red(state, invalidating=False):
     if state["spec_order"] != "tests-first":
         return
     red = state.get("red_evidence", {})
@@ -220,6 +234,9 @@ def _require_red(state):
         red.get(key) != state.get(key) for key in ("flow_id", "diff_base", "spec_hash")
     ):
         raise ValueError("red_required")
+    if (not invalidating and state.get("mode") == "enforce"
+            and state["step"] in ("review", "gate_b", "publish")):
+        _match_green(red, state.get("last_checks", {}).get("test", {}))
 
 
 def authorize_publication(state, evidence):
@@ -260,7 +277,7 @@ def apply(state, event):
         raise ValueError("stale_base")
     s["diff_base"] = event["base"]
     if step in ("implement", "tests", "green", "review", "gate_b", "publish"):
-        _require_red(s)
+        _require_red(s, invalidating=kind == "invalidate")
         if "gate_a" in seq:
             _require(s, "gate_a", "spec_hash", "flow_id")
     if "gate_spike" in seq and step not in ("spike", "gate_spike", "ci"):
@@ -286,6 +303,11 @@ def apply(state, event):
         elif step == "green":
             if not isinstance(event.get("passed"), bool):
                 raise ValueError("missing_check_result")
+            if s["spec_order"] == "tests-first" and s.get("mode") == "enforce":
+                if "recheck" in event.get("checks", {}):
+                    s["red_evidence"].update(_proof(event, "recheck"))
+                if event["passed"]:
+                    _match_green(s["red_evidence"], event.get("checks", {}).get("test", {}))
             if _limit(s, "green_loop", event["passed"]):
                 _block(s, "green_loop_limit")
             elif event["passed"]:
@@ -318,6 +340,8 @@ def apply(state, event):
                     raise ValueError("red_required")
                 s["red_evidence"] = dict(snapshot=event["snapshot"], flow_id=s["flow_id"],
                                          diff_base=event["base"], spec_hash=event["spec_hash"])
+                if s.get("mode") == "enforce":
+                    s["red_evidence"].update(_proof(event, "test"))
             _move(s, seq[seq.index(step) + 1])
     if step != "ci":
         s.update(snapshot=event["snapshot"], spec_hash=event["spec_hash"])

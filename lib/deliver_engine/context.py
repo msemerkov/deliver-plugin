@@ -5,7 +5,8 @@ from pathlib import Path
 import re
 
 from . import checks, core, store
-from .workspace import DATA, EXCLUDE, ROOT, digest, evidence, git, guard, inspect, safe, under
+from .workspace import (DATA, EXCLUDE, ROOT, check_writer_scopes, digest, evidence,
+                        git, guard, inspect, safe, under)
 
 ROLE_STEPS = {"implementer": ("implement",), "tester": ("tests", "red")}
 MAX_TEXT_BYTES = 512 * 1024
@@ -50,6 +51,8 @@ def handoff(s, role="orchestrator", budget=None, used=None):
     if role != "orchestrator":
         if not reviewer and step not in ROLE_STEPS.get(role, ()):
             raise ValueError("role_not_allowed_at_step")
+        if role in ROLE_STEPS:
+            check_writer_scopes(cfg)
         now = inspect(s)
         guard(s, now, "read_only")
         if any(s[k] != v for k, v in evidence(s, now["files"]).items() if k != "base"):

@@ -40,7 +40,13 @@ class Flow(Sandbox):
                     "headRefOid": sha, "baseRefName": "main", "baseRef": {"branchProtectionRule": None}}}}})
             return json.dumps([{"type": "required_status_checks",
                                 "parameters": {"required_status_checks": [{"context": "test"}]}}])
-        if args[2] == "list" or "?" in args[2]:
+        if "/pipelines?" in args[2]:
+            return json.dumps([dict(id=20, sha="a"*40, status="success"),
+                               dict(id=19, sha=sha, status=self.status)])
+        if "/pipelines/19/jobs?" in args[2]:
+            return json.dumps([dict(id=101, name="test", status="success",
+                                    pipeline=dict(id=19, sha=sha), commit=dict(id=sha))])
+        if args[2] == "list" or "/merge_requests?" in args[2]:
             return json.dumps([dict(number=5, headRefOid=sha, isCrossRepository=False,
                                     iid=5, sha=sha, source_project_id=1,
                                     target_project_id=1)] if self.request else [])
@@ -50,10 +56,7 @@ class Flow(Sandbox):
                 "failed": "FAILURE", "canceled": "CANCELLED",
                 "skipped": "SKIPPED", "running": None}[self.status]}
             return json.dumps(dict(headRefOid=sha, statusCheckRollup=[check]))
-        if args[2].endswith("/pipelines"):
-            return json.dumps([dict(id=20, sha="a"*40, status="success"),
-                               dict(id=19, sha=sha, status=self.status)])
-        return json.dumps(dict(sha=sha))
+        return json.dumps(dict(sha=sha, target_branch="main"))
 
     def run_command(self, *args):
         self.trace.append(args[:3])
@@ -77,7 +80,7 @@ class Flow(Sandbox):
     def prepare(self, forge="github", route="light", klass="patch", order="code-first"):
         self.state = core.initial(route, klass, order, "case")
         self.state.update(branch="feature/demo", base="main", forge=forge,
-                          diff_base=self.git("rev-parse", "main"), config={"message": "fix"})
+                          diff_base=self.git("rev-parse", "main"), config={"message": "fix", "required_checks": ["test"]})
         steps = core.steps(route, order)
         for expected in steps[steps.index(self.state["step"]):-1]:
             self.assertEqual(self.state["step"], expected, self.trace)
@@ -230,14 +233,23 @@ class Flow(Sandbox):
         self.assertNotEqual(prior["pushed_sha"], latest["pushed_sha"])
         self.assertEqual(self.writes, ["commit", "push", "create", "commit", "push"])
 
-    def crash(self, timing, action):
-        self.prepare()
+    def crash(self, forge, timing, action):
+        self.prepare(forge)
         self.interrupt = (timing, action)
         with self.assertRaises(Crash):
             self.reconcile()
         self.interrupt = None
         self.state = json.loads(self.durable.read_text())
         if timing == "after":
+            if action == "create":
+                with patch.object(publish, "_api", side_effect=ValueError("API offline")):
+                    with self.assertRaisesRegex(ValueError, "API offline"):
+                        self.reconcile()
+                self.sha = "b" * 40
+                with self.assertRaisesRegex(ValueError, "request head mismatch"):
+                    self.reconcile()
+                self.sha = None
+                self.assertEqual(self.state["publication"]["intent"], "request")
             result = self.reconcile()
             self.assertEqual(self.reconcile(), result)
             self.assertEqual(self.writes, ["commit", "push", "create"], self.trace)
@@ -249,7 +261,8 @@ class Flow(Sandbox):
         self.assert_main_intact()
 
 
-for timing in ("before", "after"):
-    for action in ("commit", "push", "create"):
-        setattr(Flow, f"test_crash_{timing}_{action}",
-                lambda self, t=timing, a=action: self.crash(t, a))
+for forge in ("github", "gitlab"):
+    for timing in ("before", "after"):
+        for action in ("commit", "push", "create"):
+            setattr(Flow, f"test_crash_{forge}_{timing}_{action}",
+                    lambda self, f=forge, t=timing, a=action: self.crash(f, t, a))
