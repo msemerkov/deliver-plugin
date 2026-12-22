@@ -1,6 +1,6 @@
 {
   "name": "deliver",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "license": "MIT",
   "description": "End-to-end ticket delivery workflow for any git repository: worktree isolation, spec & code review loops with structured JSON verdicts, main-checkout guard hook, resume state, and statusLine integration.",
   "author": {

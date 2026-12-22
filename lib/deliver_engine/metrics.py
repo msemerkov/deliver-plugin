@@ -284,7 +284,18 @@ def main():
     parser.add_argument("--labels", type=Path, help="Local annotations keyed by SHA256(flow_id)")
     parser.add_argument("--usage", type=Path, help="Per-flow token and billing events in JSONL")
     parser.add_argument("--codex-rollout", type=Path, help="Read cumulative Codex token counters locally")
+    parser.add_argument("--token-manifest", type=Path, help="Audit explicit state and Codex rollout files")
     args = parser.parse_args()
+    if args.token_manifest:
+        from .token_audit import audit
+        if args.codex_rollout or args.usage or args.labels:
+            parser.error("use --token-manifest separately from legacy imports")
+        try:
+            result = audit(args.token_manifest, args.since, args.until)
+        except (ValueError, KeyError, TypeError, OSError, AttributeError, IndexError) as exc:
+            parser.error(str(exc))
+        print(json.dumps({"token_audit": result}, indent=2))
+        return
     common = subprocess.check_output(["git", "rev-parse", "--git-common-dir"], text=True).strip()
     labels = json.loads(args.labels.read_text()) if args.labels else {}
     try:

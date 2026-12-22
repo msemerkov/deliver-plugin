@@ -9,20 +9,16 @@ argument-hint: "[ticket-id or task description | resume]"
 - **Repo override:** If `.agents/skills/deliver/SKILL.md` or `.claude/skills/deliver/SKILL.md` exists at repo root, follow it instead — never mix the two.
 - **Gates:** Wait for explicit approval at each gate. Gate B is mandatory.
 - **User choices:** Use `ask_question` (Antigravity) / `AskUserQuestion` (Claude Code) with recommended option first for choices (open questions, route ambiguity, `resume` worktree, `cycle-limit`). Use plain text for intake. For v2 gates use the exact chat choices returned by the engine when available.
-- **Worktree isolation:** All edits happen in `.agents/worktrees/<branch with / → +>`, never main checkout (`info/exclude` aside). `session_id` in `progress.json` enables Claude Code's `PreToolUse` guard (other hosts use `git status --short` + `<plugin_root>/bin/check-main-checkout.sh`); verify `git status --short` in both after every dispatch.
+- Edit only in `.agents/worktrees/<branch with / → +>` except Git info/exclude. Check both worktrees after dispatch.
 - **Plugin scripts:** Resolve `<plugin_root>` from this file's dir (`../..` in plugin installs; `.` in Codex/Kimi Code) → `<plugin_root>/bin/<script>.sh`.
 
 ## Select workflow
 
-Use `deliver-engine doctor` for installation or authentication issues and
-`deliver-engine status --all` for the repository's active flows.
-For GitHub status discrepancies or a reported merge, run
-`deliver-engine reconcile --dry-run` in the matching worktree, including
-flows at done. When asked to synchronize, use `deliver-engine reconcile`.
-Use --all only for a repository-wide request. Report any errors separately.
-Use ci_status for checks, pr_status for the pull request and delivery_status
-for completion. Report completed delivery only for completed. A green open
-PR is awaiting_merge. Never use reconciliation to merge a PR.
+Use `deliver-engine doctor` for install/auth issues, `status --all` for flows.
+For GitHub discrepancies or merges run `reconcile --dry-run` in the matching
+worktree (even done). Use `reconcile` for requested sync, --all only for
+repo-wide requests. Report errors, ci_status, pr_status and delivery_status
+separately. Only completed means delivered. Never merge via reconciliation.
 For resume, locate the requested linked worktree by `.agents/deliver/state.json`
 or `git worktree list --porcelain` (ask on ambiguity). Skip finished flows.
 Run `<plugin_root>/bin/deliver-engine mode` there, or at repo root for a new task.
@@ -43,9 +39,10 @@ Existing state determines its mode. For new tasks the operator opts in with
 - **Dispatch** via host native subagent (NEVER generic personas like `Explore`/`Plan`/`general-purpose`):
   - Claude Code: `Agent` (`subagent_type: deliver:deliver-<role>`)
   - Antigravity: `invoke_subagent` (`TypeName: deliver-<role>`)
-  - Codex / Kimi Code / others: subagent initialized with `agents/deliver-<role>.md`, or run inline following that file in order.
-- **Self-contained briefs:** pass absolute worktree paths (`profile_path`, `spec_paths`, `scope_paths`, `report_path` `.json`, `diff_base`, `mode`, `review_scope`, `template_path`, `tests_readonly`, `test_paths`, `prior_report_path`, `prior_snapshot_path`, `notes`).
-- **Post-dispatch hygiene:** check `git status --short` in main checkout + worktree; stop on drift and show paths. Never clean user files. Relay child `Open questions` to user and wait before next dispatch.
+  - Codex: `fork_turns="none"`. Else use a fresh worker. Preserve independence or report inability.
+- One task per context. Before dispatch use `deliver-engine --compact handoff --role <role>` (includes preflight). Verify worktree, flow and revision. Send only pointer, constraints and decisions. Require reading brief, role_path, profile, rules, full spec and contracts. Resolve missing inputs. Never delegate consent.
+- Repeat reads via `read --consumer <context-id> <paths...>`. After context loss or uncertainty use `--refresh`. On budget warning narrow optional reads or transfer via `handoff` following docs/context.md.
+- After dispatch verify both checkouts via enforcing event or `git-check`. Stop on drift, show paths, never clean. Resolve child questions with user before continuing.
 - **Concurrency:** run writers sequentially (edit directly on `light`). Run both major code reviewers in parallel.
 - **Canonical Review Loop Policy (Steps 4 & 8):**
   - Max 3 cycles. Validate reports via `SubagentStop` or `<plugin_root>/bin/validate-review-json.sh <report_path>`; route/exit strictly by JSON (`verdict`, `issues[].owner`). Run reviewers in a single pass on the active strong model (override only if user asks).
@@ -101,7 +98,9 @@ Existing state determines its mode. For new tasks the operator opts in with
 
 ## Follow the engine
 
-Read `next` before each action. Run `preflight` before dispatch. Treat refusal
+Use `--compact` for routine v2 commands. Reuse the last returned step in the same
+flow and revision. Read `next` after interruption, external actions or uncertainty.
+Use `preflight` before dispatch if no worker handoff performed it. Treat refusal
 as a stop and show the diagnostic. Never use invalidate to hide a scope violation.
 For interrupted writes inspect the partial diff and resolve it with the user
 before continuing. For each completed action submit one matching event with
@@ -116,7 +115,7 @@ for the identical request. Use the resulting step, never infer progression.
   deliver-tester (red or standard) or deliver-implementer as directed. Preserve
   test assertions, keep tests read-only to the implementer and collect B/U → test
   traceability. No staging, committing or editing outside assigned scope.
-- `green`: submit the event to run build, tests and coverage. Inspect logs.
+- After RED edits and at GREEN use `deliver-engine --compact run --flow <flow_id> --rev <revision> --id <unique-id>` once in place of that event. Verify the expected RED failure and all configured GREEN checks (build, tests and coverage). Inspect logs.
   Fix by returned owner, repeating all checks. Stop and surface any wrong
   attribution rather than letting a role cross its scope.
 - `spec_review`, `review`: use the reviewers and report paths in `next`.
@@ -148,6 +147,7 @@ for the identical request. Use the resulting step, never infer progression.
   No second confirmation. Follow the CI result in the same turn. If false,
   hand publication to the operator per docs/engine.md.
 - `ci`: use the same ship command with the current revision to resume polling.
+  Wait on the same foreground process in long intervals. Avoid parallel forge polling.
   Continue pending/running batches automatically while checks are active.
   GitHub labeling may replace canceled runs. Use resume to reconcile CI
   after an interruption or a later rerun. Report success only when the

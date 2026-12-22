@@ -5,17 +5,26 @@ from . import core
 from .workspace import DATA, ROOT, safe, digest
 
 
+def _write_log(log, output):
+    log.unlink(missing_ok=True)
+    with log.open("xb") as f:
+        f.write(output)
+
+
 def commands(s, red=False):
     cfg = s["config"]
     results = {}
     for key in (("test",) if red else ("build", "test", "coverage")):
         if key not in cfg:
             continue
-        p = subprocess.run(cfg[key], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                           timeout=cfg.get("timeout", 900))
         log = DATA / ("check-%d-%s.log" % (s["revision"], key))
-        log.unlink(missing_ok=True)
-        log.write_bytes(p.stdout)
+        try:
+            p = subprocess.run(cfg[key], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                               timeout=cfg.get("timeout", 900))
+        except subprocess.TimeoutExpired as err:
+            _write_log(log, err.output or b"")
+            raise ValueError("command_timeout:" + str(log)) from None
+        _write_log(log, p.stdout)
         results[key] = {"exit": p.returncode, "log": str(log)}
         if red:
             marker = cfg.get("expected_failure")

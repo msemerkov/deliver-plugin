@@ -9,7 +9,7 @@ import sys
 import time
 import uuid
 
-from . import alerts, batch, checks, ci, core, decisions, diagnostics, metrics, outcome, publish, recovery, store
+from . import alerts, batch, checks, ci, context, core, operations, decisions, diagnostics, metrics, outcome, publish, recovery, store
 from .workspace import (DATA, checkout, config_check, digest, evidence,
                         git, guard, identity, inspect, safe, tree)
 
@@ -44,7 +44,7 @@ def create(args, old=None):
     if not old and (git("status", "--porcelain", "--untracked-files=all",
             "--", ".", ":(exclude).agents/deliver", ":(exclude).agents/worktrees", ":(exclude).claude/worktrees")):
         raise ValueError("clean_initial_worktree_required")
-    s.update(info, version=2, plugin_version="2.3.0", base=base, diff_base=sha, config=config, before=before,
+    s.update(info, version=2, plugin_version="2.4.0", base=base, diff_base=sha, config=config, before=before,
              host=args.host, mode="shadow" if args.shadow else "enforce",
              data_class=args.data_class, session_id=decisions.session(args.host),
              main_before=checkout(info["main"]), journal=[], forge=opt.get("forge") or args.forge)
@@ -357,6 +357,8 @@ def ship(args):
                 raise ValueError("stale_ship_request")
             if s["step"] not in ("publish", "ci"):
                 raise ValueError("unexpected_ship_step")
+            if getattr(args, "command", None) == "run" and s["step"] != "ci":
+                raise ValueError("unexpected_run_step")
             kind = "published" if s["step"] == "publish" else "ci"
             event = publication_event(s, "ship") if kind == "published" else ci_event(s, "ship")
             result = update(event)
@@ -418,7 +420,27 @@ def main():
     p.add_argument("--id", required=True)
     p.add_argument("--observed", help="JSON simulation payload, shadow only")
     p.add_argument("--mr-id", help="verify an existing PR/MR instead of publishing")
+    sub.add_parser("git-check")
+    run = sub.add_parser("run")
+    run.add_argument("--flow", required=True)
+    run.add_argument("--rev", required=True, type=int)
+    run.add_argument("--id", required=True)
+    run.add_argument("--polls", type=int, default=120)
+    handoff = sub.add_parser("handoff")
+    handoff.add_argument("--role", default="orchestrator")
+    read = sub.add_parser("read")
+    read.add_argument("--consumer", required=True)
+    read.add_argument("--refresh", action="store_true")
+    read.add_argument("paths", nargs="+")
+    for command in (handoff, read):
+        command.add_argument("--budget", type=int)
+        command.add_argument("--used", type=int)
+    parser.add_argument("--compact", action="store_true")
+    for command in sub.choices.values():
+        command.add_argument("--compact", action="store_true", default=argparse.SUPPRESS)
     args = parser.parse_args()
+    compact = args.compact
+    del args.compact  # Presentation must never affect journal request digests.
     try:
         if args.command == "doctor":
             answer = diagnostics.doctor()
@@ -484,29 +506,38 @@ def main():
         elif args.command == "ship":
             answer = ship(args)
         elif args.command == "preflight":
-            s = store.load(store.SHADOW if args.shadow else store.STATE)
-            now = inspect(s)
-            current = evidence(s, now["files"])
-            if s["step"] == "publish":
-                core.authorize_publication(s, current)
+            answer = operations.preflight(store.load(store.SHADOW if args.shadow else store.STATE))
+        elif args.command == "run":
+            answer = operations.run(args)
+        elif args.command in ("git-check", "handoff", "read"):
+            if args.shadow:
+                raise ValueError("enforce_only")
+            if args.command == "git-check":
+                answer = operations.git_check()
             else:
-                guard(s, now, "read_only")
-                if any(s.get(k) != v for k, v in current.items() if k != "base"):
-                    raise ValueError("stale_evidence")
-            answer = view(s)
+                with store.lock():
+                    s = store.load(store.STATE)
+                    if args.command == "handoff":
+                        answer = context.handoff(s, args.role, args.budget, args.used)
+                        if compact:
+                            answer = {k: answer[k] for k in ("pointer", "context_budget", "warnings") if k in answer}
+                    else:
+                        answer = context.read(s, args.consumer, args.paths, args.refresh, args.budget, args.used)
         elif args.command in ("status", "next"):
             s = store.load(store.SHADOW if args.shadow else store.STATE)
             answer = view(s) if args.command == "next" else s
         else:
             with store.lock():
                 answer = update(args)
-        print(json.dumps(answer, ensure_ascii=True))
+        if compact:
+            answer = operations.compact(answer)
+        print(json.dumps(answer, ensure_ascii=True, separators=(",", ":") if compact else None))
         return int(args.command == "reconcile" and bool(answer.get("errors")))
     except (ValueError, KeyError, TypeError, AttributeError, OSError, EOFError, subprocess.SubprocessError) as err:
-        if args.command in ("ship", "resume", "event") and not args.shadow:
+        if args.command in ("ship", "resume", "event", "run") and not args.shadow:
             try:
                 alerts.notify(store.load(store.STATE), error=True)
             except (ValueError, KeyError, TypeError, OSError, AttributeError):
                 pass
-        print(json.dumps({"reason": str(err), "accepted": False}), file=sys.stderr)
+        print(json.dumps(operations.error(err) if compact else {"reason": str(err), "accepted": False}), file=sys.stderr)
         return 1

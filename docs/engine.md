@@ -67,9 +67,11 @@ commit. Host values include claude, antigravity, codex and kimi-code. Use
 
 ## Action protocol
 
-1. Read `next` for the expected event, reason and request coordinates.
+1. Use the latest returned view or read `--compact next` for the expected
+   event, reason and request coordinates. See [grouped checks](operations.md)
+   for RED, GREEN and CI and [handoffs](context.md) for fresh workers.
    `status` returns the full local state, including file names and commands.
-   Neither writes files. Run `preflight` before assigning work. It checks the
+   Neither writes files. Use worker `handoff` or `preflight` before assigning work. It checks the
    branch, both checkouts and the prior snapshot. Review partial edits after
    interruption instead of dispatching a second writer.
 2. Perform only the current [action](engine-routes.md). Preserve the index

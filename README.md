@@ -18,6 +18,15 @@ Keep Git publication credentials under operator control.
 - `lib/deliver_engine/` contains the Python 3.9+ runtime.
 - `schemas/flow-{state,event}-v2.schema.json` describe persisted records.
 
+### Deliver 2.4
+
+Use [role handoffs and scoped reads](docs/context.md) for fresh workers.
+[Grouped checks and compact output](docs/operations.md) reduce routine
+commands while preserving evidence and approvals. Audit local Codex usage
+with `bin/deliver-metrics --token-manifest manifest.json` following the
+[measurement guide](docs/reliability.md). See the [paired pilot](docs/context-pilot.md)
+for results and limitations.
+
 ### Deliver 2.3
 
 Preview repository-wide GitHub reconciliation with
