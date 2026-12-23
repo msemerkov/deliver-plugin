@@ -145,6 +145,45 @@ class Chat(ChatFixture):
         self.assertIn("recorded reject", self.send(s["chat_replies"]["reject"]))
         self.assertEqual(self.run_cli("next")["step"], "implement")
 
+    def test_codex_sync_from_chat_outside_repo(self):
+        self.host = "codex"
+        os.environ["CODEX_THREAD_ID"] = self.sid
+        subprocess.check_output(["bash", ROOT / "scripts/install.sh", "--target", "codex",
+                                 "--chat-approvals"], cwd=self.main)
+        self.auto_gate()
+        gate = self.run_cli("--compact", "next")
+        reply = gate["chat_replies"]["approve"]
+        path = self.record_message(reply)
+        meta, user = map(json.loads, path.read_text().splitlines())
+        meta["payload"]["cwd"] = str(self.root)
+
+        def append(row):
+            with path.open("a") as stream:
+                print(json.dumps(dict(row, timestamp=datetime.now(timezone.utc).isoformat())), file=stream)
+
+        def output(view):
+            append(dict(type="response_item", payload=dict(type="custom_tool_call_output",
+                        output=[dict(type="input_text", text="Output:\n" + json.dumps(view) + "\n")])))
+
+        def denied():
+            run = subprocess.run(self.host_command(BIN, "sync-chat"), cwd=self.wt,
+                                 capture_output=True, text=True)
+            self.assertNotEqual(run.returncode, 0)
+            self.assertIn("host_message_not_verified", run.stderr)
+
+        path.write_text(json.dumps(meta) + "\n")
+        output(dict(gate, chat_binding="other"))
+        append(user)
+        denied()
+        output(gate)
+        denied()  # A subsequent next cannot authorize an earlier reply.
+        append(user)
+        self.assertEqual(self.run_cli("sync-chat")["step"], "publish")
+        self.assertTrue(self.run_cli("next")["auto_publish"])
+        path.write_text(json.dumps(meta) + "\n" + json.dumps(user) + "\n")
+        self.assertFalse(self.run_cli("next")["auto_publish"])
+        self.assert_main_intact()
+
     def test_terminal_only(self):
         from deliver_engine import decisions
         s = self.gate(True)

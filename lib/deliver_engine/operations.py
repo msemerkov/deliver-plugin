@@ -97,7 +97,7 @@ def compact(view):
             "evidence", "evidence_blockers", "matrix", "task_budget", "decision", "operation", "observations", "duplicate", "git", "last_checks", "reports",
             "report_fields", "ci_status", "pr_status", "delivery_status", "mr_id", "pushed_sha",
             "missing_checks", "candidate_since", "failure_kind", "failure_evidence", "merged_at",
-            "auto_publish", "chat_replies", "publication_plan", "analysis", "gates", "divergences")
+            "auto_publish", "chat_replies", "chat_binding", "publication_plan", "analysis", "gates", "divergences")
     result = {k: view[k] for k in keep if k in view and view[k] not in ({}, [])}
     if "expected" in view and "local_checks" in view:
         result["local_checks"] = view["local_checks"]

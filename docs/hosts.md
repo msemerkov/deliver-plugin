@@ -48,7 +48,16 @@ journal stores a digest of the matching turn. Automatic publication checks
 the receipt again, including after interrupted writes. A previous 2.1 approval
 without a receipt cannot authorize a 2.2 automatic push.
 
-If the host flushes messages after the hook, use `deliver-engine sync-chat`
+When a Codex chat starts outside the repository, the hook cannot locate the
+worktree from the chat directory. Run `deliver-engine --compact next` in the
+linked worktree and keep its JSON output intact in the tool result before
+asking for a reply. The engine checks that the same session recorded the
+gate's `chat_binding` before the user message. This value binds the checkout,
+worktree and decision details. Older prompts without it require a fresh
+request and reply.
+
+For these chats or if the host flushes messages after the hook, the agent
+runs `deliver-engine sync-chat`
 from the same session and worktree. The command accepts no supplied message.
 A missing, ambiguous or unreadable transcript, nonstandard storage, a symlink
 or a group/world-writable log prevents verification. Use terminal confirmation

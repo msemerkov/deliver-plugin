@@ -40,6 +40,25 @@ def _text(content, kind):
     return ""
 
 
+def _gate_output(item, binding):
+    """Codex records CLI output as a string or a list of text blocks."""
+    output = item.get("output")
+    for block in output if isinstance(output, list) else [output]:
+        text = _text([block], "input_text") if isinstance(block, dict) else block
+        if not isinstance(text, str) or binding not in text:
+            continue
+        for line in text.splitlines():
+            if binding not in line:
+                continue
+            try:
+                view = json.loads(line)
+            except ValueError:
+                continue
+            if isinstance(view, dict) and view.get("chat_binding") == binding:
+                return True
+    return False
+
+
 def message(s, sid, after, receipt=None):
     """Only the latest user turn may grant a decision. A recorded receipt can be rechecked later."""
     host = s["host"]
@@ -52,6 +71,7 @@ def message(s, sid, after, receipt=None):
         roots = (s["main"], s["worktree"])
         start = datetime.fromisoformat(after.replace("Z", "+00:00"))
         bound = False
+        external = None
         found = None
         with path.open() as stream:
             for line in stream:
@@ -61,7 +81,22 @@ def message(s, sid, after, receipt=None):
                 if host == "codex":
                     item = row.get("payload", {})
                     if row.get("type") == "session_meta":
-                        bound = item.get("id") == sid and item.get("cwd") in roots
+                        if item.get("id") != sid or not Path(item["cwd"]).is_absolute():
+                            return None
+                        bound = item["cwd"] in roots
+                        if not bound:
+                            from .decisions import chat_binding
+                            external = chat_binding(s)
+                        continue
+                    # Desktop chats can start outside Git. Require the exact gate
+                    # in a prior tool result before considering any user reply.
+                    if (external and not bound and row.get("type") == "response_item"
+                            and item.get("type") in ("function_call_output", "custom_tool_call_output")
+                            and _gate_output(item, external)):
+                        opened = datetime.fromisoformat(row["timestamp"].replace("Z", "+00:00"))
+                        if opened >= start:
+                            bound = True
+                            start = opened
                         continue
                     if (not bound or row.get("type") != "response_item" or item.get("type") != "message"
                             or item.get("role") != "user"):

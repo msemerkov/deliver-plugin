@@ -36,14 +36,22 @@ def registered():
         return False
 
 
-def token(s):
+def _gate_fields(s):
     fields = [s[k] for k in ("flow_id", "revision", "step", "host", "session_id",
                                   "snapshot", "spec_hash", "contract_hash", "diff_base")]
     if s.get("plugin_version"):
         fields.append(s["config"])
     if s["step"] == "gate_b" and s["config"].get("auto_publish"):
         fields.append(publish.plan(s))
-    return digest(fields)[:6].upper()
+    return fields
+
+
+def token(s):
+    return digest(_gate_fields(s))[:6].upper()
+
+
+def chat_binding(s):
+    return digest([s["main"], s["worktree"], _gate_fields(s)])
 
 
 def choices(s):
