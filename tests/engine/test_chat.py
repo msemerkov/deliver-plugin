@@ -202,6 +202,23 @@ class Chat(ChatFixture):
         self.assertFalse(self.run_cli("next")["auto_publish"])
         self.assert_main_intact()
 
+    def test_codex_wrapped_gate_and_split_choices(self):
+        from deliver_engine import receipts
+        self.host = "codex"
+        os.environ["CODEX_THREAD_ID"] = self.sid
+        subprocess.check_output(["bash", ROOT / "scripts/install.sh", "--target", "codex",
+                                 "--chat-approvals"], cwd=self.main)
+        gate = self.gate()
+        result = dict(chunk_id="3efcd7", exit_code=0, output=json.dumps(gate) + "\n")
+        failed = json.dumps(dict(result, exit_code=1))
+        self.assertEqual(list(receipts._bindings(failed)), [])
+        self.assertFalse(receipts._asked("**Принять изменения?**\n\nда\n\nнет",
+                         ["Принять изменения и опубликовать их? (да/нет)"]))
+        self.gate_view = result
+        self.record_message("да\n", question="**Принять изменения?**\n\nда\n\nнет")
+        self.assertEqual(self.run_cli("sync-chat")["step"], "publish")
+        self.assert_main_intact()
+
     def test_plain_yes_needs_current_question(self):
         gate = self.auto_gate()
         self.gate_view = dict(gate, chat_binding="another-worktree")

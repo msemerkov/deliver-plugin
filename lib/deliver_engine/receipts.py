@@ -40,7 +40,7 @@ def _text(content, kind):
     return ""
 
 
-def _bindings(output):
+def _bindings(output, *, wrapped=False):
     """Read gate views only from host-recorded tool results."""
     for block in output if isinstance(output, list) else [output]:
         text = block.get("text") if isinstance(block, dict) else block
@@ -53,8 +53,25 @@ def _bindings(output):
                 view = json.loads(line)
             except ValueError:
                 continue
-            if isinstance(view, dict) and "chat_binding" in view:
+            if not isinstance(view, dict):
+                continue
+            if "chat_binding" in view:
                 yield view["chat_binding"]
+            elif (not wrapped and view.get("exit_code") == 0
+                  and isinstance(view.get("chunk_id"), str) and isinstance(view.get("output"), str)):
+                # Codex may log the entire exec_command result instead of stdout.
+                yield from _bindings(view["output"], wrapped=True)
+
+
+def _asked(content, questions):
+    lines = [line.strip() for line in content.splitlines() if line.strip()]
+    for prompt in questions:
+        question, choices = prompt.rsplit(" ", 1)
+        options = choices.strip("()").split("/")
+        for title in (question, f"**{question}**"):
+            if lines[-3:] == [title, *options] or lines[-1:] == [f"{title} {choices}"]:
+                return True
+    return False
 
 
 def _turn(row, host, sid, roots):
@@ -120,7 +137,7 @@ def message(s, sid, after, receipt=None):
                         offered, asked = value == binding, False
                     continue
                 if role == "assistant":
-                    asked = offered and content.strip().split("\n")[-1].strip() in questions
+                    asked = offered and _asked(content, questions)
                     continue
                 # A plain reply belongs only to the immediately preceding question.
                 # A later "next" cannot retroactively bind an earlier user message.
