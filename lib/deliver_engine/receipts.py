@@ -40,23 +40,48 @@ def _text(content, kind):
     return ""
 
 
-def _gate_output(item, binding):
-    """Codex records CLI output as a string or a list of text blocks."""
-    output = item.get("output")
+def _bindings(output):
+    """Read gate views only from host-recorded tool results."""
     for block in output if isinstance(output, list) else [output]:
-        text = _text([block], "input_text") if isinstance(block, dict) else block
-        if not isinstance(text, str) or binding not in text:
+        text = block.get("text") if isinstance(block, dict) else block
+        if not isinstance(text, str) or "chat_binding" not in text:
             continue
         for line in text.splitlines():
-            if binding not in line:
+            if "chat_binding" not in line:
                 continue
             try:
                 view = json.loads(line)
             except ValueError:
                 continue
-            if isinstance(view, dict) and view.get("chat_binding") == binding:
-                return True
-    return False
+            if isinstance(view, dict) and "chat_binding" in view:
+                yield view["chat_binding"]
+
+
+def _turn(row, host, sid, roots):
+    if host == "codex":
+        item = row.get("payload", {})
+        if row.get("type") == "session_meta":
+            if item.get("id") != sid or not Path(item["cwd"]).is_absolute():
+                raise ValueError("invalid_session")
+            return "session", item["cwd"] in roots
+        if row.get("type") == "response_item":
+            if item.get("type") in ("function_call_output", "custom_tool_call_output"):
+                return "tool", item.get("output")
+            if item.get("type") == "message":
+                role = item.get("role")
+                if role in ("assistant", "user"):
+                    return role, _text(item["content"], "input_text" if role == "user" else "output_text")
+    elif (row.get("sessionId") == sid and row.get("cwd") in roots
+          and not row.get("isSidechain") and not row.get("isMeta")):
+        role = row.get("type")
+        if role in ("assistant", "user") and row["message"].get("role") == role:
+            content = row["message"]["content"]
+            if role == "user" and isinstance(content, list) and content and all(
+                    block.get("type") == "tool_result" for block in content):
+                return "tool", [part for block in content for part in (
+                    block["content"] if isinstance(block["content"], list) else [block["content"]])]
+            return role, _text(content, "text")
+    return None, None
 
 
 def message(s, sid, after, receipt=None):
@@ -70,51 +95,47 @@ def message(s, sid, after, receipt=None):
             return None
         roots = (s["main"], s["worktree"])
         start = datetime.fromisoformat(after.replace("Z", "+00:00"))
-        bound = False
-        external = None
+        from .decisions import chat_binding, prompts
+        binding = chat_binding(s)
+        questions = prompts(s).values()
+        session_seen = local = host == "claude"
+        offered = asked = False
         found = None
         with path.open() as stream:
             for line in stream:
                 if not line.endswith("\n"):
                     break
                 row = json.loads(line)
-                if host == "codex":
-                    item = row.get("payload", {})
-                    if row.get("type") == "session_meta":
-                        if item.get("id") != sid or not Path(item["cwd"]).is_absolute():
-                            return None
-                        bound = item["cwd"] in roots
-                        if not bound:
-                            from .decisions import chat_binding
-                            external = chat_binding(s)
-                        continue
-                    # Desktop chats can start outside Git. Require the exact gate
-                    # in a prior tool result before considering any user reply.
-                    if (external and not bound and row.get("type") == "response_item"
-                            and item.get("type") in ("function_call_output", "custom_tool_call_output")
-                            and _gate_output(item, external)):
-                        opened = datetime.fromisoformat(row["timestamp"].replace("Z", "+00:00"))
-                        if opened >= start:
-                            bound = True
-                            start = opened
-                        continue
-                    if (not bound or row.get("type") != "response_item" or item.get("type") != "message"
-                            or item.get("role") != "user"):
-                        continue
-                    text = _text(item["content"], "input_text")
-                else:
-                    if (row.get("type") != "user" or row.get("sessionId") != sid
-                            or row.get("cwd") not in roots or row.get("isSidechain")
-                            or row.get("isMeta") or row["message"].get("role") != "user"):
-                        continue
-                    text = _text(row["message"]["content"], "text")
+                role, content = _turn(row, host, sid, roots)
+                if role == "session":
+                    session_seen, local = True, content
+                    continue
+                if not session_seen or not role:
+                    continue
                 at = datetime.fromisoformat(row["timestamp"].replace("Z", "+00:00"))
                 if not start < at <= datetime.now(timezone.utc):
                     continue
+                if role == "tool":
+                    for value in _bindings(content):
+                        offered, asked = value == binding, False
+                    continue
+                if role == "assistant":
+                    asked = offered and content.strip().split("\n")[-1].strip() in questions
+                    continue
+                # A plain reply belongs only to the immediately preceding question.
+                # A later "next" cannot retroactively bind an earlier user message.
+                eligible = asked
+                in_scope = local or offered
+                offered = asked = False
+                if not in_scope:
+                    if receipt is None:
+                        found = None
+                    continue
+                text = content
                 key = digest([host, sid, row["timestamp"], text])
                 if receipt is not None and receipt != key:
                     continue
-                found = (text.strip(), key)
+                found = (text.strip(), key, eligible)
         return found
     except (ValueError, KeyError, TypeError, AttributeError, OSError, RuntimeError):
         return None

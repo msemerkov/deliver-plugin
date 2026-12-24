@@ -32,11 +32,13 @@ or CODEX_SESSION_ID and requires a matching session_id in the host event.
 Cloud orchestration and clients without local prompt hooks need the fallback.
 
 Pass the correct --host at init. In a v2 flow, next offers two choices at
-the prototype, contract, specification and final gates. For example, send
-`да A3F921` to approve or `нет A3F921` to reject. English approve and reject
-with the same code also work. Standalone replies only. A bare yes, a quote,
-an extra sentence or a stale code leaves the gate waiting. On changing
-session run resume and read the new choices. Ordinary prompts are ignored.
+the prototype, contract, specification and final gates.
+Reply with just `да` or `нет` (English `yes` or `no`). The agent must retain
+the full JSON tool result and end its message with the exact localized
+`chat_prompts` question, for example `Согласовать спецификацию? (да/нет)`.
+Only the first user reply to that question counts. After a clarification
+or a session change, read the current gate again and ask a fresh question.
+Previously displayed coded replies still work for their original gate.
 The journal records the decision and source, not the original chat text.
 
 ### Verifying a reply

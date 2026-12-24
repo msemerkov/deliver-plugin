@@ -10,7 +10,7 @@ from . import core, publish, store
 from .workspace import ROOT, digest, git
 
 HOOK = ROOT / "hooks" / "chat-gate.py"
-REPLY = re.compile(r"(да|нет|approve|reject)[ \t]+([0-9a-f]{6})", re.I)
+REPLY = re.compile(r"(да|нет|yes|no|approve|reject)(?:[ \t]+([0-9a-f]{6}))?", re.I)
 
 
 def session(host):
@@ -60,14 +60,25 @@ def choices(s):
             or s["host"] not in ("claude", "codex")
             or (s["host"] == "codex" and not registered())):
         return None
-    code = token(s)
-    return {"approve": "да " + code, "reject": "нет " + code}
+    return {"approve": "да", "reject": "нет"}
+
+
+def prompts(s):
+    ru, en = {
+        "gate_spike": ("Принять прототип?", "Approve the prototype?"),
+        "gate_contract": ("Согласовать контракт?", "Approve the contract?"),
+        "gate_a": ("Согласовать спецификацию?", "Approve the specification?"),
+        "gate_b": ("Принять изменения?", "Approve the changes?"),
+    }[s["step"]]
+    if s["step"] == "gate_b" and s["config"].get("auto_publish"):
+        ru, en = "Принять изменения и опубликовать их?", "Approve and publish the changes?"
+    return {"ru": ru + " (да/нет)", "en": en + " (yes/no)"}
 
 
 def matches(s, host, sid, code):
     return (s["mode"] == "enforce" and s["step"] in core.GATES
             and not s["config"].get("terminal_only") and s["host"] == host
-            and s["session_id"] == sid and token(s) == code)
+            and s["session_id"] == sid and (not code or token(s) == code))
 
 
 def handle(host, payload):
@@ -80,10 +91,13 @@ def handle(host, payload):
     sid, cwd = payload.get("session_id"), payload.get("cwd")
     if not isinstance(sid, str) or not sid or not cwd or not Path(cwd).is_absolute():
         return
-    kind = "approve" if match[1].casefold() in ("да", "approve") else "reject"
-    code = match[2].upper()
+    kind = "approve" if match[1].casefold() in ("да", "yes", "approve") else "reject"
+    code = (match[2] or "").upper()
     # Host sessions usually stay in the main checkout. Never use a prompt as a path.
-    roots = git("worktree", "list", "--porcelain", "-z", cwd=cwd).split("\0")
+    try:
+        roots = git("worktree", "list", "--porcelain", "-z", cwd=cwd).split("\0")
+    except ValueError:
+        return  # Ordinary yes/no messages outside Git need no hook feedback.
     candidates = []
     for line in roots:
         if not line.startswith("worktree "):
@@ -131,8 +145,10 @@ def witness(s, kind, sid, code, receipt=None):
     from . import receipts
     row = receipts.message(s, sid, s["journal"][-1]["at"], receipt)
     match = REPLY.fullmatch(row[0]) if row else None
-    if (not match or match[2].upper() != code or
-            (match[1].casefold() in ("да", "approve")) != (kind == "approve")):
+    if (not match or (match[2] and match[2].upper() != token(s))
+            or (not match[2] and not row[2])
+            or (receipt is None and (match[2] or "").upper() != code) or
+            (match[1].casefold() in ("да", "yes", "approve")) != (kind == "approve")):
         raise ValueError("host_message_not_verified")
     return row[1]
 
@@ -160,7 +176,7 @@ def sync(s):
     match = REPLY.fullmatch(row[0]) if row else None
     if not match:
         raise ValueError("host_message_not_verified")
-    kind = "approve" if match[1].casefold() in ("да", "approve") else "reject"
+    kind = "approve" if match[1].casefold() in ("да", "yes", "approve") else "reject"
     args = Namespace(command="event", shadow=False, flow=s["flow_id"], rev=s["revision"],
                      type=kind, id="chat-" + str(s["revision"]), mr_id=None, observed=None)
-    return cli.update(args, chat=(s["host"], s["session_id"], match[2].upper()))
+    return cli.update(args, chat=(s["host"], s["session_id"], (match[2] or "").upper()))

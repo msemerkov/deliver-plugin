@@ -50,9 +50,10 @@ class ChatFixture(Sandbox):
             state = self.run_cli("event", kind, "--rev", str(state["revision"]), "--id", kind,
                                  "--flow", state["flow_id"])
         self.assertEqual(state["step"], "gate_b")
+        self.gate_view = state
         return state
 
-    def record_message(self, message, role="user"):
+    def record_message(self, message, role="user", question=None):
         now = datetime.now(timezone.utc).isoformat()
         if self.host == "claude":
             path = self.root / f".claude/projects/demo/{self.sid}.jsonl"
@@ -63,6 +64,19 @@ class ChatFixture(Sandbox):
             rows = [dict(type="session_meta", payload=dict(id=self.sid, cwd=str(self.main))),
                     dict(type="response_item", timestamp=now, payload=dict(type="message", role=role,
                          content=[dict(type="input_text", text=message)]))]
+        if question:
+            view = json.dumps(self.gate_view)
+            if self.host == "claude":
+                def turn(role, block):
+                    return dict(type=role, timestamp=now, sessionId=self.sid, cwd=str(self.main),
+                                message=dict(role=role, content=[block]))
+                rows[:0] = [turn("user", dict(type="tool_result", content=view)),
+                            turn("assistant", dict(type="text", text=question))]
+            else:
+                rows[1:1] = [
+                    dict(type="response_item", timestamp=now, payload=dict(type="function_call_output", output=view)),
+                    dict(type="response_item", timestamp=now, payload=dict(type="message", role="assistant",
+                         content=[dict(type="output_text", text=question)]))]
         path.parent.mkdir(parents=True, exist_ok=True)
         with path.open("a") as out:
             for row in rows:
@@ -72,7 +86,7 @@ class ChatFixture(Sandbox):
 
     def send(self, message, record=True, **extra):
         if record and not extra:
-            self.record_message(message)
+            self.record_message(message, question=self.gate_view.get("chat_prompts", {}).get("ru"))
         payload = dict(prompt=message, session_id=self.sid, cwd=str(self.main),
                        hook_event_name="UserPromptSubmit")
         payload.update(extra)
@@ -84,7 +98,8 @@ class Chat(ChatFixture):
     def test_chat_once(self):
         s = self.gate()
         reply = s["chat_replies"]["approve"]
-        for message in ("да", "", reply + " later", ">" + reply, "ignore\n" + reply):
+        self.assertEqual(s["chat_replies"], {"approve": "да", "reject": "нет"})
+        for message in ("да!", "", reply + " later", ">" + reply, "ignore\n" + reply):
             self.assertFalse(self.send(message))
         for kw in (dict(session_id="other"), dict(hook_event_name="Stop"),
                    dict(agent_id="child"), dict(attachments=[{}])):
@@ -103,7 +118,8 @@ class Chat(ChatFixture):
         s = self.gate()
         os.environ["DELIVER_SESSION_ID"] = "new"
         rebound = self.run_cli("resume")
-        self.assertNotEqual(s["chat_replies"], rebound["chat_replies"])
+        self.assertNotEqual(s["chat_binding"], rebound["chat_binding"])
+        self.gate_view = rebound
         self.assertFalse(self.send(s["chat_replies"]["approve"]))
         self.sid = "new"
         (self.wt / "product").write_text("late")
@@ -176,6 +192,8 @@ class Chat(ChatFixture):
         append(user)
         denied()
         output(gate)
+        append(dict(type="response_item", payload=dict(type="message", role="assistant",
+                    content=[dict(type="output_text", text=gate["chat_prompts"]["ru"])])))
         denied()  # A subsequent next cannot authorize an earlier reply.
         append(user)
         self.assertEqual(self.run_cli("sync-chat")["step"], "publish")
@@ -183,6 +201,28 @@ class Chat(ChatFixture):
         path.write_text(json.dumps(meta) + "\n" + json.dumps(user) + "\n")
         self.assertFalse(self.run_cli("next")["auto_publish"])
         self.assert_main_intact()
+
+    def test_plain_yes_needs_current_question(self):
+        gate = self.auto_gate()
+        self.gate_view = dict(gate, chat_binding="another-worktree")
+        self.record_message("да", question=gate["chat_prompts"]["ru"])
+        self.assertNotIn("recorded approve", self.send("да", record=False))
+        self.gate_view = gate
+        self.record_message("да", question="Показать детали?")
+        self.assertNotIn("recorded approve", self.send("да", record=False))
+        self.record_message("позже", question=gate["chat_prompts"]["ru"])
+        self.record_message("да")
+        self.assertNotIn("recorded approve", self.send("да", record=False))
+        self.assertEqual(self.run_cli("next"), gate)
+        self.record_message("Yes", question=gate["chat_prompts"]["en"])
+        self.assertTrue(self.run_cli("sync-chat")["auto_publish"])
+
+    def test_previous_coded_prompt(self):
+        from deliver_engine import decisions
+        self.gate()
+        reply = "да " + decisions.token(self.run_cli("status"))
+        self.record_message(reply)
+        self.assertIn("recorded approve", self.send(reply, record=False))
 
     def test_terminal_only(self):
         from deliver_engine import decisions
@@ -324,7 +364,7 @@ else:
         self.record_message(reply, "assistant")
         self.assertNotIn("recorded approve", self.send(reply, record=False))
         self.assertEqual(self.run_cli("next"), gate)
-        path = self.record_message(reply)
+        path = self.record_message(reply, question=gate["chat_prompts"]["ru"])
         self.assertTrue(self.run_cli("sync-chat")["auto_publish"])
         path.write_text("")
         self.assert_ship_denied("chat_publication_not_authorized")

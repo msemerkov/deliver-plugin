@@ -290,8 +290,7 @@ def view(s, *, status=None):
     replies = decisions.choices(s)
     if replies:
         result.update(chat_replies=replies, reason="awaiting_chat_decision")
-        if s["host"] == "codex":
-            result["chat_binding"] = decisions.chat_binding(s)
+        result.update(chat_binding=decisions.chat_binding(s), chat_prompts=decisions.prompts(s))
     return result
 
 

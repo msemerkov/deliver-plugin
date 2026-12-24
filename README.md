@@ -46,8 +46,7 @@ Claude Code uses the bundled UserPromptSubmit hook. For local Codex, opt in
 during installation with `bash scripts/install.sh --target codex --chat-approvals`.
 Review the new chat-gate.py command in [Codex /hooks](https://developers.openai.com/codex/hooks/)
 and start a fresh session. Select v2 as described above. At a gate, reply
-with the exact displayed choice such as
-`да A3F921` or `нет A3F921`. For new v2 chat flows the skill shows the publication
+with just `yes` or `no` (Russian `да` or `нет`). For new v2 chat flows the skill shows the publication
 plan at Gate B. Approval authorizes the engine to commit, push, create the
 labeled PR/MR and watch CI without another terminal prompt.
 See [configuration and limits](docs/hosts.md#chat-decisions).
