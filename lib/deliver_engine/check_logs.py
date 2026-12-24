@@ -25,6 +25,15 @@ def attempt(state):
     return path
 
 
+class Rejected(ValueError):
+    """Carry the exact attempt across lock release without a second state read."""
+    def __init__(self, error, step, revision, folder):
+        super().__init__(str(error))
+        self.reason = str(error).partition(":")[0]
+        self.step, self.revision, self.attempt = step, revision, int(folder.name)
+        self.red_exit = _red_exit(folder, self.reason)
+
+
 @contextmanager
 def capture(state, kind):
     if kind not in ("red", "green"):
@@ -38,6 +47,8 @@ def capture(state, kind):
         reason = str(exc).split(":", 1)[0] if isinstance(exc, ValueError) else type(exc).__name__
         with safe(str(folder / "rejected.json")).open("x") as stream:
             json.dump(dict(step=kind, reason=reason), stream)
+        if isinstance(exc, ValueError):
+            raise Rejected(exc, kind, state["revision"], folder) from exc
         raise
 
 
@@ -98,14 +109,37 @@ def _numbered(parent):
 
 
 def _metadata(path):
-    if not path.is_symlink() and path.is_file() and path.stat().st_size <= 65536:
-        try:
+    try:
+        if not path.is_symlink() and path.is_file() and path.stat().st_size <= 65536:
             doc = json.loads(path.read_text())
             if isinstance(doc, dict):
                 return doc
-        except (ValueError, OSError, RecursionError):
-            pass
+    except (ValueError, OSError, RecursionError):
+        pass
     return {}
+
+
+def _red_exit(folder, reason):
+    if reason == "expected_failure_missing":
+        for key in ("test", "recheck"):
+            doc = _metadata(folder / (key + ".json"))
+            if doc.get("reason") == reason and type(doc.get("exit")) is int:
+                return doc["exit"]
+
+
+def latest_rejection(state):
+    """Ignore incomplete, superseded or malformed attempts. Never follow links."""
+    try:
+        parent = safe(str(_folder(state) / str(state["revision"])))
+        folders = _numbered(parent)
+        if folders:
+            latest = folders[-1]
+            doc = _metadata(latest / "rejected.json")
+            if doc.get("step") == state["step"] and isinstance(doc.get("reason"), str):
+                return dict(attempt=int(latest.name), reason=doc["reason"],
+                            red_exit=_red_exit(latest, doc["reason"]))
+    except (OSError, ValueError, RuntimeError):
+        return None
 
 
 def history(state):

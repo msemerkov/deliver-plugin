@@ -1,9 +1,7 @@
 """Read-only intake advice. Never modify the engine's class, route or evidence."""
 from fnmatch import fnmatchcase
-import json
 from pathlib import Path
 import re
-import stat
 
 from . import core
 
@@ -30,46 +28,6 @@ def register(sub):
                    choices=("clear", "unclear", "exploratory", "unknown"))
 
 
-def _path(value):
-    if (not isinstance(value, str) or not value.strip() or "\\" in value or "\x00" in value
-            or any(part in ("", ".", "..") for part in value.split("/"))):
-        raise ValueError("invalid_scope_path")
-    return value
-
-
-def _profile(path, object_pairs_hook):
-    """Until #90, accept JSON objects or a single simple YAML list. No YAML tags."""
-    try:
-        info = path.lstat()
-    except FileNotFoundError:
-        return []
-    if not stat.S_ISREG(info.st_mode) or info.st_size > 65536:
-        raise ValueError("invalid_profile")
-    text = path.read_text(encoding="utf-8").strip()
-    if text.startswith("{"):
-        values = json.loads(text, object_pairs_hook=object_pairs_hook).get("sensitive_paths", [])
-    else:
-        lines = [line.strip() for line in text.splitlines()
-                 if line.strip() and not line.lstrip().startswith("#")]
-        if not lines or not lines[0].startswith("sensitive_paths:"):
-            raise ValueError("invalid_profile")
-        inline = lines[0].split(":", 1)[1].strip()
-        if inline and len(lines) == 1:
-            values = json.loads(inline)
-        else:
-            if inline or len(lines) == 1:
-                raise ValueError("invalid_profile")
-            values = []
-            for line in lines[1:]:
-                match = re.fullmatch(r"""-\s+(['"]?)([\w./*?-]+)\1""", line)
-                if not match:
-                    raise ValueError("invalid_profile")
-                values.append(match[2])
-    if not isinstance(values, list):
-        raise ValueError("invalid_profile")
-    return [_path(value) for value in values]
-
-
 def _signals(path):
     name = path.lower()
     words = set(re.findall("[a-z0-9]+", name))
@@ -79,10 +37,11 @@ def _signals(path):
     return hits
 
 
-def recommend(args, object_pairs_hook):
+def recommend(args):
+    from . import profile
     if args.klass not in core.CLASSES[args.route]:
         raise ValueError("invalid_class")
-    paths = sorted({_path(path) for path in args.paths or []})
+    paths = sorted({profile.relative_path(path) for path in args.paths or []})
     risks = set(args.risk or [])
     if (args.lines is not None and args.lines < 0) or ("none" in risks and len(risks) > 1):
         raise ValueError("invalid_risk_inputs")
@@ -101,7 +60,7 @@ def recommend(args, object_pairs_hook):
     if args.coverage == "unknown" or (args.coverage == "n/a" and not docs):
         missing.append("unknown_coverage")
     try:
-        patterns = _profile(Path(".deliver.yaml"), object_pairs_hook)
+        patterns = profile.load().get("sensitive_paths", [])
     except (ValueError, OSError, RecursionError):
         patterns = []
         missing.append("unknown_profile")

@@ -2,7 +2,7 @@
 from copy import deepcopy
 import time
 
-from . import budget, core, outcome, publish, store
+from . import budget, core, gate_evidence, guidance, outcome, publish, store
 from .workspace import checkout, digest, evidence
 
 
@@ -10,8 +10,18 @@ def refresh(s, observed=None):
     previous = s["step"]
     sha = s["pushed_sha"]
     journal = s["journal"]
-    row = next((r for r in reversed(journal) if r["type"] == "published"), None)
-    if (not row or row["evidence"].get("pushed_sha") != sha
+    # Baseline decisions change only the operator checkout. Keep the adjacent
+    # workflow transitions for checking CI history and the actual Gate B proof.
+    history = store.transitions(s)
+    only_ci = True
+    for row in history:
+        if row["type"] == "published":
+            break
+        if row["type"] not in ("ci", "sync_ci", "fix_ci"):
+            only_ci = False
+    else:
+        raise ValueError("unverified_publication_history")
+    if (row["evidence"].get("pushed_sha") != sha
             or str(row["evidence"].get("mr_id")) != str(s["mr_id"])):
         raise ValueError("unverified_publication_history")
     if observed is None:
@@ -26,7 +36,7 @@ def refresh(s, observed=None):
     proof = evidence(s, now["files"])
     untouched = (now == s["before"] and now["head"] == sha
                  and all(row["evidence"].get(k) == v for k, v in proof.items())
-                 and all(r["type"] in ("ci", "sync_ci", "fix_ci") for r in journal[row["revision"]+1:]))
+                 and only_ci)
     if previous in ("ci", "done") and not untouched:
         raise ValueError("published_worktree_changed")
     if previous in ("ci", "done"):
@@ -37,9 +47,9 @@ def refresh(s, observed=None):
         else:
             s.pop("failure_kind", None)
     elif untouched and observed["status"] in ("success", "running", "pending"):
-        approval = journal[row["revision"]-1]
+        approval = next(history, {})
         decision = approval.get("evidence", {})
-        if (approval["step"] != "gate_b" or approval["type"] != "approve"
+        if (approval.get("step") != "gate_b" or approval["type"] != "approve"
                 or decision.get("flow_id") != s["flow_id"]
                 or not all(decision.get(k) == v for k, v in proof.items())):
             raise ValueError("publication_approval_history_mismatch")
@@ -109,4 +119,6 @@ def sync(s, dry_run=False, probe_only=False):
                   remote_ci="confirming" if observed.get("candidate") else observed["status"],
                   run_ids=observed.get("run_ids", []),
                   superseded_run_ids=observed.get("superseded_run_ids", []))
+    if state["step"] == "ci" and observed.get("missing_checks"):
+        result.update(missing_checks=gate_evidence.clean(observed["missing_checks"]), diagnostic=guidance.missing_ci())
     return result

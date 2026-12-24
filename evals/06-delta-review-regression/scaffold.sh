@@ -108,3 +108,5 @@ EOF
 
 cp "$PLUGIN_ROOT/bin/merge-review-reports.sh" .agents/deliver/merge-review-reports.sh
 cp "$PLUGIN_ROOT/bin/validate-review-json.sh" .agents/deliver/validate-review-json.sh
+mkdir -p .agents/deliver/lib/deliver_engine
+cp "$PLUGIN_ROOT"/lib/deliver_engine/{__init__,review_merge,review_merge_cli,review_schema}.py .agents/deliver/lib/deliver_engine/

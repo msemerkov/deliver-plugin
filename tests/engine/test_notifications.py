@@ -32,7 +32,7 @@ class Alerts(Sandbox):
     def test_watchdog(self):
         rows = [self.state, dict(self.state, step="gate_b"), dict(self.state, data_class="fixture"),
                 dict(self.state, updated=datetime.now(timezone.utc).isoformat())]
-        with patch.object(alerts.diagnostics, "status_all", return_value=dict(flows=rows, errors=[])), \
+        with patch("deliver_engine.diagnostics.status_all", return_value=dict(flows=rows, errors=[])), \
              patch.object(alerts.subprocess, "run") as run:
             first = alerts.scan(60)["stalled"]
             self.assertEqual(len(first), 1)

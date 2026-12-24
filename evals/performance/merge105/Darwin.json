@@ -1,0 +1,567 @@
+{
+  "system": "Darwin",
+  "python": "3.13.5",
+  "jq": "jq-1.7.1-apple",
+  "cases": {
+    "merge": "OBJECTIONS",
+    "reversed": "OBJECTIONS",
+    "one": "NO_OBJECTIONS",
+    "three": "OBJECTIONS",
+    "clean": "NO_OBJECTIONS",
+    "minor": "NO_OBJECTIONS",
+    "summary": "OBJECTIONS",
+    "location": "OBJECTIONS",
+    "owner": "OBJECTIONS",
+    "sources": "OBJECTIONS",
+    "conflict": "error",
+    "verdict": "error",
+    "invalid-first": "error",
+    "invalid-after-conflict": "error",
+    "confidence": "error",
+    "missing": "error",
+    "syntax": "error",
+    "usage": "error"
+  },
+  "counts": {
+    "base": {
+      "pids": 9,
+      "programs": {
+        "bash": 4,
+        "dirname": 1,
+        "jq": 3,
+        "python3": 1
+      }
+    },
+    "current": {
+      "pids": 1,
+      "programs": {
+        "bash": 1,
+        "python3": 1
+      }
+    }
+  },
+  "runs": [
+    {
+      "operation": "base",
+      "size": 2,
+      "edit": false,
+      "ms": 88.03125
+    },
+    {
+      "operation": "current",
+      "size": 2,
+      "edit": false,
+      "ms": 29.357959
+    },
+    {
+      "operation": "control",
+      "size": 2,
+      "edit": false,
+      "ms": 87.381666
+    },
+    {
+      "operation": "engine",
+      "size": 2,
+      "edit": false,
+      "ms": 1.133792
+    },
+    {
+      "operation": "current",
+      "size": 2,
+      "edit": false,
+      "ms": 32.7605
+    },
+    {
+      "operation": "base",
+      "size": 2,
+      "edit": false,
+      "ms": 93.720208
+    },
+    {
+      "operation": "control",
+      "size": 2,
+      "edit": false,
+      "ms": 98.219167
+    },
+    {
+      "operation": "engine",
+      "size": 2,
+      "edit": false,
+      "ms": 1.036208
+    },
+    {
+      "operation": "base",
+      "size": 2,
+      "edit": false,
+      "ms": 110.512292
+    },
+    {
+      "operation": "current",
+      "size": 2,
+      "edit": false,
+      "ms": 34.561875
+    },
+    {
+      "operation": "control",
+      "size": 2,
+      "edit": false,
+      "ms": 93.64
+    },
+    {
+      "operation": "engine",
+      "size": 2,
+      "edit": false,
+      "ms": 1.224541
+    },
+    {
+      "operation": "current",
+      "size": 2,
+      "edit": false,
+      "ms": 37.300709
+    },
+    {
+      "operation": "base",
+      "size": 2,
+      "edit": false,
+      "ms": 91.436584
+    },
+    {
+      "operation": "control",
+      "size": 2,
+      "edit": false,
+      "ms": 95.068166
+    },
+    {
+      "operation": "engine",
+      "size": 2,
+      "edit": false,
+      "ms": 1.0055
+    },
+    {
+      "operation": "base",
+      "size": 2,
+      "edit": false,
+      "ms": 91.239875
+    },
+    {
+      "operation": "current",
+      "size": 2,
+      "edit": false,
+      "ms": 35.42575
+    },
+    {
+      "operation": "control",
+      "size": 2,
+      "edit": false,
+      "ms": 95.696875
+    },
+    {
+      "operation": "engine",
+      "size": 2,
+      "edit": false,
+      "ms": 1.031375
+    },
+    {
+      "operation": "current",
+      "size": 2,
+      "edit": false,
+      "ms": 33.8445
+    },
+    {
+      "operation": "base",
+      "size": 2,
+      "edit": false,
+      "ms": 92.882792
+    },
+    {
+      "operation": "control",
+      "size": 2,
+      "edit": false,
+      "ms": 218.785
+    },
+    {
+      "operation": "engine",
+      "size": 2,
+      "edit": false,
+      "ms": 1.16175
+    },
+    {
+      "operation": "base",
+      "size": 2,
+      "edit": false,
+      "ms": 90.865834
+    },
+    {
+      "operation": "current",
+      "size": 2,
+      "edit": false,
+      "ms": 32.821792
+    },
+    {
+      "operation": "control",
+      "size": 2,
+      "edit": false,
+      "ms": 90.467666
+    },
+    {
+      "operation": "engine",
+      "size": 2,
+      "edit": false,
+      "ms": 1.282291
+    },
+    {
+      "operation": "current",
+      "size": 2,
+      "edit": false,
+      "ms": 34.851416
+    },
+    {
+      "operation": "base",
+      "size": 2,
+      "edit": false,
+      "ms": 85.719833
+    },
+    {
+      "operation": "control",
+      "size": 2,
+      "edit": false,
+      "ms": 84.689792
+    },
+    {
+      "operation": "engine",
+      "size": 2,
+      "edit": false,
+      "ms": 0.935833
+    },
+    {
+      "operation": "base",
+      "size": 2,
+      "edit": false,
+      "ms": 83.503291
+    },
+    {
+      "operation": "current",
+      "size": 2,
+      "edit": false,
+      "ms": 29.7485
+    },
+    {
+      "operation": "control",
+      "size": 2,
+      "edit": false,
+      "ms": 81.355375
+    },
+    {
+      "operation": "engine",
+      "size": 2,
+      "edit": false,
+      "ms": 0.978083
+    },
+    {
+      "operation": "current",
+      "size": 2,
+      "edit": false,
+      "ms": 28.598458
+    },
+    {
+      "operation": "base",
+      "size": 2,
+      "edit": false,
+      "ms": 83.588917
+    },
+    {
+      "operation": "control",
+      "size": 2,
+      "edit": false,
+      "ms": 83.749666
+    },
+    {
+      "operation": "engine",
+      "size": 2,
+      "edit": false,
+      "ms": 1.133375
+    },
+    {
+      "operation": "base",
+      "size": 2,
+      "edit": false,
+      "ms": 79.860958
+    },
+    {
+      "operation": "current",
+      "size": 2,
+      "edit": false,
+      "ms": 30.464417
+    },
+    {
+      "operation": "control",
+      "size": 2,
+      "edit": false,
+      "ms": 85.946167
+    },
+    {
+      "operation": "engine",
+      "size": 2,
+      "edit": false,
+      "ms": 1.03425
+    },
+    {
+      "operation": "current",
+      "size": 2,
+      "edit": false,
+      "ms": 30.338291
+    },
+    {
+      "operation": "base",
+      "size": 2,
+      "edit": false,
+      "ms": 79.629541
+    },
+    {
+      "operation": "control",
+      "size": 2,
+      "edit": false,
+      "ms": 81.048292
+    },
+    {
+      "operation": "engine",
+      "size": 2,
+      "edit": false,
+      "ms": 0.994167
+    },
+    {
+      "operation": "base",
+      "size": 2,
+      "edit": false,
+      "ms": 80.642792
+    },
+    {
+      "operation": "current",
+      "size": 2,
+      "edit": false,
+      "ms": 28.961417
+    },
+    {
+      "operation": "control",
+      "size": 2,
+      "edit": false,
+      "ms": 79.412125
+    },
+    {
+      "operation": "engine",
+      "size": 2,
+      "edit": false,
+      "ms": 0.958958
+    },
+    {
+      "operation": "current",
+      "size": 2,
+      "edit": false,
+      "ms": 31.760375
+    },
+    {
+      "operation": "base",
+      "size": 2,
+      "edit": false,
+      "ms": 81.755458
+    },
+    {
+      "operation": "control",
+      "size": 2,
+      "edit": false,
+      "ms": 82.186625
+    },
+    {
+      "operation": "engine",
+      "size": 2,
+      "edit": false,
+      "ms": 0.991583
+    },
+    {
+      "operation": "base",
+      "size": 2,
+      "edit": false,
+      "ms": 81.154666
+    },
+    {
+      "operation": "current",
+      "size": 2,
+      "edit": false,
+      "ms": 29.238542
+    },
+    {
+      "operation": "control",
+      "size": 2,
+      "edit": false,
+      "ms": 79.220125
+    },
+    {
+      "operation": "engine",
+      "size": 2,
+      "edit": false,
+      "ms": 0.996459
+    },
+    {
+      "operation": "current",
+      "size": 2,
+      "edit": false,
+      "ms": 29.136583
+    },
+    {
+      "operation": "base",
+      "size": 2,
+      "edit": false,
+      "ms": 80.865666
+    },
+    {
+      "operation": "control",
+      "size": 2,
+      "edit": false,
+      "ms": 79.893292
+    },
+    {
+      "operation": "engine",
+      "size": 2,
+      "edit": false,
+      "ms": 0.952458
+    },
+    {
+      "operation": "base",
+      "size": 2,
+      "edit": false,
+      "ms": 81.793208
+    },
+    {
+      "operation": "current",
+      "size": 2,
+      "edit": false,
+      "ms": 29.395875
+    },
+    {
+      "operation": "control",
+      "size": 2,
+      "edit": false,
+      "ms": 82.493041
+    },
+    {
+      "operation": "engine",
+      "size": 2,
+      "edit": false,
+      "ms": 0.943167
+    },
+    {
+      "operation": "current",
+      "size": 2,
+      "edit": false,
+      "ms": 30.602792
+    },
+    {
+      "operation": "base",
+      "size": 2,
+      "edit": false,
+      "ms": 85.51575
+    },
+    {
+      "operation": "control",
+      "size": 2,
+      "edit": false,
+      "ms": 81.496
+    },
+    {
+      "operation": "engine",
+      "size": 2,
+      "edit": false,
+      "ms": 0.882334
+    },
+    {
+      "operation": "base",
+      "size": 2,
+      "edit": false,
+      "ms": 82.473458
+    },
+    {
+      "operation": "current",
+      "size": 2,
+      "edit": false,
+      "ms": 30.120291
+    },
+    {
+      "operation": "control",
+      "size": 2,
+      "edit": false,
+      "ms": 83.707
+    },
+    {
+      "operation": "engine",
+      "size": 2,
+      "edit": false,
+      "ms": 1.08775
+    },
+    {
+      "operation": "current",
+      "size": 2,
+      "edit": false,
+      "ms": 47.73325
+    },
+    {
+      "operation": "base",
+      "size": 2,
+      "edit": false,
+      "ms": 91.33875
+    },
+    {
+      "operation": "control",
+      "size": 2,
+      "edit": false,
+      "ms": 83.458042
+    },
+    {
+      "operation": "engine",
+      "size": 2,
+      "edit": false,
+      "ms": 0.988542
+    }
+  ],
+  "summary": [
+    {
+      "operation": "base",
+      "size": 2,
+      "edit": false,
+      "n": 20,
+      "ms": {
+        "median": 84.552,
+        "p95": 93.72
+      }
+    },
+    {
+      "operation": "control",
+      "size": 2,
+      "edit": false,
+      "n": 20,
+      "ms": {
+        "median": 83.728,
+        "p95": 98.219
+      }
+    },
+    {
+      "operation": "current",
+      "size": 2,
+      "edit": false,
+      "n": 20,
+      "ms": {
+        "median": 30.534,
+        "p95": 37.301
+      }
+    },
+    {
+      "operation": "engine",
+      "size": 2,
+      "edit": false,
+      "n": 20,
+      "ms": {
+        "median": 1.001,
+        "p95": 1.225
+      }
+    }
+  ]
+}

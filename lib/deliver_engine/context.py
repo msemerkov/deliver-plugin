@@ -4,11 +4,10 @@ import json
 from pathlib import Path
 import re
 
-from . import checks, gate_evidence, store
+from . import actions, checks, instructions, store, views
 from .workspace import (DATA, EXCLUDE, ROOT, check_writer_scopes, digest, evidence,
                         git, guard, inspect, safe, under)
 
-ROLE_STEPS = {"implementer": ("implement",), "tester": ("tests", "red")}
 MAX_TEXT_BYTES = 512 * 1024
 
 
@@ -49,9 +48,8 @@ def handoff(s, role="orchestrator", budget=None, used=None):
     reports = checks.reports(s)
     reviewer = agent in reports and role != "spec-linter"
     if role != "orchestrator":
-        if not reviewer and step not in ROLE_STEPS.get(role, ()):
-            raise ValueError("role_not_allowed_at_step")
-        if role in ROLE_STEPS:
+        guide = instructions.worker(s, agent)
+        if not reviewer:
             check_writer_scopes(cfg)
         now = inspect(s)
         guard(s, now, "read_only")
@@ -72,16 +70,19 @@ def handoff(s, role="orchestrator", budget=None, used=None):
         "tester": tests, "implementer": product, "spec-reviewer": brief["spec_paths"]
     }.get(role, product + tests)
     brief["tests_readonly"] = role != "tester"
-    brief["role_path"] = str(ROOT / ("skills/deliver/SKILL.md" if role == "orchestrator"
-                                     else f"agents/{agent}.md"))
     if role == "orchestrator":
-        brief.update(gate_evidence.actions(s), gates=s["gates"], cycles=s["cycles"],
+        brief["role_path"] = str(ROOT / "skills/deliver/SKILL.md")
+        brief.update(views.actions(s), gates=s["gates"], cycles=s["cycles"],
                      state_path=_absolute(str(store.STATE)), owners=s.get("owners", []),
                      reports={k: _absolute(v) for k, v in reports.items()})
         for key in ("mr_id", "pushed_sha", "ci_status", "pr_status", "delivery_status", "reason"):
             if key in s:
                 brief[key] = s[key]
-    elif role == "tester":
+        guide = instructions.orchestrator(s, dict(brief, auto_publish=actions.chat_authorized(s)))
+    else:
+        brief["role_path"] = guide["path"]
+    brief["instructions"] = guide
+    if role == "tester":
         brief["mode"] = "red" if step == "red" else "standard"
     if reviewer:
         brief.update(report_path=_absolute(reports[agent]), report_fields=fields)
@@ -106,6 +107,8 @@ def handoff(s, role="orchestrator", budget=None, used=None):
                        for name, item in s.get("last_checks", {}).items()}
     # Include the static role, profile and spec sizes in the estimate, not the contents.
     startup = [brief["role_path"], brief["profile_path"], *brief["spec_paths"], *brief["contract_paths"]]
+    if role == "orchestrator":
+        startup.append(guide["path"])
     missing = [file for file in startup if not Path(file).is_file()]
     if missing:
         brief["warnings"].append("missing_startup_files")

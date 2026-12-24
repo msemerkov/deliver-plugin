@@ -136,7 +136,10 @@ class Chat(ChatFixture):
         self.assertEqual(proof["publication_plan"], dict(gate["publication_plan"], mode="auto"))
         self.git("remote", "set-url", "origin", str(self.root / "other.git"))
         self.assertIn("stale_publication_plan", self.run_cli("evidence")["blockers"])
-        self.assertNotIn("chat_replies", self.run_cli("next"))
+        blocked = self.run_cli("next")
+        self.assertNotIn("chat_replies", blocked)
+        self.assertNotIn("approve", blocked["instructions"]["actions"])
+        self.assertEqual(blocked["instructions"]["required_evidence"], ["evidence_blockers"])
         self.git("remote", "set-url", "origin", str(self.remote))
         (self.wt / gate["last_checks"]["test"]["log"]).unlink()
         self.assertNotIn("recorded approve", self.send(gate["chat_replies"]["approve"]))
@@ -287,6 +290,8 @@ class Chat(ChatFixture):
         self.assertIn("deliver-engine ship", self.send(gate["chat_replies"]["approve"]))
         ready = self.run_cli("next")
         self.assertTrue(ready["auto_publish"])
+        self.assertEqual(ready["instructions"]["required_roles"], ["orchestrator"])
+        self.assertEqual(self.run_cli("--compact", "handoff")["instructions"], ready["instructions"])
         self.assertEqual(self.git("rev-parse", "HEAD"), self.git("rev-parse", "main"))
         gh = self.root / "gh"
         gh.write_text("""#!/usr/bin/env python3
@@ -369,7 +374,11 @@ else:
 
     def test_ship_requires_bound_chat_plan(self):
         gate = self.gate(message="manual")
+        self.assertEqual(gate["instructions"]["required_roles"], ["operator"])
         self.send(gate["chat_replies"]["approve"])
+        manual = self.run_cli("next")
+        self.assertEqual(manual["instructions"]["section"], "Publication")
+        self.assertEqual(manual["instructions"]["required_roles"], ["operator"])
         self.assert_ship_denied("chat_publication_not_authorized")
 
     def test_ship_drift(self):

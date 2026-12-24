@@ -1,8 +1,8 @@
 """Read-only Gate B projection over the authoritative journal and local artifacts."""
 import re
 
-from . import check_logs, core, diagnostics, local_checks, matrix, publish
-from .workspace import EXCLUDE, digest, evidence, git, inspect, under
+from . import check_logs, core, guidance, local_checks, store
+from .workspace import EXCLUDE, digest, evidence, git, guard_invalidation, inspect, under
 
 # Keep commands, raw logs, free-form report extras and remote URLs out of this view.
 SENSITIVE_KEY = r"(?:password|passwd|secret|token|api[_-]?key|authorization|credential|private[_ -]?key|cookie|access[_-]?key)"
@@ -37,6 +37,7 @@ def findings(docs):
 
 def _plan(s):
     if s["config"].get("auto_publish"):
+        from . import publish
         return dict(publish.plan(s), mode="auto")
     return dict(mode="operator", forge=s["forge"], branch=s["branch"], base=s["base"],
                 labels=s["config"].get("labels", []))
@@ -50,7 +51,7 @@ def _files(s):
 
 def seal(s, event):
     """Called after label selection, before appending the review event."""
-    green = s["journal"][-1]
+    green = next(store.transitions(s))
     event.update(changed_files=_files(s), green_hash=digest(green["evidence"]),
                  plan_hash=digest(_plan(s)), review_hash=digest(select(event, REVIEW)))
 
@@ -63,14 +64,22 @@ def blockers(s, now=None):
         now = now or inspect(s)
         if now != s["before"]:
             errors.append("stale_snapshot")
+            try:
+                guard_invalidation(s, now)
+            except ValueError as exc:
+                code = str(exc).partition(":")[0]
+                errors.append(code if code in ("outside_scope", "HEAD_or_index_changed") else "workspace_unavailable")
         binding = evidence(s, now["files"])
         if any(s[k] != binding[k] for k in ("snapshot", "contract_hash", "spec_hash")):
             errors.append("stale_binding")
-    except (ValueError, OSError):
-        return ["workspace_unavailable"]
-    if len(s["journal"]) < 3:
+            if s["route"] == "light" and s["spec_hash"] != binding["spec_hash"]:
+                errors.append("new_intake_required")
+    except (ValueError, OSError) as exc:
+        return ["main_confirmation_required" if str(exc) == "main_confirmation_required" else "workspace_unavailable"]
+    rows = store.transitions(s)
+    last, prior = next(rows, None), next(rows, None)
+    if not prior or not last or prior["revision"] == 0:
         return errors + ["missing_review"]
-    prior, last = s["journal"][-2:]
     green, review = (row.get("evidence", {}) for row in (prior, last))
     for row, kind, proof in ((prior, "green", green), (last, "review", review)):
         if (row["type"] != kind or row["source"] != "engine"
@@ -109,33 +118,15 @@ def blockers(s, now=None):
     return errors
 
 
-def actions(s):
-    """Offer the same actions to a resumed orchestrator and the interactive CLI."""
-    result = dict(expected=core.expected(s))
-    if s["mode"] == "enforce":
-        result["evidence"] = "deliver-engine evidence"
-        if s["step"] == "gate_b":
-            problems = blockers(s)
-            if problems:
-                result["expected"].remove("approve")
-                result.update(reason="incomplete_gate_evidence", evidence_blockers=problems)
-    return result
-
-
 def require(s, now):
     problems = blockers(s, now)
     if problems:
         raise ValueError("incomplete_gate_evidence:" + ",".join(problems))
 
 
-def optional_failures(s):
-    records = s.get("last_checks", {})
-    return [item["id"] for item in s.get("local_checks", [])
-            if not item["required"] and item["id"] in records
-            and records[item["id"]].get("reason") != "passed"]
-
-
 def project(s):
+    from . import budget, diagnostics, matrix
+    from .views import optional_failures
     reviews = [dict(revision=row["revision"], **select(row["evidence"], REVIEW))
                for row in s["journal"] if row["type"] in ("review", "spec_review") and "evidence" in row]
     last = next((row for row in reversed(s["journal"]) if row["type"] == "review"), {})
@@ -159,4 +150,10 @@ def project(s):
                   deviations=[note for row in reviews for note in row.get("deviations", [])],
                   publication_plan=plan, warnings=analysis["warnings"], missing_local_count=len(analysis["missing_local"]),
                   required_checks=analysis["required_checks"])
+    status = budget.report(s)
+    note = guidance.pause(status) if status and status["paused"] else guidance.current(s, result["blockers"])
+    if note:
+        result["diagnostic"] = note
+        if note["reason"] == "missing_checks":
+            result["missing_checks"] = s["journal"][-1]["evidence"]["missing_checks"]
     return clean(result)

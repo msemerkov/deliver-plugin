@@ -4,17 +4,18 @@ import hashlib
 import json
 import os
 from pathlib import Path
-import shutil
 import subprocess
-import tempfile
 
-from . import check_logs, core, gate_evidence, local_checks, matrix, regression
+from . import check_logs, core, local_checks
 from .workspace import DATA, ROOT, safe, digest, evidence, git, inspect, under, tree
 
 
 @contextmanager
 def _base(s, tests, head):
     """Check out the pre-implementation commit and overlay only current test files."""
+    from . import regression
+    import shutil
+    import tempfile
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp).resolve()
         git("clone", "--quiet", "--no-hardlinks", "--no-checkout", ".", str(root))
@@ -35,6 +36,7 @@ def _base(s, tests, head):
 
 
 def _run(cfg, folder, key, cwd, tests, binding, red=False, *, argv=None, required=True, mapping=None, previous=None):
+    from . import regression
     if argv is None:
         argv = cfg["test"]
     env = os.environ.copy()
@@ -83,17 +85,22 @@ def _run(cfg, folder, key, cwd, tests, binding, red=False, *, argv=None, require
     if reason in ("expected_failure_missing", "target_not_passed"):
         raise ValueError(reason + ":" + result["log"])
     if mapping and reason == "passed":
+        from . import matrix
         result["matrix"] = matrix.evaluate(mapping, data, result, tests)
     return result
 
 
 def commands(s, red=False, files=None, folder=None):
+    from . import regression
     plan = local_checks.confirmed(s)
     cfg = local_checks.test_profile(s["config"])
     folder = folder or check_logs.attempt(s)
     tests = regression.files(cfg, files if files is not None else s["before"]["files"])
     binding = regression.binding(cfg, tests) if red or s["spec_order"] == "tests-first" else None
-    mapping = None if red else matrix.load(s)
+    mapping = None
+    if not red:
+        from . import matrix
+        mapping = matrix.load(s)
     results = {}
     previous = s.get("red_evidence")
     if binding:
@@ -158,10 +165,11 @@ def reports(s):
 
 
 def review(s):
+    from . import gate_evidence
+    from .review_schema import read_report
     paths = reports(s)
     cfg = s["config"]
     docs = []
-    validator = ROOT / "bin/validate-review-json.sh"
     for role, name in paths.items():
         path = safe(name)
         if role == "deliver-spec-linter":
@@ -174,9 +182,7 @@ def review(s):
                     raise ValueError("lint_failed")
                 docs.append(json.loads(out.read_text()))
             continue
-        if not path.is_file() or subprocess.run([validator, path]).returncode:
-            raise ValueError("missing_or_invalid_report:" + name)
-        doc = json.loads(path.read_text())
+        doc = read_report(path)
         if (doc.get("reviewer") != role or doc.get("diff_base") != s["diff_base"] or
                 doc.get("snapshot") != s["snapshot"] or doc.get("revision") != s["revision"]
                 or doc.get("flow_id") != s["flow_id"] or doc.get("spec_hash") != s["spec_hash"]):
@@ -190,9 +196,13 @@ def review(s):
         deviations.extend(notes)
     if s["step"] == "review" and len(paths) > 1:
         out = safe(str(DATA / "reports" / f"merged-{s['revision']}.json"))
-        out.unlink(missing_ok=True)
-        subprocess.run([ROOT / "bin/merge-review-reports.sh", out, *paths.values()], check=True)
-        docs = [json.loads(out.read_text())]
+        from datetime import datetime, timezone
+        from .atomic import replace
+        from .review_merge import merge
+        stamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        report = merge(list(zip(paths.values(), docs)), stamp)
+        replace(out, json.dumps(report, indent=2) + "\n", sync_directory=True)
+        docs = [report]
     owners = sorted({i["owner"] for doc in docs for i in doc["issues"]
                      if i["severity"] in ("BLOCKER", "MAJOR")})
     return dict(reviewers=list(paths), owners=owners, reports_hash=digest(docs),

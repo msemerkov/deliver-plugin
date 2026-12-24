@@ -6,10 +6,11 @@ from pathlib import Path
 import stat
 import subprocess
 
-from . import local_checks
+from . import local_checks, snapshot_cache
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = Path(".agents/deliver")
+CACHE = DATA / "fingerprints.bin"
 EXCLUDE = (str(DATA), ".agents/worktrees", ".claude/worktrees")
 
 
@@ -23,14 +24,17 @@ def git(*args, cwd="."):
 
 def identity():
     here = Path.cwd()
-    if here != Path(git("rev-parse", "--show-toplevel")).resolve():
+    top, branch = git("rev-parse", "--show-toplevel", "--abbrev-ref", "HEAD").rsplit("\n", 1)
+    if here != Path(top).resolve():
         raise ValueError("run_from_worktree_root")
     main = Path(git("worktree", "list", "--porcelain", "-z").split("\0")[0][9:]).resolve()
     if main == here:
         raise ValueError("linked_worktree_required")
     if DATA.resolve() != here / DATA:
         raise ValueError("unsafe_state_directory")
-    return {"worktree": str(here), "main": str(main), "branch": git("symbolic-ref", "--short", "HEAD")}
+    if branch == "HEAD":
+        raise ValueError("git_symbolic-ref_failed")
+    return {"worktree": str(here), "main": str(main), "branch": branch}
 
 
 def digest(value):
@@ -69,36 +73,62 @@ def fingerprint(file):
     return str(mode & 0o777) + ":" + h.hexdigest()
 
 
-def tree(root="."):
+def _names(root):
     names = git("ls-files", "-z", "-co", "--exclude-standard", cwd=root).split("\0")
+    return (name for name in set(names) if name and not under(name, EXCLUDE))
+
+
+def tree(root="."):
     result = {}
-    for name in set(names):
-        if name and not under(name, EXCLUDE):
-            value = fingerprint(Path(root) / name)
-            if value is not None:
-                result[name] = value
+    for name in _names(root):
+        value = fingerprint(Path(root) / name)
+        if value is not None:
+            result[name] = value
     return result
 
 
-def checkout(root):
-    return {"head": git("rev-parse", "HEAD", cwd=root),
-            "branch": git("branch", "--show-current", cwd=root),
-            "index": digest(git("ls-files", "-s", "-z", cwd=root)),
-            "files": tree(root)}
+def checkout(root, *, capture=None, reuse=None, previous=None):
+    head, ref = git("rev-parse", "HEAD", "--symbolic-full-name", "HEAD", cwd=root).split("\n")
+    branch = ref.removeprefix("refs/heads/") if ref != "HEAD" else ""
+    # Only the Git tag separates untracked names from stage records. A path
+    # itself can contain tabs, newlines or even a complete stage record.
+    tagged = git("ls-files", "-t", "-s", "-o", "-z", "--exclude-standard", cwd=root)
+    stages, others = [], []
+    for row in tagged.split("\0"):
+        if row:
+            (others if row.startswith("? ") else stages).append(row[2:])
+    index = "\0".join(stages) + ("\0" if stages else "")
+    entries = snapshot_cache.entries(stages, others)
+    del tagged, stages, others
+    names = ((name, record) for name, record in entries.items() if not under(name, EXCLUDE))
+    files = snapshot_cache.scan(root, names, fingerprint, capture, reuse, previous)
+    return dict(head=head, branch=branch, index=digest(index), files=files)
 
 
 def changed(before, after):
     return sorted(k for k in before.keys() | after.keys() if before.get(k) != after.get(k))
 
 
+def can_review_main(state):
+    return (state.get("mode") == "enforce" and state.get("config", {}).get("main_checkout") == "interactive"
+            and state["step"] not in ("aborted", "done")
+            and (state["step"] != "ci" or state.get("ci_status") == "failed")
+            and not state.get("publication", {}).get("intent"))
+
+
 def inspect(state):
     if any(state[k] != v for k, v in identity().items()):
         raise ValueError("wrong_worktree_or_branch")
-    main = checkout(state["main"])
+    reuse = None
+    if state.get("step") != "publish":
+        reuse = snapshot_cache.load(CACHE, state.get("fingerprint_cache"))
+    main = checkout(state["main"], reuse=reuse, previous=state["main_before"]["files"])
     if main != state["main_before"]:
+        if can_review_main(state):
+            raise ValueError("main_confirmation_required")
         paths = changed(state["main_before"]["files"], main["files"])
         raise ValueError("main_checkout_changed:" + ",".join(paths or ["HEAD/index"]))
-    return checkout(".")
+    return checkout(".", reuse=reuse, previous=state["before"]["files"] if reuse else None)
 
 
 def check_writer_scopes(config):
@@ -115,6 +145,10 @@ def check_writer_scopes(config):
 def config_check(c):
     if not isinstance(c, dict):
         raise ValueError("invalid_config")
+    if c.get("main_checkout") == "isolated":
+        raise ValueError("main_checkout_isolation_unavailable")
+    if c.get("main_checkout", "strict") not in ("strict", "interactive"):
+        raise ValueError("invalid_main_checkout")
     for key in ("auto_publish", "terminal_only", "notifications", "auto_labels"):
         if key in c and type(c[key]) is not bool:
             raise ValueError("invalid_" + key)
@@ -174,3 +208,10 @@ def guard(s, now, action):
             forbidden.append(path)
     if forbidden:
         raise ValueError("outside_scope:" + ",".join(forbidden))
+
+
+def guard_invalidation(s, now):
+    """Check the combined scope for invalidation outside a writer step."""
+    allowed = s["config"]
+    scope = sum((allowed.get(k, []) for k in ("product", "tests", "specs", "contracts")), [])
+    guard(dict(s, config=dict(allowed, product=scope, tests=[])), now, "spike")

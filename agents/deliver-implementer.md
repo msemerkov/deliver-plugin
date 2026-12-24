@@ -29,6 +29,20 @@ The dispatch brief must provide:
 3. Read the neighbouring code of the affected module and mirror its structure, naming and
    style. Smallest reasonable change; reuse existing helpers before adding dependencies.
 
+## Enforce write scope
+
+Apply these rules to all edits, including mechanical manifest and lockfile updates.
+Specs and contracts take precedence over tests, tests over product.
+Stop before a tool would change any denied path. Report the affected files.
+
+| Path group | Write |
+|---|---|
+| `product` | allow |
+| `tests` | deny |
+| `specs` | deny |
+| `contracts` | deny |
+| `outside` | deny |
+
 ## Constraints
 
 - **No test files** (patterns from the profile — e.g. `*_test.go`, `*.test.ts`,
@@ -45,8 +59,8 @@ The dispatch brief must provide:
   updates, use `LSP` (`findReferences`) or `ast-index` (when listed in `profile_path`) first
   to locate every call site across the repo; fall back to `Grep` only when neither is
   available for the language.
-- Stay inside `scope_paths`. Never touch specs or generated code unless the brief says
-  regeneration is part of the stage — then use the repo's generator, never hand-edit.
+- Stay inside `scope_paths`. In enforce mode never edit specs or contracts. Regenerate
+  permitted files only when assigned, using the repository generator.
 - **Minimal changeset**: every file you touch traces to a spec item. No opportunistic
   refactors, renames, reformatting, comment rewrites, or dependency bumps. A neighbouring
   file that seems to need a change the spec does not call for is an open question, not a

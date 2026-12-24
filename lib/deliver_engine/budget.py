@@ -1,11 +1,10 @@
 """Admission at flow boundaries. The journal and gate revision stay untouched."""
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
-from decimal import Decimal
 import json
 import math
 
-from . import core, metrics, token_audit
+from . import core, measurement
 from .workspace import DATA, digest, safe
 
 METERS = {"tokens", "cost_usd"}
@@ -41,7 +40,7 @@ def extend(s, changes, confirm):
 def bind(s):
     if METERS.intersection(s["config"].get("task_budget", {})) and s["session_id"]:
         sessions = s.setdefault("budget_sessions", [])
-        key = metrics.key(s["session_id"])
+        key = measurement.key(s["session_id"])
         if key not in sessions:
             sessions.append(key)
 
@@ -51,13 +50,15 @@ class UsageError(ValueError):
 
 
 def _sample(s, start, now):
+    from decimal import Decimal
+    from . import token_audit
     from . import decisions
     session = decisions.session(s["host"])
     if session and session != s["session_id"]:
         raise UsageError("resume_required")
     path = safe(str(DATA / "budget-usage.json"))
     doc = json.loads(path.read_text())
-    measured = metrics.utc(doc["measured_at"])
+    measured = measurement.utc(doc["measured_at"])
     turns = doc["turns"]
     if (doc["flow_id"] != s["flow_id"] or not isinstance(turns, dict)
             or not s["session_id"] or s["session_id"] not in turns
@@ -66,11 +67,11 @@ def _sample(s, start, now):
         raise UsageError("missing_or_stale_sample")
     # A previous session may only have previewed usage via read-only next.
     # Its absence cannot be detected from the last saved responses alone.
-    if set(s["budget_sessions"]) - {metrics.key(sid) for sid in turns}:
+    if set(s["budget_sessions"]) - {measurement.key(sid) for sid in turns}:
         raise UsageError("missing_session")
     selected = set()
     for sid, ids in turns.items():
-        if (metrics.key(sid) not in s["budget_sessions"] or not isinstance(ids, list)
+        if (measurement.key(sid) not in s["budget_sessions"] or not isinstance(ids, list)
                 or not ids or not all(isinstance(t, str) and t for t in ids)):
             raise UsageError("unbound_session")
         selected.update((sid, turn) for turn in ids)
@@ -92,7 +93,7 @@ def _sample(s, start, now):
                 if tid != sid:
                     raise UsageError("unbound_main")
                 parents.add((sid, turn))
-            key = metrics.key(rid)
+            key = measurement.key(rid)
             fingerprint = digest([at.isoformat(), sid, turn, tid, who, tool, usage])
             if key in seen:
                 if seen[key]["record"] != fingerprint:
@@ -111,7 +112,7 @@ def _sample(s, start, now):
     if parents != selected:
         raise UsageError("missing_main")
     old = s.get("budget_sample", {})
-    if old and measured < metrics.utc(old["measured_at"]):
+    if old and measured < measurement.utc(old["measured_at"]):
         raise UsageError("stale_sample")
     for key, entry in old.get("responses", {}).items():
         if (key not in seen or entry["record"] != seen[key]["record"]
@@ -132,8 +133,8 @@ def report(s, *, capture=False):
         return None
     limits = limits_for(s)
     now = datetime.now(timezone.utc)
-    start = metrics.utc(s["journal"][0]["at"])
-    end = metrics.utc(s["journal"][-1]["at"]) if s["step"] in core.TERMINAL else now
+    start = measurement.utc(s["journal"][0]["at"])
+    end = measurement.utc(s["journal"][-1]["at"]) if s["step"] in core.TERMINAL else now
     cycles = s["cycles"]
     used = dict(seconds=max(0, int((end-start).total_seconds())),
                 review_cycles=cycles["spec_review"] + cycles["code_review"])
@@ -157,6 +158,12 @@ def report(s, *, capture=False):
                 usage_issue=issue, actors=sample.get("actors", {}), measured_at=sample.get("measured_at"), paused=paused)
 
 
+class Paused(ValueError):
+    def __init__(self, status):
+        super().__init__("task_budget_paused: inspect next, refresh usage, extend-budget or abort")
+        self.status = status
+
+
 def require(s, *, persist=True):
     from . import store
     previous = s.get("budget_sample")
@@ -164,5 +171,5 @@ def require(s, *, persist=True):
     if previous != s.get("budget_sample"):
         store.persist(s)
     if result and result["paused"]:
-        raise ValueError("task_budget_paused: inspect next, refresh usage, extend-budget or abort")
+        raise Paused(result)
     return result

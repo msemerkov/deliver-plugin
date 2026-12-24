@@ -9,8 +9,13 @@
 DELIVER_FLOW_MAX_AGE_SECONDS="${DELIVER_FLOW_MAX_AGE_SECONDS:-43200}"
 
 deliver_file_mtime() {
-  local f="$1"
-  stat -f %m "$f" 2>/dev/null || stat -c %Y "$f" 2>/dev/null || echo 0
+  local f="$1" stamp
+  # GNU stat -f can print filesystem data even when the BSD form fails.
+  if stamp=$(stat -f %m "$f" 2>/dev/null) || stamp=$(stat -c %Y "$f" 2>/dev/null); then
+    printf '%s\n' "$stamp"
+  else
+    echo 0
+  fi
 }
 
 deliver_is_active_progress() {

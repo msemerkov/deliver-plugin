@@ -11,6 +11,7 @@ import time
 import sys
 
 import control as c
+from fixtures import frozen_file
 from deliver_engine.workspace import fingerprint
 
 MAC_CLI = "/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex"
@@ -266,7 +267,7 @@ def prepare_runtime(base, name):
         # Keep the frozen engine except for phase selection and JUnit verification.
         for module in ("checks.py", "regression.py"):
             rel = Path("lib/deliver_engine")/module
-            shutil.copyfile(c.ROOT/rel, dest/rel)
+            (dest/rel).write_bytes(frozen_file(rel))
     shutil.copyfile(Path(__file__).with_name("unittest_report.py"), dest/"bin/unittest_report.py")
     shutil.copyfile(Path(__file__).with_name("isolation.py"), dest/"bin/isolation.py")
     return c.digest(dest)

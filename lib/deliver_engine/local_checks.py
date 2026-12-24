@@ -1,5 +1,11 @@
 """Plan local checks from an explicit profile. Never import commands from CI."""
+from __future__ import annotations
+
 import re
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from .transitions import Checks, State
 
 LEGACY = ("build", "test", "coverage")
 IDENTIFIER = r"[a-z][a-z0-9_-]{0,63}"
@@ -7,7 +13,7 @@ CONFIG_KEYS = {
     *LEGACY, "local_checks", "timeout", "expected_failure", "regression",
     "product", "tests", "specs", "contracts", "spec_mode", "task_budget",
     "required_checks", "failure_checks", "auto_publish", "auto_labels",
-    "labels", "message", "terminal_only", "notifications",
+    "main_checkout", "labels", "message", "terminal_only", "notifications",
 }
 
 
@@ -16,10 +22,14 @@ def entries(config):
     return legacy + config.get("local_checks", [])
 
 
-def validate(config):
+def validate(config, *, require_test=True):
     unknown = config.keys() - CONFIG_KEYS
     if unknown:
         raise ValueError(f"unknown_config:{sorted(unknown)[0]}: use local_checks with id, argv, required")
+    validate_entries(config, require_test=require_test)
+
+
+def validate_entries(config, *, require_test):
     if not isinstance(config.get("local_checks", []), list):
         raise ValueError("invalid_local_checks")
     seen = set()
@@ -39,7 +49,7 @@ def validate(config):
             raise ValueError("invalid_command:" + name)
         if name == "test" and not item["required"]:
             raise ValueError("test_must_be_required")
-    if "test" not in seen:
+    if require_test and "test" not in seen:
         raise ValueError("invalid_command:test")
 
 
@@ -60,7 +70,7 @@ def test_profile(config):
     return dict(config, test=next(row["argv"] for row in entries(config) if row["id"] == "test"))
 
 
-def require_green(state, results):
+def require_green(state: State, results: Checks) -> None:
     if state.get("mode") != "enforce":
         return
     if "local_checks" not in state and not state.get("config", {}).get("local_checks"):

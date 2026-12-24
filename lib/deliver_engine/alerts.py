@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 import subprocess
 
-from . import core, diagnostics, metrics
+from . import core
 from .workspace import DATA, ROOT, digest
 
 
@@ -57,6 +57,7 @@ def notify_stall(s, revision):
 def scan(minutes):
     if minutes < 1:
         raise ValueError("invalid_stall_threshold")
+    from . import diagnostics, measurement
     summary = diagnostics.status_all()
     stalled = []
     for row in summary["flows"]:
@@ -64,7 +65,7 @@ def scan(minutes):
             continue
         if row.get("notifications") is False or row.get("data_class") != "live":
             continue
-        age = (datetime.now(timezone.utc) - metrics.utc(row["updated"])).total_seconds()
+        age = (datetime.now(timezone.utc) - measurement.utc(row["updated"])).total_seconds()
         if age >= minutes * 60:
             sent = emit(Path(row["worktree"]), row["flow_id"], row["revision"], row["branch"], "stalled")
             stalled.append(dict(branch=row["branch"], minutes=int(age // 60), emitted=sent))

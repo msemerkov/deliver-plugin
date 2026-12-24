@@ -98,6 +98,8 @@ class Evidence(Sandbox):
         for command in ("next", "resume", "handoff"):
             view = self.cmd(command)
             self.assertNotIn("approve", view["expected"], command)
+            self.assertEqual(view["instructions"]["actions"], view["expected"])
+            self.assertEqual(view["instructions"]["required_roles"], ["orchestrator"])
             self.assertEqual(view["evidence_blockers"], ["invalid_artifact:test"])
             self.assertEqual(view["evidence"], "deliver-engine evidence")
 

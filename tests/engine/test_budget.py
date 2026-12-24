@@ -32,7 +32,12 @@ class Budget(Sandbox):
         s = self.init(seconds=1)
         time.sleep(1.05)
         for command in ("next", "resume", "status"):
-            self.assertEqual(self.cmd(command, "--compact")["task_budget"]["reached"], ["seconds"])
+            view = self.cmd(command, "--compact")
+            self.assertEqual(view["task_budget"]["reached"], ["seconds"])
+            if command != "status":
+                self.assertEqual(view["instructions"]["actions"], ["abort"])
+                self.assertEqual(view["instructions"]["required_roles"], ["operator"])
+                self.assertEqual(view["instructions"]["section"], "Task budget")
         for args in [self.args(s), ["handoff"], ["preflight"], ["read", "--consumer", "x", "product"]]:
             self.cmd(*args, error="task_budget_paused")
         self.assertEqual(self.cmd(*self.args(s, "abort"))["step"], "aborted")
@@ -122,6 +127,22 @@ class Budget(Sandbox):
         restored = self.cmd("resume")["task_budget"]
         self.assertEqual(restored["used"]["tokens"], 60)
         self.assertEqual(restored["reached"], ["tokens"])
+
+    def test_resume_new_metered_session_before_review_main(self):
+        self.config.write_text(json.dumps(dict(product=["product"], tests=["test.py"], test=["true"],
+                                               main_checkout="interactive", task_budget={"tokens": 100})))
+        s = self.cmd("init", "--host", "codex", "--base", "main", "--route", "light",
+                     "--config", self.config)
+        self.usage(s)
+        (self.main / "product").write_text("private change")
+        os.environ["CODEX_THREAD_ID"] = "other"
+        self.assertEqual(self.cmd("next")["task_budget"]["usage_issue"], "resume_required")
+        self.assertTrue(self.cmd("resume")["task_budget"]["paused"])
+        self.usage(s, "other")
+        restored = self.cmd("next")
+        self.assertEqual(restored["task_budget"]["used"]["tokens"], 60)
+        self.assertEqual(restored["reason"], "main_confirmation_required")
+        self.cmd("review-main", "--flow", s["flow_id"], "--rev", "0", error="operator_terminal_required")
 
     def test_preflight_does_not_checkpoint(self):
         s = self.init(tokens=50)

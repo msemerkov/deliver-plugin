@@ -1,5 +1,4 @@
 """Revision-bound technical runs in an isolated linked worktree."""
-from argparse import Namespace
 import json
 import os
 from pathlib import Path
@@ -8,7 +7,7 @@ import sys
 from unittest.mock import patch
 
 from harness import Sandbox
-from deliver_engine import checks, cli, operations, store
+from deliver_engine import actions, checks, operations, store, workflow
 from deliver_engine.workspace import ROOT
 
 BIN = ROOT / "bin/deliver-engine"
@@ -32,7 +31,7 @@ class OperationsTests(Sandbox):
 
     @staticmethod
     def args(s, name="batch"):
-        return Namespace(command="run", flow=s["flow_id"], rev=s["revision"], id=name, shadow=False, polls=3)
+        return operations.Run(flow=s["flow_id"], rev=s["revision"], id=name, shadow=False, polls=3)
 
     def green(self, product):
         red = operations.compact(operations.run(self.args(self.start)))
@@ -42,6 +41,16 @@ class OperationsTests(Sandbox):
         Path("product").write_text(product)
         return json.loads(subprocess.check_output([
             BIN, "event", "implement", "--flow", red["flow_id"], "--rev", str(red["revision"]), "--id", "impl"]))
+
+    def test_run_shares_only_the_pre_command_inspection(self):
+        request = self.args(self.start)
+        with patch.object(actions, "inspect", wraps=actions.inspect) as inspect, \
+             patch.object(operations, "inspect", side_effect=AssertionError("duplicate preflight")):
+            result = operations.run(request)
+            self.assertEqual(inspect.call_count, 2)
+            self.assertEqual(result["git"]["changed_since_event"], ["test.py"])
+            self.assertTrue(operations.run(request)["duplicate"])
+            self.assertEqual(inspect.call_count, 2)
 
     def test_compact_cli_and_event_use_the_same_journal(self):
         binding = ["--flow", self.start["flow_id"], "--rev", str(self.start["revision"]), "--id", "red-check"]
@@ -66,7 +75,7 @@ class OperationsTests(Sandbox):
         self.assertEqual(brief["reports"], result["reports"])
         self.assertEqual(brief["report_fields"]["snapshot"], result["snapshot"])
         self.assertTrue(Path(brief["last_checks"]["test"]["log"]).exists())
-        with patch.object(cli, "execute", side_effect=AssertionError):
+        with patch.object(actions, "execute", side_effect=AssertionError):
             for original in (self.args(self.start), args):
                 self.assertTrue(operations.run(original)["duplicate"])
             with self.assertRaisesRegex(ValueError, "stale_revision"):
@@ -123,18 +132,18 @@ class OperationsTests(Sandbox):
     def test_ci_wait_yields_once_without_publishing(self):
         s = store.load(store.STATE)
         s["step"] = "ci"
-        def observe(event):
+        def observe(state, event):
             self.assertEqual(event.type, "ci")
             s["revision"] += 1
             return dict(revision=s["revision"], ci_status="running")
-        with patch.object(store, "load", return_value=s), patch.object(cli, "update", side_effect=observe), \
-                patch.object(cli.time, "sleep") as sleep:
+        with patch.object(store, "load", return_value=s), patch.object(workflow, "event_locked", side_effect=observe), \
+                patch.object(workflow.time, "sleep") as sleep:
             result = operations.run(self.args(s))
             self.assertEqual(result["observations"], 3)
             self.assertEqual(sleep.call_count, 2)
         s["step"] = "publish"
         with patch.object(store, "load", return_value=s), patch.object(operations, "_checked", return_value={}), \
-                patch.object(cli, "view", return_value={}), patch.object(cli, "ship", side_effect=AssertionError):
+                patch.object(workflow, "view", return_value={}), patch.object(workflow, "ship", side_effect=AssertionError):
             self.assertEqual(operations.run(self.args(s))["operation"], "inspect")
 
     def test_compact_gate_preserves_decisions(self):

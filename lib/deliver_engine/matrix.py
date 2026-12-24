@@ -5,7 +5,6 @@ from pathlib import Path
 import re
 import subprocess
 
-from . import regression
 from .workspace import DATA, evidence, safe, tree
 
 INPUT = DATA / "matrix.json"
@@ -91,6 +90,7 @@ def _outcomes(fmt, report, check, tests):
         return {check["test_id"]: "passed"}
     if fmt == "none" or not report or not tests:
         return None
+    from . import regression
     matches = defaultdict(list)
     try:
         for name, status, _ in regression.rows(fmt, report, Path.cwd(), tests=tests):
@@ -133,7 +133,7 @@ def project(state, *, summary=False):
     revision = green["revision"]
     keys = ("snapshot", "spec_hash", "contract_hash")
     current = (proof.get("passed") is True and green["next_step"] == "review"
-               and all(e["type"] in ("review", "approve", "published", "ci", "sync_ci")
+               and all(e["type"] in ("main_baseline", "review", "approve", "published", "ci", "sync_ci")
                        for e in state["journal"][revision+1:])
                and state["step"] in ("review", "gate_b", "publish", "ci", "done"))
     if current:

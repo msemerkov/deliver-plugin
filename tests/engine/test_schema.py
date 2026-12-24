@@ -105,3 +105,27 @@ class SchemaExamples(Sandbox):
                              ("class", "major"), ("checksum", "not-a-digest"), ("journal", [])]:
             with self.subTest(field=field):
                 self.assertFalse(VALIDATOR.is_valid({**self.state, field: value}))
+
+
+@unittest.skipUnless(VALIDATOR, "requires the CI-only jsonschema dependency")
+class ProfileSchema(Sandbox):
+    def test_documented_profile(self):
+        from deliver_engine import profile
+        from unittest.mock import patch
+        schema = json.loads((ROOT / "schemas/repository-profile.schema.json").read_text())
+        Draft202012Validator.check_schema(schema)
+        validator = Draft202012Validator(schema)
+        guide = (ROOT / "docs/engine.md").read_text().split("## Repository profile", 1)[1]
+        path = self.wt / ".deliver.yaml"
+        path.write_text(guide.split("```yaml\n", 1)[1].split("```", 1)[0])
+        with patch.object(profile, "FILE", path):
+            parsed = profile.load()
+            validator.validate(parsed)
+            for override in (dict(base="-bad"), dict(required_checks=["a", "a"]),
+                             dict(sensitive_paths=["a/../b"]), dict(auto_publish=True),
+                             dict(local_checks=[dict(id="test", argv=["true"], required=False)])):
+                candidate = dict(parsed, **override)
+                self.assertFalse(validator.is_valid(candidate), override)
+                path.write_text(json.dumps(candidate))
+                with self.assertRaises(ValueError):
+                    profile.load()

@@ -1,9 +1,7 @@
 """Bind one assertion to a fresh runner result and the complete test scope."""
-import ast
 import json
 from pathlib import Path
 import re
-import xml.etree.ElementTree as ET
 
 from .workspace import digest, safe, under
 
@@ -87,6 +85,7 @@ def command(cfg, tests):
 
 
 def _script(path, report, marker, red):
+    import ast
     tree = ast.parse(path.read_bytes())
     assertions = [node for node in ast.walk(tree) if isinstance(node, ast.Assert)]
     if len(assertions) != 1 or assertions[0] is not tree.body[-1]:
@@ -103,6 +102,7 @@ ASSERTION_TYPE = r"(?:[\w.]+\.)?(?:AssertionError|AssertionFailedError|JestAsser
 
 
 def _junit(data):
+    from xml.etree import ElementTree as ET
     root = ET.fromstring(data)
     if root.tag not in ("testsuites", "testsuite"):
         raise ValueError
@@ -177,7 +177,8 @@ def _jest(data):
             yield test["fullName"], test["status"], message, source
 
 
-REPORT_ERRORS = (ET.ParseError, ValueError, KeyError, TypeError, IndexError, AttributeError,
+# ElementTree.ParseError is a SyntaxError. Load XML support only for JUnit.
+REPORT_ERRORS = (ValueError, KeyError, TypeError, IndexError, AttributeError,
                  OSError, SyntaxError, LookupError, RecursionError)
 
 
@@ -195,6 +196,7 @@ def rows(fmt, report, cwd, target=None, tests=None):
 
 def inventory(report, binding, red, previous):
     """Check the opt-in JUnit discovery manifest against actual cases and prior RED."""
+    from xml.etree import ElementTree as ET
     try:
         root = ET.fromstring(report)
         ids = [node.attrib["id"] for node in root.findall("./discovery/test")]

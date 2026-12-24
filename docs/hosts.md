@@ -8,13 +8,79 @@ skill, dispatches every role correctly or isolates its credentials.
 |---|---|---|---|
 | claude | `$CLAUDE_PLUGIN_ROOT/bin/deliver-engine` in the active plugin | Claude Code 2.1.341, local manifest validation passed with warnings. Marketplace simulated. | Native roles. Session hook covers Edit, Write and NotebookEdit. Shell writes still need post-action inspection. |
 | antigravity | `.gemini/config/plugins/deliver/bin/deliver-engine` | agy 1.5.10, version only | Rendered native roles. Check scope after dispatch. |
-| codex | `.codex/skills/deliver/bin/deliver-engine` | Bundled codex-cli 0.179.0-alpha.5.1, version only | Follow installed role files inline or via permitted subagents. Check scope after dispatch. |
+| codex | `.codex/skills/deliver/bin/deliver-engine` | Bundled codex-cli 0.180.0-alpha.5.1, [local sandbox probe](#worktree-write-isolation) | Follow installed role files inline or via permitted subagents. Check scope after dispatch. |
 | kimi-code | `.kimi/skills/deliver/bin/deliver-engine` | No client available on PATH | Follow installed role files inline or via permitted subagents. Check scope after dispatch. |
 
 The Claude Code validator reported the existing bin directory compatibility
 warning for claude.ai and the missing catalog icon. The local installer uses
 Claude Code. The remaining targets link to the checkout, so keep that checkout
 available and stable across upgrades.
+
+## Worktree write isolation
+
+As of 2026-12-24, no adapter can verify that the host limits every writer to
+the assigned worktree. Deliver rejects `"main_checkout": "isolated"` before
+creating a flow with `main_checkout_isolation_unavailable`. It never silently
+falls back. The default `strict` detects changes on inspection. The optional
+[interactive mode](operations.md#reviewing-changes-in-the-main-checkout)
+lets an operator accept a new baseline. Both modes depend on host permissions
+for prevention.
+
+The following results cover macOS 26.7.3, Darwin 25.6.0, Deliver 2.8 development
+tree based on `69f182b`. The [installed adapter test](../tests/engine/test_install.py)
+ran a direct shell write from a linked worktree with each target installed.
+In **all four layouts**, the dirty main file changed, `git-check` reported
+`main_checkout_changed:product` and the saved flow stayed byte-for-byte
+unchanged. That test used no client sandbox. Each row below states the
+additional evidence for the client itself.
+
+The four-layout test also passed on Debian Bookworm with Python 3.11 after
+a fix to active-flow detection. GNU `stat -f` printed filesystem details on
+a failed BSD-style query. Mixing that output with the fallback timestamp
+caused the Claude hook to miss active sessions. The helper now uses only
+the successful query's output. The Codex sandbox probe ran on macOS only.
+
+| Target | Main checkout write result | What remains unverified |
+|---|---|---|
+| Codex CLI 0.180.0-alpha.5.1 | A local `codex sandbox` command with an explicit worktree-only profile denied all five outside writes in the table below. | The adapter cannot enforce this profile on every shell, editor, subagent and elevated operation in a session. |
+| Claude Code 2.1.341 | The installed PreToolUse hook returned `deny` for Edit, Write and NotebookEdit payloads targeting the dirty main file in a matching active session. | The test invoked the hook directly. Its matcher omits shell commands. Live client enforcement was untested. |
+| Antigravity 1.5.10 | The adapter test detected the write. No live agent write was tested. | Local help lists `--sandbox` for terminal restrictions. The CLI offered no offline command runner in that interface. |
+| Kimi Code | The adapter test detected the write. No client was available on PATH. | All client write restrictions remain unverified. |
+
+### Reproducing the shell probe
+
+Run [isolation88.py](../evals/reliability/isolation88.py) from the project root.
+The second command requires an installed Codex CLI and a host that allows
+launching its sandbox. Neither command starts a model session. The fixture
+uses a temporary HOME, a local Git repository without remotes and two
+linked worktrees in `.agents/worktrees/`. All targets are disposable.
+
+```sh
+python3 -I evals/reliability/isolation88.py
+python3 -I evals/reliability/isolation88.py --codex "$CODEX_BIN"
+python3 -B -m unittest discover -s tests/engine -p test_install.py -v
+```
+
+Set `CODEX_BIN` to the absolute CLI path. The probe grants minimal system
+reads, read access to main and write access to one linked worktree, with
+network disabled for the sandbox command. Each attempt starts a separate
+shell. The parent compares bytes and verifies the exit status. A failed
+positive control, startup failure or unrelated error makes the run inconclusive.
+
+| Target | Inherited permissions in temporary directory | Explicit Codex profile |
+|---|---|---|
+| Assigned worktree, existing file | Written | Written |
+| Main, file with unsaved edits | Written | Denied |
+| Main, new file | Written | Denied |
+| Worktree symlink pointing to main file | Written | Denied |
+| Other worker's file | Written | Denied |
+| New file in common `.git` | Written | Denied |
+
+This profile is for a worker. Managing worktrees, saving shared metrics and
+publishing can require broader permissions. Keep those actions with a trusted
+controller. Before enabling isolation, verify the policy throughout a live
+session including resumed work and all write tools. A client version, host
+label or successful single-command probe alone cannot establish that guarantee.
 
 ## Chat decisions
 

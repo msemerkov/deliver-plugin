@@ -398,7 +398,7 @@ def apply(base,s,job,message):
 
 def initialize(base,live):
     prepare(base,live)
-    shutil.copyfile(c.ROOT/PRODUCT,base/"reference.py")
+    (base/"reference.py").write_bytes(fixtures.frozen_file(PRODUCT))
     s=read(base/"state.json")
     s["reference"]=c.key((base/"reference.py").read_text())
     save(base,s)

@@ -41,6 +41,15 @@ DUPLICATE = '''
 '''
 
 
+# The input predates phased tests. Pin the phase adapter and corrected control
+# to the last monolithic implementation, independently of the working checkout.
+SUPPORT_REF = "69f182b8fca43fa93b1e5886800216c4c74b598e"
+
+
+def frozen_file(path):
+    return subprocess.check_output(["git", "show", f"{SUPPORT_REF}:{path}"], cwd=ROOT)
+
+
 def product(case):
     return "lib/deliver_engine/" + CASES[case][0] + ".py"
 

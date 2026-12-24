@@ -15,7 +15,7 @@ each new batch.
 
 - Use `git-check` before and after a delegated edit when the next operation
   does not already check Git. It verifies worktree identity, compares the
-  main checkout with the initial snapshot including pre-existing edits,
+  main checkout with its current baseline including pre-existing edits,
   and checks the current writer's scope. It reports changed paths since
   the last event without modifying Git or advancing the workflow. Use
   `preflight` for a strict read-only check after recording edits.
@@ -202,6 +202,51 @@ Keep the generated `flow_id`, `spec_hash` and `contract_hash`. Edit the
   coverage evidence. Report gaps at Gate B. The matrix does not grant
   approval or replace required checks.
 
+## Reviewing changes in the main checkout
+
+The default `"main_checkout": "strict"` stops on any observed difference
+from the snapshot taken at intake. To allow explicit operator decisions,
+set `"main_checkout": "interactive"` in the flow configuration before
+`init`. This applies only to enforced flows. A change pauses work even
+when the main checkout already contained uncommitted edits at intake.
+Neither mode blocks filesystem writes. See the [host tests](hosts.md#worktree-write-isolation)
+for why `isolated` is unavailable.
+
+Run these commands from the linked worktree. Take FLOW and REV from
+`next`. The operator must run the second command in a terminal.
+
+```sh
+"$D" next
+"$D" review-main --flow "$FLOW" --rev "$REV"
+```
+
+Check the added, modified and deleted paths against your own edits.
+The preview compares against the last accepted snapshot. It also shows
+changes to HEAD, branch and index digest. Check staged changes separately
+with `git diff --cached` in the main checkout. The engine stores fingerprints
+and cannot reconstruct earlier uncommitted text or identify the author.
+Never approve an unexplained difference.
+
+Enter `approve CODE` or `reject CODE` with the displayed code. Both decisions
+append an operator event named `main_baseline` and increment the revision
+without advancing the step. Only approval replaces the main baseline.
+Rejection keeps the pause. Missing or incorrect input, concurrent decisions
+and changes observed on the second scan leave the proposed baseline
+unaccepted. No files are restored or staged. The agent's worktree retains
+its own snapshot and scope checks.
+
+The task budget must allow the decision both before and after the prompt.
+After switching metered sessions, run `resume` and supply usage for both
+sessions. This leaves main changes pending. If the agent also edited files
+after review, use `invalidate` to recheck those edits. When publication stops
+after staging, the index must still match the approved files at the same HEAD.
+
+Read `next` again before resuming. Use the new revision for pending reports
+and decisions. Completed checks and reviews stay bound to the agent's
+snapshot. A baseline decision never authorizes publication. After Gate B
+it also prevents reuse of an earlier automatic publication authorization.
+Resolve pending external writes before changing the baseline.
+
 ## Gate B evidence
 
 Run `"$D" evidence` in the linked worktree before asking for Gate B approval
@@ -247,6 +292,28 @@ A missing RED artifact triggers a fresh regression check against the
 original base. A changed light plan requires a new intake.
 
 ## Diagnostics
+
+For a rejected check, missing CI job, stale snapshot or budget pause, read
+`diagnostic` in the normal or compact response. A refused command still
+returns exit 1 and JSON on stderr. A pending observation or paused flow
+can return exit 0. The existing `reason`, `expected` and revision retain
+their meanings. `diagnostic.reason` identifies the specific problem,
+`hint` describes the recovery and `evidence` names a read-only command.
+
+| Situation | How to use `diagnostic.next_action` |
+|---|---|
+| RED did not prove the assertion | Find `revision` and `attempt` under `deliver-engine evidence`. Exit 0 can mean the runner missed the test. Exit 1 can also mean setup or import failed. Inspect the report and marker, then retry `red`. A base recheck during GREEN retries `green`. |
+| Required CI jobs have no verified success | Check `missing_checks` against the published SHA and job configuration. Wait for the jobs and poll with the `ci` event. Do not republish. |
+| Main checkout needs confirmation | Stop delegated edits. Ask the operator to [review the current snapshot](#reviewing-changes-in-the-main-checkout) with `review-main`. Repeat the preview if it changed. |
+| Snapshot or evidence changed | Inspect `deliver-engine evidence` and preserve local edits. When the diagnostic recommends `invalidate` at Gate B, repeat checks and review before seeking approval. Resolve changes outside the allowed scope separately. A changed light plan requires new intake. |
+| Usage unavailable | `refresh_usage` means updating the [usage sample](engine.md#task-budget) outside the engine. For `resume_required`, run `resume` first. Read `next` again. |
+| A limit was reached | Inspect `task_budget` in `next`. Ask the operator to use `extend-budget` or abort. Refresh missing measurements first if both conditions apply. |
+
+Only submit events listed in `expected`. Some recovery actions are separate
+commands or operator tasks. A hint grants no permission and changes no state.
+`next` and `resume` show the most recent refused check only for the current
+revision and step. Budget pauses take precedence. Share the diagnostic
+instead of raw logs or full `status`, which includes the task configuration.
 
 Place `--compact` before the command. Use compact `next` at gates to
 retain the exact choices and approval evidence. Compact `status` omits

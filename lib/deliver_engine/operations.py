@@ -1,10 +1,10 @@
 """Small, revision-bound workflows for the orchestrator. No role or gate decisions."""
-from argparse import Namespace
 import re
 import subprocess
+from typing import NamedTuple
 
-from . import core, store
-from .workspace import changed, evidence, guard, inspect
+from . import check_logs, core, guidance, store
+from .workspace import DATA, changed, evidence, guard, inspect
 
 
 def _validate(s, now):
@@ -18,10 +18,11 @@ def _validate(s, now):
 
 
 def preflight(s):
-    from . import budget, cli
+    from .views import view
+    from . import budget
     status = budget.require(s, persist=False)
     _validate(s, inspect(s))
-    return cli.view(s, status=status)
+    return view(s, status=status)
 
 
 def _git(s, now):
@@ -32,12 +33,13 @@ def _git(s, now):
                 changed_since_event=changed(s["before"]["files"], now["files"]))
 
 
-def _checked(s):
-    now = inspect(s)
+def _checked(s, now=None):
+    if now is None:
+        now = inspect(s)
     if s["step"] in ("implement", "tests", "red", "spike", "spec", "contract"):
         # Permit pending edits only inside the current writer's scope.
         baseline = s
-        if s["step"] == "spec" and s["journal"][-1]["step"] == "gate_spike":
+        if s["step"] == "spec" and next(store.transitions(s))["step"] == "gate_spike":
             baseline = dict(s, before=dict(s["before"], files=s["initial_files"]))
         guard(baseline, now, s["step"])
     else:
@@ -51,9 +53,17 @@ def git_check():
         return dict(flow_id=s["flow_id"], revision=s["revision"], step=s["step"], git=_checked(s))
 
 
-def run(args):
+class Run(NamedTuple):
+    flow: str
+    rev: int
+    id: str
+    polls: int = 120
+    shadow: bool = False
+
+
+def run(args: Run):
     """Stop at a decision, review or writer. Never invoke a publisher."""
-    from . import cli
+    from . import actions, workflow
     if args.shadow or not 1 <= args.polls <= 240 or not re.fullmatch(r"[a-zA-Z0-9_.-]{1,128}", args.id):
         raise ValueError("invalid_run_options")
     with store.lock():
@@ -72,33 +82,81 @@ def run(args):
         if kind in ("red", "green"):
             # Replay through the normal journal's request digest check. Do not
             # re-run checks or attribute pending changes to a duplicate event.
-            git = None if previous else _checked(s)
-            event = Namespace(command="event", shadow=False, flow=args.flow, rev=args.rev,
-                              type=kind, id=args.id, observed=None, mr_id=None)
-            result = cli.update(event)
-            if git is not None:
+            git = {}
+
+            def before_checks(now):
+                git.update(_checked(s, now))
+
+            event = actions.Event(args.flow, args.rev, args.id, kind)
+            result = workflow.event_locked(s, event, before_checks=before_checks)
+            if git:
                 result["git"] = git
             return dict(result, operation=kind)
         if kind != "ci":
-            return dict(cli.view(s), git=_checked(s), operation="inspect")
+            return dict(workflow.view(s), git=_checked(s), operation="inspect")
     # ship rechecks the flow/revision under lock on every observation, and
     # releases the lock during each wait. No intermediate model callbacks.
-    result = cli.ship(args)
+    result = workflow.ship(args.flow, args.rev, args.polls, ci_only=True)
     return dict(result, operation="ci", observations=result["revision"] - args.rev)
+
+
+def reconcile(*, shadow=False, all_flows=False, dry_run=False):
+    from . import batch, recovery
+    if shadow:
+        raise ValueError("shadow_reconciliation_forbidden")
+    if all_flows:
+        return batch.reconcile_all(dry_run=dry_run)
+    if not (DATA / "engine.lock").is_file():
+        raise ValueError("missing_flow_lock")
+    with store.lock():
+        return recovery.sync(store.load(store.STATE), dry_run=dry_run)
+
+
+def watchdog(*, minutes=60, local_only=False, shadow=False):
+    from . import alerts, batch
+    if shadow:
+        raise ValueError("shadow_watchdog_forbidden")
+    summary = alerts.scan(minutes)
+    if not local_only:
+        summary["github"] = batch.detect()
+    return summary
+
+
+def prune_logs(*, shadow=False):
+    if shadow:
+        raise ValueError("enforce_only")
+    with store.lock():
+        return check_logs.prune(store.load(store.STATE))
+
+
+def task_context(*, shadow=False, **options):
+    from . import context
+    if shadow:
+        raise ValueError("enforce_only")
+    with store.lock():
+        s = store.load(store.STATE)
+        from . import budget
+        budget.require(s)
+        if "consumer" in options:
+            return context.read(s, **options)
+        return context.handoff(s, **options)
 
 
 def compact(view):
     """Project engine views, keeping exact review fields and all gate evidence."""
     if not isinstance(view, dict) or not {"flow_id", "step", "revision"} <= view.keys():
         return view
+    if "pointer" in view and "instructions" in view:
+        fields = ("pointer", "step", "role", "instructions", "expected", "diagnostic", "context_budget", "warnings")
+        return {k: view[k] for k in fields if k in view}
     if "expected" not in view and "journal" not in view:
         return view  # Other command contracts such as handoff or reconciliation.
-    keep = ("flow_id", "step", "revision", "route", "mode", "reason", "expected", "owners",
+    keep = ("instructions", "diagnostic", "flow_id", "step", "revision", "route", "mode", "reason", "expected", "owners",
             "evidence", "evidence_blockers", "matrix", "task_budget", "decision", "operation", "observations", "duplicate", "git", "last_checks", "reports",
             "report_fields", "ci_status", "pr_status", "delivery_status", "mr_id", "pushed_sha",
             "missing_checks", "candidate_since", "failure_kind", "failure_evidence", "merged_at",
             "auto_publish", "chat_replies", "chat_binding", "chat_prompts", "publication_plan", "analysis", "gates", "divergences")
-    result = {k: view[k] for k in keep if k in view and view[k] not in ({}, [])}
+    result = {k: view[k] for k in keep if k in view and (k == "expected" or view[k] not in ({}, []))}
     if "expected" in view and "local_checks" in view:
         result["local_checks"] = view["local_checks"]
     if view.get("optional_failures"):
@@ -124,7 +182,7 @@ def compact(view):
     return result
 
 
-def error(reason):
+def error(reason, *, compact=True):
     # TimeoutExpired and CalledProcessError stringify the full argv.
     if isinstance(reason, subprocess.TimeoutExpired):
         message = "command_timeout"
@@ -132,10 +190,17 @@ def error(reason):
         message = "command_failed"
     else:
         message = str(reason)
-    result = dict(accepted=False, reason=message[:480])
-    if len(message) > 480:
+    code, _, detail = message.partition(":")
+    from .gate_evidence import SECRET
+    if SECRET.search(message):
+        message = code + ":[redacted]" if re.fullmatch(r"[a-zA-Z_]+", code) else "[redacted]"
+    result = dict(accepted=False, reason=message[:480] if compact else message)
+    note = guidance.rejected(reason)
+    if note:
+        result["diagnostic"] = note
+    if compact and len(message) > 480:
         result["truncated"] = True
-    if message.startswith(("expected_failure_missing:", "target_not_passed:",
-                           "command_start_failed:", "command_timeout:")):
-        result["log"] = message.split(":", 1)[1]
+    if code in guidance.CHECKS and re.fullmatch(
+            r"\.agents/deliver/checks/[a-zA-Z0-9_-]+/[0-9]+/[0-9]+/[a-z][a-z0-9_-]*\.log", detail):
+        result["log"] = detail
     return result

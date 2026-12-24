@@ -116,8 +116,7 @@ class Flow(Sandbox):
 
     def test_cli_pilot_and_rollback(self):
         """Actual state file, lock, checks and remote. Operator and forge are simulated."""
-        import argparse
-        from deliver_engine import cli, store
+        from deliver_engine import actions, intake, workflow
 
         data = Path(".agents/deliver")
         data.mkdir(parents=True)
@@ -125,16 +124,13 @@ class Flow(Sandbox):
         config = data / "config.json"
         config.write_text(json.dumps(dict(product=["product"], tests=["test.py"],
                                           test=[sys.executable, "test.py"], message="patch")))
-        def invoke(command, **kw):
-            with store.lock():
-                return cli.update(argparse.Namespace(command=command, shadow=False, **kw))
 
-        def send(s, kind):
-            return invoke("event", type=kind, id=kind + str(s["revision"]), rev=s["revision"],
-                          flow=s["flow_id"], mr_id=None, observed=None)
+        def send(s, kind, **options):
+            request = actions.Event(s["flow_id"], s["revision"], kind + str(s["revision"]), kind)
+            return workflow.event(request, **options)
 
-        state = invoke("init", config=str(config), route="light", klass="patch", order="code-first",
-                       host="local", base="main", diff_base=None, forge="github", data_class="fixture")
+        state = workflow.initialize(intake.Start(config=str(config), route="light", klass="patch",
+                                                 host="local", base="main", forge="github", data_class="fixture"))
         Path("product").write_text("new")
         state = send(state, "implement")
         Path("test.py").write_text('assert open("product").read() == "new"')
@@ -145,25 +141,35 @@ class Flow(Sandbox):
         state = send(state, "review")
         self.assertEqual(state["step"], "gate_b")
         os.environ["DELIVER_ENGINE"] = "legacy"
-        self.assertEqual(invoke("resume"), state)
-        with patch.object(cli, "confirm"):
-            state = send(state, "approve")
-            self.interrupt = ("after", "push")
-            with self.assertRaises(Crash):
-                send(state, "published")
-            self.interrupt = None
-            self.assertEqual(invoke("resume")["publication"]["intent"], "push")
-            state = send(state, "published")
+        self.assertEqual(workflow.resume(), state)
+        with self.assertRaisesRegex(ValueError, "operator_terminal_required"):
+            send(state, "approve")
+        confirmed = []
+
+        def confirm(s, kind):
+            confirmed.append(kind)
+
+        state = send(state, "approve", confirm=confirm)
+        with self.assertRaisesRegex(ValueError, "operator_terminal_required"):
+            send(state, "published")
+        self.assertEqual(self.writes, [])
+        self.interrupt = ("after", "push")
+        with self.assertRaises(Crash):
+            send(state, "published", confirm=confirm)
+        self.interrupt = None
+        self.assertEqual(workflow.resume()["publication"]["intent"], "push")
+        state = send(state, "published", confirm=confirm)
+        self.assertEqual(confirmed, ["approve", "published", "published"])
         self.assertEqual(state["step"], "ci")
         self.status = "canceled"
         state = send(state, "ci")
         self.assertEqual(state["ci_status"], "canceled")
         self.status = "running"
-        state = invoke("resume")
+        state = workflow.resume()
         self.assertEqual(state["ci_status"], "running")
         self.status = "success"
-        state = invoke("resume")
-        self.assertEqual(invoke("resume"), state)
+        state = workflow.resume()
+        self.assertEqual(workflow.resume(), state)
         self.assertEqual(state["step"], "done")
         self.assertTrue(json.loads((data / "progress.json").read_text())["done"])
         self.assertEqual(self.writes, ["commit", "push", "create"])

@@ -42,6 +42,21 @@ class MajorRoutes(Sandbox):
                              "--rev", str(s["revision"]), error=error)
         if error is None:
             self.view = answer
+            guide = answer["instructions"]
+            self.assertEqual(guide["actions"], answer["expected"])
+            self.assertEqual(self.invoke("--compact", "resume")["instructions"], guide)
+            self.assertEqual(self.invoke("--compact", "handoff")["instructions"], guide)
+            if answer["step"] in ("spec_review", "review"):
+                self.assertEqual(set(guide["required_roles"]), set(answer["reports"]))
+                for role in answer["reports"]:
+                    if role == "deliver-spec-linter":
+                        self.invoke("handoff", "--role", role, error="role_not_allowed_at_step")
+                        continue
+                    worker = self.invoke("handoff", "--role", role)
+                    self.assertEqual(worker["instructions"]["required_roles"], [role])
+                    self.assertEqual(worker["instructions"]["actions"], [])
+                    self.assertNotIn("expected", worker)
+                    self.assertTrue(Path(worker["instructions"]["path"]).is_file())
 
     def play(self, route, order):
         config = self.root / "profile.json"

@@ -502,6 +502,10 @@ mkdir -p "$EVAL04_DIR" "$EVAL06_DIR"
 assert_eq "eval 04 stages merge-review-reports.sh" "true" "$([ -f "$EVAL04_DIR/.agents/deliver/merge-review-reports.sh" ] && echo true || echo false)"
 assert_eq "eval 04 stages validate-review-json.sh" "true" "$([ -f "$EVAL04_DIR/.agents/deliver/validate-review-json.sh" ] && echo true || echo false)"
 assert_eq "eval 06 stages validate-review-json.sh" "true" "$([ -f "$EVAL06_DIR/.agents/deliver/validate-review-json.sh" ] && echo true || echo false)"
+for fixture in "$EVAL04_DIR" "$EVAL06_DIR"; do
+  bash "$fixture/.agents/deliver/merge-review-reports.sh" "$fixture/merged.json" "$CODE_POS" "$CORR_POS"
+  assert_eq "staged merger works in ${fixture##*/}" 1 "$(jq '.issues | length' "$fixture/merged.json")"
+done
 assert_contains "clean-small-feature uses EARS" "THE SYSTEM SHALL" "$(cat "$ROOT/evals/fixtures/specs/clean-small-feature.md")"
 assert_contains "clean-config-flag uses EARS" "THE SYSTEM SHALL" "$(cat "$ROOT/evals/fixtures/specs/clean-config-flag.md")"
 if grep -q '^scaffold_script:' "$ROOT"/evals/*/prompt.md; then

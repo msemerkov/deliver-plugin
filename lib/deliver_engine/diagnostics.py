@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 import re
 import shlex
-import shutil
+import stat
 import subprocess
 import sys
 
@@ -23,25 +23,65 @@ def _auth(tool):
         return False
 
 
+def _codex_skill(source):
+    """Compare only with the checkout supplying the installed launcher."""
+    installed = decisions.codex_config().parent / "skills/deliver"
+    entry = installed / "SKILL.md"
+    refresh = ("Save any local edits first. From the trusted plugin checkout with the same CODEX_HOME, "
+               "run bash scripts/install.sh --target codex, then restart the session.")
+
+    def unavailable(reason, hint):
+        return dict(status="unavailable", reason=reason, hint=hint)
+
+    restore = "Restore access to the engine checkout's skills/deliver/SKILL.md."
+    if source is None:
+        return unavailable("source_unavailable", restore)
+    try:
+        mode = entry.lstat().st_mode
+    except FileNotFoundError:
+        return unavailable("installed_missing", refresh)
+    except OSError:
+        return unavailable("installed_unavailable", "Check access to the installed SKILL.md.")
+    if stat.S_ISLNK(mode):
+        return unavailable("installed_symlink", refresh)
+    if not stat.S_ISREG(mode):
+        return unavailable("installed_unavailable", "Expected a regular installed SKILL.md.")
+    try:
+        if not (installed / "bin/deliver-engine").samefile(ROOT / "bin/deliver-engine"):
+            return unavailable("engine_mismatch", "Verify CODEX_HOME and run doctor with the installed engine.")
+    except OSError:
+        return unavailable("engine_unavailable", "Check the installed engine link and its target.")
+    try:
+        expected = source.read_bytes()
+    except OSError:
+        return unavailable("source_unavailable", restore)
+    try:
+        if entry.read_bytes() != expected:
+            return dict(status="mismatch", reason="content_changed", hint=refresh)
+    except OSError:
+        return unavailable("installed_unavailable", "Check access to the installed SKILL.md.")
+    return dict(status="match", reason="identical")
+
+
 def doctor():
+    import shutil
     checks = {name: bool(shutil.which(name)) for name in ("git", "bash", "jq", "python3")}
     checks["python_version"] = sys.version_info >= (3, 9)
     checks["engine"] = os.access(ROOT / "bin/deliver-engine", os.X_OK)
-    checks["skill"] = (ROOT / "skills/deliver/SKILL.md").is_file()
+    source = ROOT / "skills/deliver/SKILL.md"
+    try:
+        checks["skill"] = source.is_file()
+    except OSError:
+        checks["skill"] = False
+    details = {}
     checks["chat_hook"] = decisions.HOOK.is_file()
     if os.getenv("CLAUDE_PLUGIN_ROOT"):
         checks["claude_session"] = bool(decisions.session("claude"))
         checks["claude_hooks_manifest"] = (ROOT / "hooks/hooks.json").is_file()
     else:
-        installed = decisions.codex_config().parent / "skills/deliver"
-        entry = installed / "SKILL.md"
         checks["codex_hook_registered"] = decisions.registered()
-        try:
-            checks["codex_install"] = (not entry.is_symlink() and entry.read_bytes() ==
-                                       (ROOT / "skills/deliver/SKILL.md").read_bytes()
-                                       and (installed / "bin/deliver-engine").samefile(ROOT / "bin/deliver-engine"))
-        except OSError:
-            checks["codex_install"] = False
+        details["codex_skill"] = _codex_skill(source if checks["skill"] else None)
+        checks["codex_install"] = details["codex_skill"]["status"] == "match"
     try:
         remote = git("remote", "get-url", "origin")
         checks["origin"] = bool(remote)
@@ -55,7 +95,7 @@ def doctor():
         checks[tool] = bool(shutil.which(tool))
         checks["authenticated"] = checks[tool] and _auth(tool)
     return dict(ok=bool(tool) and all(checks.values()), checks=checks, forge_cli=tool,
-                authentication="cli_status" if tool else "unknown_forge")
+                authentication="cli_status" if tool else "unknown_forge", **details)
 
 
 def status_all():

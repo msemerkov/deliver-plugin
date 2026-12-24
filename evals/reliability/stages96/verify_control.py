@@ -6,7 +6,8 @@ import shutil
 import sys
 import tempfile
 
-from replay import HERE, ROOT, MUTATIONS, detected, product, regress, run_tests, work
+from replay import HERE, MUTATIONS, detected, product, regress, run_tests, work
+from fixtures import frozen_file
 
 
 def check(root, *names):
@@ -19,7 +20,7 @@ def check(root, *names):
 
 def verify(case, archive, candidates):
     target = product(case)
-    source = (ROOT / target).read_text()
+    source = frozen_file(target).decode()
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp) / "control"
         shutil.copytree(archive / case / "input", root)
@@ -29,7 +30,7 @@ def verify(case, archive, candidates):
         shutil.copyfile(archive / case / "acceptance.py", suite / "acceptance.py")
         checks = "checks" + case
         shutil.copyfile(HERE.parent / "experiment93" / (checks + ".py"), suite / (checks + ".py"))
-        shutil.copyfile(ROOT / "tests/engine/test_metrics.py", suite / "current.py")
+        (suite / "current.py").write_bytes(frozen_file("tests/engine/test_metrics.py"))
         if check(root, "acceptance", checks, "current"):
             raise ValueError("control failed acceptance")
         probes = [("original_bug", regress(case, source))]

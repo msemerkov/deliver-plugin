@@ -1,0 +1,7 @@
+{
+  "include": ["lib/deliver_engine/core.py", "lib/deliver_engine/transitions.py", "tests/typing/core_contract.py"],
+  "extraPaths": ["lib"],
+  "pythonVersion": "3.9",
+  "typeCheckingMode": "strict",
+  "reportUnnecessaryTypeIgnoreComment": "error"
+}

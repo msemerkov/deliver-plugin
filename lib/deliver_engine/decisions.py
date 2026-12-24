@@ -3,10 +3,9 @@ import json
 import os
 from pathlib import Path
 import re
-import shlex
 import sys
 
-from . import core, publish, store
+from . import core, store
 from .workspace import ROOT, digest, git
 
 HOOK = ROOT / "hooks" / "chat-gate.py"
@@ -20,6 +19,7 @@ def session(host):
 
 
 def codex_command():
+    import shlex
     return "python3 -I " + shlex.quote(str(HOOK)) + " codex"
 
 
@@ -42,6 +42,7 @@ def _gate_fields(s):
     if s.get("plugin_version"):
         fields.append(s["config"])
     if s["step"] == "gate_b" and s["config"].get("auto_publish"):
+        from . import publish
         fields.append(publish.plan(s))
     return fields
 
@@ -114,16 +115,12 @@ def handle(host, payload):
             continue
     if len(candidates) != 1:
         return
-    from . import cli
-    from argparse import Namespace
     os.chdir(candidates[0])
     with store.lock():
         s = store.load(store.STATE)
         if not matches(s, host, sid, code):
             return
-        args = Namespace(command="event", shadow=False, flow=s["flow_id"], rev=s["revision"],
-                         type=kind, id="chat-" + str(s["revision"]), mr_id=None, observed=None)
-        result = cli.update(args, chat=(host, sid, code))
+        result = _record_chat(s, kind, (host, sid, code))
     if result.get("auto_publish"):
         return ("Deliver: recorded approve for gate_b. Run deliver-engine next in the linked "
                 "worktree, then deliver-engine ship --flow <flow_id> --rev <revision> to publish and wait for CI now.")
@@ -168,8 +165,7 @@ def verify_publication(s):
 
 def sync(s):
     """Some hosts flush the submitted message only after UserPromptSubmit completes."""
-    from . import receipts, cli
-    from argparse import Namespace
+    from . import receipts
     if not choices(s) or session(s["host"]) != s["session_id"]:
         raise ValueError("no_bound_chat_decision")
     row = receipts.message(s, s["session_id"], s["journal"][-1]["at"])
@@ -177,6 +173,10 @@ def sync(s):
     if not match:
         raise ValueError("host_message_not_verified")
     kind = "approve" if match[1].casefold() in ("да", "yes", "approve") else "reject"
-    args = Namespace(command="event", shadow=False, flow=s["flow_id"], rev=s["revision"],
-                     type=kind, id="chat-" + str(s["revision"]), mr_id=None, observed=None)
-    return cli.update(args, chat=(s["host"], s["session_id"], (match[2] or "").upper()))
+    return _record_chat(s, kind, (s["host"], s["session_id"], (match[2] or "").upper()))
+
+
+def _record_chat(s, kind, chat):
+    from . import actions, workflow
+    request = actions.Event(s["flow_id"], s["revision"], "chat-" + str(s["revision"]), kind)
+    return workflow.event_locked(s, request, chat=chat)

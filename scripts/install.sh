@@ -42,6 +42,7 @@ install_skill_dir() {
   else
     ln -sfn "$ROOT/skills/deliver/SKILL.md" "$dest/SKILL.md"
   fi
+  ln -sfn "$ROOT/skills/deliver/references" "$dest/references"
   ln -sfn "$ROOT/skills/deliver/templates" "$dest/templates"
   ln -sfn "$ROOT/agents" "$dest/agents"
   ln -sfn "$ROOT/bin" "$dest/bin"

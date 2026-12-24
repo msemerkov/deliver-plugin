@@ -70,6 +70,10 @@ class LocalChecks(Sandbox):
             (self.wt / "test.py").write_text("pass")
             s = self.cmd(*self.args(s))
         self.assertEqual(s["step"], "green")
+        guide = s["instructions"]
+        self.assertEqual(guide["section"], "GREEN")
+        self.assertEqual(guide["required_roles"], ["engine"])
+        self.assertIn("required_checks_passed", guide["required_evidence"])
         return s
 
     def test_ci_is_advisory(self):
@@ -123,6 +127,8 @@ class LocalChecks(Sandbox):
         s = self.start(test=command("test"), local_checks=[check("lint", 1), check("typecheck")])
         result = self.cmd("run", "--compact", *self.args(self.green(s))[2:])
         self.assertEqual(result["step"], "implement")
+        self.assertEqual(result["instructions"]["section"], "Implementation")
+        self.assertNotIn("approve", result["instructions"]["actions"])
         self.assertEqual(result["failed_checks"], ["lint"])
         self.assertEqual(self.trace_file.read_text().splitlines(), ["test", "lint"])
 

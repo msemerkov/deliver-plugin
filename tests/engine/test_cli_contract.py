@@ -25,7 +25,15 @@ class CliContract(ChatFixture):
         self.assertEqual(result.returncode, 0 if reason is None else 1, (args, result))
         if reason is not None:
             self.assertEqual(result.stdout, "")
-            self.assertEqual(json.loads(result.stderr), {"accepted": False, "reason": reason})
+            refusal = json.loads(result.stderr)
+            # An external 2.7 baseline has no diagnostic. Keep the original envelope exact.
+            if reason == "stale_snapshot" and (CLI == DEFAULT or "diagnostic" in refusal):
+                note = refusal.pop("diagnostic")
+                self.assertEqual(note["reason"], reason)
+                self.assertEqual(note["next_action"], "evidence")
+                self.assertEqual(note["evidence"], "deliver-engine evidence")
+                self.assertTrue(note["hint"])
+            self.assertEqual(refusal, {"accepted": False, "reason": reason})
             return
         self.assertEqual(result.stderr, "")
         return json.loads(result.stdout)

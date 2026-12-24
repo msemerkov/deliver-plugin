@@ -85,6 +85,13 @@ class Diagnostics(Sandbox):
         self.assertEqual(report["forge_cli"], "gh")
         self.assertNotIn("private-token", json.dumps(report))
 
+    def test_doctor_uses_claude_checks_in_plugin_environment(self):
+        os.environ["CLAUDE_PLUGIN_ROOT"] = str(ROOT)
+        report = diagnostics.doctor()
+        self.assertIn("claude_hooks_manifest", report["checks"])
+        self.assertNotIn("codex_skill", report)
+        self.assertNotIn("codex_install", report["checks"])
+
     def test_worktrees_and_bad_state(self):
         data = store.STATE.parent
         data.mkdir(parents=True)

@@ -1,0 +1,567 @@
+{
+  "system": "Darwin",
+  "python": "3.13.5",
+  "jq": "jq-1.7.1-apple",
+  "cases": {
+    "merge": "OBJECTIONS",
+    "reversed": "OBJECTIONS",
+    "one": "NO_OBJECTIONS",
+    "three": "OBJECTIONS",
+    "clean": "NO_OBJECTIONS",
+    "minor": "NO_OBJECTIONS",
+    "summary": "OBJECTIONS",
+    "location": "OBJECTIONS",
+    "owner": "OBJECTIONS",
+    "sources": "OBJECTIONS",
+    "conflict": "error",
+    "verdict": "error",
+    "invalid-first": "error",
+    "invalid-after-conflict": "error",
+    "confidence": "error",
+    "missing": "error",
+    "syntax": "error",
+    "usage": "error"
+  },
+  "counts": {
+    "base": {
+      "pids": 9,
+      "programs": {
+        "bash": 4,
+        "dirname": 1,
+        "jq": 3,
+        "python3": 1
+      }
+    },
+    "current": {
+      "pids": 1,
+      "programs": {
+        "bash": 1,
+        "python3": 1
+      }
+    }
+  },
+  "runs": [
+    {
+      "operation": "base",
+      "size": 2,
+      "edit": false,
+      "ms": 141.1675
+    },
+    {
+      "operation": "current",
+      "size": 2,
+      "edit": false,
+      "ms": 37.412083
+    },
+    {
+      "operation": "control",
+      "size": 2,
+      "edit": false,
+      "ms": 94.932833
+    },
+    {
+      "operation": "engine",
+      "size": 2,
+      "edit": false,
+      "ms": 1.114584
+    },
+    {
+      "operation": "current",
+      "size": 2,
+      "edit": false,
+      "ms": 31.791375
+    },
+    {
+      "operation": "base",
+      "size": 2,
+      "edit": false,
+      "ms": 86.508958
+    },
+    {
+      "operation": "control",
+      "size": 2,
+      "edit": false,
+      "ms": 86.964416
+    },
+    {
+      "operation": "engine",
+      "size": 2,
+      "edit": false,
+      "ms": 1.061708
+    },
+    {
+      "operation": "base",
+      "size": 2,
+      "edit": false,
+      "ms": 87.851167
+    },
+    {
+      "operation": "current",
+      "size": 2,
+      "edit": false,
+      "ms": 30.607041
+    },
+    {
+      "operation": "control",
+      "size": 2,
+      "edit": false,
+      "ms": 85.737459
+    },
+    {
+      "operation": "engine",
+      "size": 2,
+      "edit": false,
+      "ms": 1.004333
+    },
+    {
+      "operation": "current",
+      "size": 2,
+      "edit": false,
+      "ms": 31.175334
+    },
+    {
+      "operation": "base",
+      "size": 2,
+      "edit": false,
+      "ms": 84.932958
+    },
+    {
+      "operation": "control",
+      "size": 2,
+      "edit": false,
+      "ms": 88.540834
+    },
+    {
+      "operation": "engine",
+      "size": 2,
+      "edit": false,
+      "ms": 0.942958
+    },
+    {
+      "operation": "base",
+      "size": 2,
+      "edit": false,
+      "ms": 90.460375
+    },
+    {
+      "operation": "current",
+      "size": 2,
+      "edit": false,
+      "ms": 30.927167
+    },
+    {
+      "operation": "control",
+      "size": 2,
+      "edit": false,
+      "ms": 92.131
+    },
+    {
+      "operation": "engine",
+      "size": 2,
+      "edit": false,
+      "ms": 1.019583
+    },
+    {
+      "operation": "current",
+      "size": 2,
+      "edit": false,
+      "ms": 38.81425
+    },
+    {
+      "operation": "base",
+      "size": 2,
+      "edit": false,
+      "ms": 95.78075
+    },
+    {
+      "operation": "control",
+      "size": 2,
+      "edit": false,
+      "ms": 91.781125
+    },
+    {
+      "operation": "engine",
+      "size": 2,
+      "edit": false,
+      "ms": 1.185541
+    },
+    {
+      "operation": "base",
+      "size": 2,
+      "edit": false,
+      "ms": 96.236042
+    },
+    {
+      "operation": "current",
+      "size": 2,
+      "edit": false,
+      "ms": 33.886
+    },
+    {
+      "operation": "control",
+      "size": 2,
+      "edit": false,
+      "ms": 107.5145
+    },
+    {
+      "operation": "engine",
+      "size": 2,
+      "edit": false,
+      "ms": 0.970958
+    },
+    {
+      "operation": "current",
+      "size": 2,
+      "edit": false,
+      "ms": 35.82925
+    },
+    {
+      "operation": "base",
+      "size": 2,
+      "edit": false,
+      "ms": 106.572917
+    },
+    {
+      "operation": "control",
+      "size": 2,
+      "edit": false,
+      "ms": 106.437334
+    },
+    {
+      "operation": "engine",
+      "size": 2,
+      "edit": false,
+      "ms": 1.195209
+    },
+    {
+      "operation": "base",
+      "size": 2,
+      "edit": false,
+      "ms": 103.654292
+    },
+    {
+      "operation": "current",
+      "size": 2,
+      "edit": false,
+      "ms": 33.608708
+    },
+    {
+      "operation": "control",
+      "size": 2,
+      "edit": false,
+      "ms": 100.216084
+    },
+    {
+      "operation": "engine",
+      "size": 2,
+      "edit": false,
+      "ms": 1.061458
+    },
+    {
+      "operation": "current",
+      "size": 2,
+      "edit": false,
+      "ms": 39.746125
+    },
+    {
+      "operation": "base",
+      "size": 2,
+      "edit": false,
+      "ms": 109.02075
+    },
+    {
+      "operation": "control",
+      "size": 2,
+      "edit": false,
+      "ms": 98.101875
+    },
+    {
+      "operation": "engine",
+      "size": 2,
+      "edit": false,
+      "ms": 1.269125
+    },
+    {
+      "operation": "base",
+      "size": 2,
+      "edit": false,
+      "ms": 95.746084
+    },
+    {
+      "operation": "current",
+      "size": 2,
+      "edit": false,
+      "ms": 34.904167
+    },
+    {
+      "operation": "control",
+      "size": 2,
+      "edit": false,
+      "ms": 106.167708
+    },
+    {
+      "operation": "engine",
+      "size": 2,
+      "edit": false,
+      "ms": 1.15525
+    },
+    {
+      "operation": "current",
+      "size": 2,
+      "edit": false,
+      "ms": 37.120541
+    },
+    {
+      "operation": "base",
+      "size": 2,
+      "edit": false,
+      "ms": 100.657959
+    },
+    {
+      "operation": "control",
+      "size": 2,
+      "edit": false,
+      "ms": 135.124625
+    },
+    {
+      "operation": "engine",
+      "size": 2,
+      "edit": false,
+      "ms": 1.225916
+    },
+    {
+      "operation": "base",
+      "size": 2,
+      "edit": false,
+      "ms": 97.525083
+    },
+    {
+      "operation": "current",
+      "size": 2,
+      "edit": false,
+      "ms": 40.023875
+    },
+    {
+      "operation": "control",
+      "size": 2,
+      "edit": false,
+      "ms": 103.655
+    },
+    {
+      "operation": "engine",
+      "size": 2,
+      "edit": false,
+      "ms": 1.422125
+    },
+    {
+      "operation": "current",
+      "size": 2,
+      "edit": false,
+      "ms": 50.457833
+    },
+    {
+      "operation": "base",
+      "size": 2,
+      "edit": false,
+      "ms": 106.226625
+    },
+    {
+      "operation": "control",
+      "size": 2,
+      "edit": false,
+      "ms": 97.426458
+    },
+    {
+      "operation": "engine",
+      "size": 2,
+      "edit": false,
+      "ms": 1.475083
+    },
+    {
+      "operation": "base",
+      "size": 2,
+      "edit": false,
+      "ms": 113.905167
+    },
+    {
+      "operation": "current",
+      "size": 2,
+      "edit": false,
+      "ms": 36.878042
+    },
+    {
+      "operation": "control",
+      "size": 2,
+      "edit": false,
+      "ms": 115.852666
+    },
+    {
+      "operation": "engine",
+      "size": 2,
+      "edit": false,
+      "ms": 0.94425
+    },
+    {
+      "operation": "current",
+      "size": 2,
+      "edit": false,
+      "ms": 44.268208
+    },
+    {
+      "operation": "base",
+      "size": 2,
+      "edit": false,
+      "ms": 91.479792
+    },
+    {
+      "operation": "control",
+      "size": 2,
+      "edit": false,
+      "ms": 100.602208
+    },
+    {
+      "operation": "engine",
+      "size": 2,
+      "edit": false,
+      "ms": 1.46625
+    },
+    {
+      "operation": "base",
+      "size": 2,
+      "edit": false,
+      "ms": 101.520709
+    },
+    {
+      "operation": "current",
+      "size": 2,
+      "edit": false,
+      "ms": 32.046916
+    },
+    {
+      "operation": "control",
+      "size": 2,
+      "edit": false,
+      "ms": 94.664292
+    },
+    {
+      "operation": "engine",
+      "size": 2,
+      "edit": false,
+      "ms": 1.118791
+    },
+    {
+      "operation": "current",
+      "size": 2,
+      "edit": false,
+      "ms": 35.025542
+    },
+    {
+      "operation": "base",
+      "size": 2,
+      "edit": false,
+      "ms": 90.838625
+    },
+    {
+      "operation": "control",
+      "size": 2,
+      "edit": false,
+      "ms": 95.75425
+    },
+    {
+      "operation": "engine",
+      "size": 2,
+      "edit": false,
+      "ms": 0.98275
+    },
+    {
+      "operation": "base",
+      "size": 2,
+      "edit": false,
+      "ms": 92.607667
+    },
+    {
+      "operation": "current",
+      "size": 2,
+      "edit": false,
+      "ms": 31.942042
+    },
+    {
+      "operation": "control",
+      "size": 2,
+      "edit": false,
+      "ms": 87.505625
+    },
+    {
+      "operation": "engine",
+      "size": 2,
+      "edit": false,
+      "ms": 1.011834
+    },
+    {
+      "operation": "current",
+      "size": 2,
+      "edit": false,
+      "ms": 32.073834
+    },
+    {
+      "operation": "base",
+      "size": 2,
+      "edit": false,
+      "ms": 90.670875
+    },
+    {
+      "operation": "control",
+      "size": 2,
+      "edit": false,
+      "ms": 89.820583
+    },
+    {
+      "operation": "engine",
+      "size": 2,
+      "edit": false,
+      "ms": 1.180625
+    }
+  ],
+  "summary": [
+    {
+      "operation": "base",
+      "size": 2,
+      "edit": false,
+      "n": 20,
+      "ms": {
+        "median": 96.008,
+        "p95": 113.905
+      }
+    },
+    {
+      "operation": "control",
+      "size": 2,
+      "edit": false,
+      "n": 20,
+      "ms": {
+        "median": 96.59,
+        "p95": 115.853
+      }
+    },
+    {
+      "operation": "current",
+      "size": 2,
+      "edit": false,
+      "n": 20,
+      "ms": {
+        "median": 34.965,
+        "p95": 44.268
+      }
+    },
+    {
+      "operation": "engine",
+      "size": 2,
+      "edit": false,
+      "n": 20,
+      "ms": {
+        "median": 1.117,
+        "p95": 1.466
+      }
+    }
+  ]
+}

@@ -31,6 +31,20 @@ The dispatch brief must provide:
    table-driven or other required style).
 3. Mirror the existing test patterns of the module — mocks, fixtures, helpers, assertions.
 
+## Enforce write scope
+
+Apply these rules to all edits, including mechanical manifest and lockfile updates.
+Specs and contracts take precedence over tests, tests over product.
+Stop before a tool would change any denied path. Report the affected files.
+
+| Path group | Write |
+|---|---|
+| `product` | deny |
+| `tests` | allow |
+| `specs` | deny |
+| `contracts` | deny |
+| `outside` | deny |
+
 ## Constraints
 
 - Do not weaken or delete existing assertions to make tests pass.
@@ -45,20 +59,21 @@ The dispatch brief must provide:
   test and say so explicitly.
 - **Never assume — ask.** If a contract is ambiguous, do not encode your guess in a test.
   Cover the unambiguous entries and return the question under `Open questions`.
-- Run the profile's test command for every touched module and iterate until green (or until a
+- In standard mode run the profile's test command for every touched module and iterate until green (or until a
   code defect blocks you). Heavy/integration suites only if the brief confirms their
   environment.
 
 ## Red mode (when `mode: "red"`)
 
-When dispatched before implementation (`tests-first` inside route `spec`):
+When dispatched before implementation, stop after RED. Skip the standard green loop.
 
 1. Write automated tests directly from the spec's `B*`/`U*` EARS contracts and fixed
    interfaces (`Code impact` signatures, endpoints, schemas) before product code exists.
-2. Run the profile's test command and verify the new tests **fail for the right reason**
-   (missing symbol, unimplemented behaviour, or contract assertion failure — **not** syntax
-   errors, broken fixtures, or missing environment dependencies).
-3. Record the exact red-failure command and failing test output in your report and stop
+2. In enforce mode require the agreed target assertion and marker on the original code.
+   Missing symbols, import errors, printed markers and broken fixtures cannot prove RED.
+   The orchestrator runs the engine checks, including any recheck on the original base.
+   In legacy mode use the profile's test command and verify the intended failure.
+3. Report the test ID, expected assertion and any observed command and output. Stop
    without modifying product code.
 
 ## Static checks (before returning)
@@ -84,9 +99,9 @@ A compact report:
   For engine v2 return exact runner IDs and gap reasons to the orchestrator for
   `matrix --template`. The engine derives outcomes from GREEN. Leave the private
   mapping and state to the orchestrator.
-- red-failure evidence (when `mode == "red"`: command + failing test output proving failure for the right reason);
-- static-check results and hygiene fixes (file + reason);
-- final test result per module (counts, skipped, heavy-run status);
+- in red mode return the target and expected failure. Include observed command and output when available. Leave formal RED verification to the engine in enforce mode.
+- in standard mode, static-check results and hygiene fixes (file + reason);
+- in standard mode, final test result per module (counts, skipped, heavy-run status);
 - contracts left uncovered and why;
 - open questions for the user (empty if none);
 - suspected product defects (contract, evidence, suggested fix) — clearly separated.

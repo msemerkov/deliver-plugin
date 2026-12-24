@@ -229,7 +229,7 @@ def prepare(base, live=False):
     base.mkdir(mode=0o700)
     import hashlib
     c.prepare(base/"17","17")
-    control=(c.ROOT/PRODUCT).read_bytes()
+    control=fixtures.frozen_file(PRODUCT)
     require(hashlib.sha256(control).hexdigest()==read(HERE/"control_results.json")["17"]["sha256"],"control drift")
     (base/"reference.py").write_bytes(control)
     (base/"17/input"/PRODUCT).write_text(fixtures.regress("17",control.decode()))

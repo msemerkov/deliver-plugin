@@ -1,0 +1,1082 @@
+{
+  "system": "Darwin",
+  "kernel": "25.6.0",
+  "arch": "arm64",
+  "python": "3.13.5",
+  "git": "git version 2.54.0 (Apple Git-157)",
+  "baseline": "c0d8650199dd9999dc2c59d2b938ed5d1fc36b576c04708667a1bf451c296e39",
+  "candidate": "ddd0e5ad5dfff6f4f6f5404d31a4325b820a3fbf38bd49f002c222778a4919e7",
+  "cache_bytes": 6400000,
+  "samples": [
+    {
+      "operation": "baseline",
+      "size": 100000,
+      "edit": false,
+      "ms": 32641.850083,
+      "read_bytes": 12800000,
+      "rss_bytes": 175144960
+    },
+    {
+      "operation": "candidate",
+      "size": 100000,
+      "edit": false,
+      "ms": 1410.583709,
+      "read_bytes": 64,
+      "rss_bytes": 225902592
+    },
+    {
+      "operation": "control",
+      "size": 100000,
+      "edit": false,
+      "ms": 33407.472125,
+      "read_bytes": 12800000,
+      "rss_bytes": 170999808
+    },
+    {
+      "operation": "baseline",
+      "size": 100000,
+      "edit": true,
+      "ms": 33568.922083,
+      "read_bytes": 12800000,
+      "rss_bytes": 205619200
+    },
+    {
+      "operation": "candidate",
+      "size": 100000,
+      "edit": true,
+      "ms": 1392.356,
+      "read_bytes": 64,
+      "rss_bytes": 232996864
+    },
+    {
+      "operation": "control",
+      "size": 100000,
+      "edit": true,
+      "ms": 33472.186708,
+      "read_bytes": 12800000,
+      "rss_bytes": 202145792
+    },
+    {
+      "operation": "candidate",
+      "size": 100000,
+      "edit": true,
+      "ms": 1423.201375,
+      "read_bytes": 64,
+      "rss_bytes": 232931328
+    },
+    {
+      "operation": "baseline",
+      "size": 100000,
+      "edit": true,
+      "ms": 33355.340667,
+      "read_bytes": 12800000,
+      "rss_bytes": 205553664
+    },
+    {
+      "operation": "control",
+      "size": 100000,
+      "edit": true,
+      "ms": 33546.371625,
+      "read_bytes": 12800000,
+      "rss_bytes": 202752000
+    },
+    {
+      "operation": "candidate",
+      "size": 100000,
+      "edit": false,
+      "ms": 1476.066083,
+      "read_bytes": 64,
+      "rss_bytes": 233013248
+    },
+    {
+      "operation": "baseline",
+      "size": 100000,
+      "edit": false,
+      "ms": 33369.510375,
+      "read_bytes": 12800000,
+      "rss_bytes": 205635584
+    },
+    {
+      "operation": "control",
+      "size": 100000,
+      "edit": false,
+      "ms": 33404.046084,
+      "read_bytes": 12800000,
+      "rss_bytes": 205570048
+    },
+    {
+      "operation": "baseline",
+      "size": 100000,
+      "edit": false,
+      "ms": 33452.630833,
+      "read_bytes": 12800000,
+      "rss_bytes": 201162752
+    },
+    {
+      "operation": "candidate",
+      "size": 100000,
+      "edit": false,
+      "ms": 1473.637375,
+      "read_bytes": 64,
+      "rss_bytes": 233046016
+    },
+    {
+      "operation": "control",
+      "size": 100000,
+      "edit": false,
+      "ms": 33207.098167,
+      "read_bytes": 12800000,
+      "rss_bytes": 205684736
+    },
+    {
+      "operation": "baseline",
+      "size": 100000,
+      "edit": true,
+      "ms": 34256.724666,
+      "read_bytes": 12800000,
+      "rss_bytes": 205602816
+    },
+    {
+      "operation": "candidate",
+      "size": 100000,
+      "edit": true,
+      "ms": 1397.488583,
+      "read_bytes": 64,
+      "rss_bytes": 232964096
+    },
+    {
+      "operation": "control",
+      "size": 100000,
+      "edit": true,
+      "ms": 34298.834792,
+      "read_bytes": 12800000,
+      "rss_bytes": 202457088
+    },
+    {
+      "operation": "candidate",
+      "size": 100000,
+      "edit": true,
+      "ms": 1415.265792,
+      "read_bytes": 64,
+      "rss_bytes": 233013248
+    },
+    {
+      "operation": "baseline",
+      "size": 100000,
+      "edit": true,
+      "ms": 34035.459417,
+      "read_bytes": 12800000,
+      "rss_bytes": 205537280
+    },
+    {
+      "operation": "control",
+      "size": 100000,
+      "edit": true,
+      "ms": 34414.243084,
+      "read_bytes": 12800000,
+      "rss_bytes": 205422592
+    },
+    {
+      "operation": "candidate",
+      "size": 100000,
+      "edit": false,
+      "ms": 1476.792417,
+      "read_bytes": 64,
+      "rss_bytes": 233029632
+    },
+    {
+      "operation": "baseline",
+      "size": 100000,
+      "edit": false,
+      "ms": 34509.376167,
+      "read_bytes": 12800000,
+      "rss_bytes": 205291520
+    },
+    {
+      "operation": "control",
+      "size": 100000,
+      "edit": false,
+      "ms": 34897.584708,
+      "read_bytes": 12800000,
+      "rss_bytes": 187809792
+    },
+    {
+      "operation": "baseline",
+      "size": 100000,
+      "edit": false,
+      "ms": 34508.4305,
+      "read_bytes": 12800000,
+      "rss_bytes": 200441856
+    },
+    {
+      "operation": "candidate",
+      "size": 100000,
+      "edit": false,
+      "ms": 1443.580792,
+      "read_bytes": 64,
+      "rss_bytes": 232259584
+    },
+    {
+      "operation": "control",
+      "size": 100000,
+      "edit": false,
+      "ms": 34791.538625,
+      "read_bytes": 12800000,
+      "rss_bytes": 200409088
+    },
+    {
+      "operation": "baseline",
+      "size": 100000,
+      "edit": true,
+      "ms": 35100.23875,
+      "read_bytes": 12800000,
+      "rss_bytes": 205602816
+    },
+    {
+      "operation": "candidate",
+      "size": 100000,
+      "edit": true,
+      "ms": 1428.733167,
+      "read_bytes": 64,
+      "rss_bytes": 233062400
+    },
+    {
+      "operation": "control",
+      "size": 100000,
+      "edit": true,
+      "ms": 35537.628417,
+      "read_bytes": 12800000,
+      "rss_bytes": 179929088
+    },
+    {
+      "operation": "candidate",
+      "size": 100000,
+      "edit": true,
+      "ms": 1621.085625,
+      "read_bytes": 64,
+      "rss_bytes": 212992000
+    },
+    {
+      "operation": "baseline",
+      "size": 100000,
+      "edit": true,
+      "ms": 35307.364917,
+      "read_bytes": 12800000,
+      "rss_bytes": 178929664
+    },
+    {
+      "operation": "control",
+      "size": 100000,
+      "edit": true,
+      "ms": 35426.822291,
+      "read_bytes": 12800000,
+      "rss_bytes": 199917568
+    },
+    {
+      "operation": "candidate",
+      "size": 100000,
+      "edit": false,
+      "ms": 1432.332166,
+      "read_bytes": 64,
+      "rss_bytes": 233144320
+    },
+    {
+      "operation": "baseline",
+      "size": 100000,
+      "edit": false,
+      "ms": 34915.377792,
+      "read_bytes": 12800000,
+      "rss_bytes": 205586432
+    },
+    {
+      "operation": "control",
+      "size": 100000,
+      "edit": false,
+      "ms": 35030.774792,
+      "read_bytes": 12800000,
+      "rss_bytes": 205602816
+    },
+    {
+      "operation": "baseline",
+      "size": 100000,
+      "edit": false,
+      "ms": 35089.219666,
+      "read_bytes": 12800000,
+      "rss_bytes": 180404224
+    },
+    {
+      "operation": "candidate",
+      "size": 100000,
+      "edit": false,
+      "ms": 1415.935041,
+      "read_bytes": 64,
+      "rss_bytes": 232980480
+    },
+    {
+      "operation": "control",
+      "size": 100000,
+      "edit": false,
+      "ms": 36531.486709,
+      "read_bytes": 12800000,
+      "rss_bytes": 177815552
+    },
+    {
+      "operation": "baseline",
+      "size": 100000,
+      "edit": true,
+      "ms": 36049.574042,
+      "read_bytes": 12800000,
+      "rss_bytes": 170246144
+    },
+    {
+      "operation": "candidate",
+      "size": 100000,
+      "edit": true,
+      "ms": 1819.672583,
+      "read_bytes": 64,
+      "rss_bytes": 205520896
+    },
+    {
+      "operation": "control",
+      "size": 100000,
+      "edit": true,
+      "ms": 36582.057167,
+      "read_bytes": 12800000,
+      "rss_bytes": 169885696
+    },
+    {
+      "operation": "candidate",
+      "size": 100000,
+      "edit": true,
+      "ms": 1606.5205,
+      "read_bytes": 64,
+      "rss_bytes": 233111552
+    },
+    {
+      "operation": "baseline",
+      "size": 100000,
+      "edit": true,
+      "ms": 35872.683125,
+      "read_bytes": 12800000,
+      "rss_bytes": 169918464
+    },
+    {
+      "operation": "control",
+      "size": 100000,
+      "edit": true,
+      "ms": 35121.488833,
+      "read_bytes": 12800000,
+      "rss_bytes": 203325440
+    },
+    {
+      "operation": "candidate",
+      "size": 100000,
+      "edit": false,
+      "ms": 1319.608167,
+      "read_bytes": 64,
+      "rss_bytes": 232833024
+    },
+    {
+      "operation": "baseline",
+      "size": 100000,
+      "edit": false,
+      "ms": 35341.482625,
+      "read_bytes": 12800000,
+      "rss_bytes": 198705152
+    },
+    {
+      "operation": "control",
+      "size": 100000,
+      "edit": false,
+      "ms": 35004.440916,
+      "read_bytes": 12800000,
+      "rss_bytes": 205619200
+    },
+    {
+      "operation": "baseline",
+      "size": 100000,
+      "edit": false,
+      "ms": 34956.270959,
+      "read_bytes": 12800000,
+      "rss_bytes": 205586432
+    },
+    {
+      "operation": "candidate",
+      "size": 100000,
+      "edit": false,
+      "ms": 1497.0375,
+      "read_bytes": 64,
+      "rss_bytes": 233062400
+    },
+    {
+      "operation": "control",
+      "size": 100000,
+      "edit": false,
+      "ms": 34859.40525,
+      "read_bytes": 12800000,
+      "rss_bytes": 178487296
+    },
+    {
+      "operation": "baseline",
+      "size": 100000,
+      "edit": true,
+      "ms": 35248.51575,
+      "read_bytes": 12800000,
+      "rss_bytes": 205668352
+    },
+    {
+      "operation": "candidate",
+      "size": 100000,
+      "edit": true,
+      "ms": 1682.367417,
+      "read_bytes": 64,
+      "rss_bytes": 233226240
+    },
+    {
+      "operation": "control",
+      "size": 100000,
+      "edit": true,
+      "ms": 34769.340625,
+      "read_bytes": 12800000,
+      "rss_bytes": 199802880
+    },
+    {
+      "operation": "candidate",
+      "size": 100000,
+      "edit": true,
+      "ms": 1427.881666,
+      "read_bytes": 64,
+      "rss_bytes": 233013248
+    },
+    {
+      "operation": "baseline",
+      "size": 100000,
+      "edit": true,
+      "ms": 35219.235917,
+      "read_bytes": 12800000,
+      "rss_bytes": 199819264
+    },
+    {
+      "operation": "control",
+      "size": 100000,
+      "edit": true,
+      "ms": 35336.822208,
+      "read_bytes": 12800000,
+      "rss_bytes": 200622080
+    },
+    {
+      "operation": "candidate",
+      "size": 100000,
+      "edit": false,
+      "ms": 1466.077166,
+      "read_bytes": 64,
+      "rss_bytes": 232980480
+    },
+    {
+      "operation": "baseline",
+      "size": 100000,
+      "edit": false,
+      "ms": 34997.10675,
+      "read_bytes": 12800000,
+      "rss_bytes": 205619200
+    },
+    {
+      "operation": "control",
+      "size": 100000,
+      "edit": false,
+      "ms": 35109.324166,
+      "read_bytes": 12800000,
+      "rss_bytes": 205586432
+    },
+    {
+      "operation": "baseline",
+      "size": 100000,
+      "edit": false,
+      "ms": 35089.325833,
+      "read_bytes": 12800000,
+      "rss_bytes": 199327744
+    },
+    {
+      "operation": "candidate",
+      "size": 100000,
+      "edit": false,
+      "ms": 1431.632625,
+      "read_bytes": 64,
+      "rss_bytes": 232980480
+    },
+    {
+      "operation": "control",
+      "size": 100000,
+      "edit": false,
+      "ms": 34945.15375,
+      "read_bytes": 12800000,
+      "rss_bytes": 204029952
+    },
+    {
+      "operation": "baseline",
+      "size": 100000,
+      "edit": true,
+      "ms": 35366.937875,
+      "read_bytes": 12800000,
+      "rss_bytes": 182321152
+    },
+    {
+      "operation": "candidate",
+      "size": 100000,
+      "edit": true,
+      "ms": 1424.556584,
+      "read_bytes": 64,
+      "rss_bytes": 232996864
+    },
+    {
+      "operation": "control",
+      "size": 100000,
+      "edit": true,
+      "ms": 34760.938375,
+      "read_bytes": 12800000,
+      "rss_bytes": 205488128
+    },
+    {
+      "operation": "candidate",
+      "size": 100000,
+      "edit": true,
+      "ms": 1465.478417,
+      "read_bytes": 64,
+      "rss_bytes": 233111552
+    },
+    {
+      "operation": "baseline",
+      "size": 100000,
+      "edit": true,
+      "ms": 35033.076833,
+      "read_bytes": 12800000,
+      "rss_bytes": 176799744
+    },
+    {
+      "operation": "control",
+      "size": 100000,
+      "edit": true,
+      "ms": 35498.67275,
+      "read_bytes": 12800000,
+      "rss_bytes": 193019904
+    },
+    {
+      "operation": "candidate",
+      "size": 100000,
+      "edit": false,
+      "ms": 1509.544083,
+      "read_bytes": 64,
+      "rss_bytes": 232914944
+    },
+    {
+      "operation": "baseline",
+      "size": 100000,
+      "edit": false,
+      "ms": 35088.25425,
+      "read_bytes": 12800000,
+      "rss_bytes": 195674112
+    },
+    {
+      "operation": "control",
+      "size": 100000,
+      "edit": false,
+      "ms": 35389.9495,
+      "read_bytes": 12800000,
+      "rss_bytes": 203931648
+    },
+    {
+      "operation": "baseline",
+      "size": 100000,
+      "edit": false,
+      "ms": 35219.154833,
+      "read_bytes": 12800000,
+      "rss_bytes": 205570048
+    },
+    {
+      "operation": "candidate",
+      "size": 100000,
+      "edit": false,
+      "ms": 1471.075833,
+      "read_bytes": 64,
+      "rss_bytes": 232964096
+    },
+    {
+      "operation": "control",
+      "size": 100000,
+      "edit": false,
+      "ms": 35017.023083,
+      "read_bytes": 12800000,
+      "rss_bytes": 200916992
+    },
+    {
+      "operation": "baseline",
+      "size": 100000,
+      "edit": true,
+      "ms": 35092.773958,
+      "read_bytes": 12800000,
+      "rss_bytes": 173703168
+    },
+    {
+      "operation": "candidate",
+      "size": 100000,
+      "edit": true,
+      "ms": 1494.158042,
+      "read_bytes": 64,
+      "rss_bytes": 233357312
+    },
+    {
+      "operation": "control",
+      "size": 100000,
+      "edit": true,
+      "ms": 34954.793458,
+      "read_bytes": 12800000,
+      "rss_bytes": 179961856
+    },
+    {
+      "operation": "candidate",
+      "size": 100000,
+      "edit": true,
+      "ms": 1525.723625,
+      "read_bytes": 64,
+      "rss_bytes": 233062400
+    },
+    {
+      "operation": "baseline",
+      "size": 100000,
+      "edit": true,
+      "ms": 34679.119,
+      "read_bytes": 12800000,
+      "rss_bytes": 202457088
+    },
+    {
+      "operation": "control",
+      "size": 100000,
+      "edit": true,
+      "ms": 35015.608917,
+      "read_bytes": 12800000,
+      "rss_bytes": 197558272
+    },
+    {
+      "operation": "candidate",
+      "size": 100000,
+      "edit": false,
+      "ms": 1517.070083,
+      "read_bytes": 64,
+      "rss_bytes": 232865792
+    },
+    {
+      "operation": "baseline",
+      "size": 100000,
+      "edit": false,
+      "ms": 35527.201791,
+      "read_bytes": 12800000,
+      "rss_bytes": 196755456
+    },
+    {
+      "operation": "control",
+      "size": 100000,
+      "edit": false,
+      "ms": 35061.448667,
+      "read_bytes": 12800000,
+      "rss_bytes": 203980800
+    },
+    {
+      "operation": "baseline",
+      "size": 100000,
+      "edit": false,
+      "ms": 35672.19275,
+      "read_bytes": 12800000,
+      "rss_bytes": 178552832
+    },
+    {
+      "operation": "candidate",
+      "size": 100000,
+      "edit": false,
+      "ms": 1531.710917,
+      "read_bytes": 64,
+      "rss_bytes": 233062400
+    },
+    {
+      "operation": "control",
+      "size": 100000,
+      "edit": false,
+      "ms": 35872.94125,
+      "read_bytes": 12800000,
+      "rss_bytes": 178503680
+    },
+    {
+      "operation": "baseline",
+      "size": 100000,
+      "edit": true,
+      "ms": 35459.080583,
+      "read_bytes": 12800000,
+      "rss_bytes": 170131456
+    },
+    {
+      "operation": "candidate",
+      "size": 100000,
+      "edit": true,
+      "ms": 1458.143708,
+      "read_bytes": 64,
+      "rss_bytes": 232914944
+    },
+    {
+      "operation": "control",
+      "size": 100000,
+      "edit": true,
+      "ms": 35569.181875,
+      "read_bytes": 12800000,
+      "rss_bytes": 199835648
+    },
+    {
+      "operation": "candidate",
+      "size": 100000,
+      "edit": true,
+      "ms": 1418.939917,
+      "read_bytes": 64,
+      "rss_bytes": 232980480
+    },
+    {
+      "operation": "baseline",
+      "size": 100000,
+      "edit": true,
+      "ms": 35438.733542,
+      "read_bytes": 12800000,
+      "rss_bytes": 170704896
+    },
+    {
+      "operation": "control",
+      "size": 100000,
+      "edit": true,
+      "ms": 35749.665084,
+      "read_bytes": 12800000,
+      "rss_bytes": 197230592
+    },
+    {
+      "operation": "candidate",
+      "size": 100000,
+      "edit": false,
+      "ms": 1530.270208,
+      "read_bytes": 64,
+      "rss_bytes": 233144320
+    },
+    {
+      "operation": "baseline",
+      "size": 100000,
+      "edit": false,
+      "ms": 35537.886166,
+      "read_bytes": 12800000,
+      "rss_bytes": 187613184
+    },
+    {
+      "operation": "control",
+      "size": 100000,
+      "edit": false,
+      "ms": 35812.034542,
+      "read_bytes": 12800000,
+      "rss_bytes": 205635584
+    },
+    {
+      "operation": "baseline",
+      "size": 100000,
+      "edit": false,
+      "ms": 36600.069834,
+      "read_bytes": 12800000,
+      "rss_bytes": 204636160
+    },
+    {
+      "operation": "candidate",
+      "size": 100000,
+      "edit": false,
+      "ms": 1468.393333,
+      "read_bytes": 64,
+      "rss_bytes": 233046016
+    },
+    {
+      "operation": "control",
+      "size": 100000,
+      "edit": false,
+      "ms": 35151.808916,
+      "read_bytes": 12800000,
+      "rss_bytes": 180486144
+    },
+    {
+      "operation": "baseline",
+      "size": 100000,
+      "edit": true,
+      "ms": 35775.638708,
+      "read_bytes": 12800000,
+      "rss_bytes": 196116480
+    },
+    {
+      "operation": "candidate",
+      "size": 100000,
+      "edit": true,
+      "ms": 1455.769792,
+      "read_bytes": 64,
+      "rss_bytes": 232898560
+    },
+    {
+      "operation": "control",
+      "size": 100000,
+      "edit": true,
+      "ms": 35249.396458,
+      "read_bytes": 12800000,
+      "rss_bytes": 196116480
+    },
+    {
+      "operation": "candidate",
+      "size": 100000,
+      "edit": true,
+      "ms": 1536.18775,
+      "read_bytes": 64,
+      "rss_bytes": 233160704
+    },
+    {
+      "operation": "baseline",
+      "size": 100000,
+      "edit": true,
+      "ms": 35086.306167,
+      "read_bytes": 12800000,
+      "rss_bytes": 201113600
+    },
+    {
+      "operation": "control",
+      "size": 100000,
+      "edit": true,
+      "ms": 35271.371667,
+      "read_bytes": 12800000,
+      "rss_bytes": 190005248
+    },
+    {
+      "operation": "candidate",
+      "size": 100000,
+      "edit": false,
+      "ms": 1576.015584,
+      "read_bytes": 64,
+      "rss_bytes": 233013248
+    },
+    {
+      "operation": "baseline",
+      "size": 100000,
+      "edit": false,
+      "ms": 34993.096916,
+      "read_bytes": 12800000,
+      "rss_bytes": 198017024
+    },
+    {
+      "operation": "control",
+      "size": 100000,
+      "edit": false,
+      "ms": 35019.003583,
+      "read_bytes": 12800000,
+      "rss_bytes": 196280320
+    },
+    {
+      "operation": "baseline",
+      "size": 100000,
+      "edit": false,
+      "ms": 34906.925917,
+      "read_bytes": 12800000,
+      "rss_bytes": 202539008
+    },
+    {
+      "operation": "candidate",
+      "size": 100000,
+      "edit": false,
+      "ms": 1436.965167,
+      "read_bytes": 64,
+      "rss_bytes": 233062400
+    },
+    {
+      "operation": "control",
+      "size": 100000,
+      "edit": false,
+      "ms": 34653.322167,
+      "read_bytes": 12800000,
+      "rss_bytes": 205586432
+    },
+    {
+      "operation": "baseline",
+      "size": 100000,
+      "edit": true,
+      "ms": 35020.343375,
+      "read_bytes": 12800000,
+      "rss_bytes": 180469760
+    },
+    {
+      "operation": "candidate",
+      "size": 100000,
+      "edit": true,
+      "ms": 1405.990375,
+      "read_bytes": 64,
+      "rss_bytes": 232980480
+    },
+    {
+      "operation": "control",
+      "size": 100000,
+      "edit": true,
+      "ms": 34784.721125,
+      "read_bytes": 12800000,
+      "rss_bytes": 205635584
+    },
+    {
+      "operation": "candidate",
+      "size": 100000,
+      "edit": true,
+      "ms": 1509.468292,
+      "read_bytes": 64,
+      "rss_bytes": 233160704
+    },
+    {
+      "operation": "baseline",
+      "size": 100000,
+      "edit": true,
+      "ms": 34863.522792,
+      "read_bytes": 12800000,
+      "rss_bytes": 178634752
+    },
+    {
+      "operation": "control",
+      "size": 100000,
+      "edit": true,
+      "ms": 35098.758083,
+      "read_bytes": 12800000,
+      "rss_bytes": 198836224
+    },
+    {
+      "operation": "candidate",
+      "size": 100000,
+      "edit": false,
+      "ms": 1469.335958,
+      "read_bytes": 64,
+      "rss_bytes": 232898560
+    },
+    {
+      "operation": "baseline",
+      "size": 100000,
+      "edit": false,
+      "ms": 35696.61725,
+      "read_bytes": 12800000,
+      "rss_bytes": 170967040
+    },
+    {
+      "operation": "control",
+      "size": 100000,
+      "edit": false,
+      "ms": 35631.260625,
+      "read_bytes": 12800000,
+      "rss_bytes": 195788800
+    }
+  ],
+  "summary": [
+    {
+      "operation": "baseline",
+      "size": 100000,
+      "edit": false,
+      "n": 20,
+      "rss_bytes": {
+        "median": 199884800.0,
+        "p95": 205619200
+      },
+      "ms": {
+        "median": 35042.681,
+        "p95": 35696.617
+      },
+      "read_bytes": {
+        "median": 12800000.0,
+        "p95": 12800000
+      }
+    },
+    {
+      "operation": "baseline",
+      "size": 100000,
+      "edit": true,
+      "n": 20,
+      "rss_bytes": {
+        "median": 189218816.0,
+        "p95": 205619200
+      },
+      "ms": {
+        "median": 35096.506,
+        "p95": 35872.683
+      },
+      "read_bytes": {
+        "median": 12800000.0,
+        "p95": 12800000
+      }
+    },
+    {
+      "operation": "candidate",
+      "size": 100000,
+      "edit": false,
+      "n": 20,
+      "rss_bytes": {
+        "median": 232996864.0,
+        "p95": 233144320
+      },
+      "ms": {
+        "median": 1470.206,
+        "p95": 1531.711
+      },
+      "read_bytes": {
+        "median": 64.0,
+        "p95": 64
+      }
+    },
+    {
+      "operation": "candidate",
+      "size": 100000,
+      "edit": true,
+      "n": 20,
+      "rss_bytes": {
+        "median": 233005056.0,
+        "p95": 233226240
+      },
+      "ms": {
+        "median": 1456.957,
+        "p95": 1682.367
+      },
+      "read_bytes": {
+        "median": 64.0,
+        "p95": 64
+      }
+    },
+    {
+      "operation": "control",
+      "size": 100000,
+      "edit": false,
+      "n": 20,
+      "rss_bytes": {
+        "median": 202424320.0,
+        "p95": 205635584
+      },
+      "ms": {
+        "median": 35018.013,
+        "p95": 35872.941
+      },
+      "read_bytes": {
+        "median": 12800000.0,
+        "p95": 12800000
+      }
+    },
+    {
+      "operation": "control",
+      "size": 100000,
+      "edit": true,
+      "n": 20,
+      "rss_bytes": {
+        "median": 199819264.0,
+        "p95": 205488128
+      },
+      "ms": {
+        "median": 35110.123,
+        "p95": 35749.665
+      },
+      "read_bytes": {
+        "median": 12800000.0,
+        "p95": 12800000
+      }
+    }
+  ]
+}

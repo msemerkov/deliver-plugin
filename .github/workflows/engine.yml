@@ -3,6 +3,47 @@ on: [pull_request, push]
 permissions:
   contents: read
 jobs:
+  experiment-compatibility:
+    # Grading uses macOS sandbox-exec and two immutable commits from Git history.
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Select Python inside the sandbox's Homebrew read roots
+        run: |
+          brew list --versions python@3.13 || brew install python@3.13
+          echo "$(brew --prefix python@3.13)/libexec/bin" >> "$GITHUB_PATH"
+      - name: Check frozen runtime, isolation and phased RED and GREEN for experiment 93
+        working-directory: evals/reliability/experiment93
+        run: env -u P93_CODEX_LOOPBACK python3 -B -m unittest -v test_compatibility test_isolation test_phases
+      - name: Check pilot budgets and experiment 94 review fixtures
+        working-directory: evals/reliability
+        run: |
+          for suite in pilot93 review94 review94/control; do
+            (cd "$suite" && env -u P94_OFFLINE_CLI python3 -B -m unittest discover -v)
+          done
+      - name: Replay all three experiment 96 blocks with offline fixtures
+        working-directory: evals/reliability/stages96
+        run: env -u P96_LOCAL python3 -B -m unittest discover -v
+  transitions:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+      - name: Type-check transitions and rejected event examples
+        run: npx --yes pyright@1.1.409 --project pyrightconfig.json
+      - name: Check the v2 state and CLI contract on minimum Python
+        env:
+          PYTHONPATH: lib:tests/engine
+        run: python3 -B -m unittest -v test_core test_transition_types test_cli_contract test_workflow test_profile test_guidance test_instructions test_instruction_contract test_cli_cost test_merge_review
   verify:
     runs-on: ${{ matrix.os }}
     strategy:
@@ -28,3 +69,9 @@ jobs:
         env:
           PYTHONPATH: lib
         run: python3 -m unittest discover -v -s tests/engine
+      - name: Check instruction sizes and required roles
+        working-directory: evals/performance
+        run: python3 -B -m unittest test_bench.Benchmark.test_instruction_footprint
+      - name: Check CLI process and state parsing budgets
+        working-directory: evals/performance
+        run: python3 -B -m unittest test_bench.Benchmark.test_flow test_bench.Benchmark.test_cli_process_budget

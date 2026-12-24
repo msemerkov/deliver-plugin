@@ -19,6 +19,33 @@ file independently and returns a separate `errors` list. Legacy entries have
 limited fields and need manual verification. The command does not poll CI,
 change sessions or repair any files.
 
+## Codex skill freshness
+
+The Codex installer copies SKILL.md and links the engine. After updating
+the plugin checkout, run the installed launcher with the same Codex home.
+
+```sh
+"${CODEX_HOME:-$HOME/.codex}/skills/deliver/bin/deliver-engine" doctor
+```
+
+Read `codex_skill` independently of forge authentication and hook status.
+Only `match` sets `checks.codex_install` to true. Full and compact output
+use the same fields. The Claude plugin branch uses its own checks.
+
+| Status | Reason | Action |
+|---|---|---|
+| `match` | `identical` | The regular copy matches the engine checkout byte for byte. |
+| `mismatch` | `content_changed` | Review both files. Either the checkout or the installed copy may have changed. |
+| `unavailable` | `source_unavailable` | Restore the engine checkout's skills/deliver/SKILL.md and its read permissions. |
+| `unavailable` | `installed_missing`, `installed_symlink`, `installed_unavailable` | Check CODEX_HOME, permissions and the installed file type. Codex requires a regular copy. |
+| `unavailable` | `engine_mismatch`, `engine_unavailable` | Verify the launcher link and checkout before comparing. If the launcher is missing, run doctor from the trusted plugin checkout. |
+
+The diagnostic prints a `hint` on failure and never edits or prints either
+file. Save any local edits separately before updating. An explicit reinstall
+replaces the installed copy. From the trusted plugin checkout, with the
+same CODEX_HOME, run `bash scripts/install.sh --target codex`. Repeat
+`doctor` and start a fresh session to load the updated instructions.
+
 ## Review before publication
 
 The optional base-commit file `.github/deliver.json` declares project policy.

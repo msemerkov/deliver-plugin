@@ -71,7 +71,7 @@ See [configuration and limits](docs/hosts.md#chat-decisions).
 |---|---|---|---|
 | `patch` (`light`) | Orchestrator directly in worktree | Skipped (intake 3–5 line plan) | 1 reviewer (`deliver-correctness-reviewer`, `review_scope: "combined"`) |
 | `minor` | `deliver-implementer` + `deliver-tester` | `bin/lint-spec.sh` (0 tokens) + Gate A | 1 reviewer (`deliver-correctness-reviewer`, `review_scope: "combined"`) |
-| `major` | `deliver-implementer` + `deliver-tester` | `bin/lint-spec.sh` + `deliver-spec-reviewer` + Gate A | 2 parallel reviewers (`deliver-code-reviewer` + `deliver-correctness-reviewer`) + `merge-review-reports.sh` |
+| `major` | `deliver-implementer` + `deliver-tester` | `bin/lint-spec.sh` + `deliver-spec-reviewer` + Gate A | 2 parallel reviewers (`deliver-code-reviewer` + `deliver-correctness-reviewer`) + engine merge (legacy CLI `merge-review-reports.sh`) |
 
 ## Installation
 

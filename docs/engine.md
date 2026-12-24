@@ -7,6 +7,18 @@ being edited. Set `D` to the absolute path of its `bin/deliver-engine`.
 Run intake advice at the repository root and flow commands at the linked worktree root. The plugin
 still defers to the project's own deliver skill when one exists.
 
+## Review reports
+
+The engine validates each reviewer report in Python before checking its flow,
+revision, hashes and reviewer identity. Invalid reports leave the flow at the
+review step. The portable Bash validator remains available for hooks and
+standalone checks. For major reviews the engine merges the verified documents
+in memory and atomically writes the merged report. The compatibility command
+`bin/merge-review-reports.sh` uses the same Python module. Keep `lib/` beside
+`bin/` when installing the tools.
+The engine requires a single UTF-8 JSON document with finite numbers and
+valid Unicode. Keep Bash and jq installed for linting, hooks and compatibility diagnostics.
+
 ## Route advice
 
 Before confirming a new task, choose a tentative class and route under existing
@@ -49,21 +61,83 @@ Gate B, publication or any running flow.
   A new boundary suggests major/contract-first. When both apply, resolve the
   conflict at intake and preserve current checks until then.
 
-Until the full repository profile is available, the optional `.deliver.yaml`
-reader supports one simple top-level list, including this form
+The optional [repository profile](#repository-profile) supplies
+`sensitive_paths`. Literal paths include descendants. Patterns use case-sensitive
+Python fnmatch on the entire relative path, so * can span directories.
+Advice never executes commands. An unreadable or invalid profile yields
+`unknown_profile`. Verify scope manually when information is incomplete.
+
+## Repository profile
+
+Put optional defaults in a tracked `.deliver.yaml` at the repository root.
+The [schema](../schemas/repository-profile.schema.json) describes the accepted
+fields. Use a UTF-8 JSON object or this limited YAML form (64 KiB maximum).
 
 ```yaml
+base: main
+forge: github
+route: light
 sensitive_paths:
   - "lib/tenant/**"
   - docs/policy.md
+required_checks: ["unit", "security"]
+local_checks:
+  - id: build
+    argv: ["make", "build"]
+    required: true
+  - id: test
+    argv: ["python3", "-B", "-m", "unittest", "discover"]
+    required: true
+  - id: lint
+    argv: ["ruff", "check", "src"]
+    required: false
 ```
 
-An inline JSON array or a JSON object with a `sensitive_paths` array also
-works. Literal paths include descendants. Patterns use case-sensitive Python
-fnmatch matching against the entire relative path, so * can span directories.
-No commands are loaded or executed. Missing profiles are optional. Unsupported
-YAML, unreadable files, symlinks or files over 64 KiB yield `unknown_profile`.
-Verify scope manually if the estimate or profile is incomplete.
+Use two spaces per level, one field per line, full-line comments, lower-case
+booleans and JSON arrays for arguments. Simple lists also support block
+items. For compatibility with 2.7, `sensitive_paths` also accepts list
+items without indentation. Paths containing NUL or only whitespace are invalid.
+Quote strings with spaces or special characters using JSON syntax.
+Tags, anchors, aliases, duplicate keys, symlinks and unknown fields fail
+intake. Secrets belong outside command arguments and files shown to operators.
+
+- Explicit task flags override project `--base`, `--route` and `--forge`
+  defaults. Confirm the route at intake. Pass the class for non-light routes.
+  The task still owns scopes, test order, budgets and publication decisions.
+- Use [named local checks](operations.md#named-local-checks) in either file.
+  Each file expands legacy build, test and coverage arrays first. A task
+  record replaces the entire project record with the same ID in its original
+  position. New task IDs follow in task order. Duplicate IDs within one file
+  fail validation. The final plan needs exactly one required test.
+- Required CI checks combine the project, task and base revision's
+  `.github/deliver.json`. An empty task list cannot remove a requirement.
+
+After preparing a task config with at least the product and test paths, run
+the following at the linked worktree root. Pass the same overrides to each
+command. The preview also works from the main repository root.
+
+```sh
+cfg=.agents/deliver/config.json
+"$D" profile --config "$cfg"
+# Only when approval is required, the operator runs this in a terminal.
+"$D" profile --config "$cfg" --approve
+"$D" init --config "$cfg"
+```
+
+The read-only preview shows the resolved settings, each source, ordered
+argument arrays and `approval`. When the project supplies commands, the
+operator reviews the entire merged plan, including referenced scripts, and
+types the displayed challenge. The engine records only the latest plan digest
+under `~/.config/deliver/profiles/`, scoped to the clone's common Git
+directory. Linked worktrees share approval. A different clone, command ID,
+argument, order or required flag needs a fresh confirmation. The digest covers
+the invocation, not script contents. Review changes to scripts separately.
+
+Enforced `init` resolves the files again and refuses an unapproved command
+plan. Shadow simulations cannot approve or execute these commands. Existing
+flows keep their saved settings and normal workspace drift checks. Use a new
+flow to adopt a new plan. Migration uses the explicit task configuration.
+With no project commands the usual task-level intake confirmation applies.
 
 ## Start and roll back
 
@@ -210,91 +284,44 @@ reviews, Gate B and publication checks still apply.
 
 ## Action protocol
 
-1. Use the latest returned view or read `--compact next` for the expected
-   event, reason and request coordinates. See [grouped checks](operations.md)
-   for RED, GREEN and CI and [handoffs](context.md) for fresh workers.
-   `status` returns the full local state, including file names and commands.
-   Neither writes files. Use worker `handoff` or `preflight` before assigning work. It checks the
-   branch, both checkouts and the prior snapshot. Review partial edits after
-   interruption instead of dispatching a second writer.
-2. Perform only the current [action](engine-routes.md). Preserve the index
-   and HEAD. Review untracked files explicitly. Submit the action with the
-   exact flow and revision returned before dispatch. Example for the red step:
+Read the [current step instructions](context.md#current-step-instructions)
+from the latest view or `"$D" --compact next`. Use `status` for full state,
+including file names and commands. Both queries are read-only.
 
-   ```sh
-   "$D" event red --flow "$flow" --rev "$rev" --id "red-$rev"
-   ```
+| Stage | Procedure | Engine reference |
+|---|---|---|
+| Start | [Intake](../skills/deliver/references/intake.md) and [setup](../skills/deliver/references/setup.md) | [Routes](engine-routes.md) |
+| Design | [Prototype, contract and specification](../skills/deliver/references/design.md) | [Handoffs](context.md) |
+| Changes | [Implementation and checks](../skills/deliver/references/work.md) and [review](../skills/deliver/references/review.md) | [Regression evidence](operations.md#regression-evidence) |
+| Approval | [Operator decisions and terminal commands](../skills/deliver/references/gates.md) | [Chat decisions](hosts.md#chat-decisions) and [Gate B evidence](operations.md#gate-b-evidence) |
+| Delivery | [Publication](../skills/deliver/references/publication.md) and [CI](../skills/deliver/references/ci.md) | [Checkpoints](publication.md) and [CI policy](ci.md) |
+| Interruption | [Recovery](../skills/deliver/references/recovery.md) | [Diagnostics](diagnostics.md) |
 
-   Use a unique event ID for each distinct request. Retry an uncertain call
-   with the same arguments. Stale revisions fail. Duplicate requests return
-   current state with `duplicate=true`. Inspect the resulting step even on
-   exit code zero. A recorded test failure is a successful transition.
-3. For red and green the engine runs commands itself. Inspect last_checks and
-   the local logs. For review steps use the map in reports. Each agent writes
-   its assigned JSON file with reviewer set to the exact role, and copies
-   all report_fields into the root. The engine supplies the linter report.
-   Check the individual reports and merged result before showing the gate.
-4. Review the requested artifact independently. For Gate B read
-   [`deliver-engine evidence`](operations.md#gate-b-evidence) again after resume.
-   Resolve any evidence blockers before requesting approval. When next returns
-   [chat_replies](hosts.md#chat-decisions), send just one displayed choice
-   in that chat. Check next for the recorded transition before proceeding.
-   Otherwise the operator runs one of these commands in a separate terminal
-   and types the short challenge shown there. Both paths check the current
-   flow, revision, gate and snapshot.
+Events bind to the flow and revision before dispatch. Stale revisions fail.
+An identical retry returns the current state with `duplicate=true`. A
+recorded test failure can be a successful transition. Check the returned
+step even on exit zero. The engine validates the gate, snapshot and
+operator decision. Automatic publication needs a matching chat approval
+bound to a plan. Terminal approvals and flows without such a plan keep
+manual publication. Only an authorized operator may invoke interactive
+publication without `--mr-id`. CI batches default to 120 observations at
+15 second intervals. The range for `--polls` is 1 through 240. A second
+confirmed code failure blocks the workflow.
 
-   ```sh
-   "$D" event approve --flow "$flow" --rev "$rev" --id "approve-$rev"
-   "$D" event reject --flow "$flow" --rev "$rev" --id "reject-$rev"
-   ```
-
-   Never delegate a decision or terminal input to a model. After any late authorized edits
-   submit `invalidate` to repeat checks. Resolve unexpected edits first.
-   A changed light plan requires a new intake. Do not edit the state file.
-5. For chat publication, set auto_publish at intake with --forge, a commit
-   message and the requested existing labels (unique names without commas).
-   Present publication_plan before Gate B, including effects on CI. Only a
-   matching Gate B chat approval authorizes automatic writes. On publish with
-   auto_publish=true in next, immediately run the following command, also
-   used to resume ci with the latest revision.
-
-   ```sh
-   "$D" ship --flow "$flow" --rev "$rev"
-   ```
-
-   Each batch observes CI up to 120 times at 15 second intervals. Use --polls
-   1 through 240 to adjust. Continue active checks with the latest revision.
-   Only step=done indicates success. Inspect missing checks and any other
-   outcome. Existing approvals without a bound plan, terminal approvals and
-   flows with auto_publish omitted keep manual publication. Verify with
-
-   ```sh
-   "$D" event published --mr-id "$number" --flow "$flow" --rev "$rev" --id "verify-$rev"
-   ```
-
-   Only in a trusted operator environment with a reviewed message and explicit
-   authorization may the operator omit --mr-id and confirm interactive
-   [publication](publication.md). The agent must never invoke that form.
-   Submit `ci` for one observation at a time, with a fresh ID and revision.
-   On API errors, timeout or manual jobs keep the state and inspect the forge.
-   Stop on non-mechanical failures. A follow-up change requires fresh evidence
-   and approval. Infrastructure, flaky and unknown failures stay at ci.
-   Use `event fix_ci` with the usual flow, revision and ID after diagnosing
-   a code defect. A second confirmed code failure blocks the workflow.
-6. `resume` refreshes the session and derived progress. At ci in native
-   GitHub enforce flows it also records one fresh observation for the
-   published SHA. Success closes the flow and updates metrics. During a
-   follow-up it reconciles the previous PR. Only an unchanged published
-   tree without corrective work can return to ci or done. Otherwise inspect
-   previous_ci. Resuming a checkpointed chat publication can complete
-   authorized writes after verifying the host receipt and remote evidence.
-   Ambiguous writes require manual inspection. See [CI policy](ci.md) and
-   [diagnostics](diagnostics.md). A repeated
-   resume of a finished task only refreshes projections. Submit `abort` on
-   explicit cancellation. A pending external write needs reconciliation first.
-   Terminal records are retained for diagnosis and marked done in progress.
-   Back up wanted local artifacts before approved worktree removal.
-   [Local metrics](reliability.md) remain in the common Git directory.
+`resume` refreshes the session and derived progress. At ci in native
+GitHub enforce flows it also records one fresh observation for the
+published SHA. Success closes the flow and updates metrics. During a
+follow-up it reconciles the previous PR. Only an unchanged published
+tree without corrective work can return to ci or done. Otherwise inspect
+previous_ci. Resuming a checkpointed chat publication can complete
+authorized writes after verifying the host receipt and remote evidence.
+Ambiguous writes require manual inspection. See [CI policy](ci.md) and
+[diagnostics](diagnostics.md). A repeated
+resume of a finished task only refreshes projections. Submit `abort` on
+explicit cancellation. A pending external write needs reconciliation first.
+Terminal records are retained for diagnosis and marked done in progress.
+Back up wanted local artifacts before approved worktree removal.
+[Local metrics](reliability.md) remain in the common Git directory.
 
 ## Recovery, comparison and limits
 
@@ -319,7 +346,9 @@ reviews, Gate B and publication checks still apply.
 - The guard compares Git-visible files, symlinks, index and HEAD of the
   worktree and main checkout. It cannot observe ignored files, writes outside
   those trees or edits reverted between observations. Submodules and unusual
-  Git layouts may require manual handling. Avoid concurrent edits to main.
+  Git layouts may require manual handling. The default is `strict`. To confirm
+  your own changes in main, opt into [interactive review](operations.md#reviewing-changes-in-the-main-checkout)
+  before intake.
   File scans cost time proportional to checkout size. This is not a sandbox.
   Separate credentials and host permissions are necessary to prevent direct
   writes by other processes. See [verified host capabilities](hosts.md).

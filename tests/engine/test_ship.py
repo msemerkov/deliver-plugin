@@ -1,10 +1,9 @@
-import argparse
 import unittest
 from contextlib import nullcontext
 from unittest.mock import patch
 
 import harness  # Load the checkout's engine.
-from deliver_engine import cli, publish
+from deliver_engine import workflow, publish
 
 
 class Ship(unittest.TestCase):
@@ -14,13 +13,12 @@ class Ship(unittest.TestCase):
         states[2]["ci_status"] = "pending"
         states[3]["ci_status"] = "running"
         states[4]["ci_status"] = "success"
-        args = argparse.Namespace(flow="demo", rev=0, shadow=False, polls=5)
-        with patch.object(cli.store, "lock", return_value=nullcontext()), \
-             patch.object(cli.store, "load", side_effect=states[:-1]), \
-             patch.object(cli, "update", side_effect=states[1:]) as update, \
-             patch.object(cli.time, "sleep") as sleep:
-            self.assertEqual(cli.ship(args)["step"], "done")
-            self.assertEqual([c.args[0].type for c in update.call_args_list],
+        with patch.object(workflow.store, "lock", return_value=nullcontext()), \
+             patch.object(workflow.store, "load", side_effect=states[:-1]), \
+             patch.object(workflow, "event_locked", side_effect=states[1:]) as update, \
+             patch.object(workflow.time, "sleep") as sleep:
+            self.assertEqual(workflow.ship("demo", 0, polls=5)["step"], "done")
+            self.assertEqual([c.args[1].type for c in update.call_args_list],
                              ["published", "ci", "ci", "ci"])
             self.assertEqual(sleep.call_count, 2)
 
@@ -85,10 +83,9 @@ class Ship(unittest.TestCase):
     def test_cancel_grace_and_real_cancel(self):
         for statuses in (["canceled", "running", "success"], ["canceled"] * 3):
             states = [dict(flow_id="demo", step="ci", forge="github", revision=i) for i in range(3)]
-            args = argparse.Namespace(flow="demo", rev=0, shadow=False, polls=5)
             results = [dict(ci_status=v, revision=i+1) for i, v in enumerate(statuses)]
-            with patch.object(cli.store, "lock", return_value=nullcontext()), \
-                 patch.object(cli.store, "load", side_effect=states), \
-                 patch.object(cli, "update", side_effect=results), patch.object(cli.time, "sleep") as sleep:
-                self.assertEqual(cli.ship(args), results[-1])
+            with patch.object(workflow.store, "lock", return_value=nullcontext()), \
+                 patch.object(workflow.store, "load", side_effect=states), \
+                 patch.object(workflow, "event_locked", side_effect=results), patch.object(workflow.time, "sleep") as sleep:
+                self.assertEqual(workflow.ship("demo", 0, polls=5), results[-1])
                 self.assertEqual(sleep.call_count, 2)
