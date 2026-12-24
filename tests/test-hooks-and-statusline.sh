@@ -489,6 +489,7 @@ else
   echo "FAIL: install.sh did not replace antigravity agents symlink" >&2
   FAIL=$((FAIL + 1))
 fi
+assert_eq "codex installs current skill" "yes" "$(cmp -s "$ROOT/skills/deliver/SKILL.md" "$FAKEHOME/.codex/skills/deliver/SKILL.md" && echo yes)"
 assert_eq "codex install links lib/" "true" "$([ -L "$FAKEHOME/.codex/skills/deliver/lib" ] && echo true || echo false)"
 assert_eq "kimi-code install links lib/" "true" "$([ -L "$FAKEHOME/.kimi/skills/deliver/lib" ] && echo true || echo false)"
 

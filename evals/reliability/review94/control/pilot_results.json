@@ -1,0 +1,186 @@
+{
+  "reviews": [
+    {
+      "case": "quartz",
+      "role": "combined",
+      "tokens": 34973,
+      "ms": 15058,
+      "hits": [
+        "quartz-logic"
+      ],
+      "missed": [],
+      "duplicate": 0,
+      "false": 0,
+      "extra": 0,
+      "unresolved": 0,
+      "wall_seconds": 19.282,
+      "tags": [
+        "5fa2d67f99fefd94"
+      ]
+    },
+    {
+      "case": "quartz",
+      "role": "correctness-only",
+      "tokens": 34827,
+      "ms": 15824,
+      "hits": [
+        "quartz-logic"
+      ],
+      "missed": [],
+      "duplicate": 0,
+      "false": 0,
+      "extra": 0,
+      "unresolved": 0,
+      "wall_seconds": 19.539,
+      "tags": [
+        "10bffc22c2a977a4"
+      ]
+    },
+    {
+      "case": "quartz",
+      "role": "rules",
+      "tokens": 33850,
+      "ms": 15654,
+      "hits": [
+        "quartz-logic"
+      ],
+      "missed": [],
+      "duplicate": 0,
+      "false": 0,
+      "extra": 0,
+      "unresolved": 0,
+      "wall_seconds": 19.192,
+      "tags": [
+        "90596d160c282e5d"
+      ]
+    },
+    {
+      "case": "dune",
+      "role": "correctness-only",
+      "tokens": 35015,
+      "ms": 13139,
+      "hits": [],
+      "missed": [
+        "dune-rules"
+      ],
+      "duplicate": 0,
+      "false": 0,
+      "extra": 0,
+      "unresolved": 0,
+      "wall_seconds": 17.151,
+      "tags": []
+    },
+    {
+      "case": "dune",
+      "role": "rules",
+      "tokens": 33956,
+      "ms": 15686,
+      "hits": [
+        "dune-rules"
+      ],
+      "missed": [],
+      "duplicate": 0,
+      "false": 0,
+      "extra": 0,
+      "unresolved": 0,
+      "wall_seconds": 20.039,
+      "tags": [
+        "345f67f34c4cb830"
+      ]
+    },
+    {
+      "case": "dune",
+      "role": "combined",
+      "tokens": 35176,
+      "ms": 18057,
+      "hits": [
+        "dune-rules"
+      ],
+      "missed": [],
+      "duplicate": 0,
+      "false": 0,
+      "extra": 0,
+      "unresolved": 0,
+      "wall_seconds": 21.459,
+      "tags": [
+        "4e20bc3fd9a710c2"
+      ]
+    },
+    {
+      "case": "willow",
+      "role": "rules",
+      "tokens": 34151,
+      "ms": 13343,
+      "hits": [],
+      "missed": [],
+      "duplicate": 0,
+      "false": 0,
+      "extra": 0,
+      "unresolved": 0,
+      "wall_seconds": 17.029,
+      "tags": []
+    },
+    {
+      "case": "willow",
+      "role": "combined",
+      "tokens": 35806,
+      "ms": 16557,
+      "hits": [],
+      "missed": [],
+      "duplicate": 0,
+      "false": 0,
+      "extra": 0,
+      "unresolved": 0,
+      "wall_seconds": 20.253,
+      "tags": []
+    },
+    {
+      "case": "willow",
+      "role": "correctness-only",
+      "tokens": 35855,
+      "ms": 15346,
+      "hits": [],
+      "missed": [],
+      "duplicate": 0,
+      "false": 0,
+      "extra": 0,
+      "unresolved": 0,
+      "wall_seconds": 19.436,
+      "tags": []
+    }
+  ],
+  "comparison": {
+    "quartz": {
+      "added_to_B": [],
+      "duplicate_BC": [
+        "quartz-logic"
+      ],
+      "added_to_A": [],
+      "lost_vs_A": []
+    },
+    "dune": {
+      "added_to_B": [
+        "dune-rules"
+      ],
+      "duplicate_BC": [],
+      "added_to_A": [],
+      "lost_vs_A": []
+    },
+    "willow": {
+      "added_to_B": [],
+      "duplicate_BC": [],
+      "added_to_A": [],
+      "lost_vs_A": []
+    }
+  },
+  "usage": {
+    "total": 313609,
+    "new": 42222,
+    "cached": 267548,
+    "output": 3839,
+    "roles": {
+      "leader": 313609
+    }
+  },
+  "responses": 27
+}

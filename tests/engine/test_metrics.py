@@ -1,3 +1,4 @@
+from copy import deepcopy
 import json
 import os
 from unittest.mock import patch
@@ -55,6 +56,78 @@ class Measurements(unittest.TestCase):
         self.assertEqual(group["seconds"]["mean"], 20)
         state["journal"][-1]["evidence"]["sha"] = "b"*40
         self.assertEqual(metrics.project(state)["seconds"], 86430)
+
+    def test_ci_cutoff_requires_nonempty_matching_sha(self):
+        sha = "a"*40
+        cases = [
+            ("missing", {}, {}),
+            ("missing pushed", {}, {"sha": sha}),
+            ("missing observed", {"pushed_sha": sha}, {}),
+            ("different", {"pushed_sha": sha}, {"sha": "b"*40}),
+        ]
+        for value in ("", "  ", None, 123):
+            cases.append((repr(value), {"pushed_sha": value}, {"sha": value}))
+        for kind in ("ci", "sync_ci"):
+            for label, pushed, observed in cases:
+                with self.subTest(kind=kind, case=label):
+                    state = sample("late", 5, "ci")
+                    state.update(step="done", revision=4, **pushed)
+                    state["journal"][-1]["type"] = "published"
+                    state["journal"].append(dict(
+                        event_id="4", type=kind, next_step="done", at="2026-01-02T10:01:30Z",
+                        evidence=dict(status="success", completed_at="2026-01-01T10:01:20Z",
+                                      **observed)))
+                    original = deepcopy(state)
+                    row = metrics.project(state)
+                    self.assertEqual(row["seconds"], 86430)
+                    self.assertEqual(row["stage_seconds"]["ci"], 86425)
+                    self.assertEqual(row["updated"], "2026-01-02T10:01:30+00:00")
+                    self.assertEqual(state, original)
+
+    def _completion(self, kind, evidence):
+        state = sample("late", 5, "ci")
+        state.update(step="done", revision=4, pushed_sha="a"*40)
+        state["journal"][-1]["type"] = "published"
+        state["journal"].append(dict(event_id="4", type=kind, next_step="done",
+                                     at="2026-01-02T10:01:30Z", evidence=evidence))
+        original = deepcopy(state)
+        row = metrics.project(state)
+        self.assertEqual(state, original)
+        return row["seconds"], row["stage_seconds"]["ci"], row["updated"]
+
+    def test_invalid_ci_evidence_and_completion(self):
+        for kind in ("ci", "sync_ci"):
+            observed = (86430, 86425, "2026-01-02T10:01:30+00:00")
+            for value in (None, [], ["bad"], {}, True, 20, "bad"):
+                with self.subTest(kind=kind, evidence=value):
+                    self.assertEqual(self._completion(kind, value), observed)
+            for value in (None, [], ["bad"], {}, True, 20, "", "invalid", "2026-01-02",
+                          "2026-02-30T10:01:20Z", "2026-01-01T10:01:20+00:60",
+                          "2026-01-01X10:01:20Z", "0001-01-01T00:00:00+01:00"):
+                with self.subTest(kind=kind, completed_at=value):
+                    evidence = dict(status="success", sha="a"*40, completed_at=value)
+                    self.assertEqual(self._completion(kind, evidence), observed)
+            with self.subTest(kind=kind, case="offset"):
+                evidence = dict(status="success", sha="a"*40,
+                                completed_at="2026-01-01T11:01:20.500+01:00")
+                self.assertEqual(self._completion(kind, evidence),
+                                 (20.5, 15.5, "2026-01-01T10:01:20.500000+00:00"))
+
+    def test_malformed_evidence_does_not_hide_other_events(self):
+        state = sample("mixed")
+        first, second, last = state["journal"]
+        first.update(type="ci", evidence=None, reason="check_failed")
+        second.update(type="sync_ci", evidence=dict(status="failed", failure_kind="code",
+                                                     intervention=True))
+        last.update(type="published", source="operator", evidence=[])
+        row = metrics.project(state)
+        self.assertEqual(row["failures"], {"check_failed": 1, "ci_code": 1})
+        self.assertEqual(row["recorded_interventions"], 2)
+        last.update(source="engine")
+        self.assertEqual(metrics.project(state)["recorded_interventions"], 1)
+        last["at"] = "broken"
+        with self.assertRaises(ValueError):
+            metrics.project(state)
 
     def test_ratios(self):
         labels = {}

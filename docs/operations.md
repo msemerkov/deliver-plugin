@@ -119,6 +119,13 @@ with the test cases in each suite. An explicit failure type must identify
 an assertion. Without a type, the message (or body if no message was
 provided) must start with an assertion diagnostic. A nested traceback
 alone cannot establish RED.
+With `regression.targeted: true` (tests-first JUnit), report the full list of
+IDs in `<discovery><test id="..."/></discovery>` on every run. RED runs only
+the target. GREEN runs every discovered test, including all IDs retained
+from earlier accepted runs across invalidations. Declare any existing skips
+in `regression.baseline_skips` before starting. The default is an empty list.
+The target must always run.
+
 Code-first flows retain the normal command exit checks.
 
 Without a suite report use `python3 [-B] relative/test.py` with a single

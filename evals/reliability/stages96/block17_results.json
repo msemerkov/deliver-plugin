@@ -1,0 +1,262 @@
+{
+  "status": "complete",
+  "tokens": 658787,
+  "responses": 52,
+  "sessions": 16,
+  "model": "gpt-6.3-astra",
+  "cli": "codex-cli 0.180.0-alpha.5.1",
+  "variants": {
+    "C": {
+      "tokens": 144222,
+      "cli_ms": 89650,
+      "roles": {
+        "S": {
+          "ms": 28709,
+          "total": 31741,
+          "new": 4033,
+          "cached": 27042,
+          "output": 666
+        },
+        "T": {
+          "ms": 38288,
+          "total": 38562,
+          "new": 8299,
+          "cached": 28650,
+          "output": 1613
+        },
+        "R": {
+          "ms": 4493,
+          "total": 18491,
+          "new": 2816,
+          "cached": 15586,
+          "output": 89
+        },
+        "V": {
+          "ms": 18160,
+          "total": 55428,
+          "new": 10316,
+          "cached": 44632,
+          "output": 480
+        }
+      },
+      "step": "gate_b",
+      "cycles": {
+        "code_review": 1,
+        "green_loop": 1,
+        "spec_review": 1
+      },
+      "order": "tests-first",
+      "gate_wait_s": 48.936,
+      "checks": {
+        "accepted": true,
+        "extra": true,
+        "frozen": true,
+        "hits": [
+          "events_threshold",
+          "exclude_two",
+          "exclude_three",
+          "lost_repeats",
+          "lost_singletons"
+        ]
+      },
+      "green_methods": 17,
+      "red": "before_implementation",
+      "verdict": "NO_OBJECTIONS",
+      "issues": 0
+    },
+    "D": {
+      "tokens": 159319,
+      "cli_ms": 79480,
+      "roles": {
+        "S": {
+          "ms": 12260,
+          "total": 33451,
+          "new": 6588,
+          "cached": 26647,
+          "output": 216
+        },
+        "T": {
+          "ms": 36112,
+          "total": 38167,
+          "new": 8162,
+          "cached": 28512,
+          "output": 1493
+        },
+        "R": {
+          "ms": 7905,
+          "total": 23392,
+          "new": 6432,
+          "cached": 16801,
+          "output": 159
+        },
+        "V": {
+          "ms": 23203,
+          "total": 64309,
+          "new": 10386,
+          "cached": 53291,
+          "output": 632
+        }
+      },
+      "spec_amendment": {
+        "amended": "582847d85e08d6ab3de45c7ea9229145deef66c6a1db0b121d3cf60c61c47027",
+        "reason": "SPEC.md omits explicit preservation of malformed evidence and completed_at handling, and required test coverage for one, two, and three flows with repeated events and different causes.",
+        "rejected": "e43206c4ae39f59cc2497f5579e16d5ddd8384e6fd85ea042bfab9f5d0aecad0"
+      },
+      "step": "gate_b",
+      "cycles": {
+        "code_review": 1,
+        "green_loop": 1,
+        "spec_review": 1
+      },
+      "order": "tests-first",
+      "gate_wait_s": 56.092,
+      "checks": {
+        "accepted": true,
+        "extra": true,
+        "frozen": true,
+        "hits": [
+          "events_threshold",
+          "exclude_two",
+          "exclude_three",
+          "lost_repeats",
+          "lost_singletons"
+        ]
+      },
+      "green_methods": 16,
+      "red": "before_implementation",
+      "verdict": "NO_OBJECTIONS",
+      "issues": 0
+    },
+    "A": {
+      "tokens": 151746,
+      "cli_ms": 103391,
+      "roles": {
+        "S": {
+          "ms": 28590,
+          "total": 31992,
+          "new": 4230,
+          "cached": 27031,
+          "output": 731
+        },
+        "T": {
+          "ms": 48116,
+          "total": 38985,
+          "new": 12545,
+          "cached": 24450,
+          "output": 1990
+        },
+        "R": {
+          "ms": 8643,
+          "total": 23527,
+          "new": 6569,
+          "cached": 16800,
+          "output": 158
+        },
+        "V": {
+          "ms": 18042,
+          "total": 57242,
+          "new": 10826,
+          "cached": 45958,
+          "output": 458
+        }
+      },
+      "step": "gate_b",
+      "cycles": {
+        "code_review": 1,
+        "green_loop": 1,
+        "spec_review": 1
+      },
+      "order": "tests-first",
+      "gate_wait_s": 23.675,
+      "checks": {
+        "accepted": true,
+        "extra": true,
+        "frozen": true,
+        "hits": [
+          "events_threshold",
+          "exclude_two",
+          "exclude_three",
+          "lost_repeats",
+          "lost_singletons"
+        ]
+      },
+      "green_methods": 19,
+      "red": "before_implementation",
+      "verdict": "NO_OBJECTIONS",
+      "issues": 0
+    },
+    "E": {
+      "tokens": 53784,
+      "cli_ms": 25765,
+      "roles": {
+        "V": {
+          "ms": 25765,
+          "total": 53784,
+          "new": 9557,
+          "cached": 43722,
+          "output": 505
+        }
+      },
+      "verdict": "NO_OBJECTIONS",
+      "issues": 0
+    },
+    "B": {
+      "tokens": 149716,
+      "cli_ms": 96999,
+      "roles": {
+        "S": {
+          "ms": 21764,
+          "total": 32152,
+          "new": 3831,
+          "cached": 27654,
+          "output": 667
+        },
+        "R": {
+          "ms": 7638,
+          "total": 23515,
+          "new": 6550,
+          "cached": 16800,
+          "output": 165
+        },
+        "T": {
+          "ms": 48545,
+          "total": 39121,
+          "new": 8341,
+          "cached": 28678,
+          "output": 2102
+        },
+        "V": {
+          "ms": 19052,
+          "total": 54928,
+          "new": 10511,
+          "cached": 43909,
+          "output": 508
+        }
+      },
+      "step": "gate_b",
+      "cycles": {
+        "code_review": 1,
+        "green_loop": 1,
+        "spec_review": 1
+      },
+      "order": "code-first",
+      "gate_wait_s": 36.974,
+      "checks": {
+        "accepted": true,
+        "extra": true,
+        "frozen": true,
+        "hits": [
+          "events_threshold",
+          "exclude_two",
+          "exclude_three",
+          "lost_repeats",
+          "lost_singletons"
+        ]
+      },
+      "green_methods": 19,
+      "red": "retrospective",
+      "verdict": "NO_OBJECTIONS",
+      "issues": 0
+    }
+  }
+}

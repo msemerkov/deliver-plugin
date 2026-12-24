@@ -46,7 +46,8 @@
    | Forge | `git remote get-url origin` → GitLab (`glab`, read `glab` skill) or GitHub (`gh`); verify CLI (`command -v glab`/`gh`) |
 
 3. If `Spec archive dir` exists, search it by ticket prefix/slug and cite prior `Decisions`.
-4. Derive branch (default `feature/<ticket-id-lowercase>`). Show one intake block (ticket, description, branch, base, profile, prior `Decisions`, open questions; propose tentative route, and for `light` include the 3–5 line plan) for user confirmation or route override — never write `.agents/deliver/plan.md` before Step 1 creates the worktree.
+4. Run `<plugin_root>/bin/deliver-engine recommend-route` from the repository root with the tentative class, route and planned scope as described in [Route advice](engine.md#route-advice). Include its reasons and recommendation in intake. Never auto-apply or relax checks. Keep the original route when data is missing.
+5. Derive branch (default `feature/<ticket-id-lowercase>`). Show one intake block (ticket, description, branch, base, profile, prior `Decisions`, open questions; propose tentative route, and for `light` include the 3–5 line plan) for user confirmation or route override — never write `.agents/deliver/plan.md` before Step 1 creates the worktree.
 
 ## Step 1 — Worktree
 

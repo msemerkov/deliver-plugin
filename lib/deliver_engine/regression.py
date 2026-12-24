@@ -26,6 +26,15 @@ def validate(cfg, required):
             or not isinstance(value.get("id"), str) or not value["id"].strip()
             or not isinstance(value.get("path"), str) or not under(value["path"], cfg["tests"])):
         raise ValueError("invalid_regression")
+    if "targeted" in value and (type(value["targeted"]) is not bool
+                                or value["targeted"] and (not required or value["format"] != "junit")):
+        raise ValueError("invalid_targeted_regression")
+    if "baseline_skips" in value:
+        skips = value["baseline_skips"]
+        if (not value.get("targeted") or not isinstance(skips, list)
+                or any(not isinstance(name, str) or not name.strip() for name in skips)
+                or len(set(skips)) != len(skips) or value["id"] in skips):
+            raise ValueError("invalid_baseline_skips")
     safe(value["path"])
     if value["format"] == "pytest" and value["id"].split("::")[0] != value["path"]:
         raise ValueError("regression_path_mismatch")
@@ -184,6 +193,25 @@ def rows(fmt, report, cwd, target=None, tests=None):
         yield name, status, message
 
 
+def inventory(report, binding, red, previous):
+    """Check the opt-in JUnit discovery manifest against actual cases and prior RED."""
+    try:
+        root = ET.fromstring(report)
+        ids = [node.attrib["id"] for node in root.findall("./discovery/test")]
+        cases = list(_junit(report))
+        names = [name for name, *_ in cases]
+        target = binding["test_id"]
+        if (not all(ids) or len(set(ids)) != len(ids) or target not in ids
+                or (previous and not set(previous["discovered"]).issubset(ids))
+                or (not red and not previous)
+                or sorted(names) != ([target] if red else sorted(ids))
+                or any(name == target and path != binding["test_path"] for name, _, _, path in cases)):
+            return []
+        return sorted(ids)
+    except REPORT_ERRORS:
+        return []
+
+
 def verified(cfg, cwd, report, red):
     """Runner output is untrusted. Missing, ambiguous or malformed evidence fails closed."""
     marker = cfg["expected_failure"]
@@ -192,6 +220,10 @@ def verified(cfg, cwd, report, red):
             return _script(cwd / cfg["test"][-1], report, marker, red)
         spec = cfg["regression"]
         cases = list(rows(spec["format"], report, cwd, spec))
+        if spec.get("targeted"):
+            allowed = set(spec.get("baseline_skips", ()))
+            if any(status == "skipped" and name not in allowed for name, status, _ in cases):
+                return False
         if any(status not in ("passed", "skipped", "pending", "todo", "disabled")
                for name, status, _ in cases if name != spec["id"]):
             return False

@@ -1,0 +1,194 @@
+{
+  "reviews": [
+    {
+      "case": "maple",
+      "role": "rules",
+      "tokens": 33964,
+      "ms": 17020,
+      "hits": [
+        "maple-logic",
+        "maple-rules"
+      ],
+      "missed": [],
+      "duplicate": 0,
+      "false": 0,
+      "extra": 0,
+      "unresolved": 0,
+      "wall_seconds": 20.536,
+      "tags": [
+        "8c8b3fba38d0190e",
+        "90bf515aae50904f"
+      ]
+    },
+    {
+      "case": "maple",
+      "role": "combined",
+      "tokens": 35127,
+      "ms": 20284,
+      "hits": [
+        "maple-logic",
+        "maple-rules"
+      ],
+      "missed": [],
+      "duplicate": 0,
+      "false": 0,
+      "extra": 0,
+      "unresolved": 0,
+      "wall_seconds": 23.867,
+      "tags": [
+        "5c3c1787ea7c15dd",
+        "883bed95291baa2e"
+      ]
+    },
+    {
+      "case": "maple",
+      "role": "correctness-only",
+      "tokens": 34975,
+      "ms": 16358,
+      "hits": [
+        "maple-logic"
+      ],
+      "missed": [
+        "maple-rules"
+      ],
+      "duplicate": 0,
+      "false": 0,
+      "extra": 0,
+      "unresolved": 0,
+      "wall_seconds": 19.701,
+      "tags": [
+        "be84ffa85392a44f"
+      ]
+    },
+    {
+      "case": "flint",
+      "role": "combined",
+      "tokens": 35220,
+      "ms": 15227,
+      "hits": [],
+      "missed": [],
+      "duplicate": 0,
+      "false": 0,
+      "extra": 0,
+      "unresolved": 0,
+      "wall_seconds": 18.779,
+      "tags": []
+    },
+    {
+      "case": "flint",
+      "role": "correctness-only",
+      "tokens": 35254,
+      "ms": 15116,
+      "hits": [],
+      "missed": [],
+      "duplicate": 0,
+      "false": 0,
+      "extra": 0,
+      "unresolved": 0,
+      "wall_seconds": 20.083,
+      "tags": []
+    },
+    {
+      "case": "flint",
+      "role": "rules",
+      "tokens": 34043,
+      "ms": 12014,
+      "hits": [],
+      "missed": [],
+      "duplicate": 0,
+      "false": 0,
+      "extra": 0,
+      "unresolved": 0,
+      "wall_seconds": 15.888,
+      "tags": []
+    },
+    {
+      "case": "reed",
+      "role": "correctness-only",
+      "tokens": 35607,
+      "ms": 14094,
+      "hits": [],
+      "missed": [
+        "reed-rules"
+      ],
+      "duplicate": 0,
+      "false": 0,
+      "extra": 0,
+      "unresolved": 0,
+      "wall_seconds": 17.952,
+      "tags": []
+    },
+    {
+      "case": "reed",
+      "role": "rules",
+      "tokens": 34583,
+      "ms": 14725,
+      "hits": [
+        "reed-rules"
+      ],
+      "missed": [],
+      "duplicate": 0,
+      "false": 0,
+      "extra": 0,
+      "unresolved": 0,
+      "wall_seconds": 18.363,
+      "tags": [
+        "885fd461077437d6"
+      ]
+    },
+    {
+      "case": "reed",
+      "role": "combined",
+      "tokens": 35823,
+      "ms": 19767,
+      "hits": [
+        "reed-rules"
+      ],
+      "missed": [],
+      "duplicate": 0,
+      "false": 0,
+      "extra": 0,
+      "unresolved": 0,
+      "wall_seconds": 23.368,
+      "tags": [
+        "f633b91758148228"
+      ]
+    }
+  ],
+  "comparison": {
+    "maple": {
+      "added_to_B": [
+        "maple-rules"
+      ],
+      "duplicate_BC": [
+        "maple-logic"
+      ],
+      "added_to_A": [],
+      "lost_vs_A": []
+    },
+    "flint": {
+      "added_to_B": [],
+      "duplicate_BC": [],
+      "added_to_A": [],
+      "lost_vs_A": []
+    },
+    "reed": {
+      "added_to_B": [
+        "reed-rules"
+      ],
+      "duplicate_BC": [],
+      "added_to_A": [],
+      "lost_vs_A": []
+    }
+  },
+  "usage": {
+    "total": 314596,
+    "new": 42292,
+    "cached": 268159,
+    "output": 4145,
+    "roles": {
+      "leader": 314596
+    }
+  },
+  "responses": 27
+}

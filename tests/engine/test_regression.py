@@ -16,6 +16,25 @@ BIN = ROOT / "bin/deliver-engine"
 SCRIPT = 'from pathlib import Path\nassert Path("product").read_text()=="fixed", "broken"\n'
 
 
+class Targeted(unittest.TestCase):
+    def test_skip_policy(self):
+        report = (b'<testsuite tests="2" skipped="1"><discovery><test id="target"/><test id="other"/>'
+                  b'</discovery><testcase name="target" file="t.py"/><testcase name="other" file="t.py">'
+                  b'<skipped/></testcase></testsuite>')
+        spec = dict(format="junit", id="target", path="t.py", targeted=True)
+        cfg = dict(regression=spec, tests=["t.py"], expected_failure="broken")
+        self.assertFalse(regression.verified(cfg, Path.cwd(), report, False))
+        spec["baseline_skips"] = ["other"]
+        regression.validate(cfg, True)
+        self.assertTrue(regression.verified(cfg, Path.cwd(), report, False))
+        for bad in ("other", ["target"], [""], [1], ["other", "other"]):
+            spec["baseline_skips"] = bad
+            with self.assertRaises(ValueError):
+                regression.validate(cfg, True)
+        del spec["baseline_skips"], spec["targeted"]
+        self.assertTrue(regression.verified(cfg, Path.cwd(), report, False))
+
+
 class Regression(Sandbox):
     def setUp(self):
         super().setUp()

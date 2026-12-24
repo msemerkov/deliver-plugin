@@ -1,0 +1,62 @@
+{
+  "13": {
+    "sha256": "871a31ba3b174e0e01c928cfb5a8022035caab6429310e3c6936d58a49973987",
+    "hits": {
+      "base": [
+        "ignore_sha"
+      ],
+      "A": [
+        "original_bug",
+        "ignore_sha",
+        "ignore_interval",
+        "ignore_status"
+      ],
+      "B": [
+        "original_bug",
+        "ignore_sha",
+        "ignore_interval",
+        "ignore_status"
+      ],
+      "C": [
+        "original_bug",
+        "ignore_sha",
+        "ignore_interval",
+        "ignore_status"
+      ],
+      "D": [
+        "original_bug",
+        "ignore_sha",
+        "ignore_interval",
+        "ignore_status"
+      ]
+    }
+  },
+  "17": {
+    "sha256": "871a31ba3b174e0e01c928cfb5a8022035caab6429310e3c6936d58a49973987",
+    "hits": {
+      "base": [],
+      "plain": [
+        "original_bug",
+        "events_threshold",
+        "exclude_two",
+        "lost_repeats",
+        "lost_singletons"
+      ],
+      "light": [
+        "original_bug",
+        "events_threshold",
+        "exclude_two",
+        "lost_repeats",
+        "lost_singletons"
+      ],
+      "full": [
+        "original_bug",
+        "events_threshold",
+        "exclude_two",
+        "exclude_three",
+        "lost_repeats",
+        "lost_singletons"
+      ]
+    }
+  }
+}

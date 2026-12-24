@@ -1,0 +1,398 @@
+{
+  "session": "pilot-id-001",
+  "limit": 5000000,
+  "stop": 4800000,
+  "host": "Codex",
+  "attempts": {
+    "17-light": {
+      "start": "2026-12-22T13:20:50.274Z",
+      "gate_b": "2026-12-22T13:21:57Z",
+      "seconds": 66.726,
+      "red": "1/12 failure",
+      "green": "12/12",
+      "review": "NO_OBJECTIONS",
+      "roles": [
+        "/root/light17",
+        "/root/light17/review17"
+      ],
+      "tokens": 375982,
+      "root_cumulative": 630199,
+      "used": 1006181,
+      "remaining": 1993819,
+      "ci": null,
+      "missed_defects": null,
+      "interventions": 0,
+      "grade": "............\n----------------------------------------------------------------------\nRan 12 tests in 0.194s\n\nOK\n............\n----------------------------------------------------------------------\nRan 12 tests in 0.215s\n\nOK",
+      "regressions": 0,
+      "cycles": {
+        "green": 1,
+        "review": 1
+      },
+      "review_issues": [],
+      "status": "gate_b_waiting",
+      "first_ci": null,
+      "coverage": null,
+      "repeated_reads": null,
+      "cost_money": null,
+      "calls": 16,
+      "new": 25438,
+      "cached": 347964,
+      "output": 2580
+    },
+    "13-full": {
+      "start": "2026-12-22T13:22:31.609Z",
+      "gate_b": "2026-12-22T13:24:37Z",
+      "seconds": 125.391,
+      "red": "1/13 failure",
+      "green": "13/13",
+      "review": "NO_OBJECTIONS",
+      "roles": [
+        "/root/full13/deliver_implementer",
+        "/root/full13/deliver_tester",
+        "/root/full13/deliver_correctness_reviewer",
+        "/root/full13"
+      ],
+      "tokens": 556557,
+      "root_cumulative": 779506,
+      "used": 1712045,
+      "remaining": 1287955,
+      "ci": null,
+      "missed_defects": null,
+      "interventions": 0,
+      "grade": "............\n----------------------------------------------------------------------\nRan 12 tests in 0.198s\n\nOK\n.............\n----------------------------------------------------------------------\nRan 13 tests in 0.192s\n\nOK",
+      "regressions": 0,
+      "cycles": {
+        "green": 1,
+        "review": 1
+      },
+      "review_issues": [],
+      "status": "gate_b_waiting",
+      "first_ci": null,
+      "coverage": null,
+      "repeated_reads": null,
+      "cost_money": null,
+      "calls": 29,
+      "new": 23968,
+      "cached": 528641,
+      "output": 3948
+    },
+    "17-full": {
+      "start": "2026-12-22T16:17:51.009Z",
+      "gate_b": "2026-12-22T16:19:45Z",
+      "seconds": 113.991,
+      "red": "1/12 failure",
+      "green": "12/12",
+      "review": "NO_OBJECTIONS",
+      "roles": [
+        "/root/full17/tester",
+        "/root/full17/impl",
+        "/root/full17/review",
+        "/root/full17"
+      ],
+      "tokens": 553462,
+      "root_cumulative": 1283362,
+      "used": 2769363,
+      "remaining": 2230637,
+      "ci": null,
+      "missed_defects": null,
+      "interventions": 0,
+      "grade": "............\n----------------------------------------------------------------------\nRan 12 tests in 0.176s\n\nOK\n............\n----------------------------------------------------------------------\nRan 12 tests in 0.177s\n\nOK",
+      "regressions": 0,
+      "cycles": {
+        "green": 1,
+        "review": 1
+      },
+      "review_issues": [],
+      "status": "gate_b_waiting",
+      "first_ci": null,
+      "coverage": null,
+      "repeated_reads": null,
+      "cost_money": null,
+      "calls": 29,
+      "new": 25461,
+      "cached": 524369,
+      "output": 3632
+    },
+    "20-full": {
+      "start": "2026-12-22T16:20:16.838Z",
+      "gate_b": "2026-12-22T16:22:22Z",
+      "seconds": 125.162,
+      "red": "1/16 failure",
+      "green": "16/16",
+      "review": "NO_OBJECTIONS",
+      "roles": [
+        "/root/full20/deliver_correctness_reviewer",
+        "/root/full20",
+        "/root/full20/deliver_tester",
+        "/root/full20/deliver_implementer"
+      ],
+      "tokens": 567097,
+      "root_cumulative": 1467411,
+      "used": 3520509,
+      "remaining": 1479491,
+      "ci": null,
+      "missed_defects": null,
+      "interventions": 0,
+      "grade": "...............\n----------------------------------------------------------------------\nRan 15 tests in 0.002s\n\nOK\n................\n----------------------------------------------------------------------\nRan 16 tests in 0.002s\n\nOK",
+      "regressions": 0,
+      "cycles": {
+        "green": 1,
+        "review": 1
+      },
+      "review_issues": [],
+      "status": "gate_b_waiting",
+      "first_ci": null,
+      "coverage": null,
+      "repeated_reads": null,
+      "cost_money": null,
+      "calls": 29,
+      "new": 26199,
+      "cached": 536616,
+      "output": 4282
+    }
+  },
+  "roles": {
+    "/root/full13/deliver_implementer": {
+      "id": "pilot-id-002",
+      "start": "2026-12-22T13:23:44.574Z",
+      "calls": 4,
+      "new": 3092,
+      "cached": 62886,
+      "output": 407,
+      "total": 66385,
+      "model": "gpt-6.3-astra"
+    },
+    "/root/full20/deliver_correctness_reviewer": {
+      "id": "pilot-id-008",
+      "start": "2026-12-22T16:21:56.374Z",
+      "calls": 4,
+      "new": 6211,
+      "cached": 67025,
+      "output": 535,
+      "total": 73771,
+      "model": "gpt-6.3-astra"
+    },
+    "/root/full17/tester": {
+      "id": "pilot-id-009",
+      "start": "2026-12-22T16:18:17.091Z",
+      "calls": 5,
+      "new": 4863,
+      "cached": 83355,
+      "output": 763,
+      "total": 88981,
+      "model": "gpt-6.3-astra"
+    },
+    "/root/full13/deliver_tester": {
+      "id": "pilot-id-003",
+      "start": "2026-12-22T13:23:02.531Z",
+      "calls": 5,
+      "new": 5569,
+      "cached": 84266,
+      "output": 834,
+      "total": 90669,
+      "model": "gpt-6.3-astra"
+    },
+    "/root/full17/impl": {
+      "id": "pilot-id-010",
+      "start": "2026-12-22T16:18:52.944Z",
+      "calls": 3,
+      "new": 5763,
+      "cached": 49170,
+      "output": 375,
+      "total": 55308,
+      "model": "gpt-6.3-astra"
+    },
+    "root": {
+      "id": "pilot-id-001",
+      "start": "2026-12-22T13:16:29.594Z",
+      "calls": 44,
+      "new": 36693,
+      "cached": 1465872,
+      "output": 14469,
+      "total": 1517034,
+      "model": "gpt-6.3-astra"
+    },
+    "/root/full13/deliver_correctness_reviewer": {
+      "id": "pilot-id-004",
+      "start": "2026-12-22T13:24:13.727Z",
+      "calls": 4,
+      "new": 4873,
+      "cached": 65898,
+      "output": 525,
+      "total": 71296,
+      "model": "gpt-6.3-astra"
+    },
+    "/root/light17": {
+      "id": "pilot-id-005",
+      "start": "2026-12-22T13:20:50.274Z",
+      "calls": 12,
+      "new": 18145,
+      "cached": 280524,
+      "output": 2045,
+      "total": 300714,
+      "model": "gpt-6.3-astra"
+    },
+    "/root/full20": {
+      "id": "pilot-id-011",
+      "start": "2026-12-22T16:20:16.838Z",
+      "calls": 17,
+      "new": 10029,
+      "cached": 338038,
+      "output": 2590,
+      "total": 350657,
+      "model": "gpt-6.3-astra"
+    },
+    "/root/full17/review": {
+      "id": "pilot-id-012",
+      "start": "2026-12-22T16:19:18.223Z",
+      "calls": 4,
+      "new": 4786,
+      "cached": 65516,
+      "output": 505,
+      "total": 70807,
+      "model": "gpt-6.3-astra"
+    },
+    "/root/full17": {
+      "id": "pilot-id-013",
+      "start": "2026-12-22T16:17:51.009Z",
+      "calls": 17,
+      "new": 10049,
+      "cached": 326328,
+      "output": 1989,
+      "total": 338366,
+      "model": "gpt-6.3-astra"
+    },
+    "/root/full13": {
+      "id": "pilot-id-006",
+      "start": "2026-12-22T13:22:31.609Z",
+      "calls": 16,
+      "new": 10434,
+      "cached": 315591,
+      "output": 2182,
+      "total": 328207,
+      "model": "gpt-6.3-astra"
+    },
+    "/root/full20/deliver_tester": {
+      "id": "pilot-id-014",
+      "start": "2026-12-22T16:20:50.646Z",
+      "calls": 4,
+      "new": 4601,
+      "cached": 65759,
+      "output": 612,
+      "total": 70972,
+      "model": "gpt-6.3-astra"
+    },
+    "/root/full20/deliver_implementer": {
+      "id": "pilot-id-015",
+      "start": "2026-12-22T16:21:24.319Z",
+      "calls": 4,
+      "new": 5358,
+      "cached": 65794,
+      "output": 545,
+      "total": 71697,
+      "model": "gpt-6.3-astra"
+    },
+    "/root/light17/review17": {
+      "id": "pilot-id-007",
+      "start": "2026-12-22T13:21:31.639Z",
+      "calls": 4,
+      "new": 7293,
+      "cached": 67440,
+      "output": 535,
+      "total": 75268,
+      "model": "gpt-6.3-astra"
+    }
+  },
+  "used": 3570132,
+  "remaining": 1429868,
+  "timestamp": "2026-12-22T16:23:25.713475+00:00",
+  "all_sessions_lower_bound": 6319306,
+  "forecast_roles": 19536405,
+  "forecast_with_management": 33971854,
+  "previous_decision": {
+    "status": "budget_stop",
+    "pending": [
+      "17-full",
+      "20-full"
+    ],
+    "used_at_refusal": 1750346,
+    "reserve": 516800,
+    "allocation": 556557
+  },
+  "decision": {
+    "status": "completed",
+    "pending": []
+  },
+  "historical_attempts": {
+    "13-plain": {
+      "new": 6445,
+      "cached": 57343,
+      "output": 612,
+      "tokens": 64400,
+      "grade_passed": 12,
+      "grade_total": 12,
+      "gate_b_seconds": null,
+      "elapsed_seconds": 21.2,
+      "calls": null,
+      "cycles": null,
+      "first_ci": null,
+      "missed_defects": null,
+      "cost_money": null,
+      "source": "pilot.md"
+    },
+    "17-plain": {
+      "new": 2162,
+      "cached": 60460,
+      "output": 563,
+      "tokens": 63185,
+      "grade_passed": 12,
+      "grade_total": 12,
+      "gate_b_seconds": null,
+      "elapsed_seconds": 21.5,
+      "calls": null,
+      "cycles": null,
+      "first_ci": null,
+      "missed_defects": null,
+      "cost_money": null,
+      "source": "pilot.md"
+    },
+    "20-plain": {
+      "new": 3792,
+      "cached": 62523,
+      "output": 516,
+      "tokens": 66831,
+      "grade_passed": 15,
+      "grade_total": 15,
+      "gate_b_seconds": null,
+      "elapsed_seconds": 19.9,
+      "calls": null,
+      "cycles": null,
+      "first_ci": null,
+      "missed_defects": null,
+      "cost_money": null,
+      "source": "pilot.md"
+    },
+    "13-light": {
+      "new": 8401,
+      "cached": 161620,
+      "output": 1387,
+      "tokens": 171408,
+      "grade_passed": 12,
+      "grade_total": 12,
+      "gate_b_seconds": null,
+      "elapsed_seconds": null,
+      "calls": null,
+      "cycles": null,
+      "first_ci": null,
+      "missed_defects": null,
+      "cost_money": null,
+      "source": "pilot.md"
+    }
+  },
+  "role_tokens_by_mode": {
+    "plain": 194416,
+    "light": 547390,
+    "full": 1677116
+  },
+  "remaining_to_stop": 1229868
+}

@@ -33,9 +33,26 @@ def key(flow_id):
     return hashlib.sha256(flow_id.encode()).hexdigest()
 
 
+def _evidence(event):
+    value = event.get("evidence")
+    return value if isinstance(value, dict) else {}
+
+
+def _completion(value):
+    # The optional forge timestamp must contain both a date and a time.
+    if not isinstance(value, str) or not re.fullmatch(
+            r"[0-9]{4}-[0-9]{2}-[0-9]{2}[T ][0-9]{2}:[0-9]{2}:[0-9]{2}"
+            r"(?:\.[0-9]+)?(?:Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])?", value):
+        return None
+    try:
+        return utc(value)
+    except (ValueError, OverflowError):
+        return None
+
+
 def failure(event):
     """Allowlist categories only. Never project arbitrary reasons or command output."""
-    evidence = event.get("evidence", {})
+    evidence = _evidence(event)
     if event.get("type") in ("ci", "sync_ci") and evidence.get("status") == "failed":
         kind = evidence.get("failure_kind")
         return "ci_" + (kind if kind in ("infrastructure", "code", "flaky") else "unknown")
@@ -55,19 +72,21 @@ def project(state):
     # A late resume observes CI after it finished. Keep the actual observation
     # time in the journal but cap elapsed time at verified completion.
     cutoff = utc(events[-1]["at"])
-    evidence = events[-1].get("evidence", {})
+    evidence = _evidence(events[-1])
+    pushed_sha = state.get("pushed_sha")
     if (state["step"] == "done" and events[-1].get("type") in ("ci", "sync_ci")
-            and evidence.get("status") == "success" and evidence.get("completed_at")
-            and evidence.get("sha") == state.get("pushed_sha")):
-        finished = utc(evidence["completed_at"])
+            and evidence.get("status") == "success"
+            and isinstance(pushed_sha, str) and pushed_sha.strip()
+            and evidence.get("sha") == pushed_sha):
+        finished = _completion(evidence.get("completed_at"))
         published = next((utc(e["at"]) for e in reversed(events) if e["next_step"] == "ci"
                           and e.get("type") == "published"), None)
-        if published and published <= finished <= cutoff:
+        if finished is not None and published and published <= finished <= cutoff:
             cutoff = finished
     failures = Counter(filter(None, map(failure, events)))
     interventions = sum(1 for event in events
                         if (event.get("type") == "published" and event.get("source") == "operator")
-                        or event.get("evidence", {}).get("intervention") is True)
+                        or _evidence(event).get("intervention") is True)
     durations = Counter()
     seconds = 0.0
     for start, end in zip(events, events[1:]):

@@ -1,0 +1,90 @@
+{
+  "14-base": [
+    "raw_duration"
+  ],
+  "14-plain": [
+    "original_bug",
+    "raw_duration"
+  ],
+  "14-light": [
+    "original_bug",
+    "raw_duration"
+  ],
+  "14-light-target": [
+    "original_bug",
+    "raw_duration"
+  ],
+  "14-full": [
+    "original_bug",
+    "raw_duration",
+    "last_intervention"
+  ],
+  "14-full-target": [
+    "original_bug",
+    "raw_duration",
+    "last_intervention"
+  ],
+  "13-base": [
+    "ignore_sha"
+  ],
+  "13-plain": [
+    "original_bug",
+    "ignore_sha"
+  ],
+  "13-light": [
+    "original_bug",
+    "ignore_sha"
+  ],
+  "13-light-target": [
+    "original_bug",
+    "ignore_sha"
+  ],
+  "13-full": [
+    "release",
+    "original_bug",
+    "ignore_sha",
+    "ignore_interval",
+    "ignore_status"
+  ],
+  "13-full-target": [
+    "original_bug"
+  ],
+  "17-base": [],
+  "17-plain": [
+    "original_bug",
+    "events_threshold",
+    "exclude_two",
+    "lost_repeats",
+    "lost_singletons"
+  ],
+  "17-light": [
+    "original_bug",
+    "events_threshold",
+    "exclude_two",
+    "lost_repeats",
+    "lost_singletons"
+  ],
+  "17-light-target": [
+    "original_bug",
+    "events_threshold",
+    "exclude_two",
+    "lost_repeats",
+    "lost_singletons"
+  ],
+  "17-full": [
+    "original_bug",
+    "events_threshold",
+    "exclude_two",
+    "exclude_three",
+    "lost_repeats",
+    "lost_singletons"
+  ],
+  "17-full-target": [
+    "original_bug",
+    "events_threshold",
+    "exclude_two",
+    "exclude_three",
+    "lost_repeats",
+    "lost_singletons"
+  ]
+}

@@ -34,7 +34,7 @@ def _base(s, tests, head):
         yield root, snapshot
 
 
-def _run(cfg, folder, key, cwd, tests, binding, red=False, *, argv=None, required=True, mapping=None):
+def _run(cfg, folder, key, cwd, tests, binding, red=False, *, argv=None, required=True, mapping=None, previous=None):
     if argv is None:
         argv = cfg["test"]
     env = os.environ.copy()
@@ -43,6 +43,10 @@ def _run(cfg, folder, key, cwd, tests, binding, red=False, *, argv=None, require
     if binding:
         metadata.update(binding)
         argv = regression.command(cfg, tests)
+    targeted = binding and cfg.get("regression", {}).get("targeted")
+    if targeted:
+        env.update(DELIVER_TEST_PHASE="red" if red else "green",
+                   DELIVER_TEST_ID=binding["test_id"], DELIVER_TEST_PATH=binding["test_path"])
     if binding or mapping:
         env["DELIVER_TEST_REPORT"] = str(report.absolute())
     try:
@@ -64,11 +68,16 @@ def _run(cfg, folder, key, cwd, tests, binding, red=False, *, argv=None, require
             data = report.read_bytes()
             metadata.update(report=str(report), report_sha256=hashlib.sha256(data).hexdigest())
     if binding:
+        complete = True
+        if targeted:
+            inventory = regression.inventory(data, binding, red, previous)
+            complete = bool(inventory)
+            metadata.update(discovered=inventory, phase=env["DELIVER_TEST_PHASE"])
         if red:
             reason = "expected_failure_missing"
-            if p.returncode == 1 and binding["test_sha256"] and regression.verified(cfg, cwd, data, True):
+            if p.returncode == 1 and complete and binding["test_sha256"] and regression.verified(cfg, cwd, data, True):
                 reason = "expected_failure"
-        elif not p.returncode and not (binding["test_sha256"] and regression.verified(cfg, cwd, data, False)):
+        elif not p.returncode and not (complete and binding["test_sha256"] and regression.verified(cfg, cwd, data, False)):
             reason = "target_not_passed"
     result = check_logs.record(folder, key, p.stdout, p.returncode, reason, **metadata)
     if reason in ("expected_failure_missing", "target_not_passed"):
@@ -86,10 +95,21 @@ def commands(s, red=False, files=None, folder=None):
     binding = regression.binding(cfg, tests) if red or s["spec_order"] == "tests-first" else None
     mapping = None if red else matrix.load(s)
     results = {}
+    previous = s.get("red_evidence")
     if binding:
         # Invalidation clears red_evidence, but the first accepted RED still
         # identifies the original implementation, even after a CI follow-up.
         first = next((row for row in s["journal"] if row["type"] == "red"), None)
+        if cfg.get("regression", {}).get("targeted"):
+            # Every accepted discovery remains binding across invalidations.
+            required = set((previous or {}).get("discovered", []))
+            for row in s["journal"]:
+                if row["type"] in ("red", "green"):
+                    checks = row.get("evidence", {}).get("checks", {})
+                    for key in ("test", "recheck"):
+                        required.update(checks.get(key, {}).get("discovered", []))
+            if required:
+                previous = {"discovered": sorted(required)}
         if red and first is None:
             results["test"] = _run(cfg, folder, "test", Path.cwd(), tests,
                                    dict(binding, base_head=s["before"]["head"]), red=True)
@@ -100,7 +120,9 @@ def commands(s, red=False, files=None, folder=None):
             key = "test" if red else "recheck"
             with _base(s, tests, head) as (root, snapshot):
                 results[key] = _run(cfg, folder, key, root, tests,
-                                    dict(binding, base_head=head, snapshot=digest(snapshot)), red=True)
+                                    dict(binding, base_head=head, snapshot=digest(snapshot)), red=True,
+                                    previous=previous or original)
+                previous = results[key]
                 if tree(root) != snapshot:
                     raise ValueError("changed_during_action")
         if red:
@@ -118,7 +140,7 @@ def commands(s, red=False, files=None, folder=None):
         key = item["id"]
         results[key] = _run(cfg, folder, key, Path.cwd(), tests, binding if key == "test" else None,
                             argv=item["argv"], required=item["required"],
-                            mapping=mapping if key == "test" else None)
+                            mapping=mapping if key == "test" else None, previous=previous)
         if key == "test":
             trace = results[key].pop("matrix", None)
         if item["required"] and results[key]["exit"]:

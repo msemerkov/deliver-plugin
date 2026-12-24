@@ -1,0 +1,208 @@
+{
+  "reviews": [
+    {
+      "case": "harbor",
+      "role": "combined",
+      "tokens": 34794,
+      "ms": 16063,
+      "hits": [
+        "harbor-rules"
+      ],
+      "missed": [],
+      "duplicate": 0,
+      "false": 0,
+      "extra": 0,
+      "unresolved": 0,
+      "wall_seconds": 19.541,
+      "tags": [
+        "0b0fad0966cc5c5f"
+      ]
+    },
+    {
+      "case": "harbor",
+      "role": "correctness-only",
+      "tokens": 34429,
+      "ms": 12140,
+      "hits": [],
+      "missed": [
+        "harbor-rules"
+      ],
+      "duplicate": 0,
+      "false": 0,
+      "extra": 0,
+      "unresolved": 0,
+      "wall_seconds": 15.718,
+      "tags": []
+    },
+    {
+      "case": "harbor",
+      "role": "rules",
+      "tokens": 33800,
+      "ms": 15920,
+      "hits": [
+        "harbor-rules"
+      ],
+      "missed": [],
+      "duplicate": 0,
+      "false": 0,
+      "extra": 0,
+      "unresolved": 0,
+      "wall_seconds": 19.704,
+      "tags": [
+        "d68215b12f10b798"
+      ]
+    },
+    {
+      "case": "cedar",
+      "role": "correctness-only",
+      "tokens": 34996,
+      "ms": 15136,
+      "hits": [
+        "cedar-logic"
+      ],
+      "missed": [
+        "cedar-rules"
+      ],
+      "duplicate": 0,
+      "false": 0,
+      "extra": 0,
+      "unresolved": 0,
+      "wall_seconds": 19.074,
+      "tags": [
+        "d57eca01036abaf0"
+      ]
+    },
+    {
+      "case": "cedar",
+      "role": "rules",
+      "tokens": 34321,
+      "ms": 16917,
+      "hits": [
+        "cedar-logic",
+        "cedar-rules"
+      ],
+      "missed": [],
+      "duplicate": 0,
+      "false": 0,
+      "extra": 0,
+      "unresolved": 0,
+      "wall_seconds": 20.515,
+      "tags": [
+        "0802788ff50176b4",
+        "19d926999f6411ac"
+      ]
+    },
+    {
+      "case": "cedar",
+      "role": "combined",
+      "tokens": 35206,
+      "ms": 18755,
+      "hits": [
+        "cedar-logic",
+        "cedar-rules"
+      ],
+      "missed": [],
+      "duplicate": 0,
+      "false": 0,
+      "extra": 0,
+      "unresolved": 0,
+      "wall_seconds": 22.446,
+      "tags": [
+        "1dc1497b73d2055d",
+        "545bb90cbe59f823"
+      ]
+    },
+    {
+      "case": "summit",
+      "role": "rules",
+      "tokens": 34467,
+      "ms": 14776,
+      "hits": [
+        "summit-logic"
+      ],
+      "missed": [],
+      "duplicate": 0,
+      "false": 0,
+      "extra": 0,
+      "unresolved": 0,
+      "wall_seconds": 18.464,
+      "tags": [
+        "43bab83637bb7090"
+      ]
+    },
+    {
+      "case": "summit",
+      "role": "combined",
+      "tokens": 35673,
+      "ms": 16842,
+      "hits": [
+        "summit-logic"
+      ],
+      "missed": [],
+      "duplicate": 0,
+      "false": 0,
+      "extra": 0,
+      "unresolved": 0,
+      "wall_seconds": 20.252,
+      "tags": [
+        "f8b039c3a9b16a10"
+      ]
+    },
+    {
+      "case": "summit",
+      "role": "correctness-only",
+      "tokens": 35613,
+      "ms": 17240,
+      "hits": [
+        "summit-logic"
+      ],
+      "missed": [],
+      "duplicate": 0,
+      "false": 0,
+      "extra": 0,
+      "unresolved": 0,
+      "wall_seconds": 20.81,
+      "tags": [
+        "7741af6cade6db46"
+      ]
+    }
+  ],
+  "comparison": {
+    "harbor": {
+      "added_to_B": [
+        "harbor-rules"
+      ],
+      "duplicate_BC": [],
+      "added_to_A": [],
+      "lost_vs_A": []
+    },
+    "cedar": {
+      "added_to_B": [
+        "cedar-rules"
+      ],
+      "duplicate_BC": [
+        "cedar-logic"
+      ],
+      "added_to_A": [],
+      "lost_vs_A": []
+    },
+    "summit": {
+      "added_to_B": [],
+      "duplicate_BC": [
+        "summit-logic"
+      ],
+      "added_to_A": [],
+      "lost_vs_A": []
+    }
+  },
+  "usage": {
+    "total": 313299,
+    "new": 41005,
+    "cached": 267957,
+    "output": 4337,
+    "roles": {
+      "leader": 313299
+    }
+  },
+  "responses": 27
+}

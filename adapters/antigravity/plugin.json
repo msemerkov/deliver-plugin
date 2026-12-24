@@ -1,7 +1,7 @@
 {
   "name": "deliver",
   "displayName": "Deliver",
-  "version": "2.6.0",
+  "version": "2.7.0",
   "description": "End-to-end ticket delivery workflow for any git repository: worktree isolation, spec & code review loops with JSON verdicts, and resume state.",
   "author": "m.semerkov",
   "repository": "https://github.com/msemerkov/deliver-plugin",

@@ -9,7 +9,7 @@ import sys
 import time
 import uuid
 
-from . import budget, check_logs, gate_evidence, local_checks, matrix, regression
+from . import budget, check_logs, gate_evidence, local_checks, matrix, regression, route_advice
 from . import alerts, batch, checks, ci, context, core, operations, decisions, diagnostics, metrics, outcome, publish, recovery, store
 from .workspace import (DATA, checkout, config_check, digest, evidence,
                         git, guard, identity, inspect, safe, tree)
@@ -57,7 +57,7 @@ def create(args, old=None):
     if not old and (git("status", "--porcelain", "--untracked-files=all",
             "--", ".", ":(exclude).agents/deliver", ":(exclude).agents/worktrees", ":(exclude).claude/worktrees")):
         raise ValueError("clean_initial_worktree_required")
-    s.update(info, version=2, plugin_version="2.6.0", base=base, diff_base=sha, config=config, before=before,
+    s.update(info, version=2, plugin_version="2.7.0", base=base, diff_base=sha, config=config, before=before,
              host=args.host, mode="shadow" if args.shadow else "enforce",
              data_class=args.data_class, session_id=decisions.session(args.host),
              main_before=checkout(info["main"]), journal=[], forge=opt.get("forge") or args.forge)
@@ -432,6 +432,7 @@ def main():
     parser = argparse.ArgumentParser(prog="deliver-engine")
     parser.add_argument("--shadow", action="store_true", help="isolated simulation without actions")
     sub = parser.add_subparsers(dest="command", required=True)
+    route_advice.register(sub)
     steps = sub.add_parser("steps")
     steps.add_argument("route")
     steps.add_argument("order", nargs="?", default="code-first")
@@ -541,6 +542,8 @@ def main():
                 raise ValueError("shadow_chat_forbidden")
             with store.lock():
                 answer = decisions.sync(store.load(store.STATE))
+        elif args.command == "recommend-route":
+            answer = route_advice.recommend(args, _config_object)
         elif args.command == "steps":
             answer = core.labels(args.route, args.order)
         elif args.command in ("mode", "set-default"):

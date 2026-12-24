@@ -1,0 +1,204 @@
+{
+  "14-light": {
+    "passed": true,
+    "tokens": 738554,
+    "cli_ms": 132867,
+    "responses": 29,
+    "red_window_s": 92.364,
+    "children": {
+      "reviewer": {
+        "tokens": 107589,
+        "ms": 26008
+      }
+    },
+    "leader": 630965
+  },
+  "14-plain": {
+    "passed": true,
+    "tokens": 77087,
+    "cli_ms": 28842,
+    "responses": 5
+  },
+  "14-full": {
+    "passed": true,
+    "tokens": 1257578,
+    "cli_ms": 202028,
+    "responses": 48,
+    "red_window_s": 66.525,
+    "children": {
+      "tester": {
+        "tokens": 87251,
+        "ms": 28531
+      },
+      "implementer": {
+        "tokens": 63120,
+        "ms": 16170
+      },
+      "reviewer": {
+        "tokens": 88990,
+        "ms": 23663
+      }
+    },
+    "leader": 1018217,
+    "spec_turn": {
+      "leader": 213232,
+      "ms": 51191,
+      "to_gate_s": 406.338
+    }
+  },
+  "02-full": {
+    "passed": false,
+    "tokens": 1087269,
+    "cli_ms": 198273,
+    "responses": 44,
+    "children": {
+      "spec_review": {
+        "tokens": 100417,
+        "ms": 26148
+      },
+      "tester": {
+        "tokens": 122033,
+        "ms": 44227
+      }
+    },
+    "leader": 864819,
+    "spec_turn": {
+      "leader": 416958,
+      "ms": 95112,
+      "to_gate_s": 37.121
+    }
+  },
+  "02-plain": {
+    "passed": true,
+    "tokens": 120453,
+    "cli_ms": 42061,
+    "responses": 8
+  },
+  "13-plain": {
+    "passed": true,
+    "tokens": 69423,
+    "cli_ms": 29632,
+    "responses": 5
+  },
+  "13-full": {
+    "passed": true,
+    "tokens": 1285423,
+    "cli_ms": 229301,
+    "responses": 52,
+    "red_window_s": 72.148,
+    "children": {
+      "tester": {
+        "tokens": 96414,
+        "ms": 37833
+      },
+      "implementer": {
+        "tokens": 104726,
+        "ms": 23259
+      },
+      "reviewer": {
+        "tokens": 119107,
+        "ms": 25878
+      }
+    },
+    "leader": 965176,
+    "spec_turn": {
+      "leader": 244736,
+      "ms": 55781,
+      "to_gate_s": 94.304
+    }
+  },
+  "13-light": {
+    "passed": true,
+    "tokens": 710855,
+    "cli_ms": 133297,
+    "responses": 28,
+    "red_window_s": 12.222,
+    "children": {
+      "reviewer": {
+        "tokens": 112165,
+        "ms": 24364
+      }
+    },
+    "leader": 598690
+  },
+  "20-plain": {
+    "passed": true,
+    "tokens": 91141,
+    "cli_ms": 28296,
+    "responses": 7
+  },
+  "20-full": {
+    "passed": true,
+    "tokens": 1304748,
+    "cli_ms": 224956,
+    "responses": 52,
+    "red_window_s": 71.708,
+    "children": {
+      "tester": {
+        "tokens": 118638,
+        "ms": 38586
+      },
+      "implementer": {
+        "tokens": 97984,
+        "ms": 20880
+      },
+      "reviewer": {
+        "tokens": 109779,
+        "ms": 25143
+      }
+    },
+    "leader": 978347,
+    "spec_turn": {
+      "leader": 201815,
+      "ms": 51103,
+      "to_gate_s": 305.961
+    }
+  },
+  "17-full": {
+    "passed": true,
+    "tokens": 1204352,
+    "cli_ms": 210953,
+    "responses": 49,
+    "red_window_s": 67.429,
+    "children": {
+      "tester": {
+        "tokens": 115376,
+        "ms": 29509
+      },
+      "implementer": {
+        "tokens": 64267,
+        "ms": 16645
+      },
+      "reviewer": {
+        "tokens": 97698,
+        "ms": 29578
+      }
+    },
+    "leader": 927011,
+    "spec_turn": {
+      "leader": 228106,
+      "ms": 48106,
+      "to_gate_s": 41.268
+    }
+  },
+  "17-light": {
+    "passed": true,
+    "tokens": 622690,
+    "cli_ms": 135146,
+    "responses": 27,
+    "red_window_s": 12.995,
+    "children": {
+      "reviewer": {
+        "tokens": 87204,
+        "ms": 24334
+      }
+    },
+    "leader": 535486
+  },
+  "17-plain": {
+    "passed": true,
+    "tokens": 82824,
+    "cli_ms": 25477,
+    "responses": 6
+  }
+}

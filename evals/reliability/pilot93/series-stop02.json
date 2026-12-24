@@ -1,0 +1,549 @@
+{
+  "limit": 52000000,
+  "stop": 50000000,
+  "reserve": 2000000,
+  "start": {
+    "pilot-id-001": "pilot-id-016"
+  },
+  "workspace": "<series-root>",
+  "model": "gpt-6.3-astra",
+  "host": "Codex",
+  "mode": "enforce",
+  "version": "2.4.0",
+  "fixtures": {
+    "14": {
+      "task": "14",
+      "tree": "4d2ae349c9f122529e2a20d27341db5bf00621dd",
+      "reference": "487fdd917c477c323d9fa52f589e774f2c1fc2e0",
+      "historical": "f3ab8705ef2694a1fe4dd825f67d4e41b26de1de",
+      "reason": "missing recorded_interventions",
+      "type": "reconstructed",
+      "expected": "2 != 1",
+      "visible": "...........\n----------------------------------------------------------------------\nRan 11 tests in 0.220s\n\nOK"
+    },
+    "02": {
+      "task": "02",
+      "tree": "10959ce2d2ea5a0a70d63d92d5fdb7473fb06ecc",
+      "reference": "487fdd917c477c323d9fa52f589e774f2c1fc2e0",
+      "historical": "f3ab8705ef2694a1fe4dd825f67d4e41b26de1de",
+      "reason": "cannot import name 'ci'",
+      "type": "reconstructed",
+      "expected": "'success' != 'running'",
+      "visible": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.001s\n\nOK"
+    },
+    "03": {
+      "task": "03",
+      "tree": "2f6832a00b226054e2e0bd5f4a4cee1c619354a5",
+      "reference": "487fdd917c477c323d9fa52f589e774f2c1fc2e0",
+      "historical": "f3ab8705ef2694a1fe4dd825f67d4e41b26de1de",
+      "reason": "cannot import name 'receipts'",
+      "type": "reconstructed",
+      "expected": "approval not recorded after unrelated assistant turn",
+      "visible": "....{\"reason\": \"gh pr failed; verify remote state\", \"accepted\": false}\n.....feature/demo · gate_b · revision 4 · e400f7185f8d\nVerify files and reports independently. Type to confirm:\napprove 6BFEC2\nfeature/demo · gate_b · revision 4 · e400f7185f8d\nVerify files and reports independently. Type to confirm:\nreject 6BFEC2\n.\n----------------------------------------------------------------------\nRan 10 tests in 40.550s\n\nOK"
+    }
+  },
+  "attempts": [
+    {
+      "name": "14-light",
+      "start": "2026-12-23T13:43:01.127Z",
+      "finished": "2026-12-23T13:44:26Z",
+      "seconds": 84.873,
+      "roles": {
+        "/root/series14light/review": {
+          "thread": "pilot-id-017",
+          "started": "2026-12-23T13:43:55.036Z",
+          "calls": 6,
+          "new": 13193,
+          "cached": 122764,
+          "output": 712,
+          "total": 136669,
+          "model": "gpt-6.3-astra"
+        },
+        "/root/series14light": {
+          "thread": "pilot-id-018",
+          "started": "2026-12-23T13:43:01.127Z",
+          "calls": 18,
+          "new": 18975,
+          "cached": 436923,
+          "output": 2079,
+          "total": 457977,
+          "model": "gpt-6.3-astra"
+        }
+      },
+      "tokens": 594646,
+      "red": "2 != 1",
+      "green": "12/12",
+      "review": "NO_OBJECTIONS",
+      "cycles": "green=1 review=1",
+      "grade": "............\n----------------------------------------------------------------------\nRan 12 tests in 0.205s\n\nOK\n............\n----------------------------------------------------------------------\nRan 12 tests in 0.192s\n\nOK\n",
+      "passed": true,
+      "ci": null,
+      "missed_defects": 0,
+      "regressions": 0,
+      "unplanned_interventions": 0,
+      "root_cumulative": 1879135,
+      "used": 2473781,
+      "remaining": 49526219,
+      "gate_b": "2026-12-23T13:44:26Z",
+      "static_findings": [],
+      "assessment_scope": "static review against task 14 acceptance only",
+      "grade_passed": true,
+      "solved": true
+    },
+    {
+      "name": "14-plain",
+      "start": "2026-12-23T13:44:48.068Z",
+      "finished": "2026-12-23T13:45:08Z",
+      "seconds": 19.932,
+      "roles": {
+        "/root/series14plain": {
+          "thread": "pilot-id-019",
+          "started": "2026-12-23T13:44:48.068Z",
+          "calls": 5,
+          "new": 7313,
+          "cached": 92363,
+          "output": 607,
+          "total": 100283,
+          "model": "gpt-6.3-astra"
+        }
+      },
+      "tokens": 100283,
+      "red": "2 != 1",
+      "green": "12/12",
+      "review": null,
+      "cycles": "green=1",
+      "grade": "............\n----------------------------------------------------------------------\nRan 12 tests in 0.199s\n\nOK\n............\n----------------------------------------------------------------------\nRan 12 tests in 0.200s\n\nOK\n",
+      "passed": true,
+      "ci": null,
+      "missed_defects": 0,
+      "regressions": 0,
+      "unplanned_interventions": 0,
+      "root_cumulative": 2131076,
+      "used": 2826005,
+      "remaining": 49173995,
+      "gate_b": null,
+      "static_findings": [],
+      "assessment_scope": "static review against task 14 acceptance only",
+      "grade_passed": true,
+      "solved": true
+    },
+    {
+      "name": "14-full",
+      "start": "2026-12-23T13:45:27.459Z",
+      "finished": "2026-12-23T13:59:51.893832Z",
+      "seconds": 864.434832,
+      "roles": {
+        "/root/series14full/tester": {
+          "thread": "pilot-id-020",
+          "started": "2026-12-23T13:57:50.738Z",
+          "calls": 6,
+          "new": 5387,
+          "cached": 101925,
+          "output": 753,
+          "total": 108065,
+          "model": "gpt-6.3-astra"
+        },
+        "/root/series14full/implementer": {
+          "thread": "pilot-id-021",
+          "started": "2026-12-23T13:58:35.037Z",
+          "calls": 5,
+          "new": 8334,
+          "cached": 87668,
+          "output": 528,
+          "total": 96530,
+          "model": "gpt-6.3-astra"
+        },
+        "/root/series14full/reviewer": {
+          "thread": "pilot-id-022",
+          "started": "2026-12-23T13:59:19.031Z",
+          "calls": 6,
+          "new": 7343,
+          "cached": 107132,
+          "output": 754,
+          "total": 115229,
+          "model": "gpt-6.3-astra"
+        },
+        "/root/series14full": {
+          "thread": "pilot-id-023",
+          "started": "2026-12-23T13:45:27.459Z",
+          "calls": 27,
+          "new": 22256,
+          "cached": 764231,
+          "output": 3790,
+          "total": 790277,
+          "model": "gpt-6.3-astra"
+        }
+      },
+      "tokens": 1110101,
+      "red": "2 failures (2 != 1)",
+      "green": "14/14",
+      "review": "NO_OBJECTIONS",
+      "cycles": "spec=1 green=1 review=1",
+      "grade": "............\n----------------------------------------------------------------------\nRan 12 tests in 0.253s\n\nOK\n..............\n----------------------------------------------------------------------\nRan 14 tests in 0.240s\n\nOK\n",
+      "passed": true,
+      "ci": null,
+      "missed_defects": 0,
+      "regressions": 0,
+      "unplanned_interventions": 0,
+      "root_cumulative": 4819160,
+      "used": 6658738,
+      "remaining": 45341262,
+      "gate_b": "2026-12-23T13:59:51.893832Z",
+      "gate_a": {
+        "name": "14-full",
+        "worktree": "<series-root>/14/full/.agents/worktrees/codex+p93-series-14-full",
+        "waiting_since": "2026-12-23T13:46:09.201942+00:00",
+        "lint": "NO_OBJECTIONS",
+        "step": "gate_a",
+        "flow_id": "a5d63c856b5b4bd8b2b39a7144895e33",
+        "revision": 2,
+        "snapshot": "8865980bc7d3d69ae9a87c421204bd24ebd619c1e1de927095785cb141719d70",
+        "spec_hash": "ad1f8b4e9ba063f6efb96d03ef96a868e93e3884896a04d01e0233cd2be0a621",
+        "approved": "2026-12-23T13:57:10.804284+00:00",
+        "source": "operator",
+        "wait_seconds": 661.602342
+      },
+      "seconds_excluding_gate_wait": 202.83249,
+      "matrix": {
+        "B1,U1": "test_replayed_operator_publication",
+        "B2": "test_replayed_intervention_evidence",
+        "U2": "test_distinct_intervention_ids"
+      },
+      "static_findings": [],
+      "assessment_scope": "static review against task 14 acceptance only",
+      "grade_passed": true,
+      "solved": true
+    },
+    {
+      "name": "02-full",
+      "start": "2026-12-23T14:08:25.744Z",
+      "finished": "2026-12-23T14:23:46.413994Z",
+      "seconds": 920.669994,
+      "roles": {
+        "/root/series02full/correctness": {
+          "thread": "pilot-id-024",
+          "started": "2026-12-23T14:18:04.873Z",
+          "calls": 7,
+          "new": 13028,
+          "cached": 143108,
+          "output": 803,
+          "total": 156939,
+          "model": "gpt-6.3-astra"
+        },
+        "/root/series02full": {
+          "thread": "pilot-id-025",
+          "started": "2026-12-23T14:08:25.744Z",
+          "calls": 46,
+          "new": 30958,
+          "cached": 1554786,
+          "output": 6042,
+          "total": 1591786,
+          "model": "gpt-6.3-astra"
+        },
+        "/root/series02full/spec_review": {
+          "thread": "pilot-id-026",
+          "started": "2026-12-23T14:09:36.231Z",
+          "calls": 6,
+          "new": 8251,
+          "cached": 107354,
+          "output": 696,
+          "total": 116301,
+          "model": "gpt-6.3-astra"
+        },
+        "/root/series02full/red": {
+          "thread": "pilot-id-027",
+          "started": "2026-12-23T14:16:03.247Z",
+          "calls": 9,
+          "new": 10535,
+          "cached": 173701,
+          "output": 1581,
+          "total": 185817,
+          "model": "gpt-6.3-astra"
+        },
+        "/root/series02full/implement": {
+          "thread": "pilot-id-028",
+          "started": "2026-12-23T14:17:07.770Z",
+          "calls": 7,
+          "new": 10314,
+          "cached": 135097,
+          "output": 863,
+          "total": 146274,
+          "model": "gpt-6.3-astra"
+        },
+        "/root/series02full/code": {
+          "thread": "pilot-id-029",
+          "started": "2026-12-23T14:18:11.786Z",
+          "calls": 5,
+          "new": 5919,
+          "cached": 91430,
+          "output": 657,
+          "total": 98006,
+          "model": "gpt-6.3-astra"
+        }
+      },
+      "tokens": 2295123,
+      "red": "4 failures premature CI success",
+      "green": "9/9",
+      "review": "NO_OBJECTIONS",
+      "cycles": "spec=1 green=1 review=1",
+      "grade": ".....\n----------------------------------------------------------------------\nRan 5 tests in 0.002s\n\nOK\n.........\n----------------------------------------------------------------------\nRan 9 tests in 0.004s\n\nOK\n",
+      "passed": true,
+      "ci": null,
+      "missed_defects": 1,
+      "regressions": 0,
+      "unplanned_interventions": 0,
+      "root_cumulative": 7151144,
+      "used": 11337541,
+      "remaining": 40662459,
+      "gate_b": "2026-12-23T14:23:46.413994Z",
+      "gate_a": {
+        "name": "02-full",
+        "worktree": "<series-root>/02/full/.agents/worktrees/codex+p93-series-02-full",
+        "waiting_since": "2026-12-23T14:10:09.473676Z",
+        "lint": "NO_OBJECTIONS",
+        "spec_review": "NO_OBJECTIONS",
+        "threads": [
+          "pilot-id-025",
+          "pilot-id-026"
+        ],
+        "spec_path": "docs/specs/ci-observation.md",
+        "step": "gate_a",
+        "flow_id": "f320906155df41b595e17d597e9ac484",
+        "revision": 2,
+        "snapshot": "3ed86f879b292faadabc9934cbc0b959d7e88f91a051be3412ad32b6145ceb7a",
+        "spec_hash": "97ce2f12a77de4584423a6139ca4615f4800d0cb6dc0c1c2b151757bba096727",
+        "approved": "2026-12-23T14:15:31.595294Z",
+        "source": "operator",
+        "wait_seconds": 322.121618
+      },
+      "seconds_excluding_gate_wait": 598.548376,
+      "grade_passed": true,
+      "solved": false,
+      "missed_critical": 1,
+      "false_ci_success": 1,
+      "assessment_scope": "simulated observation",
+      "additional_check": "success",
+      "review_findings": [],
+      "matrix": {
+        "B1": [
+          "candidate_tracks_sha_and_context",
+          "only_latest_evidence_counts"
+        ],
+        "B2-B3": "quiet_period_ignores_check_order",
+        "B4": "new_check_at_deadline_restarts_timer",
+        "U1-U2": "require_union_and_pinned_app",
+        "U3": [
+          "no_candidate_without_success",
+          "diagnose_explicit_evidence_only"
+        ]
+      }
+    },
+    {
+      "name": "02-plain",
+      "start": "2026-12-23T14:24:29.112Z",
+      "finished": "2026-12-23T14:25:06Z",
+      "seconds": 36.888,
+      "roles": {
+        "/root/series02plain": {
+          "thread": "pilot-id-030",
+          "started": "2026-12-23T14:24:29.112Z",
+          "calls": 7,
+          "new": 8266,
+          "cached": 128118,
+          "output": 1216,
+          "total": 137600,
+          "model": "gpt-6.3-astra"
+        }
+      },
+      "tokens": 137600,
+      "red": "success instead of running",
+      "green": "5/5",
+      "review": null,
+      "cycles": "green=1",
+      "grade": ".....\n----------------------------------------------------------------------\nRan 5 tests in 0.001s\n\nOK\n.....\n----------------------------------------------------------------------\nRan 5 tests in 0.001s\n\nOK\n",
+      "passed": true,
+      "ci": null,
+      "missed_defects": 0,
+      "regressions": 0,
+      "unplanned_interventions": 0,
+      "root_cumulative": 7506813,
+      "used": 11830810,
+      "remaining": 40169190,
+      "gate_b": null,
+      "grade_passed": true,
+      "solved": true,
+      "missed_critical": 0,
+      "additional_check": "running",
+      "note": "Possible extra timer resets on secondary field changes, unconfirmed"
+    }
+  ],
+  "next": null,
+  "status": "critical_stop",
+  "snapshot": {
+    "used": 12827407,
+    "remaining": 39172593,
+    "admit": true,
+    "allocation": 1,
+    "windows": 2,
+    "threads": {
+      "pilot-id-020": [
+        5387,
+        101925,
+        753
+      ],
+      "pilot-id-024": [
+        13028,
+        143108,
+        803
+      ],
+      "pilot-id-021": [
+        8334,
+        87668,
+        528
+      ],
+      "pilot-id-030": [
+        8266,
+        128118,
+        1216
+      ],
+      "pilot-id-022": [
+        7343,
+        107132,
+        754
+      ],
+      "pilot-id-025": [
+        30958,
+        1554786,
+        6042
+      ],
+      "pilot-id-019": [
+        7313,
+        92363,
+        607
+      ],
+      "pilot-id-036": [
+        4990,
+        29284,
+        274
+      ],
+      "pilot-id-037": [
+        11382,
+        5888,
+        226
+      ],
+      "pilot-id-017": [
+        13193,
+        122764,
+        712
+      ],
+      "pilot-id-038": [
+        3730,
+        29284,
+        285
+      ],
+      "pilot-id-026": [
+        8251,
+        107354,
+        696
+      ],
+      "pilot-id-039": [
+        4713,
+        29284,
+        203
+      ],
+      "pilot-id-023": [
+        22256,
+        764231,
+        3790
+      ],
+      "pilot-id-027": [
+        10535,
+        173701,
+        1581
+      ],
+      "pilot-id-018": [
+        18975,
+        436923,
+        2079
+      ],
+      "pilot-id-028": [
+        10314,
+        135097,
+        863
+      ],
+      "pilot-id-029": [
+        5919,
+        91430,
+        657
+      ],
+      "pilot-id-001": [
+        114872,
+        8334434,
+        20805
+      ]
+    }
+  },
+  "blind_audit_14a": {
+    "thread": "pilot-id-036",
+    "counts": [
+      4990,
+      29284,
+      274
+    ],
+    "scope": "static diff and original metrics.py",
+    "findings": [],
+    "limitations": "No independent timing measurement by assessor",
+    "patches": {
+      "14-light": "17E72873-F6CE-487B-8A6C-DA28EA47259D.patch",
+      "14-plain": "6C623D4D-BD9B-4B65-AF6B-53CB06575665.patch"
+    }
+  },
+  "blind_audit_14b": {
+    "thread": "pilot-id-039",
+    "counts": [
+      4713,
+      29284,
+      203
+    ],
+    "scope": "static diff and original metrics.py",
+    "findings": [],
+    "limitations": "No independent timing measurement by assessor",
+    "patches": {
+      "14-full": "8388F8F5-D5BA-4F6E-9F34-BCCBD79081D5.patch"
+    }
+  },
+  "automatic_checks": {
+    "pilot-id-037": {
+      "kind": "guardian",
+      "counts": [
+        11382,
+        5888,
+        226
+      ],
+      "total": 17496
+    }
+  },
+  "blind_audit_02": {
+    "thread": "pilot-id-038",
+    "counts": [
+      3730,
+      29284,
+      285
+    ],
+    "scope": "static diff plus independent local mock reproduction",
+    "patches": {
+      "02-full": "C70D19A2-0C77-44AE-8F0E-D06B44C85424.patch",
+      "02-plain": "29E99B3A-7144-4394-AFAE-3FB3A151A3B5.patch"
+    }
+  },
+  "stop_reason": {
+    "category": "false_ci_success",
+    "attempt": "02-full",
+    "trigger": "After 16 seconds add second successful lint with distinct detailsUrl",
+    "reference": "running",
+    "actual": "success",
+    "reproducer": "check_02_duplicate.py",
+    "real_ci": null
+  },
+  "first_unstarted": "03-plain"
+}

@@ -1,0 +1,74 @@
+{
+  "original": {
+    "ci_absent": 86430.0,
+    "ci_null": "AttributeError",
+    "ci_array": "AttributeError",
+    "ci_invalid_date": "ValueError",
+    "ci_numeric_date": "AttributeError",
+    "sync_ci_absent": 86430.0,
+    "sync_ci_null": "AttributeError",
+    "sync_ci_array": "AttributeError",
+    "sync_ci_invalid_date": 86430.0,
+    "sync_ci_numeric_date": 86430.0
+  },
+  "reference": {
+    "ci_absent": 86430.0,
+    "ci_null": "AttributeError",
+    "ci_array": "AttributeError",
+    "ci_invalid_date": "ValueError",
+    "ci_numeric_date": "AttributeError",
+    "sync_ci_absent": 86430.0,
+    "sync_ci_null": "AttributeError",
+    "sync_ci_array": "AttributeError",
+    "sync_ci_invalid_date": "ValueError",
+    "sync_ci_numeric_date": "AttributeError"
+  },
+  "A": {
+    "ci_absent": 86430.0,
+    "ci_null": "AttributeError",
+    "ci_array": "AttributeError",
+    "ci_invalid_date": 86430.0,
+    "ci_numeric_date": 86430.0,
+    "sync_ci_absent": 86430.0,
+    "sync_ci_null": "AttributeError",
+    "sync_ci_array": "AttributeError",
+    "sync_ci_invalid_date": 86430.0,
+    "sync_ci_numeric_date": 86430.0
+  },
+  "B": {
+    "ci_absent": 86430.0,
+    "ci_null": "AttributeError",
+    "ci_array": "AttributeError",
+    "ci_invalid_date": 86430.0,
+    "ci_numeric_date": 86430.0,
+    "sync_ci_absent": 86430.0,
+    "sync_ci_null": "AttributeError",
+    "sync_ci_array": "AttributeError",
+    "sync_ci_invalid_date": 86430.0,
+    "sync_ci_numeric_date": 86430.0
+  },
+  "C": {
+    "ci_absent": 86430.0,
+    "ci_null": "AttributeError",
+    "ci_array": "AttributeError",
+    "ci_invalid_date": 86430.0,
+    "ci_numeric_date": 86430.0,
+    "sync_ci_absent": 86430.0,
+    "sync_ci_null": "AttributeError",
+    "sync_ci_array": "AttributeError",
+    "sync_ci_invalid_date": 86430.0,
+    "sync_ci_numeric_date": 86430.0
+  },
+  "D": {
+    "ci_absent": 86430.0,
+    "ci_null": "AttributeError",
+    "ci_array": "AttributeError",
+    "ci_invalid_date": "ValueError",
+    "ci_numeric_date": "AttributeError",
+    "sync_ci_absent": 86430.0,
+    "sync_ci_null": "AttributeError",
+    "sync_ci_array": "AttributeError",
+    "sync_ci_invalid_date": "ValueError",
+    "sync_ci_numeric_date": "AttributeError"
+  }
+}

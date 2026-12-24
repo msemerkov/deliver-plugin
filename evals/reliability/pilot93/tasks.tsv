@@ -1,0 +1,31 @@
+id	backlog	base	size	light	task	acceptance	test
+01	43	2.1	L	ci	Объединить обязательные проверки правил ветки, ruleset и конфигурации	Чужой App и SKIPPED не закрывают требование	test_ci.Checks.test_require_union_and_pinned_app
+02	43	2.1	M	ci	Дождаться стабильного набора проверок без защиты ветки	До выдержки возвращается running, добавление проверки сбрасывает ожидание	test_ci.Checks.test_unprotected_repo_waits_for_stable_set
+03	44	2.1	L	approval	Подтверждать публикацию по исходному сообщению пользователя	Ответ ассистента не принимается, удаление свидетельства блокирует ship	test_chat.Chat.test_hook_needs_host_user_turn
+04	45	2.1	M	ci	Классифицировать сбой CI по явным правилам	Без правила причина unknown, при совпадении сохраняется имя проверки	test_ci.Checks.test_diagnose_explicit_evidence_only
+05	47	2.1	M	remote	Ограничить повторы GitHub API временными ошибками чтения	После 503 и таймаута паузы 1 и 2 с, запись и 403 без повтора	test_ci.Checks.test_retry_only_transient_github_reads
+06	48	2.1	L	publication	Восстановить публикацию после потери ответа о создании PR	После перезапуска используется существующий PR и учитывается поздний CI	test_chat.Chat.test_recover_lost_create_and_late_ci
+07	49	2.1	L	publication	Включить правила базовой ревизии в план публикации	Метка и обязательная проверка из базы сохраняются в данных Gate B	test_chat.Chat.test_auto_labels_and_required_checks_from_base
+08	50	2.1	L	ci	Сопоставить команды CI и локальные проверки	Вывести пропуски GitHub и GitLab без исполнения команд из YAML	test_diagnostics.Diagnostics.test_base_policy_and_local_commands
+09	51	2.1	S	security	Скрыть данные доступа в диагностике origin	При отсутствии авторизации doctor сообщает о проблеме без токена	test_diagnostics.Diagnostics.test_doctor_redacts_credentials
+10	52	2.1	M	state	Показать состояния нескольких рабочих деревьев	Повреждённое состояние не скрывает исправную задачу	test_diagnostics.Diagnostics.test_worktrees_and_bad_state
+11	53	2.1	M	feature	Убрать повторные уведомления об одном событии	Ошибка и завершение дают по одному вызову обработчика	test_notifications.Alerts.test_one_notice_per_event
+12	53	2.1	M	feature	Обнаруживать зависшие процессы	Повторное сканирование того же зависания не дублирует уведомление	test_notifications.Alerts.test_watchdog
+13	54	2.1	S	yes	Обрезать время CI по фактическому завершению при поздней сверке	В контрольном журнале CI занимает 15 с, общее активное время 20 с	test_measurements.Reliability.test_sync_cutoff
+14	55	2.1	S	yes	Устранить двойной учёт вмешательств в журнале	Повтор события даёт одно вмешательство и 10 с публикации	test_measurements.Reliability.test_repeated_stages_and_intervention_deduplication
+15	56	2.1	M	feature	Импортировать расход по идентификаторам событий	Дубликат учитывается один раз, неполная цена остаётся неизвестной, конфликт отклонён	test_measurements.Reliability.test_usage_per_task
+16	56	2.1	L	privacy	Рассчитать расход по накопительным счётчикам Codex	Учтена дельта 30, сброс и пересечения отклонены, ID сессии скрыт	test_measurements.Reliability.test_codex_rollout
+17	58	2.1	S	yes	Показывать повторяющиеся категории ошибок	Одна задача не образует серию, две дают два процесса и два события	test_measurements.Reliability.test_recurring_categories
+18	59	2.2	L	ci	Распознать конкурентную отмену TPL-007	При обоих порядках запусков учтены победитель, отменённый запуск и время окончания	test_concurrent_runs.ConcurrentRuns.test_tpl007_concurrent_cancellation
+19	59	2.2	S	ci	Не считать отмену замещённой по одним датам	Разные даты запуска сохраняют ручную отмену	test_concurrent_runs.ConcurrentRuns.test_different_start_dates_do_not_supersede_manual_cancel
+20	60	2.2	M	ci	Обнаружить смену головы PR во время сверки	При изменении SHA сверка прерывается с ошибкой	test_concurrent_runs.ConcurrentRuns.test_head_changed_during_resolution
+21	60	2.2	M	ci	Учесть позднюю внешнюю проверку PR	Провал после получения сводки даёт failed	test_concurrent_runs.ConcurrentRuns.test_external_check_appearing_after_rollup
+22	62	2.2	L	state	Сверять опубликованные задачи с предварительным просмотром	Просмотр не меняет ревизию, применение меняет её один раз и обновляет progress	test_batch.Batch.test_real_sync_only_changes_local_projections_once
+23	62	2.2	M	state	Изолировать занятые задачи при обходе рабочих деревьев	Занятый и небезопасный lock получают разные причины, файлы не изменяются	test_batch.Batch.test_inspection_and_busy_lock
+24	63	2.2	M	feature	Разделить в отчёте слияние и успех CI	Два зелёных CI дают одну завершённую задачу и одну ожидающую слияния	test_outcome.Outcome.test_report_distinguishes_merged_from_green
+25	64	2.2	M	state	Сообщать о расхождениях без изменения процесса	Повторный обход не уведомляет повторно и сохраняет байты состояния	test_batch.Batch.test_detect_deduplicates_and_respects_opt_out
+26	68	2.3	L	privacy	Посчитать расход отдельных ответов Codex по исполнителям	Четыре вызова дают 240 кешированных, 160 новых и 40 выходных токенов без утечки ID	test_token_audit.TokenAudit.test_exact_import
+27	69	2.3	L	privacy	Подготовить изолированный бриф исполнителя	Права только для владельца, scope ограничен, превышение бюджета отмечено, состояние неизменно	test_context.Context.test_isolated_pointer_and_budget
+28	73	2.3	L	state	Связать пакет проверок с ревью и повтором команды	Ревью получает тот же снимок и отчёты, повтор распознан, конфликт ID отклонён	test_operations.OperationsTests.test_batch_checks_review_binding_and_replay
+29	75	2.3	M	feature	Кешировать чтение в пределах контекста	Повтор без текста, новый исполнитель, refresh и изменение файла возвращают текст	test_context.Context.test_read_cache_isolation
+30	79	2.3	M	feature	Сравнить расход версий в сопоставимых группах	Для одной группы рост 300%, разные маршруты без базы, пересечения отклонены	test_token_audit.TokenAudit.test_compare_like_for_like

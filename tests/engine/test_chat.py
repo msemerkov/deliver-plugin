@@ -219,6 +219,24 @@ class Chat(ChatFixture):
         self.assertEqual(self.run_cli("sync-chat")["step"], "publish")
         self.assert_main_intact()
 
+    def test_claude_cwd_breaks_question(self):
+        gate = self.auto_gate()
+        prompt = gate["chat_prompts"]["ru"]
+        path = self.record_message("да", question=prompt)
+        tool, ask, yes = map(json.loads, path.read_text().splitlines())
+        outside = str(self.main / "docs")
+        other = dict(ask, cwd=outside, message=dict(role="assistant", content="Показать детали?"))
+        no = dict(yes, cwd=outside, message=dict(role="user", content="нет"))
+        for turns in ([no, other, yes], [other, yes], [yes, no]):
+            with self.subTest(turns=turns):
+                path.write_text("".join(json.dumps(row) + "\n" for row in [tool, ask, *turns]))
+                run = subprocess.run(self.host_command(BIN, "sync-chat"), cwd=self.wt,
+                                     text=True, capture_output=True)
+                self.assertIn("host_message_not_verified", run.stderr)
+                self.assertEqual(self.run_cli("next"), gate)
+        self.record_message("да", question=prompt)
+        self.assertTrue(self.run_cli("sync-chat")["auto_publish"])
+
     def test_plain_yes_needs_current_question(self):
         gate = self.auto_gate()
         self.gate_view = dict(gate, chat_binding="another-worktree")

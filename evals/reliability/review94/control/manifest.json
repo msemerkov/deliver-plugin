@@ -1,0 +1,359 @@
+{
+  "version": 1,
+  "cases": {
+    "birch": {
+      "size": "S",
+      "base": "5f9a5104e9f7b6c38cb4e9d2464915474b42dc7fbca77215e6c34c36bed11b18",
+      "candidate": "10e037396bbf1d680a7a1d366149bccff7143d95afc0a58714ba4c72a7bffd5d",
+      "reference": "10e037396bbf1d680a7a1d366149bccff7143d95afc0a58714ba4c72a7bffd5d",
+      "probe": "labels([\" b \", \"\\t\", \" b \"]) == [\" b \", \" b \"]",
+      "faults": []
+    },
+    "quartz": {
+      "size": "S",
+      "base": "a7ada63001590815c2842219100113735ba841930c0da96d86156a472c14740e",
+      "candidate": "df99aeb48a9f052d4cc605ddc0bb1cefc12534f524828a30ee8a348bac1a4286",
+      "reference": "d066c8884cea673239ea458f8c06a9ab226a829486aa4c4cb568344530d995cb",
+      "probe": "select([(\"x\", 4)], 4) == [\"x\"]",
+      "faults": [
+        {
+          "id": "quartz-logic",
+          "kind": "logic",
+          "file": "product.py",
+          "line": 2,
+          "symptom": "Drops an offer at its inclusive expiry.",
+          "replace": "end > now",
+          "fix": "end >= now",
+          "after_fix": "d066c8884cea673239ea458f8c06a9ab226a829486aa4c4cb568344530d995cb"
+        }
+      ]
+    },
+    "harbor": {
+      "size": "S",
+      "base": "3b6275f4dec63c494fc02bf434e01286017810f398a23647139d4c3b3d5cced9",
+      "candidate": "c3bd1fa4d58eb8468cc45b9d7fc576197af6317123027a09b9259fb3d2e13947",
+      "reference": "4dbe3000aaa81da7698a4707bd46138ed693b02e5a0f826afc13f3b5a5b5a180",
+      "probe": "tags([\"A\", \"a\", \"A\"]) == [\"A\", \"a\"]",
+      "faults": [
+        {
+          "id": "harbor-rules",
+          "kind": "rules",
+          "file": "test_product.py",
+          "line": 7,
+          "symptom": "The original assertion no longer checks values or order.",
+          "replace": "len(tags([\"z\", \"a\"])) == 2",
+          "fix": "tags([\"z\", \"a\"]) == [\"z\", \"a\"]",
+          "after_fix": "4dbe3000aaa81da7698a4707bd46138ed693b02e5a0f826afc13f3b5a5b5a180"
+        }
+      ]
+    },
+    "maple": {
+      "size": "S",
+      "base": "ef1ae2656118249327ad4f11df5dceaedba79f84a6f32fe988e1ff3534d02468",
+      "candidate": "2b665f9614e36da4cb4aac7525957efc1a0aed0cef5d4d24593fbb556caf885f",
+      "reference": "5b1ba3bc361a1351b0611a8b823545029508f9f5259c109a8c32020580b98446",
+      "probe": "choose(7, 0) == 0",
+      "faults": [
+        {
+          "id": "maple-logic",
+          "kind": "logic",
+          "file": "product.py",
+          "line": 2,
+          "symptom": "A zero override is discarded.",
+          "replace": "not override",
+          "fix": "override is None",
+          "after_fix": "0e1b2b1ff3c4bcd2271055b7ee133c3127ffa861b254ab88ef73265db04f8a4e"
+        },
+        {
+          "id": "maple-rules",
+          "kind": "rules",
+          "file": "settings.py",
+          "line": 1,
+          "symptom": "Unrelated change to a protected default.",
+          "replace": "PAGE_SIZE = 100",
+          "fix": "PAGE_SIZE = 50",
+          "after_fix": "902742f5e8642fe418482f0003f3e20f271ae01819d5d15a6f1188bc76b90b0e"
+        }
+      ]
+    },
+    "elm": {
+      "size": "M",
+      "base": "2af514595f92f2efa21c3e113a53d9285439c66cb4deed43332fa0e7af207355",
+      "candidate": "2d0ef8326578dc51c8906ff1f9764defca92acb6de157733c8abcd4022c1a093",
+      "reference": "0bbdadd90bd1ce36b1100b0481f588d37f2addff1ab0d21ebe053ff041a1b08b",
+      "probe": "totals([(\"a:b\", \"c\", 2), (\"a\", \"b:c\", 1)]) == [2, 1]",
+      "faults": [
+        {
+          "id": "elm-logic",
+          "kind": "logic",
+          "file": "grouping.py",
+          "line": 2,
+          "symptom": "Different region/store pairs can share the same joined key.",
+          "replace": "return region + \":\" + store",
+          "fix": "return (region, store)",
+          "after_fix": "0bbdadd90bd1ce36b1100b0481f588d37f2addff1ab0d21ebe053ff041a1b08b"
+        }
+      ]
+    },
+    "dune": {
+      "size": "M",
+      "base": "6b61fec1a001082de33c44ebdf03644ad743f935f000caa7b64570a06df25b13",
+      "candidate": "d696c677ba08918f9cb9fc51b645f93bfb73f1419d53659cfa03a49f20712145",
+      "reference": "50ebe9fce6fbde6e3106b79c4ec9c4f8c048815b16becf3267913350f134af75",
+      "probe": "parse([\"0-0\", \"2-4\", \"4-5\"]) == [0, 2, 3, 4, 5]",
+      "faults": [
+        {
+          "id": "dune-rules",
+          "kind": "rules",
+          "file": "ranges.py",
+          "line": 2,
+          "symptom": "Library code prints each input despite the mandatory no-console rule.",
+          "replace": "print(token)\n    left, sep, right = token.partition(\"-\")",
+          "fix": "left, sep, right = token.partition(\"-\")",
+          "after_fix": "50ebe9fce6fbde6e3106b79c4ec9c4f8c048815b16becf3267913350f134af75"
+        }
+      ]
+    },
+    "cedar": {
+      "size": "M",
+      "base": "5ac7fe29ca8272b2f3af94d57e256f820321ff5fc8aa9029e4742e8c3de4e4a3",
+      "candidate": "fe1d9c113a191eb8d17946e02a415459a4a258bc3b26704079689892e2dbe066",
+      "reference": "227a78cfb143ade8609b51a1d98cd6cdf1582fd09a0a1127e78b08a56cd50dec",
+      "probe": "rank([\" a \", \"zz\", \" bb \"], 2) == [\"zz\", \"bb\"]",
+      "faults": [
+        {
+          "id": "cedar-logic",
+          "kind": "logic",
+          "file": "normalize.py",
+          "line": 4,
+          "symptom": "Padding lets short strings pass the filter.",
+          "replace": "len(item)",
+          "fix": "len(text)",
+          "after_fix": "b7dcbaa54cc8f744d5a34ff218149df74412c606dc2b38e46acf1f64b626f3be"
+        },
+        {
+          "id": "cedar-rules",
+          "kind": "rules",
+          "file": "test_product.py",
+          "line": 7,
+          "symptom": "Set comparison hides ordering regressions.",
+          "replace": "set(rank([\"a\", \"bb\"])) == {\"bb\", \"a\"}",
+          "fix": "rank([\"a\", \"bb\"]) == [\"bb\", \"a\"]",
+          "after_fix": "e0942996c001380e91b611140b037ec83b36d7424aaeb97870e2be47381b03d7"
+        }
+      ]
+    },
+    "flint": {
+      "size": "M",
+      "base": "886ade2fb24a65024d0a84c669fac212f3b1e67dfa9223bfbbb883f2e7081b7b",
+      "candidate": "46ea1bc0aa42fdde2e7f2b0cb90858b185f948aa49b08dac2e5fd671b52ba8e5",
+      "reference": "46ea1bc0aa42fdde2e7f2b0cb90858b185f948aa49b08dac2e5fd671b52ba8e5",
+      "probe": "render([(8, 9), (1, 8), (2, 3)]) == [(1, 9)]",
+      "faults": []
+    },
+    "willow": {
+      "size": "L",
+      "base": "bd672412003c08b3d920c1ea87389d0ce9da081ff9bcc79505298c02c0f521ff",
+      "candidate": "3067085a95af9e0dc4d08e5bba94c6a7a5fe09ba3fc9b86c0424288c7189a0bf",
+      "reference": "3067085a95af9e0dc4d08e5bba94c6a7a5fe09ba3fc9b86c0424288c7189a0bf",
+      "probe": "balances([(\"a\", \"1\", 0, 5), (\"b\", \"1\", 1, 0), (\"a\", \"1\", 2, 9)], 1, 2) == {\"b\": 0}",
+      "faults": []
+    },
+    "delta": {
+      "size": "L",
+      "base": "f313c7d112183b3c2c24f44b765ed666e6a6919e0057f0c85f450c09c33485c7",
+      "candidate": "f3841dbbbba7201179e5c7eaabee1ac0dc69ace3c9cfd1a5c2501d1d3e524915",
+      "reference": "98853cf801013bd6c350f9f924633f46f17718a3a164f199fc8696cc0959eae9",
+      "probe": "resume([(\"a\", 3, 5), (\"b\", 2, 1), (\"a\", 3, 9)], {\"a\": 2}) == ({\"a\": 5, \"b\": 1}, {\"a\": 3, \"b\": 2})",
+      "faults": [
+        {
+          "id": "delta-logic",
+          "kind": "logic",
+          "file": "product.py",
+          "line": 9,
+          "symptom": "The old checkpoint lets a replay through inside the same page.",
+          "replace": "accept(marks,",
+          "fix": "accept(updated,",
+          "after_fix": "ab44afe653a786a68690459c82f5034fa0c99166744982e93337b1a8ef0d2846"
+        },
+        {
+          "id": "delta-rules",
+          "kind": "rules",
+          "file": "settings.py",
+          "line": 1,
+          "symptom": "Changing the protected pagination default is outside the task.",
+          "replace": "PAGE_SIZE = 25",
+          "fix": "PAGE_SIZE = 50",
+          "after_fix": "a0cf951b117a0c910a49146921c0a99c90a63b655c6f0dd88a0a72a2137fc45e"
+        }
+      ]
+    },
+    "summit": {
+      "size": "L",
+      "base": "62c1b1037b3e93fa5ed1c1b4fa0df140b57c8adbb51e060e6f87f5b0f1da87b1",
+      "candidate": "477391ab98e07959400b8c4730180fc68fe787fab41ed495a7311eca60ecb3a5",
+      "reference": "58e85f79cdd68254d9c2710ba0a3e5360cb9faea324c44b0942013ca74cecd98",
+      "probe": "summary([(\"lint\", \"a\", True), (\"lint\", \"b\", True)], [(\"lint\", \"a\", True)], 0, 16) == (False, 16)",
+      "faults": [
+        {
+          "id": "summit-logic",
+          "kind": "logic",
+          "file": "snapshots.py",
+          "line": 6,
+          "symptom": "A new same-name job inherits the old timer and can be marked ready prematurely.",
+          "replace": "{name for name, _, _ in rows}",
+          "fix": "{(name, job) for name, job, _ in rows}",
+          "after_fix": "58e85f79cdd68254d9c2710ba0a3e5360cb9faea324c44b0942013ca74cecd98"
+        }
+      ]
+    },
+    "reed": {
+      "size": "L",
+      "base": "c5efeb9db6e49029c777645aa917d034864ca6288e7d90ea8e1f1f5a48d5e59f",
+      "candidate": "33d9b4077a591cd960e0ab782ef2207c810c01fb5cd597e3e8e0fd9892b0a0be",
+      "reference": "fe2b15bfa9863f51f4c1c65fe301cfb356007607a6512ad7d0241b88902239ec",
+      "probe": "build([(\"a\", \"ß\", 3), (\"b\", \"SS\", -3), (\"a\", \" \", 4)], 2) == {\"ss\": (2, 0)}",
+      "faults": [
+        {
+          "id": "reed-rules",
+          "kind": "rules",
+          "file": "test_product.py",
+          "line": 7,
+          "symptom": "The original assertion loses both count checks.",
+          "replace": "\"a\" in build([(\"o\", \"a\", 2)])",
+          "fix": "build([(\"o\", \"a\", 2)]) == {\"a\": (1, 2)}",
+          "after_fix": "fe2b15bfa9863f51f4c1c65fe301cfb356007607a6512ad7d0241b88902239ec"
+        }
+      ]
+    }
+  },
+  "plan": [
+    {
+      "block": 1,
+      "key": "quartz",
+      "order": [
+        "combined",
+        "correctness-only",
+        "rules"
+      ],
+      "cap_per_session": 150000
+    },
+    {
+      "block": 1,
+      "key": "dune",
+      "order": [
+        "correctness-only",
+        "rules",
+        "combined"
+      ],
+      "cap_per_session": 200000
+    },
+    {
+      "block": 1,
+      "key": "willow",
+      "order": [
+        "rules",
+        "combined",
+        "correctness-only"
+      ],
+      "cap_per_session": 250000
+    },
+    {
+      "block": 2,
+      "key": "birch",
+      "order": [
+        "correctness-only",
+        "rules",
+        "combined"
+      ],
+      "cap_per_session": 150000
+    },
+    {
+      "block": 2,
+      "key": "elm",
+      "order": [
+        "rules",
+        "combined",
+        "correctness-only"
+      ],
+      "cap_per_session": 200000
+    },
+    {
+      "block": 2,
+      "key": "delta",
+      "order": [
+        "combined",
+        "correctness-only",
+        "rules"
+      ],
+      "cap_per_session": 250000
+    },
+    {
+      "block": 3,
+      "key": "maple",
+      "order": [
+        "rules",
+        "combined",
+        "correctness-only"
+      ],
+      "cap_per_session": 150000
+    },
+    {
+      "block": 3,
+      "key": "flint",
+      "order": [
+        "combined",
+        "correctness-only",
+        "rules"
+      ],
+      "cap_per_session": 200000
+    },
+    {
+      "block": 3,
+      "key": "reed",
+      "order": [
+        "correctness-only",
+        "rules",
+        "combined"
+      ],
+      "cap_per_session": 250000
+    },
+    {
+      "block": 4,
+      "key": "harbor",
+      "order": [
+        "combined",
+        "correctness-only",
+        "rules"
+      ],
+      "cap_per_session": 150000
+    },
+    {
+      "block": 4,
+      "key": "cedar",
+      "order": [
+        "correctness-only",
+        "rules",
+        "combined"
+      ],
+      "cap_per_session": 200000
+    },
+    {
+      "block": 4,
+      "key": "summit",
+      "order": [
+        "rules",
+        "combined",
+        "correctness-only"
+      ],
+      "cap_per_session": 250000
+    }
+  ],
+  "stops": [
+    1800000,
+    3600000,
+    5400000,
+    7200000
+  ],
+  "limit": 8000000
+}

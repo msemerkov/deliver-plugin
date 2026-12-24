@@ -1,14 +1,14 @@
 ---
 name: deliver
-description: End-to-end delivery of one ticket or task in any git repo — worktree, routes (spec/prototype-first/contract-first/light), review loops, green loop, MR/PR with pipeline watch, and /deliver resume. Defers to repo deliver skill when present.
+description: Deliver one task in a git worktree through review, tests, MR/PR and CI. Supports /deliver resume and repo overrides.
 argument-hint: "[ticket-id or task description | resume]"
 ---
 
 # Deliver Skill
 
-- **Repo override:** If `.agents/skills/deliver/SKILL.md` or `.claude/skills/deliver/SKILL.md` exists at repo root, follow it instead — never mix the two.
+- **Repo override:** Follow repo-root `.agents/skills/deliver/SKILL.md` or `.claude/skills/deliver/SKILL.md` exclusively if present.
 - **Gates:** Wait for explicit approval at each gate. Gate B is mandatory.
-- **User choices:** Use `ask_question` (Antigravity) / `AskUserQuestion` (Claude Code) with recommended option first for choices (open questions, route ambiguity, `resume` worktree, `cycle-limit`). Use plain text for intake. For v2 gates use the exact chat choices returned by the engine when available.
+- **User choices:** Recommend first in `ask_question` (Antigravity) / `AskUserQuestion` (Claude Code) for open questions, route ambiguity, `resume` worktree and `cycle-limit`. Intake uses plain text. Use exact v2 gate chat choices when available.
 - Edit only in `.agents/worktrees/<branch with / → +>` except Git info/exclude. Check both worktrees after dispatch.
 - **Plugin scripts:** Resolve `<plugin_root>` from this file's dir (`../..` in plugin installs; `.` in Codex/Kimi Code) → `<plugin_root>/bin/<script>.sh`.
 
@@ -68,8 +68,8 @@ Existing state determines its mode. For new tasks the operator opts in with
    | Code navigation | `ast-index` initialized? `LSP` plugin available for repo language? |
    | Forge | `git remote get-url origin` → GitLab (`glab`, read `glab` skill) or GitHub (`gh`); verify CLI (`command -v glab`/`gh`) |
 
-3. If `Spec archive dir` exists, search it by ticket prefix/slug and cite prior `Decisions`.
-4. Derive branch (default `feature/<ticket-id-lowercase>`). Show one intake block (ticket, description, branch, base, profile, prior `Decisions`, open questions; propose tentative route, and for `light` include the 3–5 line plan) for user confirmation or route override — never write `.agents/deliver/plan.md` before Git creates the worktree.
+3. If present, search the spec archive by ticket prefix/slug. Cite prior `Decisions`.
+4. Show one intake block with ticket, description, branch (default `feature/<ticket-id-lowercase>`), base, profile, decisions, questions and tentative route. Run `recommend-route` (docs/engine.md). Show advice and reasons. Never auto-apply. For light add a 3–5 line plan. Confirm or take overrides before worktree setup. Write light plan.md only inside the new worktree.
 
 ## Set up the worktree and profile
 

@@ -88,10 +88,12 @@ def _turn(row, host, sid, roots):
                 role = item.get("role")
                 if role in ("assistant", "user"):
                     return role, _text(item["content"], "input_text" if role == "user" else "output_text")
-    elif (row.get("sessionId") == sid and row.get("cwd") in roots
+    elif (row.get("sessionId") == sid
           and not row.get("isSidechain") and not row.get("isMeta")):
         role = row.get("type")
         if role in ("assistant", "user") and row["message"].get("role") == role:
+            if row.get("cwd") not in roots:
+                return "outside", role
             content = row["message"]["content"]
             if role == "user" and isinstance(content, list) and content and all(
                     block.get("type") == "tool_result" for block in content):
@@ -131,6 +133,11 @@ def message(s, sid, after, receipt=None):
                     continue
                 at = datetime.fromisoformat(row["timestamp"].replace("Z", "+00:00"))
                 if not start < at <= datetime.now(timezone.utc):
+                    continue
+                if role == "outside":
+                    offered = asked = False
+                    if content == "user" and receipt is None:
+                        found = None
                     continue
                 if role == "tool":
                     for value in _bindings(content):

@@ -1,0 +1,245 @@
+{
+  "status": "complete",
+  "tokens": 508895,
+  "responses": 39,
+  "sessions": 16,
+  "model": "gpt-6.3-astra",
+  "cli": "codex-cli 0.180.0-alpha.5.1",
+  "variants": {
+    "D": {
+      "tokens": 123736,
+      "cli_ms": 65166,
+      "roles": {
+        "S": {
+          "ms": 10105,
+          "total": 34882,
+          "new": 8053,
+          "cached": 26667,
+          "output": 162
+        },
+        "T": {
+          "ms": 32274,
+          "total": 26342,
+          "new": 8103,
+          "cached": 16874,
+          "output": 1365
+        },
+        "R": {
+          "ms": 7499,
+          "total": 23361,
+          "new": 6409,
+          "cached": 16799,
+          "output": 153
+        },
+        "V": {
+          "ms": 15288,
+          "total": 39151,
+          "new": 10352,
+          "cached": 28381,
+          "output": 418
+        }
+      },
+      "step": "gate_b",
+      "cycles": {
+        "code_review": 1,
+        "green_loop": 1,
+        "spec_review": 1
+      },
+      "order": "tests-first",
+      "gate_wait_s": 233.798,
+      "checks": {
+        "accepted": true,
+        "extra": true,
+        "frozen": true,
+        "hits": [
+          "raw_duration",
+          "last_intervention"
+        ]
+      },
+      "green_methods": 19,
+      "red": "before_implementation",
+      "verdict": "NO_OBJECTIONS",
+      "issues": 0
+    },
+    "B": {
+      "tokens": 116403,
+      "cli_ms": 76250,
+      "roles": {
+        "S": {
+          "ms": 16759,
+          "total": 24472,
+          "new": 7025,
+          "cached": 16893,
+          "output": 554
+        },
+        "R": {
+          "ms": 8670,
+          "total": 23546,
+          "new": 6588,
+          "cached": 16797,
+          "output": 161
+        },
+        "T": {
+          "ms": 36379,
+          "total": 26742,
+          "new": 8268,
+          "cached": 16871,
+          "output": 1603
+        },
+        "V": {
+          "ms": 14442,
+          "total": 41643,
+          "new": 12676,
+          "cached": 28539,
+          "output": 428
+        }
+      },
+      "step": "gate_b",
+      "cycles": {
+        "code_review": 1,
+        "green_loop": 1,
+        "spec_review": 1
+      },
+      "order": "code-first",
+      "gate_wait_s": 431.63,
+      "checks": {
+        "accepted": true,
+        "extra": true,
+        "frozen": true,
+        "hits": [
+          "raw_duration",
+          "last_intervention"
+        ]
+      },
+      "green_methods": 20,
+      "red": "retrospective",
+      "verdict": "NO_OBJECTIONS",
+      "issues": 0
+    },
+    "A": {
+      "tokens": 116737,
+      "cli_ms": 72934,
+      "roles": {
+        "S": {
+          "ms": 15698,
+          "total": 25266,
+          "new": 7829,
+          "cached": 16892,
+          "output": 545
+        },
+        "T": {
+          "ms": 34767,
+          "total": 26641,
+          "new": 8264,
+          "cached": 16873,
+          "output": 1504
+        },
+        "R": {
+          "ms": 8137,
+          "total": 23563,
+          "new": 6597,
+          "cached": 16799,
+          "output": 167
+        },
+        "V": {
+          "ms": 14332,
+          "total": 41267,
+          "new": 12347,
+          "cached": 28519,
+          "output": 401
+        }
+      },
+      "step": "gate_b",
+      "cycles": {
+        "code_review": 1,
+        "green_loop": 1,
+        "spec_review": 1
+      },
+      "order": "tests-first",
+      "gate_wait_s": 74.287,
+      "checks": {
+        "accepted": true,
+        "extra": true,
+        "frozen": true,
+        "hits": [
+          "raw_duration",
+          "last_intervention"
+        ]
+      },
+      "green_methods": 19,
+      "red": "before_implementation",
+      "verdict": "NO_OBJECTIONS",
+      "issues": 0
+    },
+    "C": {
+      "tokens": 110595,
+      "cli_ms": 72222,
+      "roles": {
+        "S": {
+          "ms": 16169,
+          "total": 24109,
+          "new": 6675,
+          "cached": 16892,
+          "output": 542
+        },
+        "T": {
+          "ms": 36346,
+          "total": 26699,
+          "new": 8252,
+          "cached": 16872,
+          "output": 1575
+        },
+        "R": {
+          "ms": 4700,
+          "total": 18428,
+          "new": 2805,
+          "cached": 15542,
+          "output": 81
+        },
+        "V": {
+          "ms": 15007,
+          "total": 41359,
+          "new": 12446,
+          "cached": 28510,
+          "output": 403
+        }
+      },
+      "step": "gate_b",
+      "cycles": {
+        "code_review": 1,
+        "green_loop": 1,
+        "spec_review": 1
+      },
+      "order": "tests-first",
+      "gate_wait_s": 601.574,
+      "checks": {
+        "accepted": true,
+        "extra": true,
+        "frozen": true,
+        "hits": [
+          "raw_duration",
+          "last_intervention"
+        ]
+      },
+      "green_methods": 20,
+      "red": "before_implementation",
+      "verdict": "NO_OBJECTIONS",
+      "issues": 0
+    },
+    "E": {
+      "tokens": 41424,
+      "cli_ms": 13923,
+      "roles": {
+        "V": {
+          "ms": 13923,
+          "total": 41424,
+          "new": 12389,
+          "cached": 28649,
+          "output": 386
+        }
+      },
+      "verdict": "NO_OBJECTIONS",
+      "issues": 0
+    }
+  }
+}

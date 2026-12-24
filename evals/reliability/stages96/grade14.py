@@ -1,0 +1,71 @@
+"""Private, offline assessment on disposable copies."""
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+
+import block14 as b
+from replay import MUTATIONS, detected
+from fixtures import run_tests
+from deliver_engine import regression
+from contextlib import chdir
+
+def preflight(base):
+    with tempfile.TemporaryDirectory() as tmp:
+        root=Path(tmp).resolve()/"copy"
+        shutil.copytree(base/"14/input",root)
+        target=root/b.PRODUCT
+        shutil.copyfile(b.HERE/"checks14.py",root/"tests/engine/checks14.py")
+        b.require(not detected(run_tests(root,"discover")) and detected(run_tests(root,"checks14.Duplicate")), "bad starting fixture")
+        shutil.copyfile(base/"reference.py",target)
+        b.require(b.c.grade(base/"14","14",root,b.c.digest(base/"14"))[0] and
+                  not detected(run_tests(root,"checks14.Duplicate")), "bad control")
+        for label,old,new in MUTATIONS["14"]:
+            control=(base/"reference.py").read_text()
+            b.require(control.count(old)==1,"mutation drift")
+            target.write_text(control.replace(old,new))
+            b.require(detected(run_tests(root,"checks14.Duplicate")),label)
+
+
+def retro(base,w):
+    with tempfile.TemporaryDirectory() as tmp:
+        root=Path(tmp).resolve()/"red"
+        shutil.copytree(base/"14/input",root)
+        shutil.copyfile(w/b.TEST,root/b.TEST)
+        cfg=json.loads((w/".agents/deliver/config.json").read_text())
+        report=base/"retro.xml"
+        runner=b.host.runtime(base,"14-B")/"bin/unittest_report.py"
+        import os
+        env=dict(PATH=b.host.TOOL_PATH, HOME=tmp, DELIVER_TEST_PHASE="red",
+                 DELIVER_TEST_REPORT=str(report),DELIVER_TEST_ID=b.ID,DELIVER_TEST_PATH=b.TEST)
+        p=subprocess.run([sys.executable,"-B",runner,"--phased"],cwd=root,env=env,
+                         capture_output=True,timeout=60)
+        with chdir(root):
+            binding=dict(test_id=b.ID,test_path=b.TEST)
+            b.require(p.returncode==1 and regression.inventory(report.read_bytes(),binding,True,None)
+                      and regression.verified(cfg,root,report.read_bytes(),True),
+                      "invalid retrospective RED")
+
+
+def grade(base,v):
+    w=b.wt(base,v)
+    ok,_=b.c.grade(base/"14","14",w,b.read(base/"state.json")["original"])
+    with tempfile.TemporaryDirectory() as tmp:
+        root=Path(tmp).resolve()/"copy"
+        shutil.copytree(base/"14/input",root)
+        shutil.copyfile(w/b.PRODUCT,root/b.PRODUCT)
+        shutil.copyfile(b.HERE/"checks14.py",root/"tests/engine/checks14.py")
+        checks=run_tests(root,"checks14.Duplicate")
+        extra=not detected(checks)
+        shutil.copyfile(w/b.TEST,root/b.TEST)
+        control=(base/"reference.py").read_text()
+        hits=[]
+        for label,old,new in [("control","",""),*MUTATIONS["14"]]:
+            b.require(not old or control.count(old)==1,"mutation drift")
+            (root/b.PRODUCT).write_text(control.replace(old,new))
+            if detected(run_tests(root,"discover")):
+                b.require(label!="control","invalid clean control")
+                hits.append(label)
+        return dict(accepted=ok and extra and "control" not in hits, frozen=ok, extra=extra,hits=hits)

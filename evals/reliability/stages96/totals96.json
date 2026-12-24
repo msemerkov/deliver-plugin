@@ -1,0 +1,114 @@
+{
+  "totals": {
+    "responses": 146,
+    "sessions": 48,
+    "tokens": 1933661,
+    "new": 418832,
+    "cached": 1477160,
+    "output": 37669,
+    "ms": 1108778
+  },
+  "variants": {
+    "A": {
+      "tokens": 411391,
+      "cli_ms": 276046,
+      "issues": 0,
+      "gate_b": 3,
+      "primary_hits": 10,
+      "primary_scored": 10
+    },
+    "B": {
+      "tokens": 451751,
+      "cli_ms": 274769,
+      "issues": 0,
+      "gate_b": 3,
+      "primary_hits": 7,
+      "primary_scored": 7,
+      "control": [
+        173452,
+        161544
+      ],
+      "trial": [
+        187459,
+        163602
+      ],
+      "delta": [
+        14007,
+        2058
+      ],
+      "pct": [
+        8.08,
+        1.27
+      ]
+    },
+    "C": {
+      "tokens": 452867,
+      "cli_ms": 273532,
+      "issues": 1,
+      "gate_b": 2,
+      "primary_hits": 7,
+      "primary_scored": 7,
+      "control": [
+        173452,
+        161544
+      ],
+      "trial": [
+        156119,
+        141659
+      ],
+      "delta": [
+        -17333,
+        -19885
+      ],
+      "pct": [
+        -9.99,
+        -12.31
+      ]
+    },
+    "D": {
+      "tokens": 464128,
+      "cli_ms": 227180,
+      "issues": 0,
+      "gate_b": 3,
+      "primary_hits": 10,
+      "primary_scored": 10,
+      "control": [
+        80832,
+        63676
+      ],
+      "trial": [
+        102397,
+        32312
+      ],
+      "delta": [
+        21565,
+        -31364
+      ],
+      "pct": [
+        26.68,
+        -49.26
+      ]
+    },
+    "E": {
+      "tokens": 153524,
+      "cli_ms": 57251,
+      "issues": 0,
+      "control": [
+        157107,
+        50826
+      ],
+      "trial": [
+        153524,
+        57251
+      ],
+      "delta": [
+        -3583,
+        6425
+      ],
+      "pct": [
+        -2.28,
+        12.64
+      ]
+    }
+  }
+}

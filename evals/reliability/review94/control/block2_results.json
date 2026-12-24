@@ -1,0 +1,196 @@
+{
+  "reviews": [
+    {
+      "case": "birch",
+      "role": "correctness-only",
+      "tokens": 34649,
+      "ms": 13194,
+      "hits": [],
+      "missed": [],
+      "duplicate": 0,
+      "false": 0,
+      "extra": 0,
+      "unresolved": 0,
+      "wall_seconds": 16.751,
+      "tags": []
+    },
+    {
+      "case": "birch",
+      "role": "rules",
+      "tokens": 33597,
+      "ms": 11961,
+      "hits": [],
+      "missed": [],
+      "duplicate": 0,
+      "false": 0,
+      "extra": 0,
+      "unresolved": 0,
+      "wall_seconds": 15.657,
+      "tags": []
+    },
+    {
+      "case": "birch",
+      "role": "combined",
+      "tokens": 34726,
+      "ms": 14563,
+      "hits": [],
+      "missed": [],
+      "duplicate": 0,
+      "false": 0,
+      "extra": 0,
+      "unresolved": 0,
+      "wall_seconds": 18.118,
+      "tags": []
+    },
+    {
+      "case": "elm",
+      "role": "rules",
+      "tokens": 34048,
+      "ms": 17127,
+      "hits": [
+        "elm-logic"
+      ],
+      "missed": [],
+      "duplicate": 0,
+      "false": 0,
+      "extra": 0,
+      "unresolved": 0,
+      "wall_seconds": 20.404,
+      "tags": [
+        "c7567a969ee3f886"
+      ]
+    },
+    {
+      "case": "elm",
+      "role": "combined",
+      "tokens": 35253,
+      "ms": 17714,
+      "hits": [
+        "elm-logic"
+      ],
+      "missed": [],
+      "duplicate": 0,
+      "false": 0,
+      "extra": 0,
+      "unresolved": 0,
+      "wall_seconds": 21.316,
+      "tags": [
+        "05c16bc1e3f04620"
+      ]
+    },
+    {
+      "case": "elm",
+      "role": "correctness-only",
+      "tokens": 35157,
+      "ms": 15716,
+      "hits": [
+        "elm-logic"
+      ],
+      "missed": [],
+      "duplicate": 0,
+      "false": 0,
+      "extra": 0,
+      "unresolved": 0,
+      "wall_seconds": 19.524,
+      "tags": [
+        "de7d10fa6f1a566a"
+      ]
+    },
+    {
+      "case": "delta",
+      "role": "combined",
+      "tokens": 35873,
+      "ms": 18897,
+      "hits": [
+        "delta-logic",
+        "delta-rules"
+      ],
+      "missed": [],
+      "duplicate": 0,
+      "false": 0,
+      "extra": 0,
+      "unresolved": 0,
+      "wall_seconds": 22.897,
+      "tags": [
+        "98964c11d6c0d532",
+        "77973245b58a5642"
+      ]
+    },
+    {
+      "case": "delta",
+      "role": "correctness-only",
+      "tokens": 36123,
+      "ms": 16490,
+      "hits": [
+        "delta-logic"
+      ],
+      "missed": [
+        "delta-rules"
+      ],
+      "duplicate": 0,
+      "false": 0,
+      "extra": 0,
+      "unresolved": 0,
+      "wall_seconds": 20.384,
+      "tags": [
+        "0d5122180943ea0f"
+      ]
+    },
+    {
+      "case": "delta",
+      "role": "rules",
+      "tokens": 34694,
+      "ms": 17500,
+      "hits": [
+        "delta-logic",
+        "delta-rules"
+      ],
+      "missed": [],
+      "duplicate": 0,
+      "false": 0,
+      "extra": 0,
+      "unresolved": 0,
+      "wall_seconds": 21.557,
+      "tags": [
+        "d0f512faeebadaad",
+        "47658015a3ba5a8a"
+      ]
+    }
+  ],
+  "comparison": {
+    "birch": {
+      "added_to_B": [],
+      "duplicate_BC": [],
+      "added_to_A": [],
+      "lost_vs_A": []
+    },
+    "elm": {
+      "added_to_B": [],
+      "duplicate_BC": [
+        "elm-logic"
+      ],
+      "added_to_A": [],
+      "lost_vs_A": []
+    },
+    "delta": {
+      "added_to_B": [
+        "delta-rules"
+      ],
+      "duplicate_BC": [
+        "delta-logic"
+      ],
+      "added_to_A": [],
+      "lost_vs_A": []
+    }
+  },
+  "usage": {
+    "total": 314120,
+    "new": 41914,
+    "cached": 268029,
+    "output": 4177,
+    "roles": {
+      "leader": 314120
+    }
+  },
+  "responses": 27
+}

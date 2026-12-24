@@ -4,8 +4,66 @@ The engine is opt-in. The default for new work remains the
 [legacy workflow](legacy-workflow.md). Run on macOS or Linux with Git, Bash,
 jq and Python 3.9+. Use a trusted plugin installation outside the project
 being edited. Set `D` to the absolute path of its `bin/deliver-engine`.
-All commands below run at the root of a linked worktree. The plugin
+Run intake advice at the repository root and flow commands at the linked worktree root. The plugin
 still defers to the project's own deliver skill when one exists.
+
+## Route advice
+
+Before confirming a new task, choose a tentative class and route under existing
+rules. From the repository root run this read-only command with the planned
+scope. Show the tentative choice, recommendation, matched paths and reasons
+in the intake message. Summarize them in the user's language. Never apply the
+result automatically or use it to bypass checks. No workflow state is needed.
+
+```sh
+"$D" recommend-route --class patch --route light --paths src/auth/session.py \
+  --lines 2 --risk none --coverage adequate --requirements clear
+```
+
+This example returns `current=patch/light`, `recommended=minor/spec` and
+`auth` in `reasons`. The two-line change touches authentication. Explain that
+the proposed spec requires Gate A. Keep the existing choice unless the user
+changes it. A recommendation has no effect on reviewer count, test order,
+Gate B, publication or any running flow.
+
+- Give unique repo-relative file paths including old and new names for moves.
+  Estimate additions plus deletions in `--lines`. The command does not inspect
+  a diff or infer the task from the working tree.
+- Repeat `--risk` for known `public-api`, `migration`, `auth`, `payments`,
+  `infrastructure` or `new-boundary` changes. Use `none` only after checking.
+  Path hints such as auth, billing, migrations, openapi and CI workflow files
+  supplement explicit risks. Confirm contract changes explicitly. A path
+  alone does not establish a new system boundary.
+- Use `--coverage adequate` for relevant regression coverage, `weak` for
+  known gaps, `n/a` for prose only. Use `--requirements clear`, `unclear`
+  for ambiguous behavior or `exploratory` for unresolved UX or feasibility.
+  Leave unknown inputs out. When `insufficient_data` is true, keep the current
+  checks and explain the missing fields or conflicting routes.
+- For light, propose minor/spec on a risk signal, weak coverage, unclear
+  behavior or an estimated change of at least 300 lines or 10 files.
+  These are provisional heuristics. Size and generic path keywords alone
+  do not escalate prose-only changes (.md, .rst, .txt under docs/ or named
+  README, CHANGELOG or CONTRIBUTING). Explicit risks and sensitive paths
+  still apply. Never downgrade an existing spec to light.
+- Exploratory work suggests prototype-first, retaining major where applicable.
+  A new boundary suggests major/contract-first. When both apply, resolve the
+  conflict at intake and preserve current checks until then.
+
+Until the full repository profile is available, the optional `.deliver.yaml`
+reader supports one simple top-level list, including this form
+
+```yaml
+sensitive_paths:
+  - "lib/tenant/**"
+  - docs/policy.md
+```
+
+An inline JSON array or a JSON object with a `sensitive_paths` array also
+works. Literal paths include descendants. Patterns use case-sensitive Python
+fnmatch matching against the entire relative path, so * can span directories.
+No commands are loaded or executed. Missing profiles are optional. Unsupported
+YAML, unreadable files, symlinks or files over 64 KiB yield `unknown_profile`.
+Verify scope manually if the estimate or profile is incomplete.
 
 ## Start and roll back
 

@@ -61,6 +61,15 @@ class CliContract(ChatFixture):
     def test_preflight_without_state_is_read_only(self):
         self.read("preflight", reason="[Errno 2] No such file or directory: '.agents/deliver/state.json'")
 
+    def test_advice_cannot_change_active_route(self):
+        self.start()
+        before = self.read("status")
+        advice = self.read("--compact", "recommend-route", "--route", "light", "--class", "patch",
+                           "--risk", "payments", "--paths", "product", "--lines", "2",
+                           "--coverage", "adequate", "--requirements", "clear")
+        self.assertEqual(advice["recommended"], "minor/spec")
+        self.assertEqual(self.read("status"), before)
+
     def test_snapshot_and_next(self):
         # Fix the wire format independently of workspace.tree and workspace.digest.
         for name in (".gitignore", "product"):

@@ -114,6 +114,8 @@
           "required": ["format", "path", "id"],
           "properties": {
             "format": {"enum": ["junit", "pytest", "jest"]},
+            "targeted": {"type": "boolean"},
+            "baseline_skips": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/nonempty"}},
             "path": {"$ref": "#/$defs/nonempty"},
             "id": {"$ref": "#/$defs/nonempty"}
           }

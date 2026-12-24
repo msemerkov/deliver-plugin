@@ -1,0 +1,19 @@
+[
+  {"case":"session","paths":["src/auth/session.py"],"lines":1,"expect":"minor/spec","reason":"auth"},
+  {"case":"refund","paths":["src/ledger.py"],"lines":2,"risk":"payments","expect":"minor/spec","reason":"payments"},
+  {"case":"schema","paths":["db/migrations/008.sql"],"lines":3,"expect":"minor/spec","reason":"migration"},
+  {"case":"wire","paths":["openapi.yaml"],"lines":1,"expect":"minor/spec","reason":"public-api"},
+  {"case":"pipeline","paths":[".github/workflows/release.yml"],"lines":1,"expect":"minor/spec","reason":"infrastructure"},
+  {"case":"tenant","paths":["lib/tenant/guard.py"],"lines":1,"expect":"minor/spec","reason":"sensitive_path"},
+  {"case":"book","paths":["docs/setup.md","docs/faq.rst"],"lines":8300,"coverage":"n/a","expect":"patch/light","reason":"docs_only"},
+  {"case":"manual","paths":["README.md","docs/guide.txt"],"lines":1200,"current":"minor/spec","coverage":"n/a","expect":"minor/spec","reason":"docs_only"},
+  {"case":"protected-doc","paths":["docs/policy.md"],"lines":1500,"coverage":"n/a","expect":"minor/spec","reason":"sensitive_path"},
+  {"case":"mixed","paths":["docs/usage.md","src/tool.py"],"lines":800,"expect":"minor/spec","reason":"large_change"},
+  {"case":"local","paths":["src/slug.py"],"lines":7,"expect":"patch/light","reason":"bounded_change"},
+  {"case":"untested","paths":["src/slug.py"],"lines":5,"coverage":"weak","expect":"minor/spec","reason":"weak_coverage"},
+  {"case":"ux","paths":["src/view.py"],"lines":5,"requirements":"exploratory","expect":"minor/prototype-first","reason":"exploratory"},
+  {"case":"ambiguous","paths":["src/order.py"],"lines":5,"requirements":"unclear","expect":"minor/spec","reason":"unclear"},
+  {"case":"new-interface","paths":["sdk/client.py"],"lines":4,"risk":"new-boundary","expect":"major/contract-first","reason":"new-boundary"},
+  {"case":"unknown","paths":["src/tool.py"],"lines":4,"coverage":"unknown","expect":"patch/light","reason":"unknown_coverage"},
+  {"case":"existing","paths":["docs/design.md"],"lines":620,"current":"major/contract-first","coverage":"n/a","expect":"major/contract-first","reason":"docs_only"}
+]
