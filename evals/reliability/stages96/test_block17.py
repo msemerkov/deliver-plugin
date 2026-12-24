@@ -59,10 +59,12 @@ class Block(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"variant"):
             b.accounted(dict(done={},used=dict(E=149910),ledger={},total=149910),"EV",m)
 
+    @patch.object(b.host, "MAC_CLI", str(b.HERE / "fixture-cli.sh"))
     def test_flow(self):
         with tempfile.TemporaryDirectory() as tmp:
             base=Path(tmp).resolve()/"trial"
             b.initialize(base,False)
+            self.assertEqual(b.read(base/"state.json")["version"], "offline fixture")
             for i,job in enumerate(b.QUEUE):
                 s=b.read(base/"state.json")
                 b.packet(base,s,job)
