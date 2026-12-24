@@ -241,7 +241,11 @@ def decision_token(base, name, monitor, stage, *, resume=False):
 
 TOOLS = Path("/Library/Developer/CommandLineTools")
 PYTHON = Path(sys.executable).resolve()
-TOOL_PATH = f"{PYTHON.parent}:{TOOLS}/usr/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+TOOL_PATH = f"{PYTHON.parent}:/opt/homebrew/opt/git/bin:{TOOLS}/usr/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+# Homebrew keeps the unversioned python3 launcher in libexec/bin.
+BREW_BIN = Path(f"/opt/homebrew/opt/python@{sys.version_info.major}.{sys.version_info.minor}/libexec/bin")
+if (BREW_BIN/"python3").is_file() and (BREW_BIN/"python3").samefile(PYTHON):
+    TOOL_PATH = f"{BREW_BIN}:{TOOL_PATH}"
 
 
 def runtime(base, name):

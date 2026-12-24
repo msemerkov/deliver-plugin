@@ -14,7 +14,9 @@ def isolated(root, args, *, tests=False, plugin=False, runner=None, report=None,
     root = root.resolve()
     with tempfile.TemporaryDirectory() as tmp:
         scratch = Path(tmp).resolve()
-        env = dict(PATH=f"{Path(sys.executable).parent}:/usr/bin:/bin", HOME=str(scratch),
+        # /usr/bin/git can dispatch to a versioned Xcode outside the read roots.
+        tools = "/opt/homebrew/opt/git/bin:/Library/Developer/CommandLineTools/usr/bin"
+        env = dict(PATH=f"{Path(sys.executable).parent}:{tools}:/usr/bin:/bin", HOME=str(scratch),
                    TMPDIR=str(scratch), GIT_CONFIG_NOSYSTEM="1", GIT_ALLOW_PROTOCOL="file",
                    GIT_TERMINAL_PROMPT="0", PYTHONDONTWRITEBYTECODE="1")
         profile = """(version 1)

@@ -52,6 +52,14 @@ class Candidate(unittest.TestCase):
             self.assertTrue(report.is_file())
             self.assertEqual(secret.read_text(), "unchanged")
 
+    def test_git_in_sandbox(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            (root/"tests/engine").mkdir(parents=True)
+            result = isolated(root, ["-c", "import subprocess,tempfile; "
+                                     "subprocess.run(['git','init','-q','-b','main',tempfile.mkdtemp()],check=True)"])
+            self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_no_unsandboxed_fallback(self):
         with patch("sys.platform", "unsupported"), self.assertRaises(RuntimeError):
             run_tests(Path.cwd(), "discover")

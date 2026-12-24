@@ -110,7 +110,9 @@ def prepare(base, case):
         lines.insert(node.end_lineno, DUPLICATE)
     path.write_text("".join(lines))
     (base/"acceptance.py").write_text(path.read_text())
-    run_tests(root, "discover").check_returncode()
+    result = run_tests(root, "discover")
+    if result.returncode:
+        raise ValueError(f"fixture {case} failed: {result.stderr[-1800:]}")
     file = root/product(case)
     file.write_text(regress(case, file.read_text()))
     targets = [test] + (["test_ci.Checks.test_extra_same_name"] if case == "02" else [])
@@ -120,7 +122,9 @@ def prepare(base, case):
             raise ValueError("unexpected failure: " + target + red.stderr[-400:])
     del lines[node.lineno-1:node.end_lineno + int(case == "02")]
     path.write_text("".join(lines))
-    run_tests(root, "discover").check_returncode()
+    result = run_tests(root, "discover")
+    if result.returncode:
+        raise ValueError(f"fixture {case} failed: {result.stderr[-1800:]}")
     return digest(base)
 
 

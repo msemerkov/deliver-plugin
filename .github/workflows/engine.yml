@@ -12,8 +12,10 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Select Python inside the sandbox's Homebrew read roots
+      - name: Select Git and Python inside the sandbox's Homebrew read roots
         run: |
+          brew list --versions git || brew install git
+          test -x /opt/homebrew/opt/git/bin/git
           brew list --versions python@3.13 || brew install python@3.13
           echo "$(brew --prefix python@3.13)/libexec/bin" >> "$GITHUB_PATH"
       - name: Check frozen runtime, isolation and phased RED and GREEN for experiment 93
