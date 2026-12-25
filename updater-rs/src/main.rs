@@ -1,5 +1,6 @@
 //! Offline, deliberately separate from the shipping installer and host configuration.
 mod launch;
+mod moving;
 mod package;
 mod profile;
 mod trust;
@@ -108,6 +109,7 @@ impl Store {
             trust,
             _lock: lock,
         };
+        store.recover_move()?;
         store.quarantine()?;
         Ok(store)
     }
@@ -204,7 +206,7 @@ impl Store {
             pkg.check(&stage)?;
             fs::set_permissions(&stage, Permissions::from_mode(0o500))?;
             sync(&stage)?;
-            fs::rename(&stage, self.version(pkg.id))
+            self.move_release(pkg.id, &stage, &self.version(pkg.id))
                 .map_err(|e| format!("publish release: {e}"))?;
             Ok(())
         })();

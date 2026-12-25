@@ -221,7 +221,9 @@ class Update(unittest.TestCase):
         self.cli("recover", self.proof(self.root / "other", 3), error="")
         # A crash after committing revocation may leave an old path in place.
         hidden = self.store / "releases/.revoked-1"
+        hidden.chmod(0o700)
         hidden.rename(self.a)
+        self.a.chmod(0o500)
         self.cli("trust")
         self.assertFalse(self.a.exists())
         self.assertTrue(hidden.is_dir())
@@ -571,6 +573,38 @@ exit 37
         folder.chmod(0o500)
         self.cli("select", "1", error="unexpected file")
         self.assertEqual(self.cli("verify"), b)
+
+    def test_interrupted_release_move(self):
+        # The directory rename completed but the owner write bit is still set.
+        def interrupt(directory, number):
+            meta = directory.stat()
+            marker = self.store / ".moving"
+            marker.write_text(f"{number}:{meta.st_ino}")
+            marker.chmod(0o400)
+            directory.chmod(0o700)
+            return marker
+
+        b = self.cli("install", self.second)
+        self.cli("select", "1")
+        marker = interrupt(b, 2)
+        self.assertEqual(self.cli("verify"), self.a)
+        self.assertFalse(marker.exists())
+        self.assertEqual(b.stat().st_mode & 0o777, 0o500)
+        self.assertEqual(self.cli("select", "2"), b)
+        self.cli("revoke", fixture.sha(self.root / "key.der"))
+        hidden = self.store / "releases/.revoked-2"
+        marker = interrupt(hidden, 2)
+        self.cli("verify", error="revoked")
+        self.assertFalse(marker.exists())
+        self.assertEqual(hidden.stat().st_mode & 0o777, 0o500)
+
+    def test_unrelated_move_cannot_repair_permissions(self):
+        marker = self.store / ".moving"
+        marker.write_text("1:0")
+        marker.chmod(0o400)
+        self.a.chmod(0o700)
+        self.cli("verify", error="")
+        self.assertEqual(self.a.stat().st_mode & 0o777, 0o700)
 
     def test_recovery_before_activation(self):
         # A committed release exists, but the last pointer rename did not persist.

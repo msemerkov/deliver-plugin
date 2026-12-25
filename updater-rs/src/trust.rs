@@ -296,7 +296,7 @@ impl Store {
                 _ => return Err("quarantine destination unsafe".into()),
             }
             private_dir(&item.path(), 0o500)?;
-            fs::rename(item.path(), hidden)?;
+            self.move_release(id, &item.path(), &hidden)?;
             sync(&releases)?;
         }
         Ok(())
