@@ -1,0 +1,23 @@
+{
+  "intake": ["Confirm the task and scope.", ["intake.md", "Intake"], ["confirmed_task"]],
+  "worktree": ["Verify the linked worktree.", ["setup.md", "Worktree"], ["worktree", "base"]],
+  "classify": ["Confirm the class and route.", ["intake.md", "Class and route"], ["class", "route"]],
+  "spike": ["Prepare a disposable prototype for feedback.", ["design.md", "Prototype"], ["prototype_snapshot"]],
+  "gate_spike": ["Request a decision on the prototype.", ["gates.md", "Operator decisions"], ["prototype_snapshot", "operator_decision"]],
+  "contract": ["Draft the interface in the agreed contract paths.", ["design.md", "Contract"], ["contract_hash"]],
+  "gate_contract": ["Request a decision on the interface.", ["gates.md", "Operator decisions"], ["contract_hash", "operator_decision"]],
+  "spec": ["Write the requirements and scope in the agreed spec paths.", ["design.md", "Specification"], ["spec_hash"]],
+  "spec_review": ["Check the specification and resolve objections.", ["review.md", "Independent review"], ["spec_hash", "reports", "verdict"]],
+  "gate_a": ["Request a decision on the reviewed specification.", ["gates.md", "Operator decisions"], ["spec_hash", "operator_decision"]],
+  "red": ["Prove the target assertion fails on the original code.", ["work.md", "RED"], ["test_id", "test_hash", "expected_failure"]],
+  "implement": ["Implement the agreed behavior without editing tests.", ["work.md", "Implementation"], ["product_diff", "snapshot"]],
+  "tests": ["Cover the agreed behavior without weakening assertions.", ["work.md", "Tests"], ["test_diff", "snapshot"]],
+  "green": ["Run all checks and verify required results.", ["work.md", "GREEN"], ["snapshot", "required_checks_passed"]],
+  "review": ["Review the checked snapshot independently, including untracked files.", ["review.md", "Independent review"], ["snapshot", "reports", "verdict"]],
+  "gate_b": ["Present the evidence and request an explicit publication decision.", ["gates.md", "Operator decisions"], ["green", "review", "snapshot", "operator_decision"]],
+  "publish": ["Have the operator publish or verify the approved change.", ["publication.md", "Publication"], ["gate_b", "pushed_sha", "mr_id"]],
+  "ci": ["Verify all required jobs for the published commit.", ["ci.md", "CI"], ["pushed_sha", "ci_status"]],
+  "blocked": ["Stop and ask the operator how to proceed.", ["recovery.md", "Stop"], ["reason"]],
+  "done": ["Report CI, merge and delivery status separately.", ["completion.md", "Completion"], ["ci_status", "delivery_status"]],
+  "aborted": ["Stop work and preserve the checkout.", ["recovery.md", "Stop"], ["journal"]]
+}

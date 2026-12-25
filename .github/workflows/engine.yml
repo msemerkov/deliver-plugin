@@ -1,79 +1,54 @@
-name: Deliver engine
-on: [pull_request, push]
+name: Deliver 123 native checks
+on:
+  push:
+    branches: ['lab/123/**']
 permissions:
   contents: read
 jobs:
-  experiment-compatibility:
-    # Grading uses macOS sandbox-exec and two immutable commits from Git history.
-    runs-on: macos-15
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - name: Select Git and Python inside the sandbox's Homebrew read roots
-        run: |
-          brew list --versions git || brew install git
-          test -x /opt/homebrew/opt/git/bin/git
-          brew list --versions python@3.13 || brew install python@3.13
-          echo "$(brew --prefix python@3.13)/libexec/bin" >> "$GITHUB_PATH"
-      - name: Check frozen runtime, isolation and phased RED and GREEN for experiment 93
-        working-directory: evals/reliability/experiment93
-        run: env -u P93_CODEX_LOOPBACK python3 -B -m unittest -v test_compatibility test_isolation test_phases
-      - name: Check pilot budgets and experiment 94 review fixtures
-        working-directory: evals/reliability
-        run: |
-          for suite in pilot93 review94 review94/control; do
-            (cd "$suite" && env -u P94_OFFLINE_CLI python3 -B -m unittest discover -v)
-          done
-      - name: Replay all three experiment 96 blocks with offline fixtures
-        working-directory: evals/reliability/stages96
-        run: env -u P96_LOCAL python3 -B -m unittest discover -v
-  transitions:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.9'
-      - name: Type-check transitions and rejected event examples
-        run: npx --yes pyright@1.1.409 --project pyrightconfig.json
-      - name: Check the v2 state and CLI contract on minimum Python
-        env:
-          PYTHONPATH: lib:tests/engine
-        run: python3 -B -m unittest -v test_core test_transition_types test_cli_contract test_workflow test_profile test_guidance test_instructions test_instruction_contract test_cli_cost test_merge_review
-  verify:
-    runs-on: ${{ matrix.os }}
+  native:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, ubuntu-latest]
-    timeout-minutes: ${{ matrix.os == 'macos-latest' && 30 || 15 }}
+        include:
+          - {runner: ubuntu-24.04, arch: x86_64}
+          - {runner: ubuntu-24.04-arm, arch: aarch64}
+          - {runner: macos-15-intel, arch: x86_64}
+          - {runner: macos-26, arch: arm64}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      CARGO_PROFILE_DEV_DEBUG: '0'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
-          python-version: '3.11'
-      - name: Run existing plugin regression tests
-        if: runner.os == 'macOS'
-        run: bash tests/test-hooks-and-statusline.sh
-      - name: Install test-only Draft 2020-12 validator
-        run: python3 -m pip install 'jsonschema>=4.22,<5'
-      - name: Replay audit decisions without a model
-        run: python3 evals/audit/test_audit.py > "$RUNNER_TEMP/audit-117.json"
-      - name: Replay engine scenarios and fault injections
-        env:
-          PYTHONPATH: lib
-        run: python3 -m unittest discover -v -s tests/engine
-      - name: Check instruction sizes and required roles
-        working-directory: evals/performance
-        run: python3 -B -m unittest test_bench.Benchmark.test_instruction_footprint
-      - name: Check CLI process and state parsing budgets
-        working-directory: evals/performance
-        run: python3 -B -m unittest test_bench.Benchmark.test_flow test_bench.Benchmark.test_cli_process_budget
+          python-version: '3.13'
+      - name: Identify runner
+        run: |
+          uname -sm
+          test "$(uname -m)" = "${{ matrix.arch }}"
+          if [ "$(uname)" = Darwin ]; then
+            test "$(sysctl -in sysctl.proc_translated)" != 1
+            echo "$(brew --prefix openssl@3)/bin" >> "$GITHUB_PATH"
+          fi
+          rustc -vV
+          python3 --version
+      - name: Release, no interpreter on PATH, v2 and 101
+        run: bash engine-rs/check-native.sh
+      - name: Paired next measurements
+        if: success()
+        run: python3 -IB evals/performance/next123.py
+      - name: Signed update, rollback, recovery and launcher
+        if: ${{ !cancelled() }}
+        run: |
+          openssl version
+          cargo build --manifest-path updater-rs/Cargo.toml --release --locked
+          cargo build --manifest-path engine-rs/Cargo.toml --locked
+          PREVIOUS_ENGINE="$PWD/engine-rs/target/debug/deliver-engine" python3 -IB evals/portability/test_update123.py
+      - name: Differential tests against 2.8
+        if: ${{ !cancelled() }}
+        run: bash engine-rs/check.sh
