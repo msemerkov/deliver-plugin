@@ -1,0 +1,37 @@
+name: Deliver 122 platform checks
+on:
+  push:
+    branches: ['lab/122/**']
+permissions:
+  contents: read
+jobs:
+  pair:
+    name: ${{ matrix.target }} (two runs)
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: linux-x86_64
+            runner: ubuntu-24.04
+          - target: darwin-arm64
+            runner: macos-15
+          - target: darwin-x86_64
+            runner: macos-15-intel
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify kit and run the isolated pair
+        env:
+          CHECK_RUNNER: ${{ runner.environment }}
+        run: python3 -BS actions122.py run "${{ matrix.target }}" evidence
+      - name: Save logs even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidence-${{ matrix.target }}-${{ github.run_attempt }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 7

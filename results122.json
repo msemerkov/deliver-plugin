@@ -1,0 +1,96 @@
+{
+  "mac": {
+    "exit_code": 0,
+    "sha256": "fa4cd6551d5ac7526575c8fb37cbcbdb663857ce5a3c6f894142afd7b9d2d834",
+    "log": [
+      "Darwin arm64 uid=501",
+      "2.7 active",
+      "Rust copy, replace, restore",
+      "interruption preserved 2.7 links",
+      "2.8 active",
+      "guard and review controls including rejected and corrected retry",
+      "missing jq guard/review=2 retry=rejected install=1",
+      "missing git guard/review=2 retry=rejected install=1",
+      "missing bash guard/review=2 retry=rejected install=127",
+      "missing sed guard=2 decision=none",
+      "missing stat guard=2 decision=none",
+      "missing date guard=2 decision=none",
+      "missing basename guard=2 decision=none",
+      "missing dirname guard=2 decision=none",
+      "missing cat guard=2 decision=none",
+      "rollback preserved revision 1",
+      "continued to review after rollback"
+    ],
+    "clients": {
+      "claude": {
+        "exit_code": 0,
+        "log": [
+          "claude 2.8.0 ready",
+          "claude 2.7.0 ready",
+          "claude 2.8.0 ready"
+        ]
+      },
+      "agy": {
+        "exit_code": 0,
+        "log": [
+          "agy 2.8.0 ready",
+          "agy 2.7.0 ready",
+          "agy 2.8.0 ready"
+        ]
+      },
+      "forward": {
+        "exit_code": 0,
+        "log": [
+          "claude 2.7.0 ready",
+          "claude 2.8.0 ready"
+        ]
+      }
+    }
+  },
+  "arm64": {
+    "exit_code": 0,
+    "sha256": "59375beb50cadd66cf41550bf81f7a1cddd4f9be4c748755716bb81d8297fb7a",
+    "log": [
+      "Linux aarch64 uid=10001",
+      "2.7 active",
+      "Rust copy, replace, restore",
+      "interruption preserved 2.7 links",
+      "2.8 active",
+      "guard and review controls including rejected and corrected retry",
+      "missing jq guard/review=2 retry=rejected install=1",
+      "missing git guard/review=2 retry=rejected install=1",
+      "missing bash guard/review=2 retry=rejected install=127",
+      "missing sed guard=2 decision=none",
+      "missing stat guard=2 decision=none",
+      "missing date guard=2 decision=none",
+      "missing basename guard=2 decision=none",
+      "missing dirname guard=2 decision=none",
+      "missing cat guard=2 decision=none",
+      "rollback preserved revision 1",
+      "continued to review after rollback"
+    ]
+  },
+  "amd64": {
+    "exit_code": 0,
+    "sha256": "f4bc9516eebd02cd6b51052149bfd40591eb5e18c4996c5b69edc00cc1f6d8d3",
+    "log": [
+      "Linux x86_64 uid=10001",
+      "2.7 active",
+      "Rust copy, replace, restore",
+      "interruption preserved 2.7 links",
+      "2.8 active",
+      "guard and review controls including rejected and corrected retry",
+      "missing jq guard/review=2 retry=rejected install=1",
+      "missing git guard/review=2 retry=rejected install=1",
+      "missing bash guard/review=2 retry=rejected install=127",
+      "missing sed guard=2 decision=none",
+      "missing stat guard=2 decision=none",
+      "missing date guard=2 decision=none",
+      "missing basename guard=2 decision=none",
+      "missing dirname guard=2 decision=none",
+      "missing cat guard=2 decision=none",
+      "rollback preserved revision 1",
+      "continued to review after rollback"
+    ]
+  }
+}

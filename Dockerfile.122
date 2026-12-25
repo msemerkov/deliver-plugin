@@ -1,0 +1,14 @@
+ARG ARCH=arm64
+FROM deliver-121-check:${ARCH} AS tools
+USER root
+RUN mkdir /selected && cd /usr/bin && cp bash sh git jq tar gzip env dirname basename date stat sed cat cp mv ln mkdir mktemp rm true id grep cmp chmod readlink uname head wc ls /selected/
+RUN mkdir -p /minimal/usr && cd /minimal && ln -s usr/bin bin && ln -s usr/lib lib && ln -s usr/lib64 lib64 && if [ -d /usr/lib64 ]; then cp -a /usr/lib64 usr/; fi
+FROM scratch
+COPY --from=tools /minimal/ /
+COPY --from=tools /selected /usr/bin
+COPY --from=tools /usr/lib /usr/lib
+COPY --from=tools /usr/share/git-core /usr/share/git-core
+COPY --from=tools /etc/passwd /etc/passwd
+COPY --from=tools /etc/group /etc/group
+USER 10001:10001
+WORKDIR /tmp
