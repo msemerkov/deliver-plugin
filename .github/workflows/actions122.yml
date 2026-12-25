@@ -14,13 +14,13 @@ jobs:
           - target: linux-x86_64
             runner: ubuntu-24.04
           - target: darwin-arm64
-            runner: macos-15
+            runner: macos-26
           - target: darwin-x86_64
             runner: macos-15-intel
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
       - name: Verify kit and run the isolated pair
@@ -29,7 +29,7 @@ jobs:
         run: python3 -BS actions122.py run "${{ matrix.target }}" evidence
       - name: Save logs even on failure
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: evidence-${{ matrix.target }}-${{ github.run_attempt }}
           path: evidence/
