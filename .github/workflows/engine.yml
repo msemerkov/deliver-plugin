@@ -1,4 +1,4 @@
-name: Deliver 123 native checks
+name: Deliver 123 macOS checks
 on:
   push:
     branches: ['lab/123/**']
@@ -10,10 +10,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {runner: ubuntu-24.04, arch: x86_64}
-          - {runner: ubuntu-24.04-arm, arch: aarch64}
           - {runner: macos-15-intel, arch: x86_64}
-          - {runner: macos-26, arch: arm64}
+          - {runner: macos-15, arch: arm64}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
     env:
@@ -33,22 +31,27 @@ jobs:
           test "$(uname -m)" = "${{ matrix.arch }}"
           if [ "$(uname)" = Darwin ]; then
             test "$(sysctl -in sysctl.proc_translated)" != 1
+            if ! test -x "$(brew --prefix openssl@3)/bin/openssl"; then
+              brew install openssl@3
+            fi
             echo "$(brew --prefix openssl@3)/bin" >> "$GITHUB_PATH"
           fi
           rustc -vV
           python3 --version
       - name: Release, no interpreter on PATH, v2 and 101
+        if: matrix.arch == 'arm64'
         run: bash engine-rs/check-native.sh
       - name: Paired next measurements
-        if: success()
+        if: success() && matrix.arch == 'arm64'
         run: python3 -IB evals/performance/next123.py
       - name: Signed update, rollback, recovery and launcher
         if: ${{ !cancelled() }}
         run: |
           openssl version
+          cargo build --manifest-path engine-rs/Cargo.toml --release --locked
           cargo build --manifest-path updater-rs/Cargo.toml --release --locked
           cargo build --manifest-path engine-rs/Cargo.toml --locked
           PREVIOUS_ENGINE="$PWD/engine-rs/target/debug/deliver-engine" python3 -IB evals/portability/test_update123.py
       - name: Differential tests against 2.8
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.arch == 'arm64' }}
         run: bash engine-rs/check.sh

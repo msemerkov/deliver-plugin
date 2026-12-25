@@ -10,6 +10,9 @@ import unittest
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
+# Relocatable Git computes libexec relative to argv[0]. A temporary symlink
+# would hide git-upload-pack from clone during a RED replay.
+GIT_UPLOAD_PACK = Path(subprocess.check_output(["git", "--exec-path"], text=True).strip()) / "git-upload-pack"
 RUST = HERE / "target/debug/deliver-engine"
 PY = ROOT / "bin/deliver-engine"
 sys.path.insert(0, str(ROOT / "tests/engine"))
@@ -25,6 +28,8 @@ from deliver_engine import store
 def run(binary, cwd, args):
     with tempfile.TemporaryDirectory() as tools:
         (Path(tools) / "git").symlink_to(shutil.which("git"))
+        if GIT_UPLOAD_PACK.is_file():
+            (Path(tools) / "git-upload-pack").symlink_to(GIT_UPLOAD_PACK)
         return subprocess.run([binary, *args], cwd=cwd, capture_output=True, text=True,
                               timeout=20, stdin=subprocess.DEVNULL,
                               env=dict(os.environ, PATH=tools) if binary == RUST else os.environ)
