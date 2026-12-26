@@ -18,6 +18,9 @@ impl Store {
             return Err("profile already sets --plugin-dir".into());
         }
         let home = self.profile(name, true)?;
+        if host == "kimi" {
+            profile::check_kimi(&home)?;
+        }
         let mut cmd = Command::new(cli);
         cmd.env("HOME", &home)
             .env("CODEX_HOME", home.join(".codex"))
@@ -33,6 +36,7 @@ impl Store {
             "CODEX_THREAD_ID",
             "CODEX_SESSION_ID",
             "DELIVER_CODEX_CLI",
+            "KIMI_CODE_SESSION_ID",
             "KIMI_HOME",
             "KIMI_CODE_HOME",
             "KIMI_CONFIG_FILE",

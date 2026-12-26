@@ -214,18 +214,33 @@ fn decision(target: &Path, sid: &str) -> Result<Option<String>> {
     )))
 }
 
-fn guard() -> Result<()> {
+fn guard(kimi: bool) -> Result<()> {
     let data = input()?;
     let tool = &data["tool_input"];
-    let path = tool["file_path"]
-        .as_str()
-        .or_else(|| tool["notebook_path"].as_str())
-        .unwrap_or("");
+    let path = if kimi {
+        if data["hook_event_name"] != "PreToolUse"
+            || !matches!(data["tool_name"].as_str(), Some("Write" | "Edit"))
+            || !data["cwd"]
+                .as_str()
+                .is_some_and(|p| Path::new(p).is_absolute())
+        {
+            return Err("invalid Kimi write event".into());
+        }
+        tool["path"].as_str().ok_or("missing Kimi path")?
+    } else {
+        tool["file_path"]
+            .as_str()
+            .or_else(|| tool["notebook_path"].as_str())
+            .unwrap_or("")
+    };
     if let Some(reason) = check(
         path,
         data["session_id"].as_str().unwrap_or(""),
         data["cwd"].as_str().unwrap_or(""),
     )? {
+        if kimi {
+            return Err(reason);
+        }
         println!(
             "{}",
             json!({"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":reason}})
@@ -314,7 +329,7 @@ pub fn run(args: &[String]) -> i32 {
         "session-env" | "session-start" => {
             session().map_err(|_| "cannot append Claude session".to_owned())
         }
-        "guard-main-checkout" | "pre-tool-use" => guard(),
+        "guard-main-checkout" | "pre-tool-use" => guard(args.get(1).is_some_and(|a| a == "kimi")),
         "check-main-checkout" => {
             let arg = |i: usize| args.get(i).map_or("", String::as_str);
             match check(arg(1), arg(2), arg(3)) {

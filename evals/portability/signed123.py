@@ -173,9 +173,8 @@ class Store:
 
     def prepare(self, name):
         profile = self.run("profile", name)
-        shutil.copyfile(
-            self.home / ".kimi-code/config.toml", profile / ".kimi-code/config.toml"
-        )
+        with (profile / ".kimi-code/config.toml").open("ab") as config:
+            config.write((self.home / ".kimi-code/config.toml").read_bytes())
 
     def clients(self, name, host, server, discover):
         profile = self.run("resume-profile", name)

@@ -117,7 +117,7 @@ standalone validator, parent success or hook result can substitute for admission
         )
     if src.name == "hosts.md":
         text = (
-            "# Native hosts\n\n## Worktree write isolation\n\nCheck both worktrees after every dispatch. The write guard covers Claude editing tools only.\n\n## Chat decisions\n\nUse the staged Codex profile only after checking the absolute command. "
+            "# Native hosts\n\n## Worktree write isolation\n\nCheck both worktrees after every dispatch. The write guard covers Claude editing tools and Kimi Write/Edit in registered profiles.\n\n## Chat decisions\n\nUse the staged Codex profile only after checking the absolute command. "
             + text[text.index("Use the Codex CLI") : text.index("## Repeatable checks")]
         )
     if src.name == "publication.md":
@@ -227,6 +227,8 @@ def stage(binary, dest, prefix=None):
             shutil.copytree(package / "skills/deliver", skill)
             for name in ("bin", "docs", "schemas", "agents"):
                 (skill / name).symlink_to("../../../plugin/" + name)
+        (dest / "kimi/guard.json").write_text(json.dumps(
+            command + " guard-main-checkout kimi || exit 2") + "\n")
         ag = dest / "antigravity"
         ag.mkdir()
         shutil.copy2(ROOT / "adapters/antigravity/plugin.json", ag)

@@ -121,7 +121,10 @@ impl Package {
             }
             if matches!(
                 name.as_str(),
-                "plugin/hooks/hooks.json" | "codex/hooks.json" | "statusline.json"
+                "plugin/hooks/hooks.json"
+                    | "codex/hooks.json"
+                    | "statusline.json"
+                    | "kimi/guard.json"
             ) {
                 data = bind(&data, &dir)?;
             }

@@ -255,6 +255,14 @@ pub fn records(
 }
 
 pub fn session(req: &Value) -> String {
+    // Kimi Code exports the current ACP session to its Bash tool processes.
+    if !cfg!(feature = "legacy-compat") && req["host"] == "kimi-code" {
+        if let Ok(id) = env::var("KIMI_CODE_SESSION_ID") {
+            if !id.is_empty() {
+                return id;
+            }
+        }
+    }
     if req["host"] == "codex" {
         env::var("CODEX_THREAD_ID")
             .ok()

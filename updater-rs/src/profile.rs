@@ -44,6 +44,37 @@ fn check(home: &Path, release: &Path, name: &str, hooks: &[u8]) -> Result<()> {
     Ok(())
 }
 
+// The signed template is bound to the pinned release during installation.
+// Keep operator settings after the first line. Never rewrite an existing profile.
+fn kimi_header(release: &Path) -> Result<Option<String>> {
+    let path = release.join("kimi/guard.json");
+    if !path.try_exists()? {
+        return Ok(None);
+    }
+    let command: String = serde_json::from_slice(&read(&path, LIMIT)?)?;
+    Ok(Some(format!(
+        "hooks = [{{event=\"PreToolUse\", matcher=\"^(Write|Edit)$\", command={}, timeout=10}}]\n",
+        serde_json::to_string(&command)?
+    )))
+}
+
+pub fn check_kimi(home: &Path) -> Result<()> {
+    let plugin = fs::read_link(home.join("plugin"))?;
+    let header = kimi_header(plugin.parent().ok_or("missing release")?)?
+        .ok_or("Kimi guard missing from release")?;
+    let path = home.join(".kimi-code/config.toml");
+    let meta = path.symlink_metadata()?;
+    if !meta.is_file()
+        || meta.nlink() != 1
+        || meta.uid() != unsafe { libc::geteuid() }
+        || meta.mode() & 0o022 != 0
+        || !read(&path, LIMIT)?.starts_with(header.as_bytes())
+    {
+        return Err("Kimi guard registration mismatch".into());
+    }
+    Ok(())
+}
+
 impl Store {
     pub fn profile(&self, name: &str, resume: bool) -> Result<PathBuf> {
         validate_name(name)?;
@@ -77,6 +108,13 @@ impl Store {
             }
             write(&stage.join(".deliver-pin"), name.as_bytes(), 0o400)?;
             write(&stage.join(".codex/hooks.json"), &hooks, 0o400)?;
+            if let Some(header) = kimi_header(&release)? {
+                write(
+                    &stage.join(".kimi-code/config.toml"),
+                    header.as_bytes(),
+                    0o600,
+                )?;
+            }
             check(&stage, &release, name, &hooks)?;
             for dir in DIRS.iter().rev() {
                 sync(&stage.join(dir))?;

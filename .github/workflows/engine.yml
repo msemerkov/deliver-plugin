@@ -1,4 +1,4 @@
-name: Deliver 123 native Claude admission
+name: Deliver 123 native Kimi and recovery
 on:
   push:
     branches: ['lab/123/native-vmv06tqu']
@@ -11,7 +11,7 @@ jobs:
       matrix:
         runner: [macos-15-intel, ubuntu-24.04]
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 20
+    timeout-minutes: 30
     env:
       PYTHONDONTWRITEBYTECODE: '1'
       CARGO_PROFILE_DEV_DEBUG: '0'
@@ -39,31 +39,41 @@ jobs:
           done
           shasum -a 256 engine-rs/target/release/deliver-engine
           shasum -a 256 updater-rs/target/release/deliver-update
-      - name: Fetch verified native Claude Code
+          cargo build --locked --no-default-features --manifest-path engine-rs/Cargo.toml
+          shasum -a 256 engine-rs/target/debug/deliver-engine
+          rustc --edition 2021 evals/portability/probe123.rs -o suite
+      - name: Fetch verified Kimi Code and native Node
         run: |
           case "$(uname)" in Darwin) target=darwin-x64;; Linux) target=linux-x64;; esac
           clients=$(mktemp -d /tmp/clients.XXXXXXXX)
           echo "CLIENTS=$(cd "$clients" && pwd -P)" >> "$GITHUB_ENV"
-          python3 -IB evals/portability/fetch-clients123.py "$target" "$clients" claude
-          file "$clients/claude" | grep -E 'x86[-_]64'
-      - name: Signed installation and real Claude on Intel Mac
+          python3 -IB evals/portability/fetch-clients123.py "$target" "$clients" node kimi
+          file "$clients/node" | grep -E 'x86[-_]64'
+          "$clients/node" -p 'process.arch' | grep -x x64
+          shasum -a 256 "$clients/package/dist/main.mjs"
+      - name: Signed update, rollback, recovery and Kimi ACP on Intel Mac
         if: runner.os == 'macOS'
         run: |
-          PATH="$CLIENTS:$PATH" TMPDIR=/private/tmp python3 -IB evals/portability/test_claude123.py --real -v
-      - name: Signed installation and real Claude on isolated Linux
+          export TMPDIR=/private/tmp PREVIOUS_ENGINE="$PWD/engine-rs/target/debug/deliver-engine" PROBE123="$PWD/suite"
+          export KIMI_TEST_CLI="$CLIENTS/kimi"
+          HOME="$CLIENTS" "$KIMI_TEST_CLI" --version
+          python3 -IB evals/portability/test_update123.py -v
+          python3 -IB evals/portability/test_restore123.py -v
+          python3 -IB evals/portability/test_kimi123.py -v
+      - name: Signed update, rollback, recovery and Kimi ACP on isolated Linux
         if: runner.os == 'Linux'
         run: |
-          uname -r
-          python3 -IB evals/portability/test_claude123.py -v
-          rustc --edition 2021 evals/portability/probe_claude123.rs -o probe
-          tar -cf - probe engine-rs/target/release/deliver-engine updater-rs/target/release/deliver-update \
+          tar -cf - suite engine-rs/target/{debug,release}/deliver-engine updater-rs/target/release/deliver-update \
             .claude-plugin scripts/render-antigravity-agents.sh adapters/antigravity/plugin.json agents docs skills schemas \
-            evals/portability/{test_claude123,test_update123,clients123,stage123,seal123,hosts122,prepare122,build,stop122,check_admission122,admission122,claude122}.py \
-            -C "$CLIENTS" claude |
+            evals/portability/{test_kimi123,test_restore123,test_update123,clients123,stage123,seal123,hosts122,prepare122,build}.py \
+            -C "$CLIENTS" kimi node package |
           docker run --rm --network none --user 10001:10001 --cap-drop ALL --security-opt no-new-privileges -i python:3.13-trixie sh -ec '
             cd /tmp
             tar --no-same-owner -xf -
             test "$(uname -m)" = x86_64
-            python3 -c "import ctypes; print(ctypes.CDLL(None).syscall(444,0,0,1))"
-            export TMPDIR=/var/tmp CLAUDE_PROBE=/tmp/probe PATH="/tmp:$PATH"
-            python3 -IB evals/portability/test_claude123.py --real -v'
+            export TMPDIR=/var/tmp PREVIOUS_ENGINE=/tmp/engine-rs/target/debug/deliver-engine PROBE123=/tmp/suite
+            export KIMI_TEST_CONTAINER=1 KIMI_TEST_CLI=/tmp/kimi
+            HOME=/var/tmp ./kimi --version
+            python3 -IB evals/portability/test_update123.py -v
+            python3 -IB evals/portability/test_restore123.py -v
+            python3 -IB evals/portability/test_kimi123.py -v'
