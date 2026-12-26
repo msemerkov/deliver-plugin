@@ -27,6 +27,8 @@ def fixture(path, case):
     task = SimpleNamespace(**json.loads(path.read_bytes()))
     task.file = Path(task.file)
     task.repo = Path(task.repo)
+    if case == "objections" and task.fields["reviewer"] != CODE:
+        case = "valid"
     rows = test_admission122.Admission().review(task)
     start, opened, response, end, result = rows
     meta = json.loads(response["stderr"])
@@ -183,6 +185,13 @@ class Admission(unittest.TestCase):
         self.assertEqual(
             list(json.loads(self.marker.read_bytes())["reports"]), ["deliver-spec-reviewer"]
         )
+
+    def test_major_collects_both_before_refusing(self):
+        self.attempt("objections", "objections", roles=PAIR)
+        for role in PAIR.split(","):
+            report = json.loads((self.job / (role + ".json")).read_bytes())
+            self.assertEqual(report["reviewer"], role)
+        self.assertFalse((self.job / "bundle.json").exists())
 
     def test_complete_once(self):
         result = self.attempt("valid", roles=PAIR, cycle=3)

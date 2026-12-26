@@ -173,6 +173,29 @@ fn check(name: &str, sid: &str, cwd: &str) -> Result<Option<String>> {
     decision(&resolve(&path)?, sid)
 }
 
+// Progress is a derived view. A crash can leave it missing, stale or
+// referring to the previous session after the state commit.
+fn active_state(root: &Path, sid: &str) -> Result<bool> {
+    let err = "cannot verify deliver state";
+    let mut file = match workspace::regular_pinned(&root.join(".agents/deliver/state.json")) {
+        Ok(f) => f,
+        Err(e) if e.kind() == ErrorKind::NotFound => return Ok(false),
+        Err(_) => return Err(err.into()),
+    };
+    let mut raw = String::new();
+    file.read_to_string(&mut raw).map_err(|_| err)?;
+    let mut data = profile::strict(&raw).filter(Value::is_object).ok_or(err)?;
+    if data["version"] == 1 || (data.get("version").is_none() && data.get("current_step").is_some())
+    {
+        return Ok(false);
+    }
+    crate::state::verify(&mut data).map_err(|_| err)?;
+    if data["worktree"] != json!(root) || data["mode"] != "enforce" {
+        return Err(err.into());
+    }
+    Ok(data["session_id"] == sid && !matches!(data["step"].as_str(), Some("done" | "aborted")))
+}
+
 fn decision(target: &Path, sid: &str) -> Result<Option<String>> {
     let dir = target
         .ancestors()
@@ -202,15 +225,23 @@ fn decision(target: &Path, sid: &str) -> Result<Option<String>> {
     {
         return Ok(None);
     }
-    let Some(flow) = active(&roots, Some(sid), None)? else {
-        return Ok(None);
-    };
-    if flow.root == main {
-        return Ok(None);
+    let mut protected = None;
+    for root in roots.iter().skip(1) {
+        if active_state(root, sid)? {
+            protected = Some(root.clone());
+            break;
+        }
     }
+    let worktree = match protected {
+        Some(root) => root,
+        None => match active(&roots, Some(sid), None)? {
+            Some(flow) if flow.root != main => flow.root,
+            _ => return Ok(None),
+        },
+    };
     Ok(Some(format!(
         "Blocked by deliver worktree guard: active flow for this session is isolated in worktree {}. Write to {} instead of main checkout {}.",
-        flow.root.display(),flow.root.join(rel).display(),main.display()
+        worktree.display(),worktree.join(rel).display(),main.display()
     )))
 }
 

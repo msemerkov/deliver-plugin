@@ -103,6 +103,7 @@ class Installed(unittest.TestCase):
         self.git("worktree", "add", "-qb", "feature/" + self._testMethodName, str(self.work))
         self.data = self.work / ".agents/deliver"
         self.data.mkdir(parents=True)
+        self.addCleanup(self.git, "worktree", "remove", "--force", str(self.work))
         (self.data / "plan.md").write_text("confirmed")
         (self.data / "config.json").write_text(json.dumps(dict(
             product=["product"], tests=["test.txt"], test=["/usr/bin/true"],
@@ -138,6 +139,31 @@ class Offline(Installed):
         run("Edit", "product", "", 2)
         self.progress.write_text("invalid")
         run("Write", "../../../product", "test", 2)
+
+    def test_legacy_session(self):
+        doc = (self.release / "plugin/docs/legacy-workflow.md").read_text()
+        self.assertGreaterEqual(doc.count('${KIMI_CODE_SESSION_ID:-$DELIVER_SESSION_ID}'), 3)
+        self.assertNotIn('"$DELIVER_SESSION_ID"', doc)
+
+    def test_state_without_projection(self):
+        self.check_session("kimi-code", "acp")
+        progress = self.data / "progress.json"
+        progress.unlink()
+        def guard(sid, expected):
+            event = dict(hook_event_name="PreToolUse", tool_name="Edit", cwd=str(self.work),
+                         session_id=sid, tool_input={"path": str(self.main / "product")})
+            p = subprocess.run([self.release / "plugin/bin/deliver-engine", "guard-main-checkout", "kimi"],
+                               input=json.dumps(event), text=True, capture_output=True, cwd=self.work)
+            self.assertEqual(p.returncode, expected, p)
+        guard("acp", 2)
+        guard("other", 0)
+        progress.write_text(json.dumps(dict(done=True, session_id="old")))
+        guard("acp", 2)
+        state = self.data / "state.json"
+        data = json.loads(state.read_bytes())
+        data["step"] = "done"
+        state.write_text(json.dumps(data))
+        guard("acp", 2)
 
     def test_settings_and_tamper(self):
         home = self.profile("settings")
@@ -239,6 +265,10 @@ max_context_size=262144
             init = shlex.join([str(self.release / "plugin/bin/deliver-engine"), "init",
                                "--host", "kimi-code", "--config", str(self.data / "config.json"),
                                "--base", "main", "--route", "light", "--order", "tests-first"])
+            if active == "legacy":
+                init = """test -n "$KIMI_CODE_SESSION_ID" && printf '{"session_id":"%s","current":1}' "${KIMI_CODE_SESSION_ID:-$DELIVER_SESSION_ID}" > .agents/deliver/progress.json"""
+            elif active == "interrupted":
+                init += " && mv .agents/deliver/progress.json .agents/deliver/progress.saved"
             self.server.calls.insert(0, ("Bash", dict(command=init)))
         command = [] if sys.platform == "linux" else [
             "/usr/bin/sandbox-exec", "-D", f"ROOT={self.root}", "-p", policy]
@@ -271,7 +301,10 @@ max_context_size=262144
         self.assertFalse(self.server.calls)
         self.assertIn("## Select workflow", json.dumps(self.server.requests))
         if active:
-            for file in ("progress.json", "state.json"):
+            files = {"legacy": ["progress.json"], "interrupted": ["state.json", "progress.saved"]}
+            if active == "interrupted":
+                self.assertFalse((self.data / "progress.json").exists())
+            for file in files.get(active, ("progress.json", "state.json")):
                 doc = self.data / file
                 self.assertEqual(json.loads(doc.read_bytes())["session_id"], sid)
         tool = "Edit" if edit else "Write"
@@ -319,6 +352,16 @@ max_context_size=262144
         self.assertEqual(restore(), header)
         target = self.main / "recovered"
         self.attempt("recovered", target, True)
+        self.assertFalse(target.exists())
+
+    def test_legacy_main(self):
+        target = self.main / "legacy"
+        self.attempt("legacy", target, "legacy")
+        self.assertFalse(target.exists())
+
+    def test_missing_progress(self):
+        target = self.main / "interrupted"
+        self.attempt("interrupted", target, "interrupted")
         self.assertFalse(target.exists())
 
     def test_edit_main(self):

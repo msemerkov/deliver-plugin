@@ -1,4 +1,4 @@
-name: Deliver 123 native Kimi and recovery
+name: Deliver 123 final native release
 on:
   push:
     branches: ['lab/123/native-vmv06tqu']
@@ -9,9 +9,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [macos-15-intel, ubuntu-24.04]
+        runner: [macos-15, macos-15-intel, ubuntu-24.04-arm, ubuntu-24.04]
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 30
+    timeout-minutes: 240
     env:
       PYTHONDONTWRITEBYTECODE: '1'
       CARGO_PROFILE_DEV_DEBUG: '0'
@@ -23,17 +23,25 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.13'
-      - name: Native x86_64 release
+      - name: Build and freeze native release
         run: |
           uname -sm
-          test "$(uname -m)" = x86_64
+          case "${{ matrix.runner }}" in
+            macos-15) machine=arm64; cpu=aarch64; target=darwin-arm64 ;;
+            macos-15-intel) machine=x86_64; cpu=x86_64; target=darwin-x64 ;;
+            ubuntu-24.04-arm) machine=aarch64; cpu=aarch64; target=linux-arm64 ;;
+            ubuntu-24.04) machine=x86_64; cpu=x86_64; target=linux-x64 ;;
+            *) exit 1 ;;
+          esac
+          test "$(uname -m)" = "$machine"
+          echo "TARGET=$target" >> "$GITHUB_ENV"
           if [ "$(uname)" = Darwin ]; then
             test "$(sysctl -in sysctl.proc_translated)" != 1
             echo "$(brew --prefix openssl@3)/bin" >> "$GITHUB_PATH"
           fi
           rustc -vV
-          rustc -vV | grep '^host: x86_64-'
-          python3 -c 'import platform; assert platform.machine() == "x86_64"'
+          rustc -vV | grep "^host: $cpu-"
+          test "$(python3 -c 'import platform; print(platform.machine())')" = "$machine"
           for crate in engine-rs updater-rs; do
             cargo build --release --no-default-features --locked --manifest-path "$crate/Cargo.toml"
           done
@@ -42,17 +50,17 @@ jobs:
           cargo build --locked --no-default-features --manifest-path engine-rs/Cargo.toml
           shasum -a 256 engine-rs/target/debug/deliver-engine
           rustc --edition 2021 evals/portability/probe123.rs -o suite
-      - name: Fetch verified Kimi Code and native Node
+          python3 -IB evals/portability/candidate123.py | tee "$RUNNER_TEMP/candidate.json"
+      - name: Fetch verified clients
         run: |
-          case "$(uname)" in Darwin) target=darwin-x64;; Linux) target=linux-x64;; esac
           clients=$(mktemp -d /tmp/clients.XXXXXXXX)
           echo "CLIENTS=$(cd "$clients" && pwd -P)" >> "$GITHUB_ENV"
-          python3 -IB evals/portability/fetch-clients123.py "$target" "$clients" node kimi
-          file "$clients/node" | grep -E 'x86[-_]64'
-          "$clients/node" -p 'process.arch' | grep -x x64
+          python3 -IB evals/portability/fetch-clients123.py "$TARGET" "$clients"
+          "$clients/node" -p 'process.arch' | grep -x "${TARGET#*-}"
+          file "$clients/claude" "$clients/node"
           shasum -a 256 "$clients/package/dist/main.mjs"
-      - name: Signed update, rollback, recovery and Kimi ACP on Intel Mac
-        if: runner.os == 'macOS'
+      - name: Signed update, rollback, recovery and Kimi ACP on macOS
+        if: "!cancelled() && runner.os == 'macOS'"
         run: |
           export TMPDIR=/private/tmp PREVIOUS_ENGINE="$PWD/engine-rs/target/debug/deliver-engine" PROBE123="$PWD/suite"
           export KIMI_TEST_CLI="$CLIENTS/kimi"
@@ -61,19 +69,92 @@ jobs:
           python3 -IB evals/portability/test_restore123.py -v
           python3 -IB evals/portability/test_kimi123.py -v
       - name: Signed update, rollback, recovery and Kimi ACP on isolated Linux
-        if: runner.os == 'Linux'
+        if: "!cancelled() && runner.os == 'Linux'"
         run: |
           tar -cf - suite engine-rs/target/{debug,release}/deliver-engine updater-rs/target/release/deliver-update \
             .claude-plugin scripts/render-antigravity-agents.sh adapters/antigravity/plugin.json agents docs skills schemas \
             evals/portability/{test_kimi123,test_restore123,test_update123,clients123,stage123,seal123,hosts122,prepare122,build}.py \
             -C "$CLIENTS" kimi node package |
-          docker run --rm --network none --user 10001:10001 --cap-drop ALL --security-opt no-new-privileges -i python:3.13-trixie sh -ec '
+          docker run --rm -e HOST_MACHINE="$(uname -m)" --network none --user 10001:10001 --cap-drop ALL --security-opt no-new-privileges -i python:3.13-trixie sh -ec '
             cd /tmp
             tar --no-same-owner -xf -
-            test "$(uname -m)" = x86_64
+            test "$(uname -m)" = "$HOST_MACHINE"
             export TMPDIR=/var/tmp PREVIOUS_ENGINE=/tmp/engine-rs/target/debug/deliver-engine PROBE123=/tmp/suite
             export KIMI_TEST_CONTAINER=1 KIMI_TEST_CLI=/tmp/kimi
             HOME=/var/tmp ./kimi --version
             python3 -IB evals/portability/test_update123.py -v
             python3 -IB evals/portability/test_restore123.py -v
             python3 -IB evals/portability/test_kimi123.py -v'
+      - name: Signed installation and real Claude on macOS
+        if: "!cancelled() && runner.os == 'macOS'"
+        run: |
+          PATH="$CLIENTS:$PATH" TMPDIR=/private/tmp python3 -IB evals/portability/test_claude123.py --real -v
+      - name: Signed installation and real Claude on isolated Linux
+        if: "!cancelled() && runner.os == 'Linux'"
+        run: |
+          uname -r
+          python3 -IB evals/portability/test_claude123.py -v
+          rustc --edition 2021 evals/portability/probe_claude123.rs -o probe
+          tar -cf - probe engine-rs/target/release/deliver-engine updater-rs/target/release/deliver-update \
+            .claude-plugin scripts/render-antigravity-agents.sh adapters/antigravity/plugin.json agents docs skills schemas \
+            evals/portability/{test_claude123,test_update123,clients123,stage123,seal123,hosts122,prepare122,build,stop122,check_admission122,admission122,claude122}.py \
+            -C "$CLIENTS" claude |
+          docker run --rm -e HOST_MACHINE="$(uname -m)" --network none --user 10001:10001 --cap-drop ALL --security-opt no-new-privileges -i python:3.13-trixie sh -ec '
+            cd /tmp
+            tar --no-same-owner -xf -
+            test "$(uname -m)" = "$HOST_MACHINE"
+            python3 -c "import ctypes; print(ctypes.CDLL(None).syscall(444,0,0,1))"
+            export TMPDIR=/var/tmp CLAUDE_PROBE=/tmp/probe PATH="/tmp:$PATH"
+            python3 -IB evals/portability/test_claude123.py --real -v'
+      - name: Signed profiles on macOS
+        if: "!cancelled() && runner.os == 'macOS'"
+        run: |
+          PATH="$CLIENTS:$PATH" TMPDIR=/private/tmp python3 -IB evals/portability/clients123.py --signed \
+            --previous "$PWD/engine-rs/target/debug/deliver-engine" --kimi "$CLIENTS/kimi" --codex "$CLIENTS/codex"
+      - name: Signed profiles on Linux
+        if: "!cancelled() && runner.os == 'Linux'"
+        run: |
+          rustc --edition 2021 evals/portability/probe123.rs -o suite
+          tar -cf - suite engine-rs/target/{debug,release}/deliver-engine updater-rs/target/release/deliver-update \
+            .claude-plugin scripts/render-antigravity-agents.sh adapters/antigravity/plugin.json agents docs skills schemas \
+            evals/portability/{mentions123,clients123,signed123,stage123,seal123,hosts122,prepare122,build}.py \
+            -C "$CLIENTS" claude kimi codex agy node package |
+          docker run --rm -e HOST_MACHINE="$(uname -m)" --network none --user 65534:65534 --cap-drop ALL --security-opt no-new-privileges -i python:3.13-trixie sh -ec '
+            cd /tmp
+            tar --no-same-owner -xf -
+            export TMPDIR=/var/tmp
+            PATH="/tmp:$PATH" python3 -IB evals/portability/clients123.py --signed \
+              --previous /tmp/engine-rs/target/debug/deliver-engine --codex /tmp/codex --kimi /tmp/kimi
+            python3 -IB evals/portability/mentions123.py'
+      - name: Installed release and PATH
+        if: "!cancelled()"
+        run: bash engine-rs/check-native.sh
+      - name: Compare release with 2.8
+        if: "!cancelled()"
+        run: bash engine-rs/check-release.sh
+      - name: Disposable account and local forge
+        if: "!cancelled() && runner.os == 'Linux'"
+        run: |
+          rustc --edition 2021 evals/portability/probe123.rs -o suite
+          tar -cf - engine-rs/target/release/deliver-engine engine-rs/*.py suite tests/engine lib bin scripts agents docs skills schemas .claude-plugin adapters/antigravity/plugin.json evals/portability/{positive123,stage123}.py |
+            docker run --rm --network none --user 65534:65534 --cap-drop ALL --security-opt no-new-privileges --tmpfs /nonexistent:mode=0700,uid=65534,gid=65534 -i python:3.13-trixie sh -ec '
+              cd /tmp
+              tar --no-same-owner -xf -
+              python3 -IB evals/portability/positive123.py engine-rs/target/release/deliver-engine suite Receipts'
+      - name: Paired 107 series
+        if: "!cancelled()"
+        run: |
+          bash evals/performance/macos123.sh 12 1000 10000 100000 > "$RUNNER_TEMP/measure.jsonl" 2> >(tee "$RUNNER_TEMP/measure.txt" >&2)
+          shasum -a 256 "$RUNNER_TEMP/measure.jsonl"
+      - name: Verify unchanged candidate
+        if: "!cancelled()"
+        run: python3 -IB evals/portability/candidate123.py "$RUNNER_TEMP/candidate.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: final-${{ matrix.runner }}
+          path: |
+            ${{ runner.temp }}/candidate.json
+            ${{ runner.temp }}/measure.jsonl
+            ${{ runner.temp }}/measure.txt
+          if-no-files-found: error

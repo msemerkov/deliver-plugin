@@ -290,9 +290,6 @@ fn collect(
     if !review::valid(&report) {
         return Err("schema".into());
     }
-    if report["verdict"] != "NO_OBJECTIONS" {
-        return Err("objections".into());
-    }
     fs::write(root.join(format!("{reviewer}.json")), raw).map_err(|_| "freeze failed")?;
     Ok(report)
 }
@@ -363,6 +360,16 @@ pub fn execute(args: &[String], claude: Option<crate::admission_claude::Claude>)
     for role in roles {
         let fields = json!({"reviewer":role,"job_id":id,"snapshot_sha256":digest,"cycle":cycle});
         reports[role] = collect(&root, &files, fields, launcher, claude.as_ref())?;
+    }
+    // A valid negative verdict still belongs to the review cycle. Freeze all
+    // requested reports, but never deliver a rejected bundle to the consumer.
+    if reports
+        .as_object()
+        .unwrap()
+        .values()
+        .any(|r| r["verdict"] != "NO_OBJECTIONS")
+    {
+        return Err("objections".into());
     }
     let bundle = root.join("bundle.json");
     storage::atomic(

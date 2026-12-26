@@ -55,6 +55,9 @@ report_path: .agents/deliver/reports/assigned.json
 
 For all other assignments follow the rules below.""")
     if src.name == "legacy-workflow.md":
+        text = text.replace("$DELIVER_SESSION_ID", "${KIMI_CODE_SESSION_ID:-$DELIVER_SESSION_ID}")
+        text = text.replace("Claude Code's `PreToolUse` guard", "the Claude Code and Kimi Code `PreToolUse` guards")
+        text = text.replace("## Resume", "For Kimi Code, stop if KIMI_CODE_SESSION_ID is empty. Use the current session on every progress write.\n\n## Resume", 1)
         start = text.index("Validate reports via")
         end = text.index("Run reviewers", start)
         text = text[:start] + (
