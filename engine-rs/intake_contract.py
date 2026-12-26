@@ -11,6 +11,7 @@ import subprocess
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from release_fixture import NATIVE, project
 from context_contract import PY, RUST, Sandbox, answer
 from deliver_engine import store
 from test_profile import PROFILE
@@ -89,7 +90,7 @@ class Intake(Sandbox):
         self.assertEqual(self.pair("next")[1]["step"], "tests")
 
     def test_spec(self):
-        self.save(expected_failure="failure", test=["python3", "-B", "test.py"])
+        self.save(expected_failure="failure", **(project() if NATIVE else dict(test=["python3", "-B", "test.py"])))
         self.start("init", *self.args, "--route=spec", "--class", "minor", "--order", "tests-first")
 
     def test_contract(self):

@@ -8,6 +8,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from release_fixture import usage
 from context_contract import PY, ROOT, RUST, Sandbox
 import ci_contract
 import maintenance_contract
@@ -156,7 +157,7 @@ sys.exit(1)
 
                 def result(cmd):
                     p = subprocess.run([*cmd, *args], capture_output=True, env=env, timeout=10)
-                    return p.returncode, p.stdout, p.stderr
+                    return p.returncode, p.stdout, usage(p.stderr, "notify-gate") if cmd[0] == "/bin/bash" else p.stderr
 
                 self.assertEqual(
                     result([RUST, "notify-gate"]),

@@ -9,6 +9,8 @@ import sys
 import unittest
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from release_fixture import codex_hooks
 ROOT = HERE.parent
 sys.path.insert(0, str(ROOT / "tests/engine"))
 os.environ.pop("DELIVER_TEST_CLI", None)
@@ -129,8 +131,7 @@ class Chat(Compare, test_chat.ChatFixture):
         self.check_next(("next",), self.run_cli("next"))
         path = self.root / ".codex/hooks.json"
         path.parent.mkdir(exist_ok=True)
-        hook = dict(type="command", command=decisions.codex_command())
-        path.write_text(json.dumps(dict(hooks=dict(UserPromptSubmit=[dict(hooks=[hook])]))))
+        path.write_text(json.dumps(codex_hooks(decisions.codex_command(), HERE / "target/debug/deliver-engine")))
         expected = self.run_cli("next")
         self.assertIn("chat_binding", expected)
         self.check_next(("next",), expected)

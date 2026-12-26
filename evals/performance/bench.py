@@ -154,12 +154,14 @@ def measure(size, repeats):
         require(json.loads((work/STATE).read_text()) == state, "run modified state")
 
 
-def flow(trace=None):
+def flow(trace=None, *, runner=None):
     """Five CLI processes to Gate B, without model calls or operator decisions."""
     with fixture(12) as work:
         samples = []
 
         def command(*args):
+            if runner is not None:
+                return runner(work, *args)
             stats, result = probe(work, "cli", *args, trace=trace)
             samples.append(stats)
             return result
@@ -179,6 +181,8 @@ def flow(trace=None):
             action = ["run"] if step in ("red", "green") else ["event", step]
             state = command(*action, "--flow", state["flow_id"], "--rev", str(state["revision"]), "--id", step)
         require(state["step"] == "gate_b" and state["gates"]["gate_b"] == "waiting", "Gate B")
+        if runner is not None:
+            return state
         totals = {key: sum(s[key] for s in samples) for key in
                   ("git_calls", "test_calls", "other_calls", "git_ms", "test_ms", "other_ms", "import_ms")}
         require(totals["test_calls"] == 2, "invalid test attribution")

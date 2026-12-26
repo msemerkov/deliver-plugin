@@ -180,6 +180,12 @@ pub fn error(reason: &str, compact: bool, note: Option<Value>) -> Value {
         result["truncated"] = json!(true);
         result["reason"] = json!(message.chars().take(480).collect::<String>());
     }
+    #[cfg(not(feature = "legacy-compat"))]
+    let note = note.or_else(|| (code == "regression_report_required").then(|| json!({
+        "reason": code,
+        "next_action": "configure_regression_report",
+        "hint": "For tests-first, set regression.format (junit, pytest or jest), regression.path and regression.id. Configure the project test command to write a fresh DELIVER_TEST_REPORT. Keep active flows on their original engine."
+    })));
     if let Some(n) = note.or_else(|| TABLE["rejected"].get(code).cloned()) {
         result["diagnostic"] = n;
     }

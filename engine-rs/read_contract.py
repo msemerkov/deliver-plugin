@@ -10,6 +10,8 @@ import tempfile
 import unittest
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from release_fixture import NATIVE
 ROOT = HERE.parent
 RUST = HERE / "target/debug/deliver-engine"
 PYTHON = ROOT / "bin/deliver-engine"
@@ -36,7 +38,17 @@ class Compare:
             self.assertIn(p.returncode, (0, 1), p)
             self.assertEqual(p.stdout if p.returncode else p.stderr, "")
             return p.returncode, json.loads(p.stderr if p.returncode else p.stdout)
+        if NATIVE and "doctor" in args:
+            link = self.root / ".codex/skills/deliver/bin/deliver-engine"
+            if link.is_symlink():
+                link.unlink()
+                link.symlink_to(PYTHON)
         expected = run(PYTHON, os.environ)
+        if NATIVE and "doctor" in args:
+            link = self.root / ".codex/skills/deliver/bin/deliver-engine"
+            if link.is_symlink():
+                link.unlink()
+                link.symlink_to(RUST)
         before = self.inventory()
         with tempfile.TemporaryDirectory() as tools:
             (Path(tools) / "git").symlink_to(shutil.which("git"))
@@ -47,6 +59,28 @@ class Compare:
             b = expected[1]["task_budget"]["used"]
             self.assertIn(a["seconds"] - b["seconds"], (0, 1))
             a["seconds"] = b["seconds"]
+        if NATIVE and "doctor" in args:
+            self.assertEqual(actual[0], expected[0])
+            old, new = expected[1], actual[1]
+            self.assertEqual(new["runtime"], "rust")
+            self.assertEqual(new["local_tools"], new["checks"]["git"] and new["checks"]["engine"])
+            self.assertEqual(new["forge_cli"], old["forge_cli"])
+            self.assertEqual(new["authentication"], old["authentication"])
+            for name in ("python3", "python_version", "bash", "jq", "chat_hook"):
+                self.assertNotIn(name, new["checks"])
+            for name in ("git", "engine", "skill", "origin", "push_matches_origin",
+                         "authenticated", "gh", "glab", "claude_session", "codex_hook_registered"):
+                self.assertEqual(new["checks"].get(name), old["checks"].get(name), name)
+            if "codex_skill" in old:
+                self.assertEqual(new["codex_skill"]["reason"], old["codex_skill"]["reason"])
+                self.assertEqual(new["codex_skill"]["status"], old["codex_skill"]["status"])
+                self.assertFalse(new["checks"]["codex_hook_trusted"])
+            else:
+                self.assertFalse(new["checks"]["claude_hooks_manifest"])
+            self.assertFalse(new["client_ready"])
+            self.assertFalse(new["ok"])
+            self.assertEqual(new["publication_ready"], bool(old["checks"].get("authenticated")))
+            return new
         self.assertEqual(actual, expected, args)
         return actual[1]
 
@@ -184,6 +218,12 @@ class Read(Compare, test_chat.ChatFixture):
             (Path(tools) / "git").symlink_to(shutil.which("git"))
             report = json.loads(subprocess.check_output([RUST, "doctor"], cwd=self.wt,
                                                        env=dict(os.environ, PATH=tools)))
+        if NATIVE:
+            self.assertTrue(report["local_tools"])
+            self.assertNotIn("python3", report["checks"])
+            self.assertNotIn("python_version", report["checks"])
+            self.assertFalse(report["ok"])
+            return
         self.assertFalse(report["checks"]["python3"])
         self.assertFalse(report["checks"]["python_version"])
         self.assertFalse(report["ok"])

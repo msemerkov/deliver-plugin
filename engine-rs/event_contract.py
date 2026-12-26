@@ -58,6 +58,13 @@ class Events(Sandbox):
         oracle = store.load(self.path)
         self.path.write_bytes(raw)
         actual = answer(self, RUST, self.wt, args)
+        # These sequential reads may cross a wall-clock second. Preserve
+        # exact comparison of pauses, limits, events and all other fields.
+        if "task_budget" in expected[1] and "task_budget" in actual[1]:
+            py = expected[1]["task_budget"]["used"]
+            rs = actual[1]["task_budget"]["used"]
+            self.assertIn(rs["seconds"] - py["seconds"], (0, 1))
+            rs["seconds"] = py["seconds"]
         self.assertEqual(expected, actual, args)
         self.assertEqual(actual[0], int(bool(error)), actual)
         if error:

@@ -8,6 +8,7 @@ import subprocess
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from release_fixture import NATIVE, project
 import intake_contract as intake
 from context_contract import PY, RUST, Sandbox, answer
 from deliver_engine import store
@@ -25,7 +26,8 @@ class Legacy(Sandbox):
         (self.data / "plan.md").write_text("approved")
         self.config = self.data / "config.json"
         self.config.write_text(json.dumps(dict(product=["product"], tests=["test.py"],
-            contracts=["api"], test=["python3", "test.py"], expected_failure="failure")))
+            contracts=["api"], expected_failure="failure",
+            **(project() if NATIVE else dict(test=["python3", "test.py"])))))
         self.args = ("migrate", "--config", str(self.config))
         self.metrics = self.main / ".git/deliver-metrics"
         self.old = dict(version=1, route="light", branch="feature/demo", worktree=str(self.wt),

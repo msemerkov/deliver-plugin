@@ -9,6 +9,7 @@ import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from release_fixture import usage
 from context_contract import ROOT, RUST
 from deliver_engine import review_schema
 
@@ -197,7 +198,7 @@ class Merge(unittest.TestCase):
             p = self.run_cli(False, *args)
             r = self.run_cli(True, *args)
             self.assertEqual((p.returncode, r.returncode), (1, 1))
-            self.assertEqual(p.stderr, r.stderr)
+            self.assertEqual(usage(p.stderr, MERGE), r.stderr)
             self.assertFalse(self.out.parent.exists())
         self.out.parent.mkdir()
         for bad in (None, b"{}", b"{", b'{"issues":[false],"issues":[],"verdict":"NO_OBJECTIONS"}'):

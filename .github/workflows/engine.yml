@@ -1,7 +1,7 @@
-name: Deliver 123 release directory regression
+name: Deliver 123 x86 release
 on:
   push:
-    branches: ['lab/123/**']
+    branches: ['lab/123/native-vmv06tqu']
 permissions:
   contents: read
 jobs:
@@ -9,12 +9,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - {runner: macos-15-intel, arch: x86_64}
-          - {runner: ubuntu-24.04, arch: x86_64}
-          - {runner: ubuntu-24.04-arm, arch: aarch64}
+        runner: [macos-15-intel, ubuntu-24.04]
+        suite: [contract, performance]
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 45
+    timeout-minutes: 180
     env:
       PYTHONDONTWRITEBYTECODE: '1'
       CARGO_PROFILE_DEV_DEBUG: '0'
@@ -26,23 +24,51 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.13'
-      - name: Identify runner
+      - name: Native x86_64 release
         run: |
           uname -sm
-          test "$(uname -m)" = "${{ matrix.arch }}"
+          test "$(uname -m)" = x86_64
           if [ "$(uname)" = Darwin ]; then
             test "$(sysctl -in sysctl.proc_translated)" != 1
-            if ! test -x "$(brew --prefix openssl@3)/bin/openssl"; then
-              brew install openssl@3
-            fi
             echo "$(brew --prefix openssl@3)/bin" >> "$GITHUB_PATH"
           fi
           rustc -vV
-          python3 --version
-      - name: Signed update, rollback, recovery and launcher
+          rustc -vV | grep '^host: x86_64-'
+          python3 -c 'import platform; assert platform.machine() == "x86_64"'
+          for crate in engine-rs updater-rs; do
+            cargo build --release --no-default-features --locked --manifest-path "$crate/Cargo.toml"
+          done
+          shasum -a 256 engine-rs/target/release/deliver-engine
+      - name: Paired 107 series
+        if: matrix.suite == 'performance'
         run: |
-          openssl version
-          cargo build --manifest-path engine-rs/Cargo.toml --release --locked
-          cargo build --manifest-path updater-rs/Cargo.toml --release --locked
-          cargo build --manifest-path engine-rs/Cargo.toml --locked
+          bash evals/performance/macos123.sh 12 1000 10000 100000 > "$RUNNER_TEMP/measure.jsonl" 2> >(tee "$RUNNER_TEMP/measure.txt" >&2)
+          shasum -a 256 "$RUNNER_TEMP/measure.jsonl"
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.suite == 'performance'
+        with:
+          name: performance-${{ matrix.runner }}
+          path: |
+            ${{ runner.temp }}/measure.jsonl
+            ${{ runner.temp }}/measure.txt
+          if-no-files-found: error
+      - name: Installed release and PATH
+        if: matrix.suite == 'contract'
+        run: bash engine-rs/check-native.sh
+      - name: Compare release with 2.8
+        if: "!cancelled() && matrix.suite == 'contract'"
+        run: bash engine-rs/check-release.sh
+      - name: Signed update and rollback
+        if: "!cancelled() && matrix.suite == 'contract'"
+        run: |
+          cargo build --locked --no-default-features --manifest-path engine-rs/Cargo.toml
           PREVIOUS_ENGINE="$PWD/engine-rs/target/debug/deliver-engine" python3 -IB evals/portability/test_update123.py
+      - name: Disposable account and local forge
+        if: "!cancelled() && matrix.suite == 'contract' && runner.os == 'Linux'"
+        run: |
+          rustc --edition 2021 evals/portability/probe123.rs -o suite
+          tar -cf - engine-rs/target/release/deliver-engine engine-rs/*.py suite tests/engine lib bin scripts agents docs skills schemas .claude-plugin adapters/antigravity/plugin.json evals/portability/{positive123,stage123}.py |
+            docker run --rm --network none --user 65534:65534 --cap-drop ALL --security-opt no-new-privileges --tmpfs /nonexistent:mode=0700,uid=65534,gid=65534 -i python:3.13-trixie sh -ec '
+              cd /tmp
+              tar --no-same-owner -xf -
+              python3 -IB evals/portability/positive123.py engine-rs/target/release/deliver-engine suite Receipts'

@@ -1,5 +1,5 @@
 //! Optional read-only Codex hooks/list probe, scoped to this cwd and exact registration.
-use crate::{chat, profile, workspace};
+use crate::{chat, profile};
 use serde_json::{json, Value};
 use std::{
     env,
@@ -9,19 +9,6 @@ use std::{
     process::{Command, Stdio},
     time::{Duration, Instant},
 };
-
-fn registered(path: &Path, command: &str) -> Option<bool> {
-    let doc = profile::strict(&String::from_utf8(workspace::read_regular(path).ok()?).ok()?)?;
-    let mut count = 0;
-    for group in doc["hooks"]["UserPromptSubmit"].as_array()? {
-        for hook in group["hooks"].as_array()? {
-            if hook["type"] == "command" && hook["command"] == command {
-                count += 1;
-            }
-        }
-    }
-    Some(count == 1)
-}
 
 fn response(
     lines: &mut std::io::Take<BufReader<UnixStream>>,
@@ -137,7 +124,7 @@ fn status(path: &Path, command: &str) -> Option<&'static str> {
 
 pub(super) fn diagnose(command: &str) -> Value {
     let config = chat::codex_home().map(|p| p.join("hooks.json"));
-    let status = match config.filter(|path| registered(path, command) == Some(true)) {
+    let status = match config.filter(|path| chat::registered_command(path, command) == Some(true)) {
         Some(path) => status(&path, command).unwrap_or("unknown"),
         None => "not_registered",
     };

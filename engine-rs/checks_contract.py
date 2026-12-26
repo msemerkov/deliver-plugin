@@ -8,6 +8,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from release_fixture import NATIVE, project
 from context_contract import PY, RUST, Sandbox, answer
 from deliver_engine import store
 import test_routes_cli
@@ -24,6 +25,11 @@ class Regression(test_regression.Regression):
         binary.start()
         self.addCleanup(binary.stop)
 
+    def start(self):
+        if NATIVE and "regression" not in self.config:
+            self.config.update(project())
+        super().start()
+
     # These methods invoke Python-only utilities directly.
     test_cleanup_respects_active_and_recent = None
     test_timeout_and_start_failure = None
@@ -37,6 +43,15 @@ class RustChecks:
 
 
 class Local(RustChecks, test_local_checks.LocalChecks):
+    def start(self, order="code-first", **commands):
+        if NATIVE and order == "tests-first" and "local_checks" in commands:
+            profile = project()
+            for item in commands["local_checks"]:
+                if item["id"] == "test" and item["argv"] == [sys.executable, "-B", "test.py"]:
+                    item["argv"] = profile["test"]
+                    commands["regression"] = profile["regression"]
+        return super().start(order, **commands)
+
     test_init_error_hints = None
     test_incomplete_green_evidence = None
 
@@ -53,6 +68,60 @@ class MixedRoutes(test_routes_cli.MajorRoutes):
             self.assertEqual(code, 0, result)
             return result
         return super().invoke(*args, error=error)
+
+    def play(self, route, order):
+        if not NATIVE or order != "tests-first":
+            return super().play(route, order)
+        # Native version of MajorRoutes.play. The Python oracle drives gates
+        # and verifies the Rust JUnit evidence, including requirement mapping.
+        config = self.root / "profile.json"
+        config.write_text(json.dumps(dict(
+            tests=["test.py"], product=["product"], contracts=["contract.txt"],
+            build=[sys.executable, "-c", "compile(open('test.py').read(), 'test.py', 'exec')"],
+            expected_failure="expected normalized output", **project())))
+        self.view = self.invoke("init", "--route", route, "--class", "major", "--order", order,
+                                "--base", "main", "--config", str(config), "--data-class", "fixture")
+        product = Path("product")
+        if route == "prototype-first":
+            original = product.read_text()
+            product.write_text("preview")
+            self.send("spike")
+            self.send("gate_spike")
+            product.write_text(original)
+        if route == "contract-first":
+            Path("contract.txt").write_text("normalize_email(str) -> str")
+            self.send("contract")
+            self.send("gate_contract")
+        spec = Path(".agents/deliver/spec.md")
+        spec.write_bytes((test_routes_cli.ROOT / "evals/fixtures/specs/clean-small-feature.md").read_bytes())
+        self.send("spec")
+        self.assertEqual(set(self.view["reports"]), {"deliver-spec-linter", "deliver-spec-reviewer"})
+        self.report("deliver-spec-reviewer")
+        self.send("spec_review")
+        self.send("gate_a")
+        Path("test.py").write_text('from pathlib import Path\nassert Path("product").read_text() == "alice@example.com", "expected normalized output"\n')
+        self.send("red")
+        mapping = self.invoke("matrix", "--template")
+        self.assertEqual(mapping["format"], "junit")
+        mapping["requirements"][0]["tests"] = ["test.py"]
+        Path(".agents/deliver/matrix.json").write_text(json.dumps(mapping))
+        product.write_text("alice@example.com")
+        self.send("implement")
+        self.send("green")
+        self.assertEqual(set(self.view["reports"]), {"deliver-code-reviewer", "deliver-correctness-reviewer"})
+        self.report("deliver-correctness-reviewer")
+        self.send("review", error="missing_or_invalid_report")
+        self.report("deliver-code-reviewer")
+        self.send("review")
+        proof = self.invoke("evidence")
+        self.assertFalse(proof["blockers"])
+        self.assertEqual(len(proof["review"]["reviewers"]), 2)
+        self.assertEqual(proof["matrix"]["covered"], ["B1"])
+        self.assertEqual(proof["red"]["reason"], "expected_failure")
+        self.send("gate_b")
+        self.assertEqual(self.view["step"], "publish", self.trace)
+        self.assertEqual(self.operator.call_count, 2 if route == "spec" else 3)
+        self.assert_main_intact()
 
     def test_spec_tests_first(self):
         self.play("spec", "tests-first")

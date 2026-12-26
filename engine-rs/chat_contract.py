@@ -10,6 +10,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from release_fixture import codex_hooks
 from context_contract import PY, RUST, Sandbox, answer
 from intake_contract import crash_binary, edit_before_commit
 from test_chat import ChatFixture
@@ -29,8 +30,7 @@ class Replay(ChatFixture):
             os.environ["CODEX_THREAD_ID"] = self.sid
             hooks = self.root / ".codex/hooks.json"
             hooks.parent.mkdir()
-            command = dict(type="command", command=decisions.codex_command())
-            hooks.write_text(json.dumps(dict(hooks=dict(UserPromptSubmit=[dict(hooks=[command])]))))
+            hooks.write_text(json.dumps(codex_hooks(decisions.codex_command(), self.binary)))
         self.gate(notifications=False, **options)
         self.path = self.data / "state.json"
         self.question = self.gate_view.get("chat_prompts", {}).get("ru")

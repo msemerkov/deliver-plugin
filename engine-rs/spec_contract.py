@@ -8,6 +8,7 @@ import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from release_fixture import usage
 import intake_contract as intake
 from context_contract import PY, ROOT, RUST, Sandbox, answer
 from deliver_engine import store
@@ -38,6 +39,10 @@ class Lint(unittest.TestCase):
             data = out.read_bytes() if out and out.is_file() else p.stdout
             if data.startswith(b"{"):
                 data = normalize(self, json.loads(data))
+            if len(cmd) == 1:
+                if isinstance(data, bytes):
+                    data = usage(data, "lint-spec")
+                return p.returncode, usage(p.stderr, "lint-spec"), data, p.stdout if out else None
             return p.returncode, p.stderr, data, p.stdout if out else None
         self.assertEqual(run([ROOT/"bin/lint-spec.sh"], os.environ),
                          run([RUST, "lint-spec"], dict(os.environ, PATH="/nonexistent")), args)

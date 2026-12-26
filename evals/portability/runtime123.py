@@ -195,6 +195,7 @@ def check(binary, probe, sentinels, legacy):
             for cmd in ("profile", "init"):
                 result = run(cmd, *args, code=1)
                 assert result["reason"] == "regression_report_required", result
+                assert result["diagnostic"]["next_action"] == "configure_regression_report"
                 assert not (data / "state.json").exists()
             assert not attempts()
             return dict(
@@ -260,6 +261,12 @@ def check(binary, probe, sentinels, legacy):
         before = (data / "state.json").read_bytes()
         hooks.write_text(json.dumps(old))
         assert "chat_binding" not in run("next")
+        duplicate = json.loads(original)
+        group = duplicate["hooks"]["UserPromptSubmit"][0]
+        group["hooks"].append(group["hooks"][0])
+        hooks.write_text(json.dumps(duplicate))
+        assert run("doctor")["codex_hook"]["status"] == "not_registered"
+        assert "chat_binding" not in run("next"), "ambiguous Codex registration"
         hooks.write_bytes(original)
         assert run("next")["chat_binding"] == binding
         assert (data / "state.json").read_bytes() == before

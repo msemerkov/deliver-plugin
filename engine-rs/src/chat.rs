@@ -20,34 +20,37 @@ pub fn codex_home() -> Option<PathBuf> {
         .map(PathBuf::from)
         .or_else(|| std::env::home_dir().map(|p| p.join(".codex")))
 }
+pub(crate) fn registered_command(path: &Path, command: &str) -> Option<bool> {
+    let doc =
+        crate::profile::strict(&String::from_utf8(workspace::read_regular(path).ok()?).ok()?)?;
+    let mut count = 0;
+    for group in doc["hooks"]["UserPromptSubmit"].as_array()? {
+        for hook in group["hooks"].as_array()? {
+            if hook["type"] == "command" && hook["command"] == command {
+                count += 1;
+            }
+        }
+    }
+    Some(count == 1)
+}
+
 pub fn registered(_root: &Path) -> Option<bool> {
-    let home = codex_home()?;
-    let hooks: Value =
-        serde_json::from_slice(&workspace::read_regular(&home.join("hooks.json")).ok()?).ok()?;
+    let path = codex_home()?.join("hooks.json");
     #[cfg(feature = "legacy-compat")]
-    let cmd = format!(
-        "python3 -I {} codex",
-        quote(_root.join("hooks/chat-gate.py").to_str()?)
-    );
+    {
+        let cmd = format!(
+            "python3 -I {} codex",
+            quote(_root.join("hooks/chat-gate.py").to_str()?)
+        );
+        if registered_command(&path, &cmd) == Some(true) {
+            return Some(true);
+        }
+    }
     let native = format!(
         "{} chat-gate codex",
         quote(std::env::current_exe().ok()?.to_str()?)
     );
-    for group in hooks["hooks"]["UserPromptSubmit"].as_array()? {
-        for hook in group["hooks"].as_array()? {
-            if hook["type"] != "command" {
-                continue;
-            }
-            #[cfg(feature = "legacy-compat")]
-            if hook["command"] == cmd {
-                return Some(true);
-            }
-            if hook["command"] == native {
-                return Some(true);
-            }
-        }
-    }
-    None
+    registered_command(&path, &native)
 }
 
 pub fn fields(s: &Value, p: &Value) -> Value {
