@@ -23,7 +23,13 @@ def manifest(url):
 
 def download(target, dest, name):
     osname, arch = target.split("-")
-    if name == "agy":
+    checksum = hashlib.sha512
+    if name == "node" and target == "darwin-arm64":
+        # The npm mirror lacks this build. Pin the official SHASUMS256 entry.
+        url = "https://nodejs.org/dist/v24.15.0/node-v24.15.0-darwin-arm64.tar.gz"
+        digest = "372331b969779ab5d15b949884fc6eaf88d5afe87bde8ba881d6400b9100ffc4"
+        checksum = hashlib.sha256
+    elif name == "agy":
         key = osname + "_" + ("amd64" if arch == "x64" else arch)
         info = manifest("https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/" + key + ".json")
         url, digest = info["url"], info["sha512"]
@@ -41,7 +47,7 @@ def download(target, dest, name):
         path = Path(tmp) / "file"
         fetch(url, path)
         raw = path.read_bytes()
-        if hashlib.sha512(raw).hexdigest() != digest:
+        if checksum(raw).hexdigest() != digest:
             raise ValueError("checksum mismatch")
         if name == "kimi":
             with tarfile.open(path) as archive:
