@@ -59,6 +59,7 @@ class Replies(http.server.BaseHTTPRequestHandler):
 
 def run(*args, **extra):
     env = dict(HOME=str(home), TMPDIR=str(root), PATH=str(tools), CODEX_HOME=str(home / ".codex"),
+               CLAUDE_CODE_TMPDIR=str(root), CLAUDE_TMPDIR=str(root),
                CLAUDE_CONFIG_DIR=str(home / ".claude"), CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC="1",
                DISABLE_AUTOUPDATER="1", GIT_CONFIG_NOSYSTEM="1", GIT_ALLOW_PROTOCOL="file", **extra)
     prefix = [] if policy is None else ["/usr/bin/sandbox-exec", "-D", f"ROOT={root}", "-p", policy]
