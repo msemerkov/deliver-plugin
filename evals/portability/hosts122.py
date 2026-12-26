@@ -61,7 +61,8 @@ def run(*args, **extra):
     env = dict(HOME=str(home), TMPDIR=str(root), PATH=str(tools), CODEX_HOME=str(home / ".codex"),
                CLAUDE_CONFIG_DIR=str(home / ".claude"), CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC="1",
                DISABLE_AUTOUPDATER="1", GIT_CONFIG_NOSYSTEM="1", GIT_ALLOW_PROTOCOL="file", **extra)
-    return subprocess.Popen(["/usr/bin/sandbox-exec", "-D", f"ROOT={root}", "-p", policy, *args],
+    prefix = [] if policy is None else ["/usr/bin/sandbox-exec", "-D", f"ROOT={root}", "-p", policy]
+    return subprocess.Popen([*prefix, *args],
                             cwd=repo, env=env, stdin=-1, stdout=-1, stderr=-1, text=True)
 
 
@@ -98,7 +99,8 @@ def rpc(client, *, installed_skill=None, on_discovery=None):
             else:
                 raise RuntimeError(p.stderr.read()[-500:])
         if codex:
-            skill, = [s for s in data[1]["data"][0]["skills"] if s["name"] == "deliver" and s["enabled"]]
+            names = ("deliver", "deliver:deliver") if installed_skill else ("deliver",)
+            skill, = [s for s in data[1]["data"][0]["skills"] if s["name"] in names and s["enabled"]]
             expected = home / ".codex/skills/deliver/SKILL.md"
             if installed_skill is None:
                 assert Path(skill["path"]) == expected
@@ -106,7 +108,7 @@ def rpc(client, *, installed_skill=None, on_discovery=None):
                 assert Path(skill["path"]).samefile(installed_skill) and expected.samefile(installed_skill)
             hook, = data[2]["data"][0]["hooks"]
             assert hook["enabled"] and hook["eventName"] == "userPromptSubmit"
-            return hook
+            return dict(hook, observed_skill=skill["name"]) if installed_skill else hook
         for line in p.stdout:
             update = json.loads(line)["params"]["update"]
             if update["sessionUpdate"] == "available_commands_update":

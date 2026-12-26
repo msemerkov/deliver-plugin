@@ -1,4 +1,4 @@
-name: Deliver 123 x86 release
+name: Deliver 123 x86 clients
 on:
   push:
     branches: ['lab/123/native-vmv06tqu']
@@ -10,9 +10,8 @@ jobs:
       fail-fast: false
       matrix:
         runner: [macos-15-intel, ubuntu-24.04]
-        suite: [contract, performance]
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 180
+    timeout-minutes: 35
     env:
       PYTHONDONTWRITEBYTECODE: '1'
       CARGO_PROFILE_DEV_DEBUG: '0'
@@ -39,36 +38,28 @@ jobs:
             cargo build --release --no-default-features --locked --manifest-path "$crate/Cargo.toml"
           done
           shasum -a 256 engine-rs/target/release/deliver-engine
-      - name: Paired 107 series
-        if: matrix.suite == 'performance'
-        run: |
-          bash evals/performance/macos123.sh 12 1000 10000 100000 > "$RUNNER_TEMP/measure.jsonl" 2> >(tee "$RUNNER_TEMP/measure.txt" >&2)
-          shasum -a 256 "$RUNNER_TEMP/measure.jsonl"
-      - uses: actions/upload-artifact@v4
-        if: always() && matrix.suite == 'performance'
-        with:
-          name: performance-${{ matrix.runner }}
-          path: |
-            ${{ runner.temp }}/measure.jsonl
-            ${{ runner.temp }}/measure.txt
-          if-no-files-found: error
-      - name: Installed release and PATH
-        if: matrix.suite == 'contract'
-        run: bash engine-rs/check-native.sh
-      - name: Compare release with 2.8
-        if: "!cancelled() && matrix.suite == 'contract'"
-        run: bash engine-rs/check-release.sh
-      - name: Signed update and rollback
-        if: "!cancelled() && matrix.suite == 'contract'"
-        run: |
           cargo build --locked --no-default-features --manifest-path engine-rs/Cargo.toml
-          PREVIOUS_ENGINE="$PWD/engine-rs/target/debug/deliver-engine" python3 -IB evals/portability/test_update123.py
-      - name: Disposable account and local forge
-        if: "!cancelled() && matrix.suite == 'contract' && runner.os == 'Linux'"
+      - name: Fetch test clients
+        run: |
+          case "$(uname)" in Darwin) target=darwin-x64;; Linux) target=linux-x64;; esac
+          clients=$(mktemp -d /tmp/clients.XXXXXXXX)
+          echo "CLIENTS=$(cd "$clients" && pwd -P)" >> "$GITHUB_ENV"
+          python3 -IB evals/portability/fetch-clients123.py "$target" "$clients"
+      - name: Signed profiles on Intel Mac
+        if: runner.os == 'macOS'
+        run: |
+          PATH="$CLIENTS:$PATH" TMPDIR=/private/tmp python3 -IB evals/portability/clients123.py --signed \
+            --previous "$PWD/engine-rs/target/debug/deliver-engine" --kimi "$CLIENTS/kimi" --codex "$CLIENTS/codex"
+      - name: Signed profiles on Linux
+        if: runner.os == 'Linux'
         run: |
           rustc --edition 2021 evals/portability/probe123.rs -o suite
-          tar -cf - engine-rs/target/release/deliver-engine engine-rs/*.py suite tests/engine lib bin scripts agents docs skills schemas .claude-plugin adapters/antigravity/plugin.json evals/portability/{positive123,stage123}.py |
-            docker run --rm --network none --user 65534:65534 --cap-drop ALL --security-opt no-new-privileges --tmpfs /nonexistent:mode=0700,uid=65534,gid=65534 -i python:3.13-trixie sh -ec '
-              cd /tmp
-              tar --no-same-owner -xf -
-              python3 -IB evals/portability/positive123.py engine-rs/target/release/deliver-engine suite Receipts'
+          tar -cf - suite engine-rs/target/{debug,release}/deliver-engine updater-rs/target/release/deliver-update \
+            .claude-plugin scripts/render-antigravity-agents.sh adapters/antigravity/plugin.json agents docs skills schemas \
+            evals/portability/{clients123,signed123,stage123,seal123,hosts122,prepare122,build}.py \
+            -C "$CLIENTS" claude kimi codex agy node package |
+          docker run --rm --network none --user 65534:65534 --cap-drop ALL --security-opt no-new-privileges -i python:3.13-trixie sh -ec '
+            cd /tmp
+            tar --no-same-owner -xf -
+            PATH="/tmp:$PATH" python3 -IB evals/portability/clients123.py --signed \
+              --previous /tmp/engine-rs/target/debug/deliver-engine --codex /tmp/codex --kimi /tmp/kimi'

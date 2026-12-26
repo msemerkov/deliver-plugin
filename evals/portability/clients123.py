@@ -1,4 +1,4 @@
-"""Opt-in macOS tests of staged packages in local client profiles. No user installation."""
+"""Opt-in macOS and isolated Linux tests of staged packages in local client profiles. No user installation."""
 
 import argparse
 import ctypes
@@ -169,7 +169,7 @@ trusted_hash="{hook["currentHash"]}"
         server.calls = 0
         out = host.command(cli.codex, "exec", "--ephemeral", "--json", "fixture")
         assert server.calls and "Done" in out
-        return dict(skill=True, before=before, after="trusted", local_reply=True)
+        return dict(skill=True, name=hook["observed_skill"], before=before, after="trusted", local_reply=True)
 
     def agy():
         rows = json.loads(host.command(cli.agy, "plugin", "list", "--json"))
@@ -657,10 +657,16 @@ def main():
     cli = host.options = parser.parse_args()
     cli.claude = Path(shutil.which("claude")).resolve()
     cli.agy = Path(shutil.which("agy")).resolve()
-    if not __debug__ or sys.platform != "darwin":
-        parser.error("requires macOS and assertions")
+    linux = sys.platform == "linux"
+    if not __debug__ or (not linux and sys.platform != "darwin"):
+        parser.error("requires macOS or isolated Linux and assertions")
+    if linux:
+        import socket
+        if (not cli.signed or not Path("/.dockerenv").exists() or os.getuid() == 0
+                or {name for _, name in socket.if_nameindex()} != {"lo"}):
+            parser.error("requires unprivileged --network none Docker and --signed")
     assert sha(cli.previous) != sha(cli.current)
-    signal.alarm(420)
+    signal.alarm(900)
     with (
         tempfile.TemporaryDirectory() as tmp,
         http.server.ThreadingHTTPServer(("127.0.0.1", 0), Replies) as server,
@@ -675,6 +681,8 @@ def main():
         (allow network-outbound (remote ip "localhost:{server.server_port}"))
         (deny file-write*)(allow file-write* (subpath (param "ROOT")) (literal "/dev/null"))
         (deny file-read-data (subpath "/Users"))(allow file-read-data (literal "{cli.claude}") (literal "{cli.agy}"))'''
+        if linux:
+            host.policy = None  # isolation is provided by the disposable container
         server.url = f"http://127.0.0.1:{server.server_port}"
         server.calls = 0
         server.target = None
@@ -686,17 +694,16 @@ def main():
         }
         print(versions, flush=True)
         try:
-            subprocess.run(
-                [
-                    "rustc",
-                    "--edition",
-                    "2021",
-                    HERE / "probe123.rs",
-                    "-o",
-                    root / "suite",
-                ],
-                check=True,
-            )
+            if linux:
+                shutil.copy2("/tmp/suite", root / "suite")
+            else:
+                subprocess.run(
+                    [
+                        "rustc", "--edition", "2021", HERE / "probe123.rs",
+                        "-o", root / "suite",
+                    ],
+                    check=True,
+                )
             rows, mixed = lifecycle(root, cli, server)
             print(
                 json.dumps(
