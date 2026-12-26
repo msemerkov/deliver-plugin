@@ -1,4 +1,5 @@
 //! Offline, deliberately separate from the shipping installer and host configuration.
+mod bootstrap;
 mod launch;
 mod moving;
 mod package;
@@ -263,11 +264,21 @@ fn run() -> Result<()> {
     if !root.is_absolute() {
         return Err("absolute root required".into());
     }
+    if op == "bootstrap" {
+        let [kit, pin] = rest else {
+            return Err("expected bootstrap ROOT KIT SHA256".into());
+        };
+        return bootstrap::provision(
+            root,
+            Path::new(kit),
+            pin.to_str().ok_or("invalid bootstrap fingerprint")?,
+        );
+    }
     if let (Some("init"), [key]) = (op.to_str(), rest) {
         return init(root, Path::new(key));
     }
     let mut store = Store::open(root)?;
-    const USAGE:&str="expected init ROOT KEY | install ROOT BUNDLE | select ROOT SEQUENCE | verify ROOT | pin ROOT NAME | profile ROOT NAME | resume-profile ROOT NAME | launch ROOT NAME HOST ABS_CLI -- [ARGS...] | trust ROOT | protect ROOT RECOVERY_DER SHA256 | revoke ROOT SHA256 | recover ROOT SIGNED | rotate ROOT OLD_SIGNED NEW_SIGNED";
+    const USAGE:&str="expected bootstrap ROOT KIT SHA256 | init ROOT KEY | install ROOT BUNDLE | select ROOT SEQUENCE | verify ROOT | pin ROOT NAME | profile ROOT NAME | resume-profile ROOT NAME | launch ROOT NAME HOST ABS_CLI -- [ARGS...] | trust ROOT | protect ROOT RECOVERY_DER SHA256 | revoke ROOT SHA256 | recover ROOT SIGNED | rotate ROOT OLD_SIGNED NEW_SIGNED";
     let dir = match (op.to_str(), rest) {
         (Some("launch"), [name, host, cli, sep, args @ ..]) if sep == "--" => {
             return store.launch(

@@ -15,7 +15,7 @@ import uuid
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import clients123 as fixture
-from seal123 import pack, encode, sign, rotation, recovery
+from seal123 import pack, encode, sign, rotation, recovery, bootstrap
 
 
 def seal(payload, key, dest):
@@ -96,7 +96,7 @@ class Update(unittest.TestCase):
             self.assertIn(error, p.stderr)
             return
         self.assertEqual(p.returncode, 0, p)
-        if cmd == "trust":
+        if cmd in ("trust", "bootstrap"):
             return json.loads(p.stdout)
         return Path(p.stdout.strip()) if p.stdout else None
 
@@ -135,6 +135,91 @@ class Update(unittest.TestCase):
         path = self.store / str(uuid.uuid4())
         sign(body, signer or self.rescue, path)
         return path
+
+    def kit(self, minimum=2):
+        self.rescue = self.store / "rescue"
+        keypair(self.rescue)
+        release = self.key.with_suffix(".der")
+        rescue = self.rescue.with_suffix(".der")
+        kit = self.store / "kit"
+        kit.write_bytes(bootstrap(UPDATER, release, rescue, minimum))
+        self.store = self.store / "new"
+        self.addCleanup(writable, self.store)
+        return kit, fixture.sha(kit), release, rescue
+
+    def test_bootstrap(self):
+        kit, pin, release, rescue = self.kit()
+        generated = self.store.parent / "generated.kit"
+        report = json.loads(subprocess.check_output([
+            sys.executable, "-IB", HERE / "seal123.py", "bootstrap", UPDATER,
+            release, rescue, "2", generated,
+        ]))
+        self.assertEqual(generated.read_bytes(), kit.read_bytes())
+        self.assertEqual(report, dict(updater_sha256=fixture.sha(UPDATER), kit_sha256=pin,
+                         release_sha256=fixture.sha(release), recovery_sha256=fixture.sha(rescue),
+                         minimum=2))
+        receipt = self.cli("bootstrap", kit, pin)
+        self.assertEqual(receipt, self.cli("trust"))
+        self.assertEqual(receipt, dict(epoch=0, first=2,
+                         spki_sha256=fixture.sha(release), recovery_sha256=fixture.sha(rescue)))
+        self.cli("install", self.first, error="stale")
+        self.cli("install", self.second)
+        self.cli("protect", rescue, fixture.sha(rescue), error="invalid trust")
+        self.cli("rotate", *self.transition(first=3))
+        self.cli("revoke", fixture.sha(release))
+        self.cli("verify", error="revoked")
+        new = self.store / "fresh"
+        keypair(new)
+        self.cli("recover", self.proof(new, 4))
+        self.assertEqual(self.cli("trust")["first"], 4)
+        self.assertEqual(self.cli("trust")["recovery_sha256"], fixture.sha(rescue))
+
+    def test_bootstrap_bad_inputs(self):
+        kit, pin, release, rescue = self.kit()
+        raw = kit.read_bytes()
+        for swapped in (bootstrap(UPDATER, rescue, release, 2),
+                        bootstrap(UPDATER, release, rescue, 1)):
+            kit.write_bytes(swapped)
+            self.cli("bootstrap", kit, pin, error="bootstrap fingerprint")
+            self.assertFalse(self.store.exists())
+        for change in (raw[:-1], raw + b"x",
+                       raw[:-96] + bytes(8) + raw[-88:], raw[:-44] + raw[-88:-44],
+                       raw[:-44] + bytes(44), bytes(len(raw))):
+            kit.write_bytes(change)
+            self.cli("bootstrap", kit, pin, error="file too large" if len(change) > len(raw) else "bootstrap")
+            self.cli("bootstrap", kit, fixture.sha(kit), error="deliver-update")
+            self.assertFalse(self.store.exists())
+        kit.write_bytes(bootstrap(self.first, release, rescue, 2))
+        self.cli("bootstrap", kit, fixture.sha(kit), error="updater")
+        kit.write_bytes(raw)
+        self.cli("bootstrap", kit, "", error="bootstrap")
+        link = kit.with_suffix(".link")
+        link.symlink_to(kit)
+        self.cli("bootstrap", link, pin, error="deliver-update")
+        self.assertFalse(self.store.exists())
+        for minimum in [0, -1, 2**64]:
+            with self.assertRaises(ValueError):
+                bootstrap(UPDATER, release, rescue, minimum)
+        with self.assertRaises(ValueError):
+            bootstrap(UPDATER, release, release, 1)
+
+    def test_bootstrap_no_overwrite(self):
+        kit, pin, _, _ = self.kit()
+        self.store.mkdir()
+        self.cli("bootstrap", kit, pin, error="deliver-update")
+        self.assertEqual(list(self.store.iterdir()), [])
+        self.store.rmdir()
+        args = [UPDATER, "bootstrap", self.store, kit, pin]
+        jobs = [subprocess.Popen(args, stdout=-1, stderr=-1) for _ in range(2)]
+        for job in jobs:
+            job.communicate(timeout=10)
+        self.assertEqual(sorted(job.returncode for job in jobs), [0, 1])
+        self.cli("install", self.second)
+        self.cli("pin", "fixture")
+        before = (self.store / "key.der").read_bytes()
+        self.cli("bootstrap", kit, pin, error="deliver-update")
+        self.assertEqual((self.store / "key.der").read_bytes(), before)
+        self.assertEqual(self.cli("pin", "fixture"), self.cli("verify"))
 
     def test_revoke_recover(self):
         home = self.cli("profile", "unsafe")

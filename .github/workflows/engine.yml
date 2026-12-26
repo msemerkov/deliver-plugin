@@ -1,4 +1,4 @@
-name: Deliver 123 x86 clients
+name: Deliver 123 native Claude admission
 on:
   push:
     branches: ['lab/123/native-vmv06tqu']
@@ -9,9 +9,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [ubuntu-24.04]
+        runner: [macos-15-intel, ubuntu-24.04]
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 35
+    timeout-minutes: 20
     env:
       PYTHONDONTWRITEBYTECODE: '1'
       CARGO_PROFILE_DEV_DEBUG: '0'
@@ -38,30 +38,32 @@ jobs:
             cargo build --release --no-default-features --locked --manifest-path "$crate/Cargo.toml"
           done
           shasum -a 256 engine-rs/target/release/deliver-engine
-          cargo build --locked --no-default-features --manifest-path engine-rs/Cargo.toml
-      - name: Fetch test clients
+          shasum -a 256 updater-rs/target/release/deliver-update
+      - name: Fetch verified native Claude Code
         run: |
           case "$(uname)" in Darwin) target=darwin-x64;; Linux) target=linux-x64;; esac
           clients=$(mktemp -d /tmp/clients.XXXXXXXX)
           echo "CLIENTS=$(cd "$clients" && pwd -P)" >> "$GITHUB_ENV"
-          python3 -IB evals/portability/fetch-clients123.py "$target" "$clients"
-      - name: Signed profiles on Intel Mac
+          python3 -IB evals/portability/fetch-clients123.py "$target" "$clients" claude
+          file "$clients/claude" | grep -E 'x86[-_]64'
+      - name: Signed installation and real Claude on Intel Mac
         if: runner.os == 'macOS'
         run: |
-          PATH="$CLIENTS:$PATH" TMPDIR=/private/tmp python3 -IB evals/portability/clients123.py --signed \
-            --previous "$PWD/engine-rs/target/debug/deliver-engine" --kimi "$CLIENTS/kimi" --codex "$CLIENTS/codex"
-      - name: Signed profiles on Linux
+          PATH="$CLIENTS:$PATH" TMPDIR=/private/tmp python3 -IB evals/portability/test_claude123.py --real -v
+      - name: Signed installation and real Claude on isolated Linux
         if: runner.os == 'Linux'
         run: |
-          rustc --edition 2021 evals/portability/probe123.rs -o suite
-          tar -cf - suite engine-rs/target/{debug,release}/deliver-engine updater-rs/target/release/deliver-update \
+          uname -r
+          python3 -IB evals/portability/test_claude123.py -v
+          rustc --edition 2021 evals/portability/probe_claude123.rs -o probe
+          tar -cf - probe engine-rs/target/release/deliver-engine updater-rs/target/release/deliver-update \
             .claude-plugin scripts/render-antigravity-agents.sh adapters/antigravity/plugin.json agents docs skills schemas \
-            evals/portability/{mentions123,clients123,signed123,stage123,seal123,hosts122,prepare122,build}.py \
-            -C "$CLIENTS" claude kimi codex agy node package |
-          docker run --rm --network none --user 65534:65534 --cap-drop ALL --security-opt no-new-privileges -i python:3.13-trixie sh -ec '
+            evals/portability/{test_claude123,test_update123,clients123,stage123,seal123,hosts122,prepare122,build,stop122,check_admission122,admission122,claude122}.py \
+            -C "$CLIENTS" claude |
+          docker run --rm --network none --user 10001:10001 --cap-drop ALL --security-opt no-new-privileges -i python:3.13-trixie sh -ec '
             cd /tmp
             tar --no-same-owner -xf -
-            export TMPDIR=/var/tmp
-            PATH="/tmp:$PATH" python3 -IB evals/portability/clients123.py --signed \
-              --previous /tmp/engine-rs/target/debug/deliver-engine --codex /tmp/codex --kimi /tmp/kimi
-            python3 -IB evals/portability/mentions123.py'
+            test "$(uname -m)" = x86_64
+            python3 -c "import ctypes; print(ctypes.CDLL(None).syscall(444,0,0,1))"
+            export TMPDIR=/var/tmp CLAUDE_PROBE=/tmp/probe PATH="/tmp:$PATH"
+            python3 -IB evals/portability/test_claude123.py --real -v'

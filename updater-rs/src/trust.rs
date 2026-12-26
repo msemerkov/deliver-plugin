@@ -16,12 +16,27 @@ const RECORD: usize = 128 + BODY;
 const PROOF: usize = 64 + RECOVERY.len() + 32 + 16 + KEY;
 const MAX: usize = 128;
 
-fn fingerprint(data: &[u8]) -> String {
+pub(super) fn fingerprint(data: &[u8]) -> String {
     digest(&SHA256, data)
         .as_ref()
         .iter()
         .map(|b| format!("{b:02x}"))
         .collect()
+}
+
+fn encode(body: &[u8]) -> Vec<u8> {
+    [MAGIC, digest(&SHA256, body).as_ref(), body].concat()
+}
+
+pub(super) fn bootstrap(fields: &[u8]) -> Result<Vec<u8>> {
+    let (floor, keys) = fields.split_at(8);
+    let (release, rescue) = keys.split_at(KEY);
+    package::spki(release)?;
+    package::spki(rescue)?;
+    if release == rescue || floor == [0; 8] {
+        return Err("invalid bootstrap keys or minimum".into());
+    }
+    Ok(encode(&[release, b"B", floor, rescue].concat()))
 }
 
 struct Epoch {
@@ -78,6 +93,7 @@ impl Trust {
             };
             let size = match tag {
                 b'T' => RECORD,
+                b'B' => 8 + KEY,
                 b'P' => KEY,
                 b'R' => KEY + 32,
                 b'E' => PROOF,
@@ -163,6 +179,15 @@ impl Trust {
     }
     fn apply(&mut self, tag: u8, entry: &[u8]) -> Result<()> {
         match tag {
+            b'B' if self.raw.len() == KEY => {
+                let (floor, rescue) = entry.split_at(8);
+                let first = u64::from_be_bytes(floor.try_into()?);
+                if first == 0 || !self.unused(rescue) {
+                    return Err("invalid bootstrap record".into());
+                }
+                self.authority = Some(package::spki(rescue)?);
+                self.epochs[0].first = first;
+            }
             b'P' if self.authority.is_none() && self.unused(entry) => {
                 self.authority = Some(package::spki(entry)?);
             }
@@ -231,7 +256,7 @@ impl Store {
         }
         let tmp = temp(&self.root)?;
         let body = &self.trust.raw;
-        let chain = [MAGIC, digest(&SHA256, body).as_ref(), body].concat();
+        let chain = encode(body);
         write(&tmp, &chain, 0o400)?;
         Trust::load(&tmp)?;
         fs::rename(tmp, self.root.join("key.der"))?;

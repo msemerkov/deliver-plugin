@@ -223,7 +223,13 @@ fn command(program: &str, dir: &Path) -> Command {
     cmd
 }
 
-fn collect(root: &Path, files: &Files, fields: Value, launcher: &str) -> Result<Value> {
+fn collect(
+    root: &Path,
+    files: &Files,
+    fields: Value,
+    launcher: &str,
+    claude: Option<&crate::admission_claude::Claude>,
+) -> Result<Value> {
     let reviewer = fields["reviewer"].as_str().ok_or("bad plan")?;
     let dir = root.join(reviewer);
     let repo = dir.join("repo");
@@ -249,12 +255,20 @@ fn collect(root: &Path, files: &Files, fields: Value, launcher: &str) -> Result<
         "message":MESSAGE,"repo":repo,"file":file,"root":dir});
     let plan = dir.join("assignment.json");
     storage::atomic(&plan, &task)?;
-    let mut cmd = command(launcher, &dir);
-    cmd.arg(plan);
+    let cmd = if let Some(client) = claude {
+        client.command(&dir, &task)?
+    } else {
+        let mut cmd = command(launcher, &dir);
+        cmd.arg(plan);
+        cmd
+    };
     let (output, _) =
         runner::separate(cmd, Duration::from_secs(60)).map_err(|_| "launch failed")?;
     if output.code != Some(0) {
         return Err("launch failed".into());
+    }
+    if claude.is_some() {
+        crate::admission_claude::record(&dir, &output.data)?;
     }
     let digest = verify(&output.data, &task)?;
     if snapshot(&repo.join("candidate"))? != *files {
@@ -284,6 +298,10 @@ fn collect(root: &Path, files: &Files, fields: Value, launcher: &str) -> Result<
 }
 
 pub fn run(args: &[String]) -> Result<Value> {
+    execute(args, None)
+}
+
+pub fn execute(args: &[String], claude: Option<crate::admission_claude::Claude>) -> Result<Value> {
     let [job, export, cycle, roles, launcher, sep, consumer, argv @ ..] = args else {
         return Err("bad plan".into());
     };
@@ -329,6 +347,13 @@ pub fn run(args: &[String]) -> Result<Value> {
         &json!({"job_id":id,"cycle":cycle,"roles":roles}),
     )?;
     let files = snapshot(&source)?;
+    if claude.is_some()
+        && files
+            .get("brief.md")
+            .is_none_or(|b| b.iter().all(u8::is_ascii_whitespace))
+    {
+        return Err("missing review brief".into());
+    }
     let encoded: Value = files
         .iter()
         .map(|(name, data)| (name.clone(), json!(STANDARD.encode(data))))
@@ -337,7 +362,7 @@ pub fn run(args: &[String]) -> Result<Value> {
     let mut reports = json!({});
     for role in roles {
         let fields = json!({"reviewer":role,"job_id":id,"snapshot_sha256":digest,"cycle":cycle});
-        reports[role] = collect(&root, &files, fields, launcher)?;
+        reports[role] = collect(&root, &files, fields, launcher, claude.as_ref())?;
     }
     let bundle = root.join("bundle.json");
     storage::atomic(

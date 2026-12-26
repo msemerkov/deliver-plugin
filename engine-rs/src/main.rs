@@ -11,6 +11,7 @@ macro_rules! usage {
 }
 
 mod admission;
+mod admission_claude;
 mod advice;
 mod alerts;
 mod analysis;
@@ -221,8 +222,13 @@ fn main() {
                 | "statusline",
             ) => std::process::exit(client::run(words)),
             Some("watch-pipeline") => std::process::exit(watch::run(&words[1..])),
-            Some("admit-review") => {
-                match admission::run(&words[1..]) {
+            Some("admit-review" | "admit-claude") => {
+                let controller = if words[0] == "admit-claude" {
+                    admission_claude::run
+                } else {
+                    admission::run
+                };
+                match controller(&words[1..]) {
                     Ok(value) => println!("{value}"),
                     Err(reason) => {
                         eprintln!("{}", json!({"accepted":false,"reason":reason}));
@@ -231,7 +237,11 @@ fn main() {
                 }
                 return;
             }
-            Some("subagent-stop") if words.len() == 2 && words[1] == "--admission" => {
+            Some("subagent-stop")
+                if (words.len() == 2 && words[1] == "--admission")
+                    || (words.len() == 1
+                        && env::var("DELIVER_CLAUDE_ADMISSION").as_deref() == Ok("1")) =>
+            {
                 std::process::exit(admission::observe())
             }
             Some("metrics" | "deliver-metrics") => {

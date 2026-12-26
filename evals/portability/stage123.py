@@ -35,6 +35,55 @@ def rewrite(src, text):
         "and give that small JSON object", "and give only the pointer object"
     )
     text = re.sub(r"\[([^]]+)\]\(\.\./(?:tests|lib)/[^)]+\)", r"\1", text)
+    if src.name == "SKILL.md" and src.parent.name == "deliver":
+        text = text.replace("  Stop here. Never load v2 instructions for legacy.",
+            "  In Claude, require admit-claude for every legacy reviewer assignment, including resume. "
+            "Stop on missing isolation or refusal. Never load v2 instructions for legacy.")
+    if src.parent.name == "agents" and src.name.endswith("-reviewer.md"):
+        text = text.replace("Legacy briefs omit these extra fields.",
+            "For Claude admission, copy all assigned report_fields unchanged, including job_id, "
+            "cycle, reviewer and snapshot_sha256. Use the exported diff and candidate/brief.md "
+            "instead of live Git. Ordinary legacy briefs omit these fields.")
+        text = text.replace("## Return value", """## Return value
+
+For a Claude admission job with job_id and snapshot_sha256, override all other return
+instructions. Write the assigned JSON and reply with this exact unquoted line only.
+
+```
+report_path: .agents/deliver/reports/assigned.json
+```
+
+For all other assignments follow the rules below.""")
+    if src.name == "legacy-workflow.md":
+        start = text.index("Validate reports via")
+        end = text.index("Run reviewers", start)
+        text = text[:start] + (
+            'In Claude follow the mandatory admission procedure above. Other hosts must use `"$D" validate-review-json <report_path>` and route by verdict and issue owner. '
+        ) + text[end:]
+        text = text.replace("## Resume", """## Mandatory Claude admission (Steps 4 and 8, including resume)
+
+This procedure overrides direct dispatch, parallelism and report paths for Claude reviews.
+Use a trusted macOS or Linux installation. Linux requires a dedicated, unprivileged,
+loopback-only environment with Landlock ABI 6 or newer and seccomp. Stop if unavailable.
+Use an absolute Claude CLI, dedicated loopback Messages relay port
+and trusted absolute consumer outside the export. Never take these from repository settings.
+Prepare a fresh private JOB path and a separate read-only EXPORT of the exact review inputs
+with brief.md, scope, profile, spec, diff and relevant files. Include prior snapshots for retries.
+Use this command for each required review cycle (1 through 3).
+
+```
+"$D" admit-claude JOB EXPORT CYCLE STAGE /absolute/claude PORT -- /absolute/consumer [args...]
+```
+
+Choose `spec` for Step 4 major, `combined` for Step 8 light/minor, `major` for Step 8 major
+(both reviewers in separate sequential sessions). The consumer reads the verified bundle
+from stdin (base64 files, snapshot_sha256, reports keyed by role). Use only those bytes.
+Continue to the human gate only on exit 0 and accepted=true for this exact snapshot.
+On objections inspect the assigned report for fixes and repeat with a fresh job.
+On missing prerequisites, changed inputs or any other failure stop. No direct Agent,
+standalone validator, parent success or hook result can substitute for admission.
+
+## Resume""", 1)
     if src.name == "engine.md":
         text = (
             text[: text.index("Run on macOS")]

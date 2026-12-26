@@ -2,9 +2,11 @@
 
 import argparse
 import base64
+import hashlib
 import json
 from pathlib import Path
 import platform
+import struct
 import subprocess
 import sys
 import tempfile
@@ -42,6 +44,22 @@ def encode(payload):
     return json.dumps(
         payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")
     ).encode()
+
+
+BOOT_DOMAIN = b"deliver-bootstrap-v1\0"
+BOOT_FIELDS = struct.Struct(">32sQ44s44s")
+
+
+def bootstrap(updater, release, rescue, minimum):
+    keys = [path.read_bytes() for path in (release, rescue)]
+    prefix = bytes.fromhex("302a300506032b6570032100")
+    if len(set(keys)) != 2 or not all(len(k) == 44 and k.startswith(prefix) for k in keys):
+        raise ValueError("two distinct Ed25519 SPKI keys required")
+    if not 1 <= minimum < 2**64:
+        raise ValueError("invalid minimum sequence")
+    return BOOT_DOMAIN + BOOT_FIELDS.pack(
+        hashlib.sha256(updater.read_bytes()).digest(), minimum, *keys
+    )
 
 
 def rotation(old, new, epoch, first):
@@ -86,6 +104,11 @@ def sign(raw, key, dest):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="action", required=True)
+    provision = commands.add_parser("bootstrap")
+    for arg in ("updater", "release", "rescue"):
+        provision.add_argument(arg, type=Path)
+    provision.add_argument("minimum", type=int)
+    provision.add_argument("output", type=Path)
     build = commands.add_parser("pack")
     build.add_argument("binary", type=Path)
     build.add_argument("sequence", type=int)
@@ -107,7 +130,17 @@ if __name__ == "__main__":
     signer.add_argument("key", type=Path)
     signer.add_argument("output", type=Path)
     args = parser.parse_args()
-    if args.action == "recovery":
+    if args.action == "bootstrap":
+        data = bootstrap(args.updater, args.release, args.rescue, args.minimum)
+        with args.output.open("xb") as file:
+            file.write(data)
+        updater_hash, minimum, release, rescue = BOOT_FIELDS.unpack(data[len(BOOT_DOMAIN):])
+        print(json.dumps(dict(updater_sha256=updater_hash.hex(),
+                              kit_sha256=hashlib.sha256(data).hexdigest(),
+                              release_sha256=hashlib.sha256(release).hexdigest(),
+                              recovery_sha256=hashlib.sha256(rescue).hexdigest(),
+                              minimum=minimum)))
+    elif args.action == "recovery":
         payload = recovery(args.challenge, args.epoch, args.first, args.new)
         with args.output.open("xb") as file:
             file.write(payload)
