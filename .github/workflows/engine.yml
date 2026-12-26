@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [macos-15-intel]
+        runner: [ubuntu-24.04]
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 35
     env:
@@ -56,10 +56,12 @@ jobs:
           rustc --edition 2021 evals/portability/probe123.rs -o suite
           tar -cf - suite engine-rs/target/{debug,release}/deliver-engine updater-rs/target/release/deliver-update \
             .claude-plugin scripts/render-antigravity-agents.sh adapters/antigravity/plugin.json agents docs skills schemas \
-            evals/portability/{clients123,signed123,stage123,seal123,hosts122,prepare122,build}.py \
+            evals/portability/{mentions123,clients123,signed123,stage123,seal123,hosts122,prepare122,build}.py \
             -C "$CLIENTS" claude kimi codex agy node package |
           docker run --rm --network none --user 65534:65534 --cap-drop ALL --security-opt no-new-privileges -i python:3.13-trixie sh -ec '
             cd /tmp
             tar --no-same-owner -xf -
+            export TMPDIR=/var/tmp
             PATH="/tmp:$PATH" python3 -IB evals/portability/clients123.py --signed \
-              --previous /tmp/engine-rs/target/debug/deliver-engine --codex /tmp/codex --kimi /tmp/kimi'
+              --previous /tmp/engine-rs/target/debug/deliver-engine --codex /tmp/codex --kimi /tmp/kimi
+            python3 -IB evals/portability/mentions123.py'

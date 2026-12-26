@@ -100,8 +100,7 @@ def rpc(client, *, installed_skill=None, on_discovery=None):
             else:
                 raise RuntimeError(p.stderr.read()[-500:])
         if codex:
-            names = ("deliver", "deliver:deliver") if installed_skill else ("deliver",)
-            skill, = [s for s in data[1]["data"][0]["skills"] if s["name"] in names and s["enabled"]]
+            skill, = [s for s in data[1]["data"][0]["skills"] if s["name"] == "deliver" and s["enabled"]]
             expected = home / ".codex/skills/deliver/SKILL.md"
             if installed_skill is None:
                 assert Path(skill["path"]) == expected
