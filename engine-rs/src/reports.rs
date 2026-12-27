@@ -223,19 +223,22 @@ fn history(s: &Value, rows: &[Value]) -> Result<Vec<Value>> {
                 if doc.as_object().is_none_or(|o| o.is_empty()) {
                     continue;
                 }
-                let reason = match doc["reason"].as_str() {
-                    Some(
-                        r @ ("command_start_failed"
-                        | "command_timeout"
-                        | "command_failed"
-                        | "expected_failure"
-                        | "expected_failure_missing"
-                        | "target_not_passed"
-                        | "passed"
-                        | "skipped"),
-                    ) => r,
-                    _ => "unknown",
-                };
+                let reason = doc["reason"]
+                    .as_str()
+                    .filter(|value| {
+                        matches!(
+                            *value,
+                            "command_start_failed"
+                                | "command_timeout"
+                                | "command_failed"
+                                | "expected_failure"
+                                | "expected_failure_missing"
+                                | "target_not_passed"
+                                | "passed"
+                                | "skipped"
+                        )
+                    })
+                    .unwrap_or("unknown");
                 records[key] = json!({"exit":doc["exit"].as_i64(),"reason":reason});
             }
             result.push(json!({"revision":revision,"attempt":attempt,"accepted":linked,"rejected":folder.join("rejected.json").is_file(),"checks":records}));

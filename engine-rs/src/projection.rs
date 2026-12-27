@@ -92,10 +92,10 @@ pub fn metrics(s: &Value) -> Result<Value> {
             interventions += 1
         }
         if matches!(row["type"].as_str(), Some("ci" | "sync_ci")) && e["status"] == "failed" {
-            let k = match e["failure_kind"].as_str() {
-                Some(k @ ("infrastructure" | "code" | "flaky")) => k,
-                _ => "unknown",
-            };
+            let k = e["failure_kind"]
+                .as_str()
+                .filter(|value| matches!(*value, "infrastructure" | "code" | "flaky"))
+                .unwrap_or("unknown");
             *failures.entry(format!("ci_{k}")).or_default() += 1;
         } else if let Some(
             reason @ ("objections" | "check_failed" | "green_loop_limit" | "spec_review_limit"
@@ -116,10 +116,15 @@ pub fn metrics(s: &Value) -> Result<Value> {
         }
     }
     let session = s["session_id"].as_str().unwrap_or("");
-    let host = match s["host"].as_str() {
-        Some(h @ ("codex" | "claude" | "antigravity" | "kimi-code" | "local" | "test")) => h,
-        _ => "unknown",
-    };
+    let host = s["host"]
+        .as_str()
+        .filter(|value| {
+            matches!(
+                *value,
+                "codex" | "claude" | "antigravity" | "kimi-code" | "local" | "test"
+            )
+        })
+        .unwrap_or("unknown");
     let session_hash = (host == "codex" && !session.is_empty() && s["session_changed"] != true)
         .then(|| hash(session));
     let status = match field(s, "step")? {
