@@ -1,0 +1,25 @@
+[package]
+name = "deliver-engine"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.87"
+publish = false
+
+[dependencies]
+base64 = "0.22"
+serde = "1"
+serde_json = { version = "1", features = ["float_roundtrip"] }
+sha2 = "0.10"
+ryu = "1"
+libc = "0.2"
+chrono = { version = "0.4", default-features = false, features = ["std"] }
+regex = "1"
+bigdecimal = "0.4"
+roxmltree = "0.20.0"
+
+[profile.release]
+strip = true
+
+[features]
+# Historical 2.8 differential tests only. Never enable for a native package.
+legacy-compat = []

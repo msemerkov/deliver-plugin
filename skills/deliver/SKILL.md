@@ -6,6 +6,8 @@ argument-hint: "[ticket-id or task description | resume]"
 
 # Deliver Skill
 
+For an explicit native autonomous queue run or claim resume, follow references/ready.md before interactive setup. Only the operator can grant authority. Stop without the installed Rust binary, isolation or independent reviewers. Never merge.
+
 - **Repo override:** Follow repo-root `.agents/skills/deliver/SKILL.md` or `.claude/skills/deliver/SKILL.md` exclusively if present.
 - **Gates:** Wait for explicit approval at each gate. Gate B is mandatory.
 - **User choices:** Recommend first in `ask_question` (Antigravity) / `AskUserQuestion` (Claude Code) for open questions, route ambiguity, `resume` worktree and `cycle-limit`. Intake uses plain text. Use exact v2 gate chat choices when available.

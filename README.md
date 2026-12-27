@@ -4,6 +4,13 @@ End-to-end ticket delivery workflow for any git repository: worktree isolation (
 
 Works from a single source of truth across **Claude Code**, **Antigravity**, **Codex**, and **Kimi Code**.
 
+## Experimental native queue
+
+For an explicitly authorized GitHub queue, follow the [Rust setup and operator guide](docs/autonomous.md)
+and [host instructions](skills/deliver/references/ready.md). Run the absolute native
+binary from a trusted installation. Each issue gets its own worktree and independent
+review. The queue stops at an open PR with verified CI. Merging stays manual.
+
 ## Experimental workflow engine
 
 Run `bin/deliver-engine set-default enforce` to opt into v2 for this user.

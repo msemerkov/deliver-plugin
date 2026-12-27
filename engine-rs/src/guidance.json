@@ -1,0 +1,352 @@
+{
+  "attempts": {
+    "HEAD_or_index_changed": {
+      "evidence": "deliver-engine evidence",
+      "hint": "Compare the worktree, HEAD and index with the recorded snapshot. Preserve edits and verify the scope before retrying.",
+      "next_action": "evidence",
+      "reason": "HEAD_or_index_changed"
+    },
+    "changed_during_action": {
+      "evidence": "deliver-engine evidence",
+      "hint": "Compare the worktree, HEAD and index with the recorded snapshot. Preserve edits and verify the scope before retrying.",
+      "next_action": "evidence",
+      "reason": "changed_during_action"
+    },
+    "changed_during_publication": {
+      "evidence": "deliver-engine evidence",
+      "hint": "Compare the worktree, HEAD and index with the recorded snapshot. Preserve edits and verify the scope before retrying.",
+      "next_action": "evidence",
+      "reason": "changed_during_publication"
+    },
+    "command_start_failed": {
+      "evidence": "deliver-engine evidence",
+      "hint": "Check the configured executable and environment before retrying the check.",
+      "next_action": "STEP",
+      "reason": "command_start_failed"
+    },
+    "command_timeout": {
+      "evidence": "deliver-engine evidence",
+      "hint": "Inspect the partial log and resolve the timeout before retrying the check.",
+      "next_action": "STEP",
+      "reason": "command_timeout"
+    },
+    "expected_failure_missing": {
+      "evidence": "deliver-engine evidence",
+      "hint": "Check the target ID, assertion marker and runner report. Reproduce the intended assertion failure on the original code.",
+      "next_action": "STEP",
+      "reason": "expected_failure_missing"
+    },
+    "incomplete_gate_evidence": {
+      "evidence": "deliver-engine evidence",
+      "hint": "Compare the recorded RED and GREEN proofs before retrying.",
+      "next_action": "evidence",
+      "reason": "incomplete_gate_evidence"
+    },
+    "main_checkout_changed": {
+      "evidence": "deliver-engine evidence",
+      "hint": "Compare the worktree, HEAD and index with the recorded snapshot. Preserve edits and verify the scope before retrying.",
+      "next_action": "evidence",
+      "reason": "main_checkout_changed"
+    },
+    "main_confirmation_required": {
+      "evidence": "deliver-engine evidence",
+      "hint": "Preserve edits. Read the current flow and revision with next. Ask the operator to verify the new snapshot in a terminal with deliver-engine review-main --flow FLOW --rev REV.",
+      "next_action": "review-main",
+      "reason": "main_confirmation_required"
+    },
+    "main_preview_changed": {
+      "evidence": "deliver-engine evidence",
+      "hint": "Preserve edits. Read the current flow and revision with next. Ask the operator to verify the new snapshot in a terminal with deliver-engine review-main --flow FLOW --rev REV.",
+      "next_action": "review-main",
+      "reason": "main_preview_changed"
+    },
+    "new_intake_required": {
+      "evidence": "deliver-engine evidence",
+      "hint": "The light plan changed. Verify the original plan and request new intake before adopting changes.",
+      "next_action": "evidence",
+      "reason": "new_intake_required"
+    },
+    "outside_scope": {
+      "evidence": "deliver-engine evidence",
+      "hint": "Compare the worktree, HEAD and index with the recorded snapshot. Preserve edits and verify the scope before retrying.",
+      "next_action": "evidence",
+      "reason": "outside_scope"
+    },
+    "publication_plan_changed": {
+      "evidence": "deliver-engine evidence",
+      "hint": "Compare the worktree, HEAD and index with the recorded snapshot. Preserve edits and verify the scope before retrying.",
+      "next_action": "evidence",
+      "reason": "publication_plan_changed"
+    },
+    "published_worktree_changed": {
+      "evidence": "deliver-engine evidence",
+      "hint": "Compare the worktree, HEAD and index with the recorded snapshot. Preserve edits and verify the scope before retrying.",
+      "next_action": "evidence",
+      "reason": "published_worktree_changed"
+    },
+    "red_required": {
+      "evidence": "deliver-engine evidence",
+      "hint": "Compare the recorded RED and GREEN proofs before retrying.",
+      "next_action": "evidence",
+      "reason": "red_required"
+    },
+    "regression_mismatch": {
+      "evidence": "deliver-engine evidence",
+      "hint": "Compare the recorded RED and GREEN proofs before retrying.",
+      "next_action": "evidence",
+      "reason": "regression_mismatch"
+    },
+    "stale_base": {
+      "evidence": "deliver-engine evidence",
+      "hint": "Compare the worktree, HEAD and index with the recorded snapshot. Preserve edits and verify the scope before retrying.",
+      "next_action": "evidence",
+      "reason": "stale_base"
+    },
+    "stale_binding": {
+      "evidence": "deliver-engine evidence",
+      "hint": "Compare the worktree, HEAD and index with the recorded snapshot. Preserve edits and verify the scope before retrying.",
+      "next_action": "evidence",
+      "reason": "stale_binding"
+    },
+    "stale_contract": {
+      "evidence": "deliver-engine evidence",
+      "hint": "Compare the worktree, HEAD and index with the recorded snapshot. Preserve edits and verify the scope before retrying.",
+      "next_action": "evidence",
+      "reason": "stale_contract"
+    },
+    "stale_evidence": {
+      "evidence": "deliver-engine evidence",
+      "hint": "Compare the worktree, HEAD and index with the recorded snapshot. Preserve edits and verify the scope before retrying.",
+      "next_action": "evidence",
+      "reason": "stale_evidence"
+    },
+    "stale_publication_plan": {
+      "evidence": "deliver-engine evidence",
+      "hint": "Compare the worktree, HEAD and index with the recorded snapshot. Preserve edits and verify the scope before retrying.",
+      "next_action": "evidence",
+      "reason": "stale_publication_plan"
+    },
+    "stale_snapshot": {
+      "evidence": "deliver-engine evidence",
+      "hint": "Compare the worktree, HEAD and index with the recorded snapshot. Preserve edits and verify the scope before retrying.",
+      "next_action": "evidence",
+      "reason": "stale_snapshot"
+    },
+    "stale_spec": {
+      "evidence": "deliver-engine evidence",
+      "hint": "Compare the worktree, HEAD and index with the recorded snapshot. Preserve edits and verify the scope before retrying.",
+      "next_action": "evidence",
+      "reason": "stale_spec"
+    },
+    "stale_spec_hash": {
+      "evidence": "deliver-engine evidence",
+      "hint": "Compare the worktree, HEAD and index with the recorded snapshot. Preserve edits and verify the scope before retrying.",
+      "next_action": "evidence",
+      "reason": "stale_spec_hash"
+    },
+    "target_not_passed": {
+      "evidence": "deliver-engine evidence",
+      "hint": "Verify discovery and a passing target in the full test report before retrying GREEN.",
+      "next_action": "STEP",
+      "reason": "target_not_passed"
+    }
+  },
+  "drift": [
+    "HEAD_or_index_changed",
+    "changed_during_action",
+    "changed_during_publication",
+    "main_checkout_changed",
+    "main_confirmation_required",
+    "main_preview_changed",
+    "new_intake_required",
+    "outside_scope",
+    "publication_plan_changed",
+    "published_worktree_changed",
+    "stale_base",
+    "stale_binding",
+    "stale_contract",
+    "stale_evidence",
+    "stale_publication_plan",
+    "stale_snapshot",
+    "stale_spec",
+    "stale_spec_hash"
+  ],
+  "incomplete": {
+    "evidence": "deliver-engine evidence",
+    "hint": "Review the evidence and preserve edits. Invalidate the outdated review and repeat checks before approval.",
+    "next_action": "invalidate",
+    "reason": "incomplete_gate_evidence"
+  },
+  "missing_ci": {
+    "evidence": "deliver-engine evidence",
+    "hint": "Check scheduling and required jobs for the published SHA. Poll CI again after the jobs report success.",
+    "next_action": "ci",
+    "reason": "missing_checks"
+  },
+  "pauses": {
+    "missing_cost": {
+      "evidence": "deliver-engine next",
+      "hint": "Refresh the usage sample for all bound sessions and check next again.",
+      "next_action": "refresh_usage",
+      "reason": "missing_cost"
+    },
+    "reached": {
+      "evidence": "deliver-engine next",
+      "hint": "Ask the operator to raise the reached limits with extend-budget or abort the flow.",
+      "next_action": "extend-budget",
+      "reason": "budget_limit_reached"
+    },
+    "resume_required": {
+      "evidence": "deliver-engine next",
+      "hint": "Bind the current session before refreshing task usage.",
+      "next_action": "resume",
+      "reason": "resume_required"
+    }
+  },
+  "pending": {
+    "evidence": "deliver-engine evidence",
+    "hint": "Verify the existing publication before taking any further action.",
+    "next_action": "evidence",
+    "reason": "publication_requires_reconciliation"
+  },
+  "red": [
+    "The runner exited successfully. Check discovery and reproduce the intended assertion failure on the original code.",
+    "Exit 1 did not prove the target assertion. Check the target, marker and report for setup or import errors.",
+    "RED requires exit 1 and a verified assertion. Inspect the runner log for skips or execution failures."
+  ],
+  "rejected": {
+    "HEAD_or_index_changed": {
+      "evidence": "deliver-engine evidence",
+      "hint": "Compare the worktree, HEAD and index with the recorded snapshot. Preserve edits and verify the scope before retrying.",
+      "next_action": "evidence",
+      "reason": "HEAD_or_index_changed"
+    },
+    "changed_during_action": {
+      "evidence": "deliver-engine evidence",
+      "hint": "Compare the worktree, HEAD and index with the recorded snapshot. Preserve edits and verify the scope before retrying.",
+      "next_action": "evidence",
+      "reason": "changed_during_action"
+    },
+    "changed_during_publication": {
+      "evidence": "deliver-engine evidence",
+      "hint": "Compare the worktree, HEAD and index with the recorded snapshot. Preserve edits and verify the scope before retrying.",
+      "next_action": "evidence",
+      "reason": "changed_during_publication"
+    },
+    "incomplete_gate_evidence": {
+      "evidence": "deliver-engine evidence",
+      "hint": "Inspect the recorded checks and review bindings before retrying.",
+      "next_action": "evidence",
+      "reason": "incomplete_gate_evidence"
+    },
+    "main_checkout_changed": {
+      "evidence": "deliver-engine evidence",
+      "hint": "Compare the worktree, HEAD and index with the recorded snapshot. Preserve edits and verify the scope before retrying.",
+      "next_action": "evidence",
+      "reason": "main_checkout_changed"
+    },
+    "main_confirmation_required": {
+      "evidence": "deliver-engine evidence",
+      "hint": "Preserve edits. Read the current flow and revision with next. Ask the operator to verify the new snapshot in a terminal with deliver-engine review-main --flow FLOW --rev REV.",
+      "next_action": "review-main",
+      "reason": "main_confirmation_required"
+    },
+    "main_preview_changed": {
+      "evidence": "deliver-engine evidence",
+      "hint": "Preserve edits. Read the current flow and revision with next. Ask the operator to verify the new snapshot in a terminal with deliver-engine review-main --flow FLOW --rev REV.",
+      "next_action": "review-main",
+      "reason": "main_preview_changed"
+    },
+    "new_intake_required": {
+      "evidence": "deliver-engine evidence",
+      "hint": "The light plan changed. Verify the original plan and request new intake before adopting changes.",
+      "next_action": "evidence",
+      "reason": "new_intake_required"
+    },
+    "outside_scope": {
+      "evidence": "deliver-engine evidence",
+      "hint": "Compare the worktree, HEAD and index with the recorded snapshot. Preserve edits and verify the scope before retrying.",
+      "next_action": "evidence",
+      "reason": "outside_scope"
+    },
+    "publication_plan_changed": {
+      "evidence": "deliver-engine evidence",
+      "hint": "Compare the worktree, HEAD and index with the recorded snapshot. Preserve edits and verify the scope before retrying.",
+      "next_action": "evidence",
+      "reason": "publication_plan_changed"
+    },
+    "published_worktree_changed": {
+      "evidence": "deliver-engine evidence",
+      "hint": "Compare the worktree, HEAD and index with the recorded snapshot. Preserve edits and verify the scope before retrying.",
+      "next_action": "evidence",
+      "reason": "published_worktree_changed"
+    },
+    "red_required": {
+      "evidence": "deliver-engine evidence",
+      "hint": "Inspect the recorded checks and review bindings before retrying.",
+      "next_action": "evidence",
+      "reason": "red_required"
+    },
+    "regression_mismatch": {
+      "evidence": "deliver-engine evidence",
+      "hint": "Inspect the recorded checks and review bindings before retrying.",
+      "next_action": "evidence",
+      "reason": "regression_mismatch"
+    },
+    "stale_base": {
+      "evidence": "deliver-engine evidence",
+      "hint": "Compare the worktree, HEAD and index with the recorded snapshot. Preserve edits and verify the scope before retrying.",
+      "next_action": "evidence",
+      "reason": "stale_base"
+    },
+    "stale_binding": {
+      "evidence": "deliver-engine evidence",
+      "hint": "Compare the worktree, HEAD and index with the recorded snapshot. Preserve edits and verify the scope before retrying.",
+      "next_action": "evidence",
+      "reason": "stale_binding"
+    },
+    "stale_contract": {
+      "evidence": "deliver-engine evidence",
+      "hint": "Compare the worktree, HEAD and index with the recorded snapshot. Preserve edits and verify the scope before retrying.",
+      "next_action": "evidence",
+      "reason": "stale_contract"
+    },
+    "stale_evidence": {
+      "evidence": "deliver-engine evidence",
+      "hint": "Compare the worktree, HEAD and index with the recorded snapshot. Preserve edits and verify the scope before retrying.",
+      "next_action": "evidence",
+      "reason": "stale_evidence"
+    },
+    "stale_publication_plan": {
+      "evidence": "deliver-engine evidence",
+      "hint": "Compare the worktree, HEAD and index with the recorded snapshot. Preserve edits and verify the scope before retrying.",
+      "next_action": "evidence",
+      "reason": "stale_publication_plan"
+    },
+    "stale_snapshot": {
+      "evidence": "deliver-engine evidence",
+      "hint": "Compare the worktree, HEAD and index with the recorded snapshot. Preserve edits and verify the scope before retrying.",
+      "next_action": "evidence",
+      "reason": "stale_snapshot"
+    },
+    "stale_spec": {
+      "evidence": "deliver-engine evidence",
+      "hint": "Compare the worktree, HEAD and index with the recorded snapshot. Preserve edits and verify the scope before retrying.",
+      "next_action": "evidence",
+      "reason": "stale_spec"
+    },
+    "stale_spec_hash": {
+      "evidence": "deliver-engine evidence",
+      "hint": "Compare the worktree, HEAD and index with the recorded snapshot. Preserve edits and verify the scope before retrying.",
+      "next_action": "evidence",
+      "reason": "stale_spec_hash"
+    }
+  },
+  "secret": "(?:password|passwd|secret|token|api[_-]?key|authorization|credential|private[_ -]?key|cookie|access[_-]?key)[\"']?\\s*[:=]|--[\\w-]*(?:password|passwd|secret|token|api[_-]?key|authorization|credential|private[_ -]?key|cookie|access[_-]?key)[\"']?\\s+|-----BEGIN .*PRIVATE KEY|bearer\\s+|://[^/\\s]+@|gh[pousr]_|github_pat_|glpat-|sk-[\\w-]{12,}|AKIA[A-Z0-9]{16}",
+  "workspace": {
+    "evidence": "deliver-engine evidence",
+    "hint": "Compare the worktree, HEAD and index with the recorded snapshot. Preserve edits and verify the scope before retrying.",
+    "next_action": "evidence",
+    "reason": "workspace_unavailable"
+  }
+}

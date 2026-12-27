@@ -1,0 +1,327 @@
+use super::*;
+use std::io::{self, IsTerminal, Write};
+
+fn exact(v: &Value, fields: &[&str]) -> Result<()> {
+    if !v
+        .as_object()
+        .is_some_and(|o| o.len() == fields.len() && fields.iter().all(|k| o.contains_key(*k)))
+    {
+        return Err("invalid_policy_fields".into());
+    }
+    Ok(())
+}
+
+pub fn origin() -> Result<String> {
+    gate::origin_hash()?;
+    let url = gate::git(&["remote", "get-url", "--all", "origin"])?;
+    let repo = [
+        "https://github.com/",
+        "git@github.com:",
+        "ssh://git@github.com/",
+    ]
+    .iter()
+    .find_map(|prefix| url.strip_prefix(prefix))
+    .ok_or("github_origin_required")?;
+    let repo = repo.strip_suffix(".git").unwrap_or(repo);
+    if !repo
+        .split_once('/')
+        .is_some_and(|(o, r)| identifier(o) && identifier(r))
+    {
+        return Err("invalid_repository".into());
+    }
+    Ok(repo.to_owned())
+}
+
+fn clean(p: &str) -> Result<()> {
+    if !profile::relative(p)
+        || !profile::printable(p)
+        || p.contains(['*', '?', '[', ']', ':'])
+        || p.split('/')
+            .any(|v| v.trim() != v || v.ends_with('.') || v.eq_ignore_ascii_case(".git"))
+    {
+        return Err("ambiguous_path".into());
+    }
+    workspace::safe_relative(p)?;
+    Ok(())
+}
+
+fn within(paths: &Value, p: &str) -> bool {
+    paths.as_array().is_some_and(|a| {
+        a.iter()
+            .filter_map(Value::as_str)
+            .any(|root| Path::new(p).starts_with(root))
+    })
+}
+
+fn path(template: &Value, plan: &Value, p: &str) -> Result<()> {
+    clean(p)?;
+    let lower = p.to_lowercase();
+    let signals = crate::advice::signals(p);
+    if !within(&template["allowed_paths"], p)
+        || template["forbidden_paths"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_str)
+            .any(|root| Path::new(&lower).starts_with(root.to_lowercase()))
+        || signals.contains("auth")
+        || signals.contains("migration")
+        || lower.split(|c: char| !c.is_alphanumeric()).any(|x| {
+            matches!(
+                x,
+                "security"
+                    | "secret"
+                    | "secrets"
+                    | "password"
+                    | "credentials"
+                    | "tokens"
+                    | "token"
+                    | "key"
+                    | "pem"
+                    | "env"
+                    | "migrate"
+                    | "oauth2"
+                    | "login"
+                    | "acl"
+                    | "rbac"
+            )
+        })
+        || [
+            ".agents",
+            ".claude",
+            ".github",
+            ".deliver.yaml",
+            ".gitmodules",
+            ".gitattributes",
+            ".gitignore",
+        ]
+        .iter()
+        .any(|d| Path::new(&lower).starts_with(d))
+    {
+        return Err("forbidden_or_sensitive_change".into());
+    }
+    for rule in plan["sensitive_paths"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+    {
+        if Path::new(&lower).starts_with(rule.to_lowercase())
+            || crate::advice::pattern(&rule.to_lowercase())?.is_match(&lower)
+        {
+            return Err("sensitive_path".into());
+        }
+    }
+    Ok(())
+}
+
+pub fn scope(grant: &Value, a: &Value) -> Result<()> {
+    let name = field(a, "template")?;
+    let resolution = &grant["resolved"][name];
+    let state = &resolution["state"];
+    for file in gate::files(state)?.as_array().unwrap() {
+        path(
+            &grant["policy"]["templates"][name],
+            &resolution["plan"],
+            file.as_str().ok_or("invalid_path")?,
+        )?;
+    }
+    let analysis = crate::analysis::analyze(state)?;
+    if analysis["recommended_labels"] != json!([])
+        || analysis["warnings"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|w| w == "incomplete_base_policy_or_ci")
+    {
+        return Err("unapproved_label_policy".into());
+    }
+    Ok(())
+}
+
+fn template(t: &Value, p: &Value, sha: &str) -> Result<Value> {
+    exact(
+        t,
+        &[
+            "route",
+            "class",
+            "order",
+            "config",
+            "allowed_paths",
+            "forbidden_paths",
+        ],
+    )?;
+    for k in ["route", "class", "order"] {
+        if field(t, k)?.is_empty() {
+            return Err("invalid_template".into());
+        }
+    }
+    for k in ["allowed_paths", "forbidden_paths"] {
+        let mut seen = std::collections::BTreeSet::new();
+        for v in t[k].as_array().ok_or("invalid_path_list")? {
+            let s = v.as_str().ok_or("invalid_path")?;
+            clean(s)?;
+            if !seen.insert(s.to_lowercase()) {
+                return Err("duplicate_path".into());
+            }
+        }
+    }
+    let c = &t["config"];
+    if c.get("spec_mode")
+        .is_some_and(|v| !matches!(v.as_str(), Some("lightweight" | "repo-workflow")))
+    {
+        return Err("invalid_spec_mode".into());
+    }
+    if c["auto_publish"] != true
+        || c["required_checks"].as_array().is_none_or(Vec::is_empty)
+        || c.get("labels").is_some_and(|l| *l != json!([]))
+        || c["auto_labels"] == true
+        || c["main_checkout"] == "interactive"
+        || c["notifications"] == true
+    {
+        return Err("unsafe_publication_policy".into());
+    }
+    if let Some(r) = c.get("regression") {
+        if r.as_object().is_none_or(|o| {
+            o.keys().any(|k| {
+                !matches!(
+                    k.as_str(),
+                    "path" | "id" | "format" | "targeted" | "baseline_skips"
+                )
+            })
+        }) {
+            return Err("invalid_regression".into());
+        }
+        clean(field(r, "path")?)?;
+    }
+    let project = profile::load()?;
+    for row in gate::entries(&project)? {
+        if gate::entries(c)?
+            .iter()
+            .any(|item| row["id"] == item["id"] && row != *item)
+        {
+            return Err("project_check_override".into());
+        }
+    }
+    let req = json!({"command":"init","route":t["route"],"klass":t["class"],"order":t["order"],"base":p["base"],"diff_base":sha,"forge":"github","shadow":false});
+    let (mut state, plan) = crate::intake::resolve_task(&req, c.clone(), false)?;
+    if plan["approval"] == "required" {
+        return Err("profile_approval_required".into());
+    }
+    if state["config"].get("labels").is_none() {
+        state["config"]["labels"] = json!([])
+    }
+    for k in ["product", "tests", "contracts", "specs"] {
+        for item in state["config"][k].as_array().into_iter().flatten() {
+            let root = item.as_str().ok_or("invalid_scope")?;
+            if k == "specs" && matches!(root, ".agents/deliver/plan.md" | ".agents/deliver/spec.md")
+            {
+                continue;
+            }
+            path(t, &plan, root)?;
+        }
+    }
+    Ok(json!({"state":state,"plan":plan}))
+}
+
+pub fn fresh(p: &Value) -> Result<()> {
+    if issues::stamp(&p["expires_at"])?
+        <= chrono::DateTime::<chrono::Utc>::from(std::time::SystemTime::now())
+    {
+        return Err("expired_policy".into());
+    }
+    Ok(())
+}
+
+pub fn binary() -> Result<(PathBuf, String)> {
+    let binary = std::env::current_exe().map_err(|_| "missing_engine")?;
+    let hash = gate::hash(fs::read(&binary).map_err(|_| "missing_engine")?);
+    Ok((binary, hash))
+}
+
+fn resolve(p: &Value, repo: &str) -> Result<Value> {
+    exact(
+        p,
+        &[
+            "version",
+            "repository",
+            "base",
+            "expires_at",
+            "max_parallel_tasks",
+            "trusted_labelers",
+            "templates",
+        ],
+    )?;
+    if p["version"] != 1
+        || p["repository"] != repo
+        || p["max_parallel_tasks"].as_u64().unwrap_or(0) == 0
+        || p["trusted_labelers"]
+            .as_array()
+            .is_none_or(|a| a.is_empty() || a.iter().any(|v| !v.as_str().is_some_and(identifier)))
+    {
+        return Err("invalid_policy".into());
+    }
+    fresh(p)?;
+    let base = field(p, "base")?;
+    gate::git(&["check-ref-format", &format!("refs/heads/{base}")])?;
+    if base.starts_with('-') || !profile::printable(base) {
+        return Err("invalid_base".into());
+    }
+    let sha = crate::publish::remote(base)?;
+    if !crate::state::sha(&json!(sha), true) {
+        return Err("base_unavailable".into());
+    }
+    let mut resolved = json!({});
+    for (name, t) in p["templates"]
+        .as_object()
+        .filter(|v| !v.is_empty())
+        .ok_or("missing_templates")?
+    {
+        if !identifier(name) {
+            return Err("invalid_template_name".into());
+        }
+        resolved[name] = template(t, p, &sha)?;
+    }
+    let (binary, hash) = binary()?;
+    Ok(
+        json!({"policy":p,"resolved":resolved,"project":profile::load()?,"engine":binary,"binary_digest":hash,"base_sha":sha,"origin_hash":gate::origin_hash()?,"permissions":["needs-human","commit","push","open-pr","observe-ci"]}),
+    )
+}
+
+pub fn live(grant: &Value, repo: &str) -> Result<()> {
+    if grant.is_null() {
+        return Err("authorization_required".into());
+    }
+    let current = resolve(&grant["policy"], repo)?;
+    if digest(&current) != grant["digest"] {
+        return Err("grant_binding_changed".into());
+    }
+    Ok(())
+}
+
+pub fn authorize(file: &str, repo: &str) -> Result<Value> {
+    let raw = fs::read_to_string(file).map_err(|_| "policy_unreadable")?;
+    let p = profile::strict(&raw).ok_or("invalid_policy_json")?;
+    let mut grant = resolve(&p, repo)?;
+    if !io::stdin().is_terminal() || !io::stderr().is_terminal() {
+        return Err("operator_terminal_required".into());
+    }
+    let challenge = format!("approve {}", storage::uuid4()?);
+    writeln!(
+        io::stderr().lock(),
+        "{}\nReview the complete grant and enter the following line to authorize\n{challenge}",
+        crate::canonical::document(&grant, true)
+    )
+    .map_err(|_| "terminal_error")?;
+    let mut line = String::new();
+    io::stdin()
+        .read_line(&mut line)
+        .map_err(|_| "terminal_error")?;
+    if line != format!("{challenge}\n") {
+        return Err("confirmation_mismatch".into());
+    }
+    grant["digest"] = json!(digest(&grant));
+    grant["generation"] = json!(storage::uuid4()?);
+    live(&grant, repo)?;
+    Ok(grant)
+}
