@@ -1,9 +1,11 @@
 """Install signed native artifacts into disposable host homes with no interpreter on PATH."""
+import base64
 import hashlib
 import json
 import os
 from pathlib import Path
 import shlex
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -28,6 +30,7 @@ class Install(unittest.TestCase):
         cls.addClassCleanup(temp.cleanup)
         base = Path(temp.name).resolve()
         key, rescue = base / "key", base / "recovery"
+        cls.key = key
         keypair(key)
         keypair(rescue)
         cls.kit = base / "kit"
@@ -118,6 +121,84 @@ class Install(unittest.TestCase):
         cli.chmod(0o700)
         result = self.invoke(UPDATE, "register", self.store, "claude", fail=True)
         self.assertIn("cache", result.stderr)
+
+    def claude_cache(self, cache, version):
+        listing = json.dumps([dict(id="deliver@deliver-local", version=version,
+                                   scope="user", enabled=True, installPath=str(cache))])
+        cli = self.bin / "claude"
+        cli.write_text('#!/bin/sh\nif [ "$*" = "plugin list --json" ]; then echo '
+                       + shlex.quote(listing) + '; fi\n')
+        cli.chmod(0o700)
+
+    def test_claude_complete_cache_and_executable_required(self):
+        self.install()
+        cache = self.home / "cache"
+        shutil.copytree(self.store / "releases/1/plugin", cache)
+        writable(cache)
+        self.claude_cache(cache, "3.0.0+1")
+        engine = cache / "bin/deliver-engine"
+        engine.chmod(0o700)
+        self.invoke(UPDATE, "register", self.store, "claude")
+        engine.chmod(0o600)
+        self.invoke(UPDATE, "register", self.store, "claude", fail=True)
+        engine.chmod(0o700)
+        extra = cache / "agents/foreign.md"
+        extra.write_text("extra")
+        self.invoke(UPDATE, "register", self.store, "claude", fail=True)
+        extra.unlink()
+        agent = next((cache / "agents").glob("*.md"))
+        agent.chmod(0o600)
+        agent.write_text("changed")
+        self.invoke(UPDATE, "register", self.store, "claude", fail=True)
+        agent.unlink()
+        self.invoke(UPDATE, "register", self.store, "claude", fail=True)
+
+    def test_conflicting_codex_registration(self):
+        self.install()
+        for conflict in ["python3 -I /old/hooks/chat-gate.py codex",
+                         "'/another install/bin/deliver-engine' chat-gate codex"]:
+            with self.subTest(conflict=conflict):
+                group = {"hooks": [{"type": "command", "command": conflict}]}
+                data = {"hooks": {"UserPromptSubmit": [group]}}
+                self.hooks.write_text(json.dumps(data))
+                self.invoke(UPDATE, "register", self.store, "codex", "--chat-approvals", fail=True)
+                self.assertEqual(self.hooks.read_text(), json.dumps(data))
+                self.hooks.unlink()
+                self.invoke(UPDATE, "register", self.store, "codex", "--chat-approvals")
+                data = json.loads(self.hooks.read_text())
+                data["hooks"]["UserPromptSubmit"].append(group)
+                self.hooks.write_text(json.dumps(data))
+                self.invoke(UPDATE, "register", self.store, "codex", fail=True)
+                self.assertEqual(self.hooks.read_text(), json.dumps(data))
+
+    def test_signed_versions_across_updates(self):
+        self.install()
+        payload = pack(ENGINE, 2)
+        bundle = self.root / "other"
+        def signed(claude, agy):
+            for name, version in [("plugin/.claude-plugin/plugin.json", claude),
+                                  ("antigravity/plugin.json", agy)]:
+                info = json.loads(base64.b64decode(payload["files"][name]))
+                info["version"] = version
+                payload["files"][name] = base64.b64encode(json.dumps(info).encode()).decode()
+            bundle.unlink(missing_ok=True)
+            seal(payload, self.key, bundle)
+        for version in ["2.8.0", "4.0.0", "3.00.1", "3.2", "3.x.1", "3.0.1+2"]:
+            signed(version + "+2", version)
+            self.invoke(UPDATE, "install", self.store, bundle, fail=True)
+        signed("3.0.1+2", "3.0.0")
+        self.invoke(UPDATE, "install", self.store, bundle, fail=True)
+        signed("3.0.1+2", "3.0.1")
+        self.invoke(UPDATE, "install", self.store, bundle)
+        self.invoke(UPDATE, "profile", self.store, "patch")
+        for seq, version in [(2, "3.0.1+2"), (1, "3.0.0+1")]:
+            self.invoke(UPDATE, "select", self.store, str(seq))
+            self.claude_cache(self.store / f"releases/{seq}/plugin", version)
+            self.invoke(UPDATE, "register", self.store, "claude")
+            market = self.store / "marketplace/.claude-plugin/marketplace.json"
+            self.assertEqual(json.loads(market.read_bytes())["plugins"][0]["version"], version)
+        result = self.invoke(UPDATE, "launch", self.store, "patch", "claude", "/bin/echo", "--")
+        self.assertIn(str(self.store / "releases/2/plugin"), result.stdout)
 
     def test_update_and_rollback(self):
         self.hooks.parent.mkdir()

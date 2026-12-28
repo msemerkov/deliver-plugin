@@ -61,9 +61,14 @@ use serde_json::{json, Value};
 use std::env;
 use std::path::{Path, PathBuf};
 
+fn engine_path() -> std::io::Result<PathBuf> {
+    // macOS may return the launch path through a client's symlinked bin.
+    env::current_exe()?.canonicalize()
+}
+
 fn plugin_root() -> Result<PathBuf> {
     // Resolve from the executable, never from the project being inspected.
-    let binary = env::current_exe().map_err(|_| "plugin_root_unavailable")?;
+    let binary = engine_path().map_err(|_| "plugin_root_unavailable")?;
     let dir = binary.parent().ok_or("plugin_root_unavailable")?;
     if dir.ends_with("bin") {
         return Ok(dir.parent().ok_or("plugin_root_unavailable")?.to_owned());
@@ -165,8 +170,9 @@ fn run(args: &[String], note: &mut Option<Value>) -> Result<Value> {
         ["status", "--all"] => reports::status_all(),
         ["analyze"] => analysis::analyze(&state::load(shadow)?),
         ["recommend-route", rest @ ..] => advice::recommend(rest),
-        ["doctor"] => doctor::doctor(&plugin_root()?, !cfg!(feature = "legacy-compat")),
-        ["doctor", "--native"] => doctor::doctor(&plugin_root()?, true),
+        ["doctor"] => doctor::doctor(&plugin_root()?, !cfg!(feature = "legacy-compat"), None),
+        ["doctor", "--native"] => doctor::doctor(&plugin_root()?, true, None),
+        ["doctor", "--host", host] => doctor::doctor(&plugin_root()?, true, Some(host)),
         ["preflight"] => guards::preflight(&state::load(shadow)?, &plugin_root()?, compact, note),
         ["matrix" | "git-check" | "evidence" | "read" | "handoff", ..] if shadow => {
             Err("enforce_only".into())

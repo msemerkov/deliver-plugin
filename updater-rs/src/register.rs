@@ -210,6 +210,24 @@ fn interrupted_hook(store: &Store, text: &str, kimi: bool) -> Result<bool> {
     Ok(true)
 }
 
+// Match the engine's chat::codex_gate predicate. A foreign command cannot
+// establish an opt-in and must never coexist with our own chat gate.
+fn codex_gate(command: &str) -> bool {
+    let mut args = command.split_ascii_whitespace().rev();
+    let bare = |word: &str| word.trim_matches(['\'', '"']).to_owned();
+    if args.next().is_none_or(|s| bare(s) != "codex") {
+        return false;
+    }
+    let Some(action) = args.next().map(bare) else {
+        return false;
+    };
+    action.ends_with("/chat-gate.py")
+        || action == "chat-gate"
+            && args
+                .next()
+                .is_some_and(|p| bare(p).ends_with("/deliver-engine"))
+}
+
 fn codex(store: &Store, base: &Path, release: &Path, chat: bool) -> Result<()> {
     dir(base)?;
     let skills = base.join("skills");
@@ -246,6 +264,7 @@ fn codex(store: &Store, base: &Path, release: &Path, chat: bool) -> Result<()> {
             .ok_or("missing signed hook")?;
         let old = prior_codex(&dest)?;
         let mut found = false;
+        let mut conflict = false;
         for g in groups.iter_mut() {
             for h in g["hooks"].as_array_mut().ok_or("invalid hook group")? {
                 let Some(c) = h["command"].as_str() else {
@@ -260,8 +279,13 @@ fn codex(store: &Store, base: &Path, release: &Path, chat: bool) -> Result<()> {
                         h["command"] = json!(cmd);
                         changed = true;
                     }
+                } else if h["type"] == "command" && codex_gate(c) {
+                    conflict = true;
                 }
             }
+        }
+        if conflict && (chat || found) {
+            return Err("conflicting Codex chat registration".into());
         }
         if chat && !found {
             groups.push(group.clone());
@@ -350,6 +374,31 @@ fn kimi(store: &Store, home: &Path, release: &Path) -> Result<()> {
     Ok(())
 }
 
+// The signed plugin subtree contains only regular files and directories.
+// Claude can copy it with different permissions, but must preserve execution.
+fn cache_matches(plugin: &Path, cache: &Path) -> Result<bool> {
+    let mut dirs = vec![(plugin.to_owned(), cache.to_owned())];
+    while let Some((source, dest)) = dirs.pop() {
+        if !dest.symlink_metadata()?.is_dir() {
+            return Ok(false);
+        }
+        let children = fs::read_dir(&source)?.collect::<std::io::Result<Vec<_>>>()?;
+        if fs::read_dir(&dest)?.count() != children.len() {
+            return Ok(false);
+        }
+        for item in children {
+            let other = dest.join(item.file_name());
+            if item.file_type()?.is_dir() {
+                dirs.push((item.path(), other));
+            } else if read(&item.path(), LIMIT)? != read(&other, LIMIT)? {
+                return Ok(false);
+            }
+        }
+    }
+    let engine = CString::new(cache.join("bin/deliver-engine").as_os_str().as_bytes())?;
+    Ok(unsafe { libc::access(engine.as_ptr(), libc::X_OK) } == 0)
+}
+
 fn claude(store: &Store, release: &Path, optional: bool) -> Result<()> {
     let Some(cli) = env::split_paths(&env::var_os("PATH").unwrap_or_default())
         .filter(|p| p.is_absolute())
@@ -366,7 +415,11 @@ fn claude(store: &Store, release: &Path, optional: bool) -> Result<()> {
     let tmp = temp(&store.root)?;
     mkdir(&tmp)?;
     mkdir(&tmp.join(".claude-plugin"))?;
-    let version = package::claude_version(store.current()?);
+    let plugin: Value = serde_json::from_slice(&read(
+        &release.join("plugin/.claude-plugin/plugin.json"),
+        LIMIT,
+    )?)?;
+    let version = plugin["version"].as_str().ok_or("missing Claude version")?;
     let manifest = json!({
         "name":"deliver-local",
         "owner":{"name":"Deliver"},
@@ -430,18 +483,7 @@ fn claude(store: &Store, release: &Path, optional: bool) -> Result<()> {
                 return Ok(false);
             }
         }
-        for file in [
-            "hooks/hooks.json",
-            "bin/deliver-engine",
-            "skills/deliver/SKILL.md",
-        ] {
-            if read(&cache.join(file), LIMIT).ok()
-                != Some(read(&release.join("plugin").join(file), LIMIT)?)
-            {
-                return Ok(false);
-            }
-        }
-        Ok(true)
+        Ok(cache_matches(&release.join("plugin"), cache).unwrap_or(false))
     };
     if (!run(&["plugin", "install", "deliver@deliver-local"])? || !active()?)
         && (!run(&["plugin", "update", "deliver@deliver-local"])? || !active()?)

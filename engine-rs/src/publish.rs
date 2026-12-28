@@ -242,9 +242,7 @@ fn check(s: &Value, e: &Value, stamp: &str) -> Result<()> {
     if e["authorization"] == "chat_gate_b" && !chat::authorized(s)? {
         return Err("publication_plan_changed".into());
     }
-    if s["publication"]["binding"][5] != gate::origin_hash()? {
-        return Err("publication binding changed".into());
-    }
+    ci::verify_origin(s)?;
     let proof = workspace::evidence(s, &workspace::inspect(s)?)?;
     if proof.as_object().unwrap().iter().any(|(k, v)| e[k] != *v) {
         return Err("changed_during_publication".into());
@@ -376,8 +374,12 @@ pub fn execute(
     let mut e = workspace::evidence(s, &now)?;
     e["type"] = json!("published");
     guards::authorize(s, &e)?;
+    ci::verify_origin(s)?;
     let (head, id) = if let Some(id) = req["mr_id"].as_str().filter(|v| !v.is_empty()) {
         let head = field(&now, "head")?;
+        if s.get("ci_origin").is_none() {
+            s["ci_origin"] = json!(gate::origin_hash()?);
+        }
         verify(s, head, id)?;
         (head.to_owned(), id.to_owned())
     } else {
@@ -405,6 +407,7 @@ pub fn execute(
     {
         return Err("changed_during_action".into());
     }
+    ci::verify_origin(s)?;
     e["pushed_sha"] = json!(head);
     e["mr_id"] = json!(id);
     transition::apply(s, "publish", "published", &e)?;

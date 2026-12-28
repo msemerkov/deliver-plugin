@@ -5,7 +5,6 @@ import base64
 import hashlib
 import json
 from pathlib import Path
-import platform
 import struct
 import subprocess
 import sys
@@ -15,12 +14,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 
 def pack(binary, number):
-    from stage123 import stage
+    from stage123 import ENGINE, require_native, stage
 
-    arch = {"arm64": "aarch64", "aarch64": "aarch64", "x86_64": "x86_64"}[
-        platform.machine()
-    ]
-    system = {"darwin": "macos", "linux": "linux"}[sys.platform]
     with tempfile.TemporaryDirectory() as tmp:
         package = Path(tmp) / "stage"
         stage(binary, package, Path("/DELIVER_PREFIX"), sequence=number)
@@ -34,7 +29,7 @@ def pack(binary, number):
                 ).decode()
         return dict(
             format="deliver-native-v1",
-            target=f"{system}-{arch}",
+            target=require_native(base64.b64decode(files[ENGINE])),
             sequence=number,
             files=files,
         )
@@ -51,15 +46,17 @@ BOOT_FIELDS = struct.Struct(">32sQ44s44s")
 
 
 def bootstrap(updater, release, rescue, minimum):
+    from stage123 import require_native
+
     keys = [path.read_bytes() for path in (release, rescue)]
     prefix = bytes.fromhex("302a300506032b6570032100")
     if len(set(keys)) != 2 or not all(len(k) == 44 and k.startswith(prefix) for k in keys):
         raise ValueError("two distinct Ed25519 SPKI keys required")
     if not 1 <= minimum < 2**64:
         raise ValueError("invalid minimum sequence")
-    return BOOT_DOMAIN + BOOT_FIELDS.pack(
-        hashlib.sha256(updater.read_bytes()).digest(), minimum, *keys
-    )
+    binary = updater.read_bytes()
+    require_native(binary)
+    return BOOT_DOMAIN + BOOT_FIELDS.pack(hashlib.sha256(binary).digest(), minimum, *keys)
 
 
 def rotation(old, new, epoch, first):

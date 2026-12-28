@@ -2,7 +2,7 @@
 use crate::{
     budget,
     canonical::digest,
-    ci, context, event, gate, guidance, projection,
+    ci, context, event, guidance, projection,
     state::{self, field},
     storage, view, workspace, Result,
 };
@@ -185,16 +185,6 @@ impl Mode {
 pub fn sync(mut s: Value, mode: Mode, note: &mut Option<Value>) -> Result<Value> {
     let dry = mode != Mode::Apply;
     let path = Path::new(".agents/deliver/state.json");
-    if let Some(binding) = s["publication"].get("binding") {
-        if binding
-            .as_array()
-            .and_then(|b| b.last())
-            .and_then(Value::as_str)
-            != Some(&gate::origin_hash()?)
-        {
-            return Err("publication_origin_changed".into());
-        }
-    }
     if dry {
         check_budget(&s, note)?
     } else {

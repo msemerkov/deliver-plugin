@@ -42,8 +42,23 @@ pub fn read(args: &[&str]) -> Result<Value> {
     }
     Err(failed())
 }
+pub fn verify_origin(s: &Value) -> Result<()> {
+    let binding = s["publication"].get("binding");
+    let saved = s.get("ci_origin");
+    // Older manual publications have no trusted origin to compare against.
+    if binding.is_some() || saved.is_some() {
+        let current = crate::gate::origin_hash()?;
+        if binding.is_some_and(|b| b[5] != current) || saved.is_some_and(|v| v != &current) {
+            return Err("publication_origin_changed".into());
+        }
+    }
+    Ok(())
+}
 pub fn observe(s: &Value) -> Result<Value> {
-    query(s, &mut read)
+    verify_origin(s)?;
+    let result = query(s, &mut read)?;
+    verify_origin(s)?;
+    Ok(result)
 }
 fn query(s: &Value, api: &mut Api) -> Result<Value> {
     if !sha(&s["pushed_sha"], true)

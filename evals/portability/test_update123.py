@@ -189,7 +189,7 @@ class Update(unittest.TestCase):
             self.cli("bootstrap", kit, pin, error="file too large" if len(change) > len(raw) else "bootstrap")
             self.cli("bootstrap", kit, fixture.sha(kit), error="deliver-update")
             self.assertFalse(self.store.exists())
-        kit.write_bytes(bootstrap(self.first, release, rescue, 2))
+        kit.write_bytes(bootstrap(CURRENT, release, rescue, 2))
         self.cli("bootstrap", kit, fixture.sha(kit), error="updater")
         kit.write_bytes(raw)
         self.cli("bootstrap", kit, "", error="bootstrap")

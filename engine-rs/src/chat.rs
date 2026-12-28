@@ -72,7 +72,7 @@ pub fn registered(_root: &Path) -> Option<bool> {
     }
     let native = format!(
         "{} chat-gate codex",
-        quote(std::env::current_exe().ok()?.to_str()?)
+        quote(crate::engine_path().ok()?.to_str()?)
     );
     registered_command(&path, &native)
 }

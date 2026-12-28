@@ -173,9 +173,124 @@ fn manifest(root: &Path, exe: &str) -> Option<bool> {
     Some(true)
 }
 
-pub fn doctor(root: &Path, native: bool) -> Result<Value> {
+fn same_file(a: &Path, b: &Path) -> bool {
+    a.canonicalize()
+        .is_ok_and(|p| b.canonicalize().is_ok_and(|q| p == q))
+}
+
+fn same_contents(a: &Path, b: &Path) -> bool {
+    workspace::read_regular(a).is_ok_and(|x| workspace::read_regular(b).is_ok_and(|y| x == y))
+}
+
+// The registered Claude plugin is copied into the client cache. Its hook
+// commands stay bound to the installed release, including after rollback.
+fn claude_manifest(root: &Path, command: &str) -> Option<bool> {
+    let host = PathBuf::from(env::var_os("CLAUDE_PLUGIN_ROOT")?)
+        .canonicalize()
+        .ok()?;
+    if root == host && manifest(root, command) == Some(true) {
+        return Some(true);
+    }
+    let raw = workspace::read_regular(&host.join("hooks/hooks.json")).ok()?;
+    let data = crate::profile::strict(std::str::from_utf8(&raw).ok()?)?;
+    let cmd = data["hooks"]["SessionStart"][0]["hooks"][0]["command"]
+        .as_str()?
+        .strip_suffix(" session-env")?;
+    // Accept only quote()'s exact output. No shell expansion or execution.
+    let path = cmd
+        .strip_prefix('\'')
+        .and_then(|s| s.strip_suffix('\''))
+        .unwrap_or(cmd)
+        .replace("'\"'\"'", "'");
+    let binary = Path::new(&path);
+    if !binary.is_absolute()
+        || !binary.ends_with("plugin/bin/deliver-engine")
+        || crate::analysis::quote(&path) != cmd
+        || binary.canonicalize().ok()? != binary
+    {
+        return Some(false);
+    }
+    let original = binary.parent()?.parent()?;
+    let release = original.parent()?;
+    if !release.parent()?.ends_with("releases")
+        || !release.join("signed.bundle").is_file()
+        || (root != original && root != host)
+        || !executable(binary)
+        || manifest(original, cmd) != Some(true)
+    {
+        return Some(false);
+    }
+    Some(
+        [
+            "bin/deliver-engine",
+            "hooks/hooks.json",
+            "skills/deliver/SKILL.md",
+            ".claude-plugin/plugin.json",
+        ]
+        .iter()
+        .all(|p| same_contents(&host.join(p), &original.join(p))),
+    )
+}
+
+fn launch_host() -> &'static str {
+    let launch = PathBuf::from(env::args_os().next().unwrap_or_default());
+    if launch.ends_with(".kimi-code/skills/deliver/bin/deliver-engine") {
+        "kimi-code"
+    } else if launch.ends_with(".gemini/config/plugins/deliver/bin/deliver-engine") {
+        "antigravity"
+    } else if env::var_os("CLAUDE_PLUGIN_ROOT").is_some_and(|s| !s.is_empty()) {
+        "claude"
+    } else if env::var_os("KIMI_CODE_SESSION_ID").is_some_and(|s| !s.is_empty()) {
+        "kimi-code"
+    } else {
+        "codex"
+    }
+}
+
+fn adapter_checks(host: &str, root: &Path, binary: &Path, checks: &mut Value) -> Option<()> {
+    let home = env::home_dir()?;
+    let release = root.parent()?;
+    if host == "kimi-code" {
+        let config = home.join(".kimi-code");
+        let dir = config.join("skills/deliver");
+        checks["kimi_install"] = json!(
+            same_file(&dir.join("bin/deliver-engine"), binary)
+                && same_contents(&dir.join("SKILL.md"), &root.join("skills/deliver/SKILL.md"))
+        );
+        let cmd = format!(
+            "{} guard-main-checkout kimi || exit 2",
+            crate::analysis::quote(binary.to_str()?)
+        );
+        let guard = workspace::read_regular(&release.join("kimi/guard.json")).ok()?;
+        let text = workspace::read_regular(&config.join("config.toml")).ok()?;
+        let text = std::str::from_utf8(&text).ok()?;
+        let line = format!("hooks = [{{event=\"PreToolUse\", matcher=\"^(Write|Edit)$\", command={}, timeout=10}}]\n", json!(cmd));
+        checks["kimi_guard"] = json!(
+            serde_json::from_slice::<String>(&guard).ok()? == cmd
+                && text
+                    .strip_prefix("# Managed by deliver-update\n")
+                    .unwrap_or(text)
+                    .starts_with(&line)
+        );
+    } else {
+        let dir = home.join(".gemini/config/plugins/deliver");
+        checks["antigravity_install"] = json!(
+            same_file(&dir.join("bin/deliver-engine"), binary)
+                && same_file(
+                    &dir.join("skills/deliver/SKILL.md"),
+                    &root.join("skills/deliver/SKILL.md")
+                )
+                && ["plugin.json", "agents"]
+                    .iter()
+                    .all(|p| same_file(&dir.join(p), &release.join("antigravity").join(p)))
+        );
+    }
+    Some(())
+}
+
+pub fn doctor(root: &Path, native: bool, requested: Option<&str>) -> Result<Value> {
     let binary = if native {
-        env::current_exe().map_err(|_| "missing engine")?
+        crate::engine_path().map_err(|_| "missing engine")?
     } else {
         root.join("bin/deliver-engine")
     };
@@ -199,18 +314,33 @@ pub fn doctor(root: &Path, native: bool) -> Result<Value> {
         report["local_tools"] = json!(checks["git"] == true && checks["engine"] == true);
     }
     let present = |name| env::var_os(name).is_some_and(|v| !v.is_empty());
-    if present("CLAUDE_PLUGIN_ROOT") {
+    let host = requested.unwrap_or_else(|| {
+        if native {
+            launch_host()
+        } else if present("CLAUDE_PLUGIN_ROOT") {
+            "claude"
+        } else {
+            "codex"
+        }
+    });
+    if native {
+        report["host"] = json!(host);
+    }
+    if host == "kimi-code" || host == "antigravity" {
+        if adapter_checks(host, root, &binary, &mut checks).is_none() {
+            checks["registration"] = json!(false);
+        }
+    } else if host == "claude" {
         checks["claude_session"] = json!(present("DELIVER_SESSION_ID"));
         checks["claude_hooks_manifest"] = json!(if native {
-            env::var_os("CLAUDE_PLUGIN_ROOT")
-                .and_then(|p| Path::new(&p).canonicalize().ok())
-                .as_deref()
-                == Some(root)
-                && manifest(root, &cmd) == Some(true)
+            claude_manifest(root, &cmd) == Some(true)
         } else {
             root.join("hooks/hooks.json").is_file()
         });
     } else {
+        if host != "codex" {
+            return Err("invalid_host".into());
+        }
         if native {
             report["codex_hook"] = trust::diagnose(&format!("{cmd} chat-gate codex"));
             checks["codex_hook_registered"] =
@@ -225,8 +355,16 @@ pub fn doctor(root: &Path, native: bool) -> Result<Value> {
         }
         checks["codex_install"] = json!(report["codex_skill"]["status"] == "match");
     }
+    let optional =
+        native && report["codex_hook"]["status"] == "not_registered" && trust::no_delivery_hook();
+    let ready = |checks: &Value| {
+        checks.as_object().unwrap().iter().all(|(k, v)| {
+            v == true
+                || optional && matches!(k.as_str(), "codex_hook_registered" | "codex_hook_trusted")
+        })
+    };
     if native {
-        report["client_ready"] = json!(checks.as_object().unwrap().values().all(|v| v == true));
+        report["client_ready"] = json!(ready(&checks));
     }
     let remote = gate::git(&["remote", "get-url", "origin"])
         .and_then(|url| {
@@ -252,7 +390,7 @@ pub fn doctor(root: &Path, native: bool) -> Result<Value> {
                 && checks["authenticated"] == true
         );
     }
-    report["ok"] = json!(tool.is_some() && checks.as_object().unwrap().values().all(|v| v == true));
+    report["ok"] = json!(tool.is_some() && ready(&checks));
     report["checks"] = checks;
     report["forge_cli"] = json!(tool);
     report["authentication"] = json!(if tool.is_some() {

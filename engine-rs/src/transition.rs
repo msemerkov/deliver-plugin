@@ -176,6 +176,11 @@ fn ci(s: &mut Value, e: &Value, fix: bool) -> Result<()> {
                     block(s, "pipeline_failed")
                 } else {
                     s["follow_up"] = json!(true);
+                    // Clear write intents for the next attempt, but keep the
+                    // repository bound while resume can restore the old PR.
+                    if let Some(binding) = s["publication"].get("binding") {
+                        s["ci_origin"] = binding[5].clone();
+                    }
                     remove(s, "publication");
                     retry(s, &json!(["implementer"]))?
                 }

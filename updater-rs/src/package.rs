@@ -65,8 +65,14 @@ fn bind(raw: &[u8], dir: &Path) -> Result<Vec<u8>> {
     Ok(bound.into_bytes())
 }
 
-pub fn claude_version(id: u64) -> String {
-    format!("{}+{id}", env!("CARGO_PKG_VERSION"))
+// The signed release owns the version. An updater may outlive several 3.x releases.
+fn supported(version: &str) -> bool {
+    let mut parts = version.split('.');
+    let number = |part: &str| part.parse::<u64>().is_ok_and(|n| n.to_string() == part);
+    parts.next() == Some("3")
+        && parts.next().is_some_and(number)
+        && parts.next().is_some_and(number)
+        && parts.next().is_none()
 }
 
 impl Package {
@@ -111,6 +117,8 @@ impl Package {
             }
         }
         let mut entries = BTreeMap::new();
+        let mut claude = String::new();
+        let mut base = String::new();
         for (name, data) in files {
             if name.len() > 512
                 || name.split('/').any(|p| {
@@ -143,13 +151,14 @@ impl Package {
             ) {
                 let info = crate::unique::strict(std::str::from_utf8(&data)?)
                     .ok_or("invalid plugin manifest")?;
-                let expected = if name.starts_with("plugin/") {
-                    claude_version(id)
-                } else {
-                    env!("CARGO_PKG_VERSION").to_owned()
-                };
-                if info["name"] != "deliver" || info["version"] != expected {
+                if info["name"] != "deliver" {
                     return Err("invalid Deliver version or sequence".into());
+                }
+                let version = info["version"].as_str().ok_or("missing plugin version")?;
+                if name.starts_with("plugin/") {
+                    claude = version.to_owned();
+                } else {
+                    base = version.to_owned();
                 }
             }
             if matches!(
@@ -162,6 +171,9 @@ impl Package {
                 data = bind(&data, &dir)?;
             }
             entries.insert(name.clone(), Entry::File(data));
+        }
+        if !supported(&base) || claude != format!("{base}+{id}") {
+            return Err("invalid Deliver version or sequence".into());
         }
         for host in ["kimi", "codex"] {
             for name in ["bin", "docs", "schemas", "agents"] {

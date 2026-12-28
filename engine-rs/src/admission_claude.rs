@@ -2,7 +2,7 @@
 //! operator-managed loopback relay. No inherited settings or user credentials.
 use crate::{profile, storage, Result};
 use serde_json::{json, Value};
-use std::{env, fs, path::Path, process::Command};
+use std::{fs, path::Path, process::Command};
 
 #[cfg(target_os = "linux")]
 mod linux;
@@ -43,7 +43,7 @@ impl Claude<'_> {
         if !cfg!(any(target_os = "macos", target_os = "linux")) {
             return Err("Claude isolation unavailable".into());
         }
-        let engine = env::current_exe().map_err(|_| "no plugin")?;
+        let engine = crate::engine_path().map_err(|_| "no plugin")?;
         let plugin = engine.parent().and_then(Path::parent).ok_or("no plugin")?;
         let repo = dir.join("repo");
         let home = dir.join("profile");

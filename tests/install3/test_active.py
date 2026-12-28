@@ -106,6 +106,61 @@ exec /usr/bin/git "$@"
         self.assertEqual(shlex.split(command), [str(self.engine.resolve()), "chat-gate", "codex"])
         self.assertEqual(self.state.read_bytes(), before)
 
+    def test_registered_entrypoints(self):
+        codex = self.root / ".codex"
+        self.env.update(HOME=str(self.root), CODEX_HOME=str(codex))
+        self.engine = codex / "skills/deliver/bin/deliver-engine"
+        self.gate(terminal_only=False, notifications=False)
+        linked = self.call("next")
+        self.engine = self.engine.resolve()
+        direct = self.call("next")
+        self.assertEqual(direct["reason"], "awaiting_chat_decision")
+        self.assertEqual(linked["reason"], direct["reason"])
+        self.assertEqual(linked["chat_binding"], direct["chat_binding"])
+        self.assertEqual(linked["instructions"], direct["instructions"])
+        self.assertTrue(Path(linked["instructions"]["path"]).is_file())
+
+    def test_host_diagnostics(self):
+        release = self.manage("verify")
+        env = dict(HOME=str(self.root), PATH="/usr/bin:/bin", GIT_CONFIG_NOSYSTEM="1")
+
+        def doctor(engine, *args, **extra):
+            return json.loads(subprocess.check_output([engine, "doctor", *args],
+                              cwd=self.root, env=dict(env, **extra), timeout=20))
+
+        codex = self.root / ".codex"
+        hooks = codex / "hooks.json"
+        link = codex / "skills/deliver/bin/deliver-engine"
+        self.assertEqual(doctor(link)["codex_hook"]["status"], "unknown")
+        hooks.unlink()
+        self.assertTrue(doctor(link)["client_ready"])
+        hooks.write_text('{"hooks":{"UserPromptSubmit":[{"hooks":[{"type":"command",'
+                         '"command":"/old/bin/deliver-engine chat-gate codex"}]}]}}')
+        self.assertFalse(doctor(link)["client_ready"])
+        for target, path in [("kimi-code", ".kimi-code/skills/deliver"),
+                             ("antigravity", ".gemini/config/plugins/deliver")]:
+            subprocess.run([self.updater, "register", self.home, target], env=env,
+                           cwd=self.root, check=True, stdout=subprocess.PIPE)
+            entry = self.root / path / "bin/deliver-engine"
+            for result in (doctor(entry), doctor(entry.resolve(), "--host", target)):
+                self.assertTrue(result["client_ready"], result)
+                self.assertNotIn("codex_hook", result)
+        (self.root / ".kimi-code/config.toml").write_text("hooks=[]")
+        self.assertFalse(doctor(entry.resolve(), "--host", "kimi-code")["client_ready"])
+        (self.root / ".gemini/config/plugins/deliver/plugin.json").unlink()
+        self.assertFalse(doctor(entry)["client_ready"])
+
+        cache = self.root / "claude cache"
+        shutil.copytree(release / "plugin", cache)
+        self.addCleanup(writable, cache)
+        claude = dict(CLAUDE_PLUGIN_ROOT=str(cache), DELIVER_SESSION_ID="fixture")
+        for root in (cache, release / "plugin"):
+            self.assertTrue(doctor(root / "bin/deliver-engine", **claude)["client_ready"])
+        skill = cache / "skills/deliver/SKILL.md"
+        skill.chmod(0o600)
+        skill.write_text("changed")
+        self.assertFalse(doctor(cache / "bin/deliver-engine", **claude)["client_ready"])
+
     def test_active_update_rollback(self):
         self.gate(notifications=False)
         gate = self.state.read_bytes()

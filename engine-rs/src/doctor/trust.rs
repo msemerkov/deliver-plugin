@@ -147,3 +147,33 @@ pub(super) fn diagnose(command: &str) -> Value {
     };
     json!({"status":status,"hint":hint})
 }
+
+// An absent opt-in hook is fine. An invalid or conflicting registration
+// must not silently downgrade a chat configuration to terminal-only.
+pub(super) fn no_delivery_hook() -> bool {
+    fn absent(path: &Path) -> Option<bool> {
+        if path
+            .symlink_metadata()
+            .is_err_and(|e| e.kind() == std::io::ErrorKind::NotFound)
+        {
+            return Some(true);
+        }
+        let bytes = crate::workspace::read_regular(path).ok()?;
+        let data = profile::strict(std::str::from_utf8(&bytes).ok()?)?;
+        let Some(hooks) = data.as_object()?.get("hooks") else {
+            return Some(true);
+        };
+        let Some(groups) = hooks.as_object()?.get("UserPromptSubmit") else {
+            return Some(true);
+        };
+        for group in groups.as_array()? {
+            for hook in group["hooks"].as_array()? {
+                if hook["command"].as_str().is_some_and(chat::codex_gate) {
+                    return Some(false);
+                }
+            }
+        }
+        Some(true)
+    }
+    chat::codex_home().is_some_and(|p| absent(&p.join("hooks.json")) == Some(true))
+}

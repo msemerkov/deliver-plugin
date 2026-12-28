@@ -3,10 +3,12 @@
 import argparse
 import json
 from pathlib import Path
+import platform
 import re
 import shlex
 import shutil
 import subprocess
+import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -242,6 +244,29 @@ def verify_tree(root, prefix, *, sequence=1, installed=False):
         raise ValueError(f"unexpected native inventory {sorted(files ^ required)}")
 
 
+def binary_target(data):
+    """Rust releases are thin Mach-O executables or little-endian ELF64."""
+    if len(data) >= 32 and data[:4] == b"\xcf\xfa\xed\xfe" and data[12:16] == b"\x02\0\0\0":
+        cpu = int.from_bytes(data[4:8], "little")
+        if cpu in (0x1000007, 0x100000c):
+            return "macos-" + ("x86_64" if cpu == 0x1000007 else "aarch64")
+    if len(data) >= 64 and data[:7] == b"\x7fELF\x02\x01\x01" and data[16:18] in (b"\x02\0", b"\x03\0"):
+        cpu = int.from_bytes(data[18:20], "little")
+        if cpu in (62, 183):
+            return "linux-" + ("x86_64" if cpu == 62 else "aarch64")
+    raise ValueError("unsupported native binary format or CPU")
+
+
+def require_native(data):
+    target = binary_target(data)
+    machine = platform.machine()
+    arch = "aarch64" if machine == "arm64" else machine
+    system = "macos" if sys.platform == "darwin" else sys.platform
+    if target != f"{system}-{arch}":
+        raise ValueError(f"target mismatch: {target} on {system}-{arch}")
+    return target
+
+
 def stage(binary, dest, prefix=None, *, sequence=1):
     dest = dest.absolute()
     prefix = dest.resolve() if prefix is None else prefix
@@ -258,6 +283,8 @@ def stage(binary, dest, prefix=None, *, sequence=1):
         engine = package / "bin/deliver-engine"
         engine.parent.mkdir(parents=True)
         shutil.copy2(binary, engine)
+        with engine.open("rb") as stream:
+            require_native(stream.read(64))
         with tempfile.TemporaryDirectory() as home:
             report = subprocess.check_output(
                 [engine, "doctor"], env=dict(PATH=home, HOME=home), cwd=home, timeout=15

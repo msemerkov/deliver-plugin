@@ -8,13 +8,42 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import stage123 as stage
+import seal123
 import test_update123 as update
 
 
 class Package(unittest.TestCase):
+    def test_native_architecture(self):
+        import struct
+
+        for system, cpu, machine in (("macos", 0x1000007, "x86_64"),
+                                     ("macos", 0x100000c, "aarch64"),
+                                     ("linux", 62, "x86_64"), ("linux", 183, "aarch64")):
+            if system == "macos":
+                header = struct.pack("<IIII16x", 0xfeedfacf, cpu, 0, 2)
+            else:
+                header = struct.pack("<7s9xHH44x", b"\x7fELF\x02\x01\x01", 3, cpu)
+            self.assertEqual(stage.binary_target(header), system + "-" + machine)
+        for invalid in (b"", b"#!/bin/sh", header[:19], header.replace(b"\x7fELF", b"FAKE"),
+                        header[:18] + b"\0\0" + header[20:]):
+            with self.assertRaises(ValueError):
+                stage.binary_target(invalid)
+
+    def test_foreign_engine_and_updater_refused(self):
+        key, recovery = self.root / "release-key", self.root / "rescue-key"
+        update.keypair(key)
+        update.keypair(recovery)
+        other = "arm64" if stage.platform.machine() == "x86_64" else "x86_64"
+        with patch.object(stage.platform, "machine", return_value=other):
+            with self.assertRaisesRegex(ValueError, "target mismatch"):
+                seal123.pack(self.binary, 1)
+            with self.assertRaisesRegex(ValueError, "target mismatch"):
+                seal123.bootstrap(self.updater, key.with_suffix(".der"), recovery.with_suffix(".der"), 1)
+
     @classmethod
     def setUpClass(cls):
         tmp = tempfile.TemporaryDirectory()

@@ -167,7 +167,18 @@ fn enforce(s: &Value, api: &mut Api, checks: &[&Value], out: &mut Value) -> Resu
         if let Some(last) = s["journal"].as_array().and_then(|a| a.last()) {
             let mut rows: Vec<_> = checks
                 .iter()
-                .map(|c| (name(c), c["detailsUrl"].as_str().unwrap_or(""), outcome(c)))
+                .map(|c| {
+                    let mut row = vec![name(c), c["detailsUrl"].as_str().unwrap_or(""), outcome(c)];
+                    // StatusContext identifies a replacement via targetUrl and
+                    // createdAt, even when the context and result stay the same.
+                    if c.get("context").is_some()
+                        && (c.get("targetUrl").is_some() || c.get("createdAt").is_some())
+                    {
+                        row.push(c["targetUrl"].as_str().unwrap_or(""));
+                        row.push(c["createdAt"].as_str().unwrap_or(""));
+                    }
+                    row
+                })
                 .collect();
             rows.sort();
             let candidate = digest(&json!([s["pushed_sha"], rows]));
