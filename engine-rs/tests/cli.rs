@@ -587,3 +587,44 @@ fn stale_approval() {
     s.view("approved", &doc);
     s.intact();
 }
+
+#[test]
+fn identity_probes_preserve_error_order_and_wait_for_both_results() {
+    let s = Sandbox::new();
+    let tools = s.root.join("probes");
+    fs::create_dir(&tools).unwrap();
+    let git = tools.join("git");
+    fs::write(
+        &git,
+        r#"#!/bin/sh
+for arg in "$@"; do
+    case "$arg" in
+        rev-parse)
+            if test "$FIRST" = fail; then exit 1; fi
+            printf '%s\nfeature/demo\n' "$FIRST"
+            exit 0 ;;
+        worktree)
+            printf 'finished' > "$TRACE"
+            exit 1 ;;
+    esac
+done
+exit 2
+"#,
+    )
+    .unwrap();
+    fs::set_permissions(&git, fs::Permissions::from_mode(0o700)).unwrap();
+    for (first, reason) in [
+        ("fail", "git_rev-parse_failed"),
+        ("/wrong", "run_from_worktree_root"),
+        (s.wt.to_str().unwrap(), "git_worktree_failed"),
+    ] {
+        let trace = s.root.join(reason);
+        let mut command = s.command(&["validate-state"]);
+        command
+            .env("PATH", &tools)
+            .env("FIRST", first)
+            .env("TRACE", &trace);
+        invoke(&mut command, Some(reason));
+        assert_eq!(fs::read_to_string(trace).unwrap(), "finished");
+    }
+}

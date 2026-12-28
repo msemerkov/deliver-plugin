@@ -45,8 +45,21 @@ fn diff_index(root: &Path) -> Result<DiffIndex> {
     Ok(tmp)
 }
 
-pub fn git(root: &Path, args: &[&str]) -> Result<String> {
-    let error = || format!("git_{}_failed", args[0]);
+fn worktree_diff(args: &[&str]) -> bool {
+    args.first() == Some(&"diff")
+        && !args
+            .iter()
+            .take_while(|arg| **arg != "--")
+            .any(|arg| *arg == "--cached")
+}
+
+#[test]
+fn cached_path_is_not_an_index_option() {
+    assert!(worktree_diff(&["diff", "--name-only", "--", "--cached"]));
+    assert!(!worktree_diff(&["diff", "--cached", "--", "--cached"]));
+}
+
+fn git_command(root: &Path, args: &[&str]) -> Command {
     let mut cmd = Command::new("git");
     // Never inherit a Git trace destination, worktree override or alternate index.
     for key in std::env::vars_os().map(|(key, _)| key) {
@@ -54,21 +67,12 @@ pub fn git(root: &Path, args: &[&str]) -> Result<String> {
             cmd.env_remove(key);
         }
     }
-    // With stale stat entries, Git diff may rewrite the index even with
-    // --no-optional-locks. Disabling auto-refresh reports unchanged files
-    // as modified, so let Git refresh a private copy for worktree diffs.
-    let _index = if args.first() == Some(&"diff") && !args.contains(&"--cached") {
-        let copy = diff_index(root)?;
-        cmd.env("GIT_INDEX_FILE", copy.0.join("index"))
-            .args(["-c", "diff.autoRefreshIndex=true"]);
-        Some(copy)
-    } else {
-        None
-    };
-    let p = cmd
-        .current_dir(root)
-        .args(["--no-optional-locks", "-c", "core.fsmonitor=false"])
-        .args(args)
+    cmd.current_dir(root)
+        .args(["--no-optional-locks", "-c", "core.fsmonitor=false"]);
+    if worktree_diff(args) {
+        cmd.args(["-c", "diff.autoRefreshIndex=true"]);
+    }
+    cmd.args(args)
         // A local RED replay clone is the sole exception to the transport ban.
         .env(
             "GIT_ALLOW_PROTOCOL",
@@ -91,8 +95,28 @@ pub fn git(root: &Path, args: &[&str]) -> Result<String> {
         .env("GIT_NO_LAZY_FETCH", "1")
         .env("GIT_TERMINAL_PROMPT", "0")
         .stdin(Stdio::null())
-        .output()
-        .map_err(|_| error())?;
+        .stderr(Stdio::null());
+    cmd
+}
+
+pub fn git(root: &Path, args: &[&str]) -> Result<String> {
+    let mut cmd = git_command(root, args);
+    // With stale stat entries, Git diff may rewrite the index even with
+    // --no-optional-locks. Disabling auto-refresh reports unchanged files
+    // as modified, so let Git refresh a private copy for worktree diffs.
+    let _index = if worktree_diff(args) {
+        let copy = diff_index(root)?;
+        cmd.env("GIT_INDEX_FILE", copy.0.join("index"));
+        Some(copy)
+    } else {
+        None
+    };
+    git_reply(args[0], cmd.output())
+}
+
+fn git_reply(name: &str, output: io::Result<std::process::Output>) -> Result<String> {
+    let error = || format!("git_{name}_failed");
+    let p = output.map_err(|_| error())?;
     if !p.status.success() {
         return Err(error());
     }
@@ -107,17 +131,47 @@ fn cwd() -> Result<PathBuf> {
     std::env::current_dir().map_err(|_| "workspace_unavailable".into())
 }
 
+// A second child may exceed the PID or pipe limit. Retry only a failed
+// launch of this read-only probe, once the first child has been reaped.
+fn worktrees_after(
+    listing: io::Result<std::process::Child>,
+    sequential: impl FnOnce() -> Result<String>,
+) -> Result<String> {
+    match listing {
+        Ok(child) => git_reply("worktree", child.wait_with_output()),
+        Err(e)
+            if matches!(
+                e.raw_os_error(),
+                Some(libc::EAGAIN | libc::EMFILE | libc::ENFILE)
+            ) =>
+        {
+            sequential()
+        }
+        Err(_) => Err("git_worktree_failed".into()),
+    }
+}
+
 pub fn identity() -> Result<Value> {
     let here = cwd()?;
-    let output = git(
+    // Overlap two independent read-only probes. The first returns just the
+    // checkout path and branch. Always reap both before reporting an error.
+    let top = git_command(
         &here,
         &["rev-parse", "--show-toplevel", "--abbrev-ref", "HEAD"],
-    )?;
+    )
+    .stdout(Stdio::piped())
+    .spawn()
+    .map_err(|_| "git_rev-parse_failed")?;
+    let list = ["worktree", "list", "--porcelain", "-z"];
+    let listing = git_command(&here, &list).stdout(Stdio::piped()).spawn();
+    let output = git_reply("rev-parse", top.wait_with_output());
+    let trees = worktrees_after(listing, || git(&here, &list));
+    let output = output?;
     let (top, branch) = output.rsplit_once('\n').ok_or("git_rev-parse_failed")?;
     if Path::new(top) != here {
         return Err("run_from_worktree_root".into());
     }
-    let trees = git(&here, &["worktree", "list", "--porcelain", "-z"])?;
+    let trees = trees?;
     let main = trees
         .split('\0')
         .next()
@@ -632,4 +686,20 @@ fn reused_buffer_keeps_the_exact_v2_cache_key() {
             expected[..]
         );
     }
+}
+
+#[test]
+fn retry_only_worktree_probe_launch_resource_errors() {
+    for number in [libc::EAGAIN, libc::EMFILE, libc::ENFILE] {
+        let listing = Err(io::Error::from_raw_os_error(number));
+        assert_eq!(
+            worktrees_after(listing, || Ok("retry".into())).unwrap(),
+            "retry"
+        );
+    }
+    let listing = Err(io::Error::from_raw_os_error(libc::EACCES));
+    assert_eq!(
+        worktrees_after(listing, || unreachable!()).unwrap_err(),
+        "git_worktree_failed"
+    );
 }
