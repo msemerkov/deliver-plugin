@@ -70,3 +70,9 @@ class Run(unittest.TestCase):
         source = (Path(__file__).resolve().parents[2] / ".github/workflows/performance.yml").read_text()
         self.assertIn('"$bench" run "$a" "$b" "$GITHUB_SHA" "$work/raw"', source)
         self.assertIn('-- report samples "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"', source)
+
+    def test_linux_executable_fixtures_run_serially(self):
+        source = (Path(__file__).resolve().parents[2] / ".github/workflows/engine.yml").read_text()
+        rust = source.split("  rust-reader:\n", 1)[1].split("  signed-update:\n", 1)[0]
+        self.assertIn("RUST_TEST_THREADS: ${{ matrix.runner == 'macos-15' && '4' || '1' }}", rust)
+        self.assertIn('\n          "$RUNNER_TEMP/check"\n', rust)

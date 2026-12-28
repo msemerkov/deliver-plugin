@@ -17,7 +17,9 @@ jobs:
     timeout-minutes: 40
     env:
       RUSTUP_TOOLCHAIN: 1.87.0
-      RUST_TEST_THREADS: '4'
+      # On Linux a concurrent fork can retain a fixture writer until exec
+      # and cause ETXTBSY. Explicit concurrency within tests stays enabled.
+      RUST_TEST_THREADS: ${{ matrix.runner == 'macos-15' && '4' || '1' }}
     steps:
       - uses: actions/checkout@v4
         with:
