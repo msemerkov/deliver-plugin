@@ -118,6 +118,12 @@ impl Case {
         fs::write(home.join("bootstrap.kit"), &kit).unwrap();
         fs::write(home.join("first"), bundle(1, "3.0.0", DOCTOR)).unwrap();
         fs::write(home.join("second"), bundle(2, "3.1.0", DOCTOR)).unwrap();
+        // A concurrent fork can retain a copy's writer until exec and trigger
+        // Linux ETXTBSY. /proc/self/exe resolves the alias for bootstrap.
+        #[cfg(target_os = "linux")]
+        std::os::unix::fs::symlink(CLI, home.join("deliver")).unwrap();
+        // On macOS current_exe keeps the alias and bootstrap uses O_NOFOLLOW.
+        #[cfg(not(target_os = "linux"))]
         fs::copy(CLI, home.join("deliver")).unwrap();
         Self {
             store: home.join(".deliver-native"),
@@ -194,6 +200,19 @@ impl Case {
         out
     }
 }
+#[cfg(target_os = "linux")]
+#[test]
+fn cli_aliases_share_the_built_executable_without_copying_it() {
+    let built = fs::metadata(CLI).unwrap();
+    let first = Case::new();
+    let second = Case::new();
+    assert_ne!(first.home, second.home);
+    for case in [&first, &second] {
+        let alias = fs::metadata(case.home.join("deliver")).unwrap();
+        assert_eq!((alias.dev(), alias.ino()), (built.dev(), built.ino()));
+    }
+}
+
 #[test]
 fn signed_round_trip_with_pins_and_legacy_interface() {
     let c = Case::new();
