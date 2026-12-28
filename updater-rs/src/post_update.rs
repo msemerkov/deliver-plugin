@@ -162,7 +162,17 @@ impl Probe<'_> {
             _ => return Err("unknown host".into()),
         }
         let report = capture(&mut doctor, Duration::from_secs(15))?;
-        assess(host, &report)
+        let mut status = assess(host, &report)?;
+        if host == "codex" {
+            let hook = &mut status["codex_hook"];
+            if !hook.is_object() {
+                return Err("missing Codex hook report".into());
+            }
+            hook["scope"] = json!("release");
+            hook["cwd"] = json!(self.release);
+            hook["project_hint"] = json!("Hook status here applies only to the release directory. Run deliver-engine doctor --host codex from the project checkout to verify project trust.");
+        }
+        Ok(status)
     }
 
     fn report(&self, target: &str, sequence: u64) -> Result<Value> {

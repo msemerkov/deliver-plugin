@@ -17,6 +17,32 @@ import test_update123 as update
 
 
 class ReleaseMetadata(unittest.TestCase):
+    def test_codex_discovery_requires_exact_deliver_hook(self):
+        import clients31
+
+        with tempfile.TemporaryDirectory() as work:
+            home = Path(work).resolve()
+            release = home / "release with spaces"
+            source = home / ".codex/hooks.json"
+            source.parent.mkdir()
+            manifest = stage.registrations(release)["codex/hooks.json"]
+            source.write_text(json.dumps(manifest))
+            command = manifest["hooks"]["UserPromptSubmit"][0]["hooks"][0]["command"]
+            hook = dict(enabled=True, eventName="userPromptSubmit", sourcePath=str(source),
+                        command=command, trustStatus="untrusted")
+            with patch.object(clients31.host, "home", home, create=True), \
+                    patch.object(clients31.host, "rpc", return_value=hook) as rpc:
+                self.assertEqual(clients31.discover("codex", None, release)["trust"], "untrusted")
+                for change in (dict(sourcePath=str(home / "other.json")),
+                               dict(command=command + " --changed"), dict(enabled=False)):
+                    rpc.return_value = {**hook, **change}
+                    with self.subTest(change=change), self.assertRaises(ValueError):
+                        clients31.discover("codex", None, release)
+                rpc.return_value = hook
+                source.write_text("{}")
+                with self.assertRaisesRegex(ValueError, "changed Codex registration"):
+                    clients31.discover("codex", None, release)
+
     def test_native_manifests_are_templates_only(self):
         # Only a staged release may be discovered as a Claude plugin or marketplace.
         folder = stage.ROOT / ".claude-plugin"

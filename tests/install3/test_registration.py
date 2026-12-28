@@ -248,6 +248,8 @@ for raw in sys.stdin:
     if msg["method"] == "initialize":
         result = {}
     elif msg["method"] == "hooks/list":
+        assert msg["params"]["cwds"] == [os.getcwd()]
+        (home / "probe-cwd").write_text(os.getcwd())
         status = (home / "trust").read_text()
         hook = dict(eventName="userPromptSubmit", sourcePath=str(path), command=command,
                     enabled=True, trustStatus=status)
@@ -269,6 +271,12 @@ for raw in sys.stdin:
             client = json.loads(proc.stdout)["clients"]["codex"]
             self.assertEqual(client["model_login"], {"status": "signed_in", "source": "codex_account"})
             self.assertEqual(client["codex_hook"]["status"], status)
+            hook = client["codex_hook"]
+            self.assertEqual(hook["scope"], "release")
+            self.assertEqual(hook["cwd"], str(self.store / "releases/1"))
+            self.assertEqual(hook["cwd"], (self.hooks.parent / "probe-cwd").read_text())
+            self.assertIn("deliver-engine doctor --host codex", hook["project_hint"])
+            self.assertIn("checkout", hook["project_hint"])
             self.assertEqual(client["client_ready"], status == "trusted")
             for field in ("project_tools", "forge_access"):
                 self.assertEqual(client[field]["reason"], "outside_project")

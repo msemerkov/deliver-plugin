@@ -297,6 +297,48 @@ fn adapter_checks(host: &str, root: &Path, binary: &Path, checks: &mut Value) ->
     Some(())
 }
 
+// Only probe public forges when the host is unambiguous. Never infer it
+// from a path, query, password or another part of a remote URL.
+fn public_forge(remote: &str) -> Option<(&'static str, &'static str)> {
+    if remote.chars().any(|c| c.is_control() || c.is_whitespace()) {
+        return None;
+    }
+    fn git_user(host: &str) -> &str {
+        host.strip_prefix("git@").unwrap_or(host)
+    }
+    let host = if let Some((scheme, rest)) = remote.split_once("://") {
+        let (authority, path) = rest.split_once('/')?;
+        if path.is_empty() {
+            return None;
+        }
+        let authority = match scheme.to_ascii_lowercase().as_str() {
+            "ssh" => git_user(authority),
+            "https" | "http" | "git" => authority,
+            _ => return None,
+        };
+        if let Some((host, port)) = authority.split_once(':') {
+            if !port.bytes().all(|c| c.is_ascii_digit()) || port.parse::<u16>().ok()? == 0 {
+                return None;
+            }
+            host
+        } else {
+            authority
+        }
+    } else {
+        // Git's scp-style syntax: [git@]hostname:repository.
+        let (authority, path) = remote.split_once(':')?;
+        if path.is_empty() || path.contains('@') {
+            return None;
+        }
+        git_user(authority)
+    };
+    match host.to_ascii_lowercase().as_str() {
+        "github.com" => Some(("gh", "github.com")),
+        "gitlab.com" => Some(("glab", "gitlab.com")),
+        _ => None,
+    }
+}
+
 pub fn doctor(root: &Path, requested: Option<&str>) -> Result<Value> {
     let binary = crate::engine_path().map_err(|_| "missing engine")?;
     let cmd = crate::analysis::quote(binary.to_str().ok_or("invalid engine path")?);
@@ -348,14 +390,7 @@ pub fn doctor(root: &Path, requested: Option<&str>) -> Result<Value> {
         })
         .unwrap_or_default();
     checks["origin"] = json!(!remote.is_empty());
-    let host = regex::Regex::new(r"(?:^|://|@)(github|gitlab)\.com[:/]").unwrap();
-    let forge = host.captures(&remote.to_lowercase()).map(|m| {
-        if &m[1] == "github" {
-            ("gh", "github.com")
-        } else {
-            ("glab", "gitlab.com")
-        }
-    });
+    let forge = public_forge(&remote);
     let tool = forge.map(|(name, _)| name);
     let forge_status = if let Some((name, hostname)) = forge {
         let path = which(name);

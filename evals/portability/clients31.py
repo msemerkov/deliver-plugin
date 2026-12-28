@@ -11,7 +11,7 @@ import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import hosts122 as host
-from stage123 import VERSION, stage
+from stage123 import VERSION, registrations, stage
 
 CODEX = Path("/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex")
 HOSTS = ("claude", "codex", "kimi", "agy")
@@ -47,7 +47,15 @@ def discover(name, cli, release):
         check(host.rpc(name), "missing skill:deliver")
         return dict(discovery="ACP skill:deliver", guard="PreToolUse Write/Edit")
     item = host.rpc(name, installed_skill=release / "codex/skills/deliver/SKILL.md")
-    check(item["eventName"] == "userPromptSubmit", "missing UserPromptSubmit")
+    source = host.home / ".codex/hooks.json"
+    expected = registrations(release)["codex/hooks.json"]
+    command = expected["hooks"]["UserPromptSubmit"][0]["hooks"][0]["command"]
+    check(not source.is_symlink() and json.loads(source.read_bytes()) == expected,
+          "changed Codex registration")
+    check(item.get("eventName") == "userPromptSubmit" and item.get("enabled") is True,
+          "missing enabled UserPromptSubmit")
+    check(item.get("sourcePath") == str(source) and item.get("command") == command,
+          "unexpected Codex hook source or command")
     return dict(discovery="app-server skills/list + hooks/list", guard="manual", trust=item["trustStatus"])
 
 

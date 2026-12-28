@@ -216,6 +216,49 @@ fn test_claude() {
     check(&manifest, false);
 }
 #[test]
+fn foreign_or_ambiguous_origins_never_probe_credentials() {
+    let d = Installation::new();
+    let marker = d.s.root.join("probed");
+    for cli in ["gh", "glab"] {
+        tool(
+            &d.s.root.join("tools").join(cli),
+            "#!/bin/sh\necho ran > \"$HOME/probed\"\n",
+        );
+    }
+    for remote in [
+        "https://git.example.org/team@github.com/repo",
+        "https://github.com:pass@example.org/org/repo",
+        "https://user@github.com/org/repo",
+        "ssh://git@gitlab.com:pass@example.org/org/repo",
+        "/local/git@github.com:owner/name.git",
+        "https://github.com.example.org/user/repo",
+        "https://example.net/?redirect=https://gitlab.com/group/name",
+        "https://github.com:99999/org/repo",
+        "file://github.com/org/repo",
+    ] {
+        d.s.git(&["remote", "set-url", "origin", remote]);
+        let report = d.doctor("");
+        assert!(!marker.exists(), "{remote}");
+        assert_eq!(report["forge_access"]["status"], "unknown", "{remote}");
+        assert!(report["forge_cli"].is_null(), "{remote}");
+        assert_eq!(report["publication_ready"], false, "{remote}");
+    }
+    for remote in [
+        "https://GitHub.com/owner/name",
+        "ssh://git@gitlab.com:22/team/name.git",
+        "git@github.com:owner/name.git",
+    ] {
+        d.s.git(&["remote", "set-url", "origin", remote]);
+        assert_eq!(
+            d.doctor("")["forge_access"]["status"],
+            "authenticated",
+            "{remote}"
+        );
+        fs::remove_file(&marker).unwrap();
+    }
+}
+
+#[test]
 fn test_publication() {
     let d = Installation::new();
     d.s.git(&[

@@ -65,6 +65,36 @@ class Build(unittest.TestCase):
             self.addCleanup(p.stop)
         self.commit()
 
+    def test_parent_configuration_stops_vendor_and_build(self):
+        config = self.root / ".cargo"
+        config.mkdir()
+        for name in (".cargo/config", ".cargo/config.toml", "rust-toolchain", "rust-toolchain.toml"):
+            path = self.root / name
+            path.write_text('[alias]\nprobe-local="version"\n')
+            with patch.object(build.subprocess, "run") as command:
+                with self.assertRaisesRegex(ValueError, "parent Cargo"):
+                    build.dependencies(self.repo)
+                with self.assertRaisesRegex(ValueError, "parent Cargo"):
+                    build.mac_binaries("macos-aarch64", self.repo, {})
+                command.assert_not_called()
+            path.unlink()
+
+    def test_vendor_cannot_mutate_the_shared_registry(self):
+        registry = self.root / "shared/registry"
+        for name in ("cache", "index", "src"):
+            (registry / name).mkdir(parents=True)
+            (registry / name / "example").write_text("original")
+        def vendor(*args, env, **kwargs):
+            local = Path(env["CARGO_HOME"]) / "registry"
+            self.assertFalse((local / "src").exists())
+            (local / "index/example").write_text("mutated")
+            (local / "cache/example").unlink()
+        with patch.dict(os.environ, CARGO_HOME=str(registry.parent)), \
+                patch.object(build.subprocess, "run", side_effect=vendor):
+            build.dependencies(self.repo)
+        for name in ("cache", "index", "src"):
+            self.assertEqual((registry / name / "example").read_text(), "original")
+
     def commit(self):
         for args in (["init", "-q"], ["add", "."],
                      ["-c", "user.name=build", "-c", "user.email=build@example.invalid",

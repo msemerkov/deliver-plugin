@@ -24,6 +24,9 @@ with a 12 second timeout and discards stdout and stderr. This
 may contact the forge. A successful account check does not establish write
 access to the current project. For a self-hosted forge verify credentials
 separately. The diagnostic never prints the remote URL or credentials.
+Only exact public host names in a supported URL or Git's scp-style syntax
+trigger that probe. Ambiguous credentials, malformed ports and forge names
+embedded in another host's path leave forge access unknown.
 
 Run `"$D" status --all` from any checkout of a repository to
 list its nonterminal v2 tasks, including blocked tasks. It checks each state
@@ -37,6 +40,10 @@ Use `deliver doctor --host HOST` for the installed client's health. To check a
 project, run its verified `deliver-engine doctor --host HOST` **from the root
 of the checkout**. The updater runs its checks outside the project. Its
 client report cannot establish project access or local build requirements.
+For Codex, `codex_hook.scope` is `release` and `codex_hook.cwd` identifies the
+directory used by the updater. Even a trusted result there applies only to
+that directory. Run `deliver-engine doctor --host codex` from the checkout
+to verify the project's actual hook registration and trust.
 
 The engine keeps the existing `ok`, `checks`, `authentication`, `local_tools`,
 `client_ready` and `publication_ready` fields. The following signals are

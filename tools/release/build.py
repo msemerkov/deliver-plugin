@@ -76,7 +76,15 @@ def export(source, sha):
         raise ValueError("incomplete git archive")
 
 
+def check_ancestors(source):
+    for parent in source.resolve(strict=True).parents:
+        for name in (".cargo/config", ".cargo/config.toml", "rust-toolchain", "rust-toolchain.toml"):
+            if os.path.lexists(parent / name):
+                raise ValueError("unexpected parent Cargo or Rustup configuration")
+
+
 def dependencies(source):
+    check_ancestors(source)
     # Keep compiler flags, wrappers, registry credentials and local Cargo
     # configuration out of the build. Only vendor sees the cached registry.
     home = source.parent / "home"
@@ -87,11 +95,14 @@ def dependencies(source):
                RUSTUP_AUTO_INSTALL="0",
                RUSTUP_HOME=os.environ.get("RUSTUP_HOME", str(Path.home() / ".rustup")))
     registry = Path(os.environ.get("CARGO_HOME", Path.home() / ".cargo")) / "registry"
-    (cargo / "registry").symlink_to(registry.resolve(strict=True), target_is_directory=True)
+    # A separate CARGO_HOME has separate locks and cache bookkeeping.
+    # Never allow its cleanup or unpacking to change an active Cargo registry.
+    for name in ("cache", "index"):
+        shutil.copytree(registry / name, cargo / "registry" / name)
     subprocess.run(["cargo", "vendor", "--locked", "--offline", "--quiet",
                     "--manifest-path", "engine-rs/Cargo.toml", "--sync", "updater-rs/Cargo.toml",
                     "vendor"], cwd=source, env=env, check=True, stdout=subprocess.DEVNULL)
-    (cargo / "registry").unlink()
+    shutil.rmtree(cargo / "registry")
     (source / ".cargo").mkdir()
     (source / ".cargo/config.toml").write_text(
         '[source.crates-io]\nreplace-with = "offline"\n[source.offline]\ndirectory = "vendor"\n')
@@ -123,6 +134,7 @@ def linux_binaries(target, path):
 
 
 def mac_binaries(target, source, env):
+    check_ancestors(source)
     triple = MAC[target]
     files = {}
     for crate, name in CRATES.items():

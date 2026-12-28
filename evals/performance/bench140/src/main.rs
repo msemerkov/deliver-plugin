@@ -39,7 +39,7 @@ fn run(base: &str, candidate: &str, save: Option<(&str, &str)>) {
             "format":1, "platform":platform, "baseline":BASE, "candidate":commit,
             "binaries":initial, "bench":sha(fs::read(env::current_exe().unwrap()).unwrap()),
             "git":version("git","--version"), "kernel":version("uname","-r"),
-            "rustc":version("rustc","--version")
+            "rustc":env!("BENCH_RUSTC")
         });
         report::metadata(&meta, &platform);
         fs::create_dir_all(dir).unwrap();
