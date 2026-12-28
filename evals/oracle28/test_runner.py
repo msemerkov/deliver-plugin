@@ -59,6 +59,15 @@ class Isolation(unittest.TestCase):
             self.assertFalse((dest / ".git").exists())
             self.assertTrue((work / "hook_contract.py").is_file())
             self.assertTrue((work / "src/guidance.json").is_file())
+            doctor = (work / "read_contract.py").read_text()
+            compile(doctor, "read_contract.py", "exec")
+            self.assertIn('ORACLE_RUNTIME="native" if binary == RUST else "reference"', doctor)
+            self.assertIn("auth status --hostname ' + host + '.com", doctor)
+            client = (work / "client_contract.py").read_text()
+            compile(client, "client_contract.py", "exec")
+            self.assertEqual(client.count("oracle-secret-31"), 4)
+            self.assertIn('self.assertNotIn(b"oracle-secret-31", p.stdout)', client)
+            self.assertIn("auth status --hostname github.com", client)
             for table in ["steps.json", "guidance.json"]:
                 self.assertEqual((work / "src" / table).read_bytes(),
                                  (run.ENGINE / "src" / table).read_bytes())

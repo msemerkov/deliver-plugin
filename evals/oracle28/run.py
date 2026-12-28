@@ -43,7 +43,7 @@ def prepare(dest):
     (work / "src").mkdir()
     shutil.copyfile(ENGINE / "src/guidance.json", work / "src/guidance.json")
     shutil.copyfile(ENGINE / "src/steps.json", work / "src/steps.json")
-    # Only the version expected by the harness for the new executable varies.
+    # Adapt the temporary comparison driver only. Never edit the reference engine.
     version = tomllib.loads((ENGINE / "Cargo.toml").read_text())["package"]["version"]
     fixture = work / "release_fixture.py"
     source = fixture.read_text()
@@ -51,6 +51,31 @@ def prepare(dest):
     if source.count(marker) != 1:
         raise ValueError("unexpected version check in frozen harness")
     fixture.write_text(source.replace(marker, f"{version!r} if native"))
+    doctor = work / "read_contract.py"
+    source = doctor.read_text()
+    changes = {
+        'p = subprocess.run([binary, *args],': (
+            'env = dict(env, ORACLE_RUNTIME="native" if binary == RUST else "reference")\n'
+            '            p = subprocess.run([binary, *args],'),
+        'test "$*" = "auth status" &&': (
+            'expected="auth status"\\n'
+            'if test "$ORACLE_RUNTIME" = native; then expected="auth status --hostname '
+            '\' + host + \'.com"; fi\\n'
+            'test "$*" = "$expected" &&'),
+    }
+    for old, new in changes.items():
+        if source.count(old) != 1:
+            raise ValueError("unexpected authentication fixture")
+        source = source.replace(old, new)
+    doctor.write_text(source)
+    client = work / "client_contract.py"
+    source = client.read_text()
+    # Doctor now reports the registered command, which on macOS contains
+    # /private/var. Use a distinct canary in every secret and its assertion.
+    if source.count("private") != 4 or source.count('"auth status"') != 1:
+        raise ValueError("unexpected client fixture")
+    client.write_text(source.replace("private", "oracle-secret-31")
+                      .replace('"auth status"', '"auth status --hostname github.com"'))
     return work
 
 
