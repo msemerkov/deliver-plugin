@@ -1,6 +1,8 @@
 """Offline cross-checks for archived release evidence."""
+import json
 from pathlib import Path
 import sys
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -67,6 +69,27 @@ class Audit(unittest.TestCase):
         manifest["engine_sha256"] = "0" * 64
         with self.assertRaisesRegex(ValueError, "mixed candidate"):
             audit.check_performance(folder, "macos", "arm64", manifest)
+
+    def test_archived_inputs_without_a_source_tree(self):
+        folder = audit.FINAL / "ubuntu-24.04-arm"
+        package = audit.timing.evidence((folder / "measure.txt").read_text().splitlines())
+        series = list(map(json.loads, (folder / "measure.jsonl").read_text().splitlines()))
+        with tempfile.TemporaryDirectory() as tmp:
+            perf = Path(tmp) / "evals/performance"
+            baseline = Path("linux107/arm64.jsonl")
+            (perf / baseline).parent.mkdir(parents=True)
+            (perf / baseline).write_bytes((audit.PERF / baseline).read_bytes())
+            with patch.object(audit.timing, "HERE", perf):
+                audit.timing.verify("linux", series, package)
+                for field in ("python", "project", "rust"):
+                    with self.subTest(field=field):
+                        changed = [dict(doc, hashes={**doc["hashes"], field: "0" * 64})
+                                   for doc in series]
+                        with self.assertRaisesRegex(ValueError, "unexpected build"):
+                            audit.timing.verify("linux", changed, package)
+                series[-1]["hashes"]["project"] = "0" * 64
+                with self.assertRaisesRegex(ValueError, "mixed series"):
+                    audit.timing.verify("linux", series, package)
 
     def test_stale_sources(self):
         matrix = audit.load(audit.FINAL / "matrix.json")

@@ -8,7 +8,7 @@ import re
 
 from bench import require, HERE
 from operations123 import ORDER
-from paired107 import REF, sha
+from paired107 import REF
 from report107 import CASES, STEPS, stats
 
 TARGETS = {"macos": "Darwin-arm64", "linux": "Linux-aarch64"}
@@ -16,6 +16,13 @@ X86 = {"macos": "Darwin-x86_64", "linux": "Linux-x86_64"}
 EXTRA = ("resume", 12, False)
 RESULTS = HERE / "release123"
 SNAPSHOTS = ("inspect", "checkout")
+
+# SHA-256 of Git blob contents, independently of the submitted measurements.
+# The offline audit runs in shallow checkouts without these historical files.
+# bin/deliver-engine at deliver--v2.8.0 (REF)
+REFERENCE_ENGINE = "5baf913fc8d20cced67a1af308afe8ec501fd1405ba1d2124c675e684e6e1a10"
+# engine-rs/junit_script.py at c040edcc92287ecdc5b69946277cacbecb33a68e
+REFERENCE_PROJECT = "470dfb3766c45e8610faa4e7358af040b3df2f0520aa040931af7e8c9b0049e7"
 
 
 def metrics(rows, step=None):
@@ -61,9 +68,9 @@ def evidence(lines):
 
 def verify(name, docs, package, targets=TARGETS):
     require(docs and docs[0]["target"] == targets[name], "wrong target")
-    require(docs[0]["hashes"] == dict(python=sha(HERE.parents[1]/"bin/deliver-engine"),
-            rust=package["deliver-engine"]["sha256"], project=sha(HERE.parents[1]/"engine-rs/junit_script.py")),
-            "unexpected build")
+    expected = dict(python=REFERENCE_ENGINE, rust=package["deliver-engine"]["sha256"],
+                    project=REFERENCE_PROJECT)
+    require(docs[0]["hashes"] == expected, "unexpected build")
     historical = {}
     for old in map(json.loads, (HERE/(name+"107")/"arm64.jsonl").read_text().splitlines()):
         if old["operation"] in SNAPSHOTS:

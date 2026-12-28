@@ -1,5 +1,6 @@
 """Signed installation, offline checks and opt-in real Claude Code on loopback."""
 import ctypes
+import errno
 import hashlib
 import http.server
 import platform
@@ -22,6 +23,7 @@ from check_admission122 import respond
 from stop122 import Dialogue
 
 REAL = "--real" in sys.argv
+LANDLOCK_CREATE_RULESET = 444  # Linux x86_64 and aarch64
 if REAL:
     sys.argv.remove("--real")
 
@@ -35,7 +37,7 @@ def deny_landlock():
     class Program(ctypes.Structure):
         _fields_ = [("length", ctypes.c_ushort), ("filter", ctypes.POINTER(Insn))]
 
-    code = (Insn * 4)(Insn(0x20, 0, 0, 0), Insn(0x15, 0, 1, 444),
+    code = (Insn * 4)(Insn(0x20, 0, 0, 0), Insn(0x15, 0, 1, LANDLOCK_CREATE_RULESET),
                       Insn(6, 0, 0, 0x50001), Insn(6, 0, 0, 0x7fff0000))
     prctl = ctypes.CDLL(None).prctl
     if prctl(38, 1, 0, 0, 0) or prctl(22, 2, ctypes.byref(Program(4, code))):
@@ -133,9 +135,16 @@ class Installed(unittest.TestCase):
             relay.bind(("127.0.0.1", 0))
             relay.listen()
             if set(os.listdir("/sys/class/net")) == {"lo"}:
+                # Some emulators implement neither Landlock nor seccomp filters.
+                # Require the engine itself to fail closed on the missing syscall.
+                libc = ctypes.CDLL(None, use_errno=True)
+                abi = libc.syscall(LANDLOCK_CREATE_RULESET, 0, 0, 1)
+                missing = abi == -1 and ctypes.get_errno() == errno.ENOSYS
+                reason = ("Function not implemented (os error 38)" if missing else
+                          "Operation not permitted (os error 1)")
                 self.attempt("blocked", "spec", "/usr/bin/true", relay.getsockname()[1],
-                             "Claude isolation unavailable: Operation not permitted (os error 1)",
-                             preexec_fn=deny_landlock)
+                             "Claude isolation unavailable: " + reason,
+                             preexec_fn=None if missing else deny_landlock)
             else:
                 self.attempt("routed", "spec", "/usr/bin/true", relay.getsockname()[1],
                              "Claude isolation unavailable: loopback-only network required")
@@ -154,6 +163,7 @@ class Installed(unittest.TestCase):
             if failure.exists():
                 self.fail(failure.read_text())
         self.assertEqual(result.get("reason", "accepted"), expected, result)
+        self.assertIs(result["accepted"], expected == "accepted")
         self.assertEqual(result["accepted"], marker.exists())
         if marker.exists():
             bundle = json.loads(marker.read_bytes())
