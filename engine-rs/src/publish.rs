@@ -155,6 +155,8 @@ fn create(s: &Value, message: &str) -> Result<()> {
     if !names.is_empty() {
         args.extend(["--label", &names])
     }
+    // The last ls-remote can still return the old server's answer after a switch.
+    ci::verify_origin(s)?;
     run(&args)?;
     Ok(())
 }
@@ -336,6 +338,7 @@ fn reconcile(
         }
         save(s, stamp, json!({"intent":"push"}))?;
         check(s, e, stamp)?;
+        ci::verify_origin(s)?;
         git(&["push", "origin", &format!("{head}:refs/heads/{branch}")])?;
         if remote(&branch)? != head {
             return Err("push not visible".into());
