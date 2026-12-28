@@ -67,6 +67,13 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install schema validator for isolated contract tests
+        run: |
+          python3 -Im pip install 'jsonschema>=4.22,<5'
+          python3 -IB -c 'from jsonschema import Draft202012Validator; from referencing import Registry, Resource'
       - run: bash engine-rs/check-release.sh
 
   rust-reader:
@@ -77,6 +84,13 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install schema validator for isolated contract tests
+        run: |
+          python3 -Im pip install 'jsonschema>=4.22,<5'
+          python3 -IB -c 'from jsonschema import Draft202012Validator; from referencing import Registry, Resource'
       - run: bash engine-rs/check.sh
       - run: bash engine-rs/check-native.sh
       - run: cargo clippy --manifest-path engine-rs/Cargo.toml --locked --all-targets -- -D warnings
