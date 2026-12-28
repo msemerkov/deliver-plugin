@@ -1,0 +1,42 @@
+{
+  "completed": [
+    "Deliver: deliver [NO_TICKET] — проверки CI завершены успешно",
+    "Deliver: deliver [ветка] — проверки CI завершены успешно"
+  ],
+  "engine-error": [
+    "Deliver — ждёт тебя: deliver [NO_TICKET] — ошибка, проверь состояние задачи",
+    "Deliver — ждёт тебя: deliver [ветка] — ошибка, проверь состояние задачи"
+  ],
+  "stalled": [
+    "Deliver — ждёт тебя: deliver [NO_TICKET] — нет прогресса, проверь состояние задачи",
+    "Deliver — ждёт тебя: deliver [ветка] — нет прогресса, проверь состояние задачи"
+  ],
+  "drift": [
+    "Deliver — ждёт тебя: deliver [NO_TICKET] — статус на GitHub отличается, проверь reconcile --dry-run",
+    "Deliver — ждёт тебя: deliver [ветка] — статус на GitHub отличается, проверь reconcile --dry-run"
+  ],
+  "gate-a": [
+    "Deliver — ждёт тебя: deliver [NO_TICKET]: Gate A — ждёт тебя (проверь спеку)",
+    "Deliver — ждёт тебя: deliver [ветка]: Gate A — ждёт тебя (проверь спеку: тесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттестт..."
+  ],
+  "gate-b": [
+    "Deliver — ждёт тебя: deliver [NO_TICKET]: Gate B — ждёт тебя (проверь diff и ревью)",
+    "Deliver — ждёт тебя: deliver [ветка]: Gate B — ждёт тебя (проверь diff и ревью: тесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттестте..."
+  ],
+  "cycle-limit": [
+    "Deliver — ждёт тебя: deliver [NO_TICKET]: стоп после 3 циклов — ждёт тебя",
+    "Deliver — ждёт тебя: deliver [ветка]: стоп после 3 циклов (тесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттес..."
+  ],
+  "pipeline-failed": [
+    "Deliver — ждёт тебя: deliver [NO_TICKET]: пайплайн требует внимания — ждёт тебя",
+    "Deliver — ждёт тебя: deliver [ветка]: пайплайн требует внимания (тесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттесттестт..."
+  ],
+  "bad": [
+    "Unknown event: bad (expected: gate-a, gate-b, cycle-limit, pipeline-failed)",
+    "Unknown event: bad (expected: gate-a, gate-b, cycle-limit, pipeline-failed)"
+  ],
+  "": [
+    "Usage: deliver-engine notify-gate <gate-a|gate-b|cycle-limit|pipeline-failed|completed|engine-error|stalled|drift> <ticket> [detail]",
+    "Usage: deliver-engine notify-gate <gate-a|gate-b|cycle-limit|pipeline-failed|completed|engine-error|stalled|drift> <ticket> [detail]"
+  ]
+}

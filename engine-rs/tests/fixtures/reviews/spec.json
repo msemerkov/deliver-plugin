@@ -1,0 +1,860 @@
+{
+  "minor1": {
+    "diff": {
+      "cycles": {
+        "code_review": 0,
+        "green_loop": 0,
+        "spec_review": 1
+      },
+      "failures": {
+        "spec_review": 0
+      },
+      "gates": {
+        "gate_a": "waiting",
+        "gate_b": "pending",
+        "gate_contract": "skipped",
+        "gate_spike": "skipped"
+      },
+      "revision": 2,
+      "step": "gate_a"
+    },
+    "last": {
+      "event_id": "s1",
+      "evidence": {
+        "base": "$base",
+        "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "deviations": [],
+        "issues": [
+          {
+            "fix": "Verify `src/auth/signup.py` is the intended path or document new directory creation.",
+            "id": "LINT-1",
+            "location": ".agents/deliver/spec.md#Code impact",
+            "owner": "orchestrator",
+            "rule": "Grounding",
+            "severity": "MINOR",
+            "source": "deliver-spec-linter",
+            "summary": "Path `src/auth/signup.py` and its parent directory do not exist under .."
+          }
+        ],
+        "owners": [],
+        "reviewers": [
+          "deliver-spec-linter"
+        ],
+        "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+        "spec_hash": "18ce5e2afade959f56ad31dc6b347855f229a5cbfa4de68ec62e0926e79170be",
+        "type": "spec_review",
+        "verdict": "NO_OBJECTIONS"
+      },
+      "next_step": "gate_a",
+      "outcome": "accepted",
+      "reason": "ok",
+      "request": "$request",
+      "revision": 2,
+      "source": "engine",
+      "step": "spec_review",
+      "type": "spec_review"
+    },
+    "docs": [
+      {
+        "reviewer": "deliver-spec-linter",
+        "mode": "lightweight",
+        "verdict": "NO_OBJECTIONS",
+        "issues": [
+          {
+            "id": "LINT-1",
+            "severity": "MINOR",
+            "owner": "orchestrator",
+            "location": ".agents/deliver/spec.md#Code impact",
+            "rule": "Grounding",
+            "summary": "Path `src/auth/signup.py` and its parent directory do not exist under ..",
+            "fix": "Verify `src/auth/signup.py` is the intended path or document new directory creation.",
+            "source": "deliver-spec-linter"
+          }
+        ],
+        "positive_notes": []
+      }
+    ],
+    "result": {
+      "flow_id": "$flow",
+      "revision": 2,
+      "mode": "enforce",
+      "host": "test",
+      "step": "gate_a",
+      "route": "spec",
+      "class": "minor",
+      "spec_order": "code-first",
+      "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+      "spec_hash": "18ce5e2afade959f56ad31dc6b347855f229a5cbfa4de68ec62e0926e79170be",
+      "diff_base": "$base",
+      "cycles": {
+        "code_review": 0,
+        "green_loop": 0,
+        "spec_review": 1
+      },
+      "plugin_version": "$version",
+      "delivery_status": "in_progress",
+      "gates": {
+        "gate_a": "waiting",
+        "gate_b": "pending",
+        "gate_contract": "skipped",
+        "gate_spike": "skipped"
+      },
+      "reports": {},
+      "reason": "awaiting_operator",
+      "expected": [
+        "approve",
+        "reject",
+        "invalidate",
+        "abort"
+      ],
+      "evidence": "deliver-engine evidence",
+      "instructions": {
+        "goal": "Request a decision on the reviewed specification.",
+        "path": "$root/skills/deliver/references/gates.md",
+        "section": "Operator decisions",
+        "required_roles": [
+          "operator"
+        ],
+        "required_evidence": [
+          "spec_hash",
+          "operator_decision"
+        ],
+        "actions": [
+          "approve",
+          "reject",
+          "invalidate",
+          "abort"
+        ]
+      }
+    }
+  },
+  "major1": {
+    "diff": {
+      "cycles": {
+        "code_review": 0,
+        "green_loop": 0,
+        "spec_review": 1
+      },
+      "failures": {
+        "spec_review": 1
+      },
+      "revision": 2,
+      "step": "spec"
+    },
+    "last": {
+      "event_id": "s1",
+      "evidence": {
+        "base": "$base",
+        "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "deviations": [
+          "[redacted]"
+        ],
+        "issues": [
+          {
+            "fix": "Verify `src/auth/signup.py` is the intended path or document new directory creation.",
+            "id": "LINT-1",
+            "location": "first.md#Code impact",
+            "owner": "orchestrator",
+            "rule": "Grounding",
+            "severity": "MINOR",
+            "source": "deliver-spec-linter",
+            "summary": "Path `src/auth/signup.py` and its parent directory do not exist under .."
+          },
+          {
+            "fix": "Verify `src/auth/signup.py` is the intended path or document new directory creation.",
+            "id": "LINT-1",
+            "location": "second.md#Code impact",
+            "owner": "orchestrator",
+            "rule": "Grounding",
+            "severity": "MINOR",
+            "source": "deliver-spec-linter",
+            "summary": "Path `src/auth/signup.py` and its parent directory do not exist under .."
+          },
+          {
+            "fix": "",
+            "id": "r1",
+            "location": "first.md",
+            "owner": "orchestrator",
+            "rule": "scope",
+            "severity": "MAJOR",
+            "source": "deliver-spec-reviewer",
+            "summary": "missing"
+          }
+        ],
+        "owners": [
+          "orchestrator"
+        ],
+        "reviewers": [
+          "deliver-spec-linter",
+          "deliver-spec-reviewer"
+        ],
+        "snapshot": "87302177de59a34c82e71b71a0cbce86ef348ccf63bcfa378bc46592588ecde2",
+        "spec_hash": "e27d3619761b9ee5d455b596c0f6d6d5ccfb8b93ec18372ce4f10b2b71a1b626",
+        "type": "spec_review",
+        "verdict": "OBJECTIONS"
+      },
+      "next_step": "spec",
+      "outcome": "accepted",
+      "reason": "objections",
+      "request": "$request",
+      "revision": 2,
+      "source": "engine",
+      "step": "spec_review",
+      "type": "spec_review"
+    },
+    "docs": [
+      {
+        "reviewer": "deliver-spec-linter",
+        "mode": "lightweight",
+        "verdict": "NO_OBJECTIONS",
+        "issues": [
+          {
+            "id": "LINT-1",
+            "severity": "MINOR",
+            "owner": "orchestrator",
+            "location": "first.md#Code impact",
+            "rule": "Grounding",
+            "summary": "Path `src/auth/signup.py` and its parent directory do not exist under ..",
+            "fix": "Verify `src/auth/signup.py` is the intended path or document new directory creation.",
+            "source": "deliver-spec-linter"
+          }
+        ],
+        "positive_notes": []
+      },
+      {
+        "reviewer": "deliver-spec-linter",
+        "mode": "lightweight",
+        "verdict": "NO_OBJECTIONS",
+        "issues": [
+          {
+            "id": "LINT-1",
+            "severity": "MINOR",
+            "owner": "orchestrator",
+            "location": "second.md#Code impact",
+            "rule": "Grounding",
+            "summary": "Path `src/auth/signup.py` and its parent directory do not exist under ..",
+            "fix": "Verify `src/auth/signup.py` is the intended path or document new directory creation.",
+            "source": "deliver-spec-linter"
+          }
+        ],
+        "positive_notes": []
+      },
+      {
+        "diff_base": "$base",
+        "flow_id": "$flow",
+        "revision": 1,
+        "snapshot": "87302177de59a34c82e71b71a0cbce86ef348ccf63bcfa378bc46592588ecde2",
+        "spec_hash": "e27d3619761b9ee5d455b596c0f6d6d5ccfb8b93ec18372ce4f10b2b71a1b626",
+        "reviewer": "deliver-spec-reviewer",
+        "verdict": "OBJECTIONS",
+        "deviations": [
+          "password=private"
+        ],
+        "issues": [
+          {
+            "id": "r1",
+            "source": "deliver-spec-reviewer",
+            "owner": "orchestrator",
+            "severity": "MAJOR",
+            "location": "first.md",
+            "rule": "scope",
+            "summary": "missing",
+            "fix": ""
+          }
+        ]
+      }
+    ],
+    "result": {
+      "flow_id": "$flow",
+      "revision": 2,
+      "mode": "enforce",
+      "host": "test",
+      "step": "spec",
+      "route": "spec",
+      "class": "major",
+      "spec_order": "code-first",
+      "snapshot": "87302177de59a34c82e71b71a0cbce86ef348ccf63bcfa378bc46592588ecde2",
+      "spec_hash": "e27d3619761b9ee5d455b596c0f6d6d5ccfb8b93ec18372ce4f10b2b71a1b626",
+      "diff_base": "$base",
+      "cycles": {
+        "code_review": 0,
+        "green_loop": 0,
+        "spec_review": 1
+      },
+      "plugin_version": "$version",
+      "delivery_status": "in_progress",
+      "gates": {
+        "gate_a": "pending",
+        "gate_b": "pending",
+        "gate_contract": "skipped",
+        "gate_spike": "skipped"
+      },
+      "reports": {},
+      "reason": "ok",
+      "expected": [
+        "spec",
+        "invalidate",
+        "abort"
+      ],
+      "evidence": "deliver-engine evidence",
+      "instructions": {
+        "goal": "Write the requirements and scope in the agreed spec paths.",
+        "path": "$root/skills/deliver/references/design.md",
+        "section": "Specification",
+        "required_roles": [
+          "orchestrator"
+        ],
+        "required_evidence": [
+          "spec_hash"
+        ],
+        "actions": [
+          "spec",
+          "invalidate",
+          "abort"
+        ]
+      }
+    }
+  },
+  "retry_limit1": {
+    "diff": {
+      "cycles": {
+        "code_review": 0,
+        "green_loop": 0,
+        "spec_review": 1
+      },
+      "failures": {
+        "spec_review": 1
+      },
+      "revision": 2,
+      "step": "spec"
+    },
+    "last": {
+      "event_id": "s1",
+      "evidence": {
+        "base": "$base",
+        "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "deviations": [],
+        "issues": [
+          {
+            "fix": "Replace all template placeholders and TODO/TBD markers with concrete content.",
+            "id": "LINT-1",
+            "location": "second.md",
+            "owner": "orchestrator",
+            "rule": "No placeholders",
+            "severity": "MAJOR",
+            "source": "deliver-spec-linter",
+            "summary": "Unresolved placeholder text found: TODO."
+          }
+        ],
+        "owners": [
+          "orchestrator"
+        ],
+        "reviewers": [
+          "deliver-spec-linter"
+        ],
+        "snapshot": "c47c3e10ba967cbd9a7f435656025ebdb39583ea3bfdc2989ad39d1ebef3aaf1",
+        "spec_hash": "5d259eefd4d50469d4c6e7305d58978a75134ff262d9ce44c5df8605a5be5cd9",
+        "type": "spec_review",
+        "verdict": "OBJECTIONS"
+      },
+      "next_step": "spec",
+      "outcome": "accepted",
+      "reason": "objections",
+      "request": "$request",
+      "revision": 2,
+      "source": "engine",
+      "step": "spec_review",
+      "type": "spec_review"
+    },
+    "docs": [
+      {
+        "reviewer": "deliver-spec-linter",
+        "mode": "repo-workflow",
+        "verdict": "NO_OBJECTIONS",
+        "issues": [],
+        "positive_notes": []
+      },
+      {
+        "reviewer": "deliver-spec-linter",
+        "mode": "repo-workflow",
+        "verdict": "OBJECTIONS",
+        "issues": [
+          {
+            "id": "LINT-1",
+            "severity": "MAJOR",
+            "owner": "orchestrator",
+            "location": "second.md",
+            "rule": "No placeholders",
+            "summary": "Unresolved placeholder text found: TODO.",
+            "fix": "Replace all template placeholders and TODO/TBD markers with concrete content.",
+            "source": "deliver-spec-linter"
+          }
+        ],
+        "positive_notes": []
+      }
+    ],
+    "result": {
+      "flow_id": "$flow",
+      "revision": 2,
+      "mode": "enforce",
+      "host": "test",
+      "step": "spec",
+      "route": "spec",
+      "class": "minor",
+      "spec_order": "code-first",
+      "snapshot": "c47c3e10ba967cbd9a7f435656025ebdb39583ea3bfdc2989ad39d1ebef3aaf1",
+      "spec_hash": "5d259eefd4d50469d4c6e7305d58978a75134ff262d9ce44c5df8605a5be5cd9",
+      "diff_base": "$base",
+      "cycles": {
+        "code_review": 0,
+        "green_loop": 0,
+        "spec_review": 1
+      },
+      "plugin_version": "$version",
+      "delivery_status": "in_progress",
+      "gates": {
+        "gate_a": "pending",
+        "gate_b": "pending",
+        "gate_contract": "skipped",
+        "gate_spike": "skipped"
+      },
+      "reports": {},
+      "reason": "ok",
+      "expected": [
+        "spec",
+        "invalidate",
+        "abort"
+      ],
+      "evidence": "deliver-engine evidence",
+      "instructions": {
+        "goal": "Write the requirements and scope in the agreed spec paths.",
+        "path": "$root/skills/deliver/references/design.md",
+        "section": "Specification",
+        "required_roles": [
+          "orchestrator"
+        ],
+        "required_evidence": [
+          "spec_hash"
+        ],
+        "actions": [
+          "spec",
+          "invalidate",
+          "abort"
+        ]
+      }
+    }
+  },
+  "retry_limit3": {
+    "diff": {
+      "cycles": {
+        "code_review": 0,
+        "green_loop": 0,
+        "spec_review": 2
+      },
+      "failures": {
+        "spec_review": 2
+      },
+      "revision": 4,
+      "step": "spec"
+    },
+    "last": {
+      "event_id": "s3",
+      "evidence": {
+        "base": "$base",
+        "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "deviations": [],
+        "issues": [
+          {
+            "fix": "Replace all template placeholders and TODO/TBD markers with concrete content.",
+            "id": "LINT-1",
+            "location": "second.md",
+            "owner": "orchestrator",
+            "rule": "No placeholders",
+            "severity": "MAJOR",
+            "source": "deliver-spec-linter",
+            "summary": "Unresolved placeholder text found: TODO."
+          }
+        ],
+        "owners": [
+          "orchestrator"
+        ],
+        "reviewers": [
+          "deliver-spec-linter"
+        ],
+        "snapshot": "c47c3e10ba967cbd9a7f435656025ebdb39583ea3bfdc2989ad39d1ebef3aaf1",
+        "spec_hash": "5d259eefd4d50469d4c6e7305d58978a75134ff262d9ce44c5df8605a5be5cd9",
+        "type": "spec_review",
+        "verdict": "OBJECTIONS"
+      },
+      "next_step": "spec",
+      "outcome": "accepted",
+      "reason": "objections",
+      "request": "$request",
+      "revision": 4,
+      "source": "engine",
+      "step": "spec_review",
+      "type": "spec_review"
+    },
+    "docs": [
+      {
+        "reviewer": "deliver-spec-linter",
+        "mode": "repo-workflow",
+        "verdict": "NO_OBJECTIONS",
+        "issues": [],
+        "positive_notes": []
+      },
+      {
+        "reviewer": "deliver-spec-linter",
+        "mode": "repo-workflow",
+        "verdict": "OBJECTIONS",
+        "issues": [
+          {
+            "id": "LINT-1",
+            "severity": "MAJOR",
+            "owner": "orchestrator",
+            "location": "second.md",
+            "rule": "No placeholders",
+            "summary": "Unresolved placeholder text found: TODO.",
+            "fix": "Replace all template placeholders and TODO/TBD markers with concrete content.",
+            "source": "deliver-spec-linter"
+          }
+        ],
+        "positive_notes": []
+      }
+    ],
+    "result": {
+      "flow_id": "$flow",
+      "revision": 4,
+      "mode": "enforce",
+      "host": "test",
+      "step": "spec",
+      "route": "spec",
+      "class": "minor",
+      "spec_order": "code-first",
+      "snapshot": "c47c3e10ba967cbd9a7f435656025ebdb39583ea3bfdc2989ad39d1ebef3aaf1",
+      "spec_hash": "5d259eefd4d50469d4c6e7305d58978a75134ff262d9ce44c5df8605a5be5cd9",
+      "diff_base": "$base",
+      "cycles": {
+        "code_review": 0,
+        "green_loop": 0,
+        "spec_review": 2
+      },
+      "plugin_version": "$version",
+      "delivery_status": "in_progress",
+      "gates": {
+        "gate_a": "pending",
+        "gate_b": "pending",
+        "gate_contract": "skipped",
+        "gate_spike": "skipped"
+      },
+      "reports": {},
+      "reason": "ok",
+      "expected": [
+        "spec",
+        "invalidate",
+        "abort"
+      ],
+      "evidence": "deliver-engine evidence",
+      "instructions": {
+        "goal": "Write the requirements and scope in the agreed spec paths.",
+        "path": "$root/skills/deliver/references/design.md",
+        "section": "Specification",
+        "required_roles": [
+          "orchestrator"
+        ],
+        "required_evidence": [
+          "spec_hash"
+        ],
+        "actions": [
+          "spec",
+          "invalidate",
+          "abort"
+        ]
+      }
+    }
+  },
+  "retry_limit5": {
+    "diff": {
+      "cycles": {
+        "code_review": 0,
+        "green_loop": 0,
+        "spec_review": 3
+      },
+      "delivery_status": "blocked",
+      "failures": {
+        "spec_review": 3
+      },
+      "reason": "spec_review_limit",
+      "revision": 6,
+      "step": "blocked"
+    },
+    "last": {
+      "event_id": "s5",
+      "evidence": {
+        "base": "$base",
+        "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "deviations": [],
+        "issues": [
+          {
+            "fix": "Replace all template placeholders and TODO/TBD markers with concrete content.",
+            "id": "LINT-1",
+            "location": "second.md",
+            "owner": "orchestrator",
+            "rule": "No placeholders",
+            "severity": "MAJOR",
+            "source": "deliver-spec-linter",
+            "summary": "Unresolved placeholder text found: TODO."
+          }
+        ],
+        "owners": [
+          "orchestrator"
+        ],
+        "reviewers": [
+          "deliver-spec-linter"
+        ],
+        "snapshot": "c47c3e10ba967cbd9a7f435656025ebdb39583ea3bfdc2989ad39d1ebef3aaf1",
+        "spec_hash": "5d259eefd4d50469d4c6e7305d58978a75134ff262d9ce44c5df8605a5be5cd9",
+        "type": "spec_review",
+        "verdict": "OBJECTIONS"
+      },
+      "next_step": "blocked",
+      "outcome": "accepted",
+      "reason": "spec_review_limit",
+      "request": "$request",
+      "revision": 6,
+      "source": "engine",
+      "step": "spec_review",
+      "type": "spec_review"
+    },
+    "docs": [
+      {
+        "reviewer": "deliver-spec-linter",
+        "mode": "repo-workflow",
+        "verdict": "NO_OBJECTIONS",
+        "issues": [],
+        "positive_notes": []
+      },
+      {
+        "reviewer": "deliver-spec-linter",
+        "mode": "repo-workflow",
+        "verdict": "OBJECTIONS",
+        "issues": [
+          {
+            "id": "LINT-1",
+            "severity": "MAJOR",
+            "owner": "orchestrator",
+            "location": "second.md",
+            "rule": "No placeholders",
+            "summary": "Unresolved placeholder text found: TODO.",
+            "fix": "Replace all template placeholders and TODO/TBD markers with concrete content.",
+            "source": "deliver-spec-linter"
+          }
+        ],
+        "positive_notes": []
+      }
+    ],
+    "result": {
+      "flow_id": "$flow",
+      "revision": 6,
+      "mode": "enforce",
+      "host": "test",
+      "step": "blocked",
+      "route": "spec",
+      "class": "minor",
+      "spec_order": "code-first",
+      "snapshot": "c47c3e10ba967cbd9a7f435656025ebdb39583ea3bfdc2989ad39d1ebef3aaf1",
+      "spec_hash": "5d259eefd4d50469d4c6e7305d58978a75134ff262d9ce44c5df8605a5be5cd9",
+      "diff_base": "$base",
+      "cycles": {
+        "code_review": 0,
+        "green_loop": 0,
+        "spec_review": 3
+      },
+      "plugin_version": "$version",
+      "delivery_status": "blocked",
+      "reason": "spec_review_limit",
+      "gates": {
+        "gate_a": "pending",
+        "gate_b": "pending",
+        "gate_contract": "skipped",
+        "gate_spike": "skipped"
+      },
+      "reports": {},
+      "expected": [
+        "abort"
+      ],
+      "evidence": "deliver-engine evidence",
+      "instructions": {
+        "goal": "Stop and ask the operator how to proceed.",
+        "path": "$root/skills/deliver/references/recovery.md",
+        "section": "Stop",
+        "required_roles": [
+          "operator"
+        ],
+        "required_evidence": [
+          "reason"
+        ],
+        "actions": [
+          "abort"
+        ]
+      }
+    }
+  },
+  "secondary_report_symlink1": {
+    "diff": {
+      "cycles": {
+        "code_review": 0,
+        "green_loop": 0,
+        "spec_review": 1
+      },
+      "failures": {
+        "spec_review": 0
+      },
+      "gates": {
+        "gate_a": "waiting",
+        "gate_b": "pending",
+        "gate_contract": "skipped",
+        "gate_spike": "skipped"
+      },
+      "revision": 2,
+      "step": "gate_a"
+    },
+    "last": {
+      "event_id": "s1",
+      "evidence": {
+        "base": "$base",
+        "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "deviations": [],
+        "issues": [
+          {
+            "fix": "Verify `src/auth/signup.py` is the intended path or document new directory creation.",
+            "id": "LINT-1",
+            "location": "first.md#Code impact",
+            "owner": "orchestrator",
+            "rule": "Grounding",
+            "severity": "MINOR",
+            "source": "deliver-spec-linter",
+            "summary": "Path `src/auth/signup.py` and its parent directory do not exist under .."
+          },
+          {
+            "fix": "Verify `src/auth/signup.py` is the intended path or document new directory creation.",
+            "id": "LINT-1",
+            "location": "second.md#Code impact",
+            "owner": "orchestrator",
+            "rule": "Grounding",
+            "severity": "MINOR",
+            "source": "deliver-spec-linter",
+            "summary": "Path `src/auth/signup.py` and its parent directory do not exist under .."
+          }
+        ],
+        "owners": [],
+        "reviewers": [
+          "deliver-spec-linter"
+        ],
+        "snapshot": "87302177de59a34c82e71b71a0cbce86ef348ccf63bcfa378bc46592588ecde2",
+        "spec_hash": "e27d3619761b9ee5d455b596c0f6d6d5ccfb8b93ec18372ce4f10b2b71a1b626",
+        "type": "spec_review",
+        "verdict": "NO_OBJECTIONS"
+      },
+      "next_step": "gate_a",
+      "outcome": "accepted",
+      "reason": "ok",
+      "request": "$request",
+      "revision": 2,
+      "source": "engine",
+      "step": "spec_review",
+      "type": "spec_review"
+    },
+    "docs": [
+      {
+        "reviewer": "deliver-spec-linter",
+        "mode": "lightweight",
+        "verdict": "NO_OBJECTIONS",
+        "issues": [
+          {
+            "id": "LINT-1",
+            "severity": "MINOR",
+            "owner": "orchestrator",
+            "location": "first.md#Code impact",
+            "rule": "Grounding",
+            "summary": "Path `src/auth/signup.py` and its parent directory do not exist under ..",
+            "fix": "Verify `src/auth/signup.py` is the intended path or document new directory creation.",
+            "source": "deliver-spec-linter"
+          }
+        ],
+        "positive_notes": []
+      },
+      {
+        "reviewer": "deliver-spec-linter",
+        "mode": "lightweight",
+        "verdict": "NO_OBJECTIONS",
+        "issues": [
+          {
+            "id": "LINT-1",
+            "severity": "MINOR",
+            "owner": "orchestrator",
+            "location": "second.md#Code impact",
+            "rule": "Grounding",
+            "summary": "Path `src/auth/signup.py` and its parent directory do not exist under ..",
+            "fix": "Verify `src/auth/signup.py` is the intended path or document new directory creation.",
+            "source": "deliver-spec-linter"
+          }
+        ],
+        "positive_notes": []
+      }
+    ],
+    "result": {
+      "flow_id": "$flow",
+      "revision": 2,
+      "mode": "enforce",
+      "host": "test",
+      "step": "gate_a",
+      "route": "spec",
+      "class": "minor",
+      "spec_order": "code-first",
+      "snapshot": "87302177de59a34c82e71b71a0cbce86ef348ccf63bcfa378bc46592588ecde2",
+      "spec_hash": "e27d3619761b9ee5d455b596c0f6d6d5ccfb8b93ec18372ce4f10b2b71a1b626",
+      "diff_base": "$base",
+      "cycles": {
+        "code_review": 0,
+        "green_loop": 0,
+        "spec_review": 1
+      },
+      "plugin_version": "$version",
+      "delivery_status": "in_progress",
+      "gates": {
+        "gate_a": "waiting",
+        "gate_b": "pending",
+        "gate_contract": "skipped",
+        "gate_spike": "skipped"
+      },
+      "reports": {},
+      "reason": "awaiting_operator",
+      "expected": [
+        "approve",
+        "reject",
+        "invalidate",
+        "abort"
+      ],
+      "evidence": "deliver-engine evidence",
+      "instructions": {
+        "goal": "Request a decision on the reviewed specification.",
+        "path": "$root/skills/deliver/references/gates.md",
+        "section": "Operator decisions",
+        "required_roles": [
+          "operator"
+        ],
+        "required_evidence": [
+          "spec_hash",
+          "operator_decision"
+        ],
+        "actions": [
+          "approve",
+          "reject",
+          "invalidate",
+          "abort"
+        ]
+      }
+    }
+  }
+}

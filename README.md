@@ -138,9 +138,11 @@ See the [host instructions](skills/deliver/references/ready.md). The published
 
 ## Developer verification
 
-The following checks use local test keys and disposable profiles. Python, OpenSSL and Rust
-are build and test dependencies. Run from the repository root, where the installer
-is named `scripts/install.sh`.
+Compiling the two binaries requires the Rust and system build toolchains.
+The checks below also use Python 3, Bash for Antigravity packaging, and OpenSSL
+with local test keys and disposable profiles. The historical contract suite
+uses jq as well. See the [dependency audit](docs/dependencies-3.1.md).
+Run from the repository root, where the installer is named `scripts/install.sh`.
 
 ```sh
 cargo build --manifest-path engine-rs/Cargo.toml --release --locked

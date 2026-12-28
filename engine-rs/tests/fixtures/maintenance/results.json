@@ -1,0 +1,192 @@
+{
+  "candidate": {
+    "stalled": [
+      {
+        "branch": "feature/demo",
+        "minutes": 44640,
+        "emitted": true
+      }
+    ],
+    "errors": [],
+    "github": {
+      "dry_run": true,
+      "flows": [
+        {
+          "flow_id": "@flow",
+          "branch": "feature/demo",
+          "mr_id": "7",
+          "revision": 2,
+          "step": "ci",
+          "pushed_sha": "@sha",
+          "ci_status": null,
+          "pr_status": "open",
+          "merged_at": null,
+          "delivery_status": "in_progress",
+          "changed": true,
+          "discrepancy": true,
+          "dry_run": true,
+          "remote_ci": "confirming",
+          "run_ids": [],
+          "superseded_run_ids": [],
+          "worktree": "@wt",
+          "emitted": true
+        }
+      ],
+      "errors": []
+    }
+  },
+  "drift": {
+    "stalled": [
+      {
+        "branch": "feature/demo",
+        "minutes": 44640,
+        "emitted": true
+      }
+    ],
+    "errors": [],
+    "github": {
+      "dry_run": true,
+      "flows": [
+        {
+          "flow_id": "@flow",
+          "branch": "feature/demo",
+          "mr_id": "7",
+          "revision": 3,
+          "step": "ci",
+          "pushed_sha": "@sha",
+          "ci_status": "failed",
+          "pr_status": "open",
+          "merged_at": null,
+          "delivery_status": "blocked",
+          "changed": true,
+          "discrepancy": true,
+          "dry_run": true,
+          "remote_ci": "failed",
+          "run_ids": [],
+          "superseded_run_ids": [],
+          "worktree": "@wt",
+          "emitted": true
+        }
+      ],
+      "errors": []
+    }
+  },
+  "no_drift": {
+    "stalled": [],
+    "errors": [],
+    "github": {
+      "dry_run": true,
+      "flows": [
+        {
+          "flow_id": "@flow",
+          "branch": "feature/demo",
+          "mr_id": "7",
+          "revision": 3,
+          "step": "done",
+          "pushed_sha": "@sha",
+          "ci_status": "success",
+          "pr_status": "open",
+          "merged_at": null,
+          "delivery_status": "awaiting_merge",
+          "changed": true,
+          "discrepancy": false,
+          "dry_run": true,
+          "remote_ci": "success",
+          "run_ids": [],
+          "superseded_run_ids": [],
+          "worktree": "@wt"
+        }
+      ],
+      "errors": []
+    }
+  },
+  "damaged": {
+    "stalled": [],
+    "errors": [
+      {
+        "worktree": "@wt",
+        "reason": "invalid_or_unreadable_state"
+      }
+    ],
+    "github": {
+      "dry_run": true,
+      "flows": [],
+      "errors": [
+        {
+          "worktree": "@wt",
+          "reason": "invalid_state"
+        }
+      ]
+    }
+  },
+  "disabled": {
+    "stalled": [],
+    "errors": [],
+    "github": {
+      "dry_run": true,
+      "flows": [
+        {
+          "flow_id": "@flow",
+          "branch": "feature/demo",
+          "mr_id": "7",
+          "revision": 3,
+          "step": "ci",
+          "pushed_sha": "@sha",
+          "ci_status": "running",
+          "pr_status": "open",
+          "merged_at": null,
+          "delivery_status": "in_progress",
+          "changed": true,
+          "discrepancy": true,
+          "dry_run": true,
+          "remote_ci": "running",
+          "run_ids": [],
+          "superseded_run_ids": [],
+          "worktree": "@wt",
+          "emitted": false
+        }
+      ],
+      "errors": []
+    }
+  },
+  "forge_error": {
+    "stalled": [
+      {
+        "branch": "feature/demo",
+        "minutes": 44640,
+        "emitted": true
+      }
+    ],
+    "errors": [],
+    "github": {
+      "dry_run": true,
+      "flows": [],
+      "errors": [
+        {
+          "worktree": "@wt",
+          "reason": "reconciliation_failed"
+        }
+      ]
+    }
+  },
+  "shadow_prune": {
+    "accepted": false,
+    "reason": "enforce_only"
+  },
+  "shadow_watchdog": {
+    "accepted": false,
+    "reason": "shadow_watchdog_forbidden"
+  },
+  "threshold": {
+    "accepted": false,
+    "reason": "invalid_stall_threshold"
+  },
+  "interval": {
+    "accepted": false,
+    "reason": "watchdog_interval_minimum_10_seconds"
+  },
+  "linked_root": {
+    "accepted": false,
+    "reason": "symlink_path:.agents/deliver/checks/@flow"
+  }
+}

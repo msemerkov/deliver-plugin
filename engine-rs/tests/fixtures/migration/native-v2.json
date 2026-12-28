@@ -1,0 +1,102 @@
+{
+  "approvals": {},
+  "base": "main",
+  "before": {
+    "branch": "feature/demo",
+    "files": {
+      ".gitignore": "420:c0a2deb26c4b142010e64847df9915128ac4a4ed5527bde09bbb608b8bcc5998",
+      "product": "420:ac1b5c0961a7269b6a053ee64276ed0e20a7f48aefb9f67519539d23aaf10149"
+    },
+    "head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+    "index": "34174fa13c0398b0ea8a47daede0a2646f4311378a2f9cdd51e27a40f9d6c01b"
+  },
+  "branch": "feature/demo",
+  "class": "patch",
+  "config": {
+    "contracts": [
+      "api"
+    ],
+    "expected_failure": "failure",
+    "product": [
+      "product"
+    ],
+    "regression": {
+      "format": "junit",
+      "id": "test.py",
+      "path": "test.py"
+    },
+    "specs": [
+      ".agents/deliver/plan.md"
+    ],
+    "test": [
+      "true"
+    ],
+    "tests": [
+      "test.py"
+    ]
+  },
+  "contract_hash": "a8504f5b3d1cce67e202ab45cb2d6df4f2f47f09518166692fb8f5a5160a2818",
+  "cycles": {
+    "code_review": 0,
+    "green_loop": 0,
+    "spec_review": 0
+  },
+  "data_class": "live",
+  "delivery_status": "in_progress",
+  "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+  "fingerprint_cache": "4d595ba35ac102297096ba45ed5a5f2286a1e1e5ffe333742f0d43ab2d436df9",
+  "flow_id": "a9152bad24014ab4b1c6529cb38a90d4",
+  "forge": null,
+  "gates": {
+    "gate_a": "skipped",
+    "gate_b": "pending",
+    "gate_contract": "skipped",
+    "gate_spike": "skipped"
+  },
+  "host": "unknown",
+  "initial_files": {},
+  "journal": [
+    {
+      "at": "2026-12-28T14:14:31.716101Z",
+      "event_id": "init",
+      "next_step": "implement",
+      "outcome": "accepted",
+      "reason": "ok",
+      "request": "aad3cefdccf702c88f01e1ec64ba88cfbf89f030e954b2030e561aa0d79f70ae",
+      "revision": 0,
+      "source": "engine",
+      "step": "init",
+      "type": "init"
+    }
+  ],
+  "local_checks": [
+    {
+      "argv": [
+        "true"
+      ],
+      "id": "test",
+      "required": true
+    }
+  ],
+  "main": "$MAIN",
+  "main_before": {
+    "branch": "main",
+    "files": {
+      ".gitignore": "420:c0a2deb26c4b142010e64847df9915128ac4a4ed5527bde09bbb608b8bcc5998",
+      "product": "420:cb8a3630353617f1c831bb25b908a0d4ee1205d7ed59946000f2cd564a13450a"
+    },
+    "head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+    "index": "34174fa13c0398b0ea8a47daede0a2646f4311378a2f9cdd51e27a40f9d6c01b"
+  },
+  "mode": "enforce",
+  "plugin_version": "2.8.0",
+  "revision": 0,
+  "route": "light",
+  "session_id": "",
+  "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+  "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e",
+  "spec_order": "code-first",
+  "step": "implement",
+  "version": 2,
+  "worktree": "$WORK"
+}

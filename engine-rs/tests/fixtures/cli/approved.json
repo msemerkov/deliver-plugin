@@ -1,0 +1,246 @@
+{
+  "files": {
+    "checks/198994d8a13643a3a25383e6a5a23ce8/2/1/test.json": "{\"exit\": 0, \"log\": \".agents/deliver/checks/198994d8a13643a3a25383e6a5a23ce8/2/1/test.log\", \"reason\": \"passed\", \"required\": true, \"sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"}",
+    "checks/198994d8a13643a3a25383e6a5a23ce8/2/1/test.log": "",
+    "reports/198994d8a13643a3a25383e6a5a23ce8-3-deliver-correctness-reviewer.json": "{\"flow_id\": \"198994d8a13643a3a25383e6a5a23ce8\", \"revision\": 3, \"snapshot\": \"e400f7185f8dad01d8e39a893f8f40c41760ed97620c35b671d3c310bc49967f\", \"spec_hash\": \"6ef11ef4b245bef69ebacfeb411596e02a7638053d800fd2dec377150078174a\", \"diff_base\": \"$HEAD\", \"reviewer\": \"deliver-correctness-reviewer\", \"verdict\": \"NO_OBJECTIONS\", \"issues\": []}"
+  },
+  "state": {
+    "approvals": {
+      "gate_b": {
+        "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "diff_base": "$HEAD",
+        "flow_id": "198994d8a13643a3a25383e6a5a23ce8",
+        "snapshot": "e400f7185f8dad01d8e39a893f8f40c41760ed97620c35b671d3c310bc49967f",
+        "spec_hash": "6ef11ef4b245bef69ebacfeb411596e02a7638053d800fd2dec377150078174a"
+      }
+    },
+    "base": "main",
+    "before": {
+      "branch": "feature/demo",
+      "files": {
+        ".gitignore": "420:c0a2deb26c4b142010e64847df9915128ac4a4ed5527bde09bbb608b8bcc5998",
+        "product": "420:27eb5e51506c911f6fc4bb345c0d9db6f60415fceab7c18e1e9b862637415777"
+      },
+      "head": "$HEAD",
+      "index": "34174fa13c0398b0ea8a47daede0a2646f4311378a2f9cdd51e27a40f9d6c01b"
+    },
+    "branch": "feature/demo",
+    "class": "patch",
+    "config": {
+      "product": [
+        "product"
+      ],
+      "specs": [
+        ".agents/deliver/plan.md"
+      ],
+      "terminal_only": false,
+      "test": [
+        "true"
+      ],
+      "tests": [
+        "test.py"
+      ]
+    },
+    "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "cycles": {
+      "code_review": 1,
+      "green_loop": 1,
+      "spec_review": 0
+    },
+    "data_class": "fixture",
+    "delivery_status": "in_progress",
+    "diff_base": "$HEAD",
+    "failures": {
+      "code_review": 0,
+      "green_loop": 0
+    },
+    "fingerprint_cache": "de73c45765d58b135e529cdf31aacc11fbdf70bcc17e72bd0248c6d7f187c6d2",
+    "flow_id": "198994d8a13643a3a25383e6a5a23ce8",
+    "forge": "github",
+    "gates": {
+      "gate_a": "skipped",
+      "gate_b": "approved",
+      "gate_contract": "skipped",
+      "gate_spike": "skipped"
+    },
+    "host": "claude",
+    "initial_files": {},
+    "journal": [
+      {
+        "at": "2026-12-28T13:29:39.979216Z",
+        "event_id": "init",
+        "next_step": "implement",
+        "outcome": "accepted",
+        "reason": "ok",
+        "request": "c971b391a3402f541a19ba9b1848443fc578332378cc5af3fbdf76a3dfb9d06e",
+        "revision": 0,
+        "source": "engine",
+        "step": "init",
+        "type": "init"
+      },
+      {
+        "at": "2026-12-28T13:29:40.184211Z",
+        "event_id": "implement",
+        "evidence": {
+          "base": "$HEAD",
+          "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "snapshot": "e400f7185f8dad01d8e39a893f8f40c41760ed97620c35b671d3c310bc49967f",
+          "spec_hash": "6ef11ef4b245bef69ebacfeb411596e02a7638053d800fd2dec377150078174a",
+          "type": "implement"
+        },
+        "next_step": "tests",
+        "outcome": "accepted",
+        "reason": "ok",
+        "request": "c5e3fb5ea1a768a6cf3daa3637b308de0448e1a72a8734d873ae041559b42a25",
+        "revision": 1,
+        "source": "engine",
+        "step": "implement",
+        "type": "implement"
+      },
+      {
+        "at": "2026-12-28T13:29:40.398016Z",
+        "event_id": "tests",
+        "evidence": {
+          "base": "$HEAD",
+          "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "snapshot": "e400f7185f8dad01d8e39a893f8f40c41760ed97620c35b671d3c310bc49967f",
+          "spec_hash": "6ef11ef4b245bef69ebacfeb411596e02a7638053d800fd2dec377150078174a",
+          "type": "tests"
+        },
+        "next_step": "green",
+        "outcome": "accepted",
+        "reason": "ok",
+        "request": "7368925fe806b247730d04dcc4a93aa66c8ae3e3c1ae2fc986a6a80048760348",
+        "revision": 2,
+        "source": "engine",
+        "step": "tests",
+        "type": "tests"
+      },
+      {
+        "at": "2026-12-28T13:29:40.703914Z",
+        "event_id": "green",
+        "evidence": {
+          "base": "$HEAD",
+          "checks": {
+            "test": {
+              "exit": 0,
+              "log": ".agents/deliver/checks/198994d8a13643a3a25383e6a5a23ce8/2/1/test.log",
+              "reason": "passed",
+              "required": true,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          },
+          "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "passed": true,
+          "snapshot": "e400f7185f8dad01d8e39a893f8f40c41760ed97620c35b671d3c310bc49967f",
+          "spec_hash": "6ef11ef4b245bef69ebacfeb411596e02a7638053d800fd2dec377150078174a",
+          "type": "green"
+        },
+        "next_step": "review",
+        "outcome": "accepted",
+        "reason": "ok",
+        "request": "f8c47a4c21d5d8833baed83ebaf074bdedc153c8339b0d27ee353f83e2ad802c",
+        "revision": 3,
+        "source": "engine",
+        "step": "green",
+        "type": "green"
+      },
+      {
+        "at": "2026-12-28T13:29:40.997564Z",
+        "event_id": "review",
+        "evidence": {
+          "base": "$HEAD",
+          "changed_files": [
+            "product"
+          ],
+          "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "deviations": [],
+          "green_hash": "9d352bcaf09f1540965c66be3f6fb386d71cc67e1cee3e859c8ffcc83c17e29e",
+          "issues": [],
+          "owners": [],
+          "plan_hash": "695937bba0adf7157581160393c289ab9c7a7c0a88949c29f6c0956d5d4c8dd7",
+          "reports_hash": "fe7d9ef98723966febde0d72a30f3ca12f0530419c0b464486ab7729dcf44987",
+          "review_hash": "a94a51c16e68720e5248c17f5cc634649629ec49cb31bc31bb4b0e3fd342d2b9",
+          "reviewers": [
+            "deliver-correctness-reviewer"
+          ],
+          "snapshot": "e400f7185f8dad01d8e39a893f8f40c41760ed97620c35b671d3c310bc49967f",
+          "spec_hash": "6ef11ef4b245bef69ebacfeb411596e02a7638053d800fd2dec377150078174a",
+          "type": "review",
+          "verdict": "NO_OBJECTIONS"
+        },
+        "next_step": "gate_b",
+        "outcome": "accepted",
+        "reason": "ok",
+        "request": "3a75a8d7177444a45de361dfbfb2e1d88f02d0894c2614981906493ae66a3882",
+        "revision": 4,
+        "source": "engine",
+        "step": "review",
+        "type": "review"
+      },
+      {
+        "at": "2026-12-28T13:29:41.480543Z",
+        "event_id": "chat-4",
+        "evidence": {
+          "base": "$HEAD",
+          "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "decision_session": "primary",
+          "flow_id": "198994d8a13643a3a25383e6a5a23ce8",
+          "gate": "gate_b",
+          "receipt": "d76d983de8e438cc481a25f250bf42708744203b4a913afb9e0a18a179300a92",
+          "snapshot": "e400f7185f8dad01d8e39a893f8f40c41760ed97620c35b671d3c310bc49967f",
+          "spec_hash": "6ef11ef4b245bef69ebacfeb411596e02a7638053d800fd2dec377150078174a",
+          "trusted": true,
+          "type": "approve"
+        },
+        "next_step": "publish",
+        "outcome": "accepted",
+        "reason": "ok",
+        "request": "1ce79e08d8ff914e860cf8ca5ce1453370c5950e46d4ebda18905e79f0077151",
+        "revision": 5,
+        "source": "chat_hook",
+        "step": "gate_b",
+        "type": "approve"
+      }
+    ],
+    "last_checks": {
+      "test": {
+        "exit": 0,
+        "log": ".agents/deliver/checks/198994d8a13643a3a25383e6a5a23ce8/2/1/test.log",
+        "reason": "passed",
+        "required": true,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "local_checks": [
+      {
+        "argv": [
+          "true"
+        ],
+        "id": "test",
+        "required": true
+      }
+    ],
+    "main": "$MAIN",
+    "main_before": {
+      "branch": "main",
+      "files": {
+        ".gitignore": "420:c0a2deb26c4b142010e64847df9915128ac4a4ed5527bde09bbb608b8bcc5998",
+        "product": "420:cb8a3630353617f1c831bb25b908a0d4ee1205d7ed59946000f2cd564a13450a"
+      },
+      "head": "$HEAD",
+      "index": "34174fa13c0398b0ea8a47daede0a2646f4311378a2f9cdd51e27a40f9d6c01b"
+    },
+    "mode": "enforce",
+    "plugin_version": "2.8.0",
+    "revision": 5,
+    "route": "light",
+    "session_id": "primary",
+    "snapshot": "e400f7185f8dad01d8e39a893f8f40c41760ed97620c35b671d3c310bc49967f",
+    "spec_hash": "6ef11ef4b245bef69ebacfeb411596e02a7638053d800fd2dec377150078174a",
+    "spec_order": "code-first",
+    "step": "publish",
+    "version": 2,
+    "worktree": "$WORK"
+  }
+}

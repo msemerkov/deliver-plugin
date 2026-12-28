@@ -191,3 +191,32 @@ pub fn error(reason: &str, compact: bool, note: Option<Value>) -> Value {
     }
     result
 }
+
+#[test]
+fn test_sensitive_arguments() {
+    for flag in [
+        "--password",
+        "--api-key",
+        "--access-token",
+        "--client-secret",
+        "--passwd",
+        "--authorization",
+        "--token",
+        "--private-key",
+        "--cookie",
+    ] {
+        for separator in [" ", "=", "\t"] {
+            let text = format!("example {flag}{separator}private-demo");
+            let mut proof = json!({"review":[{"summary":text}],"deviations":[text],
+                       "publication_plan":{"message":text},"matrix":{"gap":text}});
+            clean(&mut proof);
+            assert!(
+                !proof.to_string().contains("private-demo"),
+                "{flag}{separator:?}"
+            );
+        }
+    }
+    let mut benign = json!("test token handling");
+    clean(&mut benign);
+    assert_eq!(benign, "test token handling");
+}

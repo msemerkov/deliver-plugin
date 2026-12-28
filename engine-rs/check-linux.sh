@@ -16,17 +16,22 @@ cargo vendor --locked --offline --quiet --manifest-path engine-rs/Cargo.toml "$t
 source evals/portability/linux123.sh
 run=(docker run --rm --pull=never --network none --platform "linux/$arch"
      --env "RELEASE_CONTRACT=$replay" --env "NATIVE_DIFF=$native" --cap-drop ALL --security-opt no-new-privileges -i)
-tar --no-xattrs -cf - -C engine-rs src Cargo.toml Cargo.lock -C "$tmp" vendor |
+tar --no-xattrs -cf - engine-rs/src engine-rs/Cargo.toml engine-rs/Cargo.lock \
+    engine-rs/tests/{common,reviews,events,fixtures/ci,fixtures/reviews,fixtures/events} \
+    engine-rs/tests/{intake,migration,fixtures/intake,fixtures/migration} \
+    evals/fixtures/specs/clean-small-feature.md -C "$tmp" vendor |
   "${run[@]}" "$builder" sh -ec '
     cd /tmp
     tar --no-same-owner -xf -
+    mv vendor engine-rs/
+    cd engine-rs
     mkdir .cargo
     printf "%s\n" "[source.crates-io]" "replace-with = \"offline\"" "[source.offline]" "directory = \"vendor\"" >.cargo/config.toml
     if [ "$NATIVE_DIFF" = 1 ]; then
-        cargo test --release --no-default-features --offline --locked >&2
+        cargo test --bin deliver-engine --no-run --release --no-default-features --offline --locked >&2
         profile=release
     else
-        cargo test --features legacy-compat --offline --locked >&2
+        cargo test --bin deliver-engine --no-run --features legacy-compat --offline --locked >&2
         profile=debug
     fi
     set -- $(find target/$profile/deps -name "deliver_engine-*" -type f -executable)
@@ -51,6 +56,9 @@ tar --no-xattrs -cf - engine-rs/*.py engine-rs/src/*.json evals/portability/{rev
     mkdir -p engine-rs/target/debug
     reader="$PWD/engine-rs/target/debug/deliver-engine"
     mv deliver-engine "$reader"
+    # Native spec transitions require Git, which is absent from the slim builder.
+    cp crash-test engine-rs/target/debug/unit-test
+    engine-rs/target/debug/unit-test
     python3 -IB engine-rs/guidance_table.py --check
     # Native comparison collects every mismatch, still exits nonzero on any failure.
     failed=0

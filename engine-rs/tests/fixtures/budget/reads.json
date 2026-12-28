@@ -1,0 +1,390 @@
+{
+  "compact": {
+    "delivery_status": "in_progress",
+    "flow_id": "$FLOW",
+    "gates": {
+      "gate_a": "skipped",
+      "gate_b": "pending",
+      "gate_contract": "skipped",
+      "gate_spike": "skipped"
+    },
+    "mode": "enforce",
+    "revision": 0,
+    "route": "light",
+    "step": "implement",
+    "task_budget": {
+      "actors": {},
+      "limits": {
+        "tokens": 10
+      },
+      "measured_at": null,
+      "paused": true,
+      "reached": [],
+      "unavailable": [
+        "cost_usd",
+        "tokens"
+      ],
+      "usage_issue": "usage_unavailable",
+      "used": {
+        "cost_usd": null,
+        "review_cycles": 0,
+        "seconds": 0,
+        "tokens": null
+      }
+    }
+  },
+  "elapsed": {
+    "delivery_status": "in_progress",
+    "flow_id": "$FLOW",
+    "gates": {
+      "gate_a": "skipped",
+      "gate_b": "pending",
+      "gate_contract": "skipped",
+      "gate_spike": "skipped"
+    },
+    "mode": "enforce",
+    "revision": 0,
+    "route": "light",
+    "step": "implement",
+    "task_budget": {
+      "actors": {},
+      "limits": {
+        "seconds": 1
+      },
+      "measured_at": null,
+      "paused": true,
+      "reached": [
+        "seconds"
+      ],
+      "unavailable": [
+        "cost_usd",
+        "tokens"
+      ],
+      "usage_issue": null,
+      "used": {
+        "cost_usd": null,
+        "review_cycles": 0,
+        "seconds": 1,
+        "tokens": null
+      }
+    }
+  },
+  "evidence": {
+    "attempts": [],
+    "blockers": [
+      "not_at_gate_b"
+    ],
+    "changed_files": [],
+    "checks": {},
+    "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "deviations": [],
+    "diagnostic": {
+      "evidence": "deliver-engine next",
+      "hint": "Refresh the usage sample for all bound sessions and check next again.",
+      "next_action": "refresh_usage",
+      "reached": [],
+      "reason": "usage_unavailable",
+      "unavailable": [
+        "tokens"
+      ]
+    },
+    "diff_base": "$HEAD",
+    "flow_id": "$FLOW",
+    "matrix": {
+      "covered": [],
+      "requirements": [],
+      "status": "missing",
+      "uncovered": [
+        "P1"
+      ]
+    },
+    "missing_local_count": 0,
+    "optional_failures": [],
+    "publication_plan": {
+      "base": "main",
+      "branch": "feature/demo",
+      "forge": null,
+      "labels": [],
+      "mode": "operator"
+    },
+    "red": {},
+    "required_checks": [],
+    "review": null,
+    "review_revision": null,
+    "reviewed_snapshot": null,
+    "reviews": [],
+    "revision": 0,
+    "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+    "spec_hash": "6ef11ef4b245bef69ebacfeb411596e02a7638053d800fd2dec377150078174a",
+    "step": "implement",
+    "warnings": [
+      "no_simple_ci_commands_detected"
+    ]
+  },
+  "exceeded": {
+    "accepted": false,
+    "diagnostic": {
+      "evidence": "deliver-engine next",
+      "hint": "Refresh the usage sample for all bound sessions and check next again.",
+      "next_action": "refresh_usage",
+      "reached": [],
+      "reason": "unbound_session",
+      "unavailable": [
+        "tokens"
+      ]
+    },
+    "reason": "task_budget_paused: inspect next, refresh usage, extend-budget or abort"
+  },
+  "paused": {
+    "accepted": false,
+    "diagnostic": {
+      "evidence": "deliver-engine next",
+      "hint": "Refresh the usage sample for all bound sessions and check next again.",
+      "next_action": "refresh_usage",
+      "reached": [],
+      "reason": "usage_unavailable",
+      "unavailable": [
+        "tokens"
+      ]
+    },
+    "reason": "task_budget_paused: inspect next, refresh usage, extend-budget or abort"
+  },
+  "preflight": {
+    "class": "patch",
+    "cycles": {
+      "code_review": 0,
+      "green_loop": 0,
+      "spec_review": 0
+    },
+    "delivery_status": "in_progress",
+    "diff_base": "$HEAD",
+    "evidence": "deliver-engine evidence",
+    "expected": [
+      "implement",
+      "invalidate",
+      "abort"
+    ],
+    "flow_id": "$FLOW",
+    "gates": {
+      "gate_a": "skipped",
+      "gate_b": "pending",
+      "gate_contract": "skipped",
+      "gate_spike": "skipped"
+    },
+    "host": "codex",
+    "instructions": {
+      "actions": [
+        "implement",
+        "invalidate",
+        "abort"
+      ],
+      "goal": "Implement the agreed behavior without editing tests.",
+      "path": "$PLUGIN/skills/deliver/references/work.md",
+      "required_evidence": [
+        "product_diff",
+        "snapshot"
+      ],
+      "required_roles": [
+        "orchestrator"
+      ],
+      "section": "Implementation"
+    },
+    "local_checks": [
+      {
+        "argv": [
+          "true"
+        ],
+        "id": "test",
+        "required": true
+      }
+    ],
+    "mode": "enforce",
+    "plugin_version": "2.8.0",
+    "reason": "ok",
+    "reports": {},
+    "revision": 0,
+    "route": "light",
+    "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+    "spec_hash": "6ef11ef4b245bef69ebacfeb411596e02a7638053d800fd2dec377150078174a",
+    "spec_order": "code-first",
+    "step": "implement",
+    "task_budget": {
+      "actors": {
+        "auto_review": {
+          "cached_input_tokens": 6,
+          "calls": 1,
+          "cost_usd": 0.1,
+          "input_tokens": 8,
+          "output_tokens": 2,
+          "total_tokens": 10,
+          "uncached_input_tokens": 2
+        },
+        "main": {
+          "cached_input_tokens": 6,
+          "calls": 1,
+          "cost_usd": 0.1,
+          "input_tokens": 8,
+          "output_tokens": 2,
+          "total_tokens": 10,
+          "uncached_input_tokens": 2
+        },
+        "subagents": {
+          "cached_input_tokens": 6,
+          "calls": 1,
+          "cost_usd": 0.1,
+          "input_tokens": 8,
+          "output_tokens": 2,
+          "total_tokens": 10,
+          "uncached_input_tokens": 2
+        }
+      },
+      "limits": {
+        "tokens": 50
+      },
+      "measured_at": "2026-12-28T13:56:01.013635+00:00",
+      "paused": false,
+      "reached": [],
+      "unavailable": [],
+      "usage_issue": null,
+      "used": {
+        "cost_usd": 0.3,
+        "review_cycles": 0,
+        "seconds": 0,
+        "tokens": 30
+      }
+    }
+  },
+  "status": {
+    "approvals": {},
+    "base": "main",
+    "before": {
+      "branch": "feature/demo",
+      "files": {
+        ".gitignore": "420:c0a2deb26c4b142010e64847df9915128ac4a4ed5527bde09bbb608b8bcc5998",
+        "product": "420:ac1b5c0961a7269b6a053ee64276ed0e20a7f48aefb9f67519539d23aaf10149"
+      },
+      "head": "$HEAD",
+      "index": "34174fa13c0398b0ea8a47daede0a2646f4311378a2f9cdd51e27a40f9d6c01b"
+    },
+    "branch": "feature/demo",
+    "budget_sessions": [
+      "4813494d137e1631bba301d5acab6e7bb7aa74ce1185d456565ef51d737677b2"
+    ],
+    "class": "patch",
+    "config": {
+      "product": [
+        "product"
+      ],
+      "specs": [
+        ".agents/deliver/plan.md"
+      ],
+      "task_budget": {
+        "tokens": 10
+      },
+      "test": [
+        "true"
+      ],
+      "tests": [
+        "test.py"
+      ]
+    },
+    "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "cycles": {
+      "code_review": 0,
+      "green_loop": 0,
+      "spec_review": 0
+    },
+    "data_class": "live",
+    "delivery_status": "in_progress",
+    "diff_base": "$HEAD",
+    "fingerprint_cache": "41d361db2fe2977971bc4a88525877c8c2540d47591807b3ab3f815586054870",
+    "flow_id": "$FLOW",
+    "forge": null,
+    "gates": {
+      "gate_a": "skipped",
+      "gate_b": "pending",
+      "gate_contract": "skipped",
+      "gate_spike": "skipped"
+    },
+    "host": "codex",
+    "initial_files": {},
+    "journal": [
+      {
+        "at": "2026-12-28T13:56:00.234334Z",
+        "event_id": "init",
+        "next_step": "implement",
+        "outcome": "accepted",
+        "reason": "ok",
+        "request": "a1ec625d8ffc8fc00b2b3c28857054a541a5980d444cb96e4b570719db76ae07",
+        "revision": 0,
+        "source": "engine",
+        "step": "init",
+        "type": "init"
+      }
+    ],
+    "local_checks": [
+      {
+        "argv": [
+          "true"
+        ],
+        "id": "test",
+        "required": true
+      }
+    ],
+    "main": "$ROOT/main",
+    "main_before": {
+      "branch": "main",
+      "files": {
+        ".gitignore": "420:c0a2deb26c4b142010e64847df9915128ac4a4ed5527bde09bbb608b8bcc5998",
+        "product": "420:cb8a3630353617f1c831bb25b908a0d4ee1205d7ed59946000f2cd564a13450a"
+      },
+      "head": "$HEAD",
+      "index": "34174fa13c0398b0ea8a47daede0a2646f4311378a2f9cdd51e27a40f9d6c01b"
+    },
+    "mode": "enforce",
+    "plugin_version": "2.8.0",
+    "revision": 0,
+    "route": "light",
+    "session_id": "root",
+    "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+    "spec_hash": "6ef11ef4b245bef69ebacfeb411596e02a7638053d800fd2dec377150078174a",
+    "spec_order": "code-first",
+    "step": "implement",
+    "task_budget": {
+      "actors": {},
+      "limits": {
+        "tokens": 10
+      },
+      "measured_at": null,
+      "paused": true,
+      "reached": [],
+      "unavailable": [
+        "cost_usd",
+        "tokens"
+      ],
+      "usage_issue": "usage_unavailable",
+      "used": {
+        "cost_usd": null,
+        "review_cycles": 0,
+        "seconds": 0,
+        "tokens": null
+      }
+    },
+    "version": 2,
+    "worktree": "$ROOT/worktree"
+  },
+  "timeout": {
+    "accepted": false,
+    "diagnostic": {
+      "evidence": "deliver-engine next",
+      "hint": "Ask the operator to raise the reached limits with extend-budget or abort the flow.",
+      "next_action": "extend-budget",
+      "reached": [
+        "seconds"
+      ],
+      "reason": "budget_limit_reached",
+      "unavailable": []
+    },
+    "reason": "task_budget_paused: inspect next, refresh usage, extend-budget or abort"
+  }
+}

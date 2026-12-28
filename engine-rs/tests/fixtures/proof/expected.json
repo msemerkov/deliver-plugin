@@ -1,0 +1,1203 @@
+{
+  "responses": [
+    {
+      "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "flow_id": "$FLOW",
+      "format": "none",
+      "requirements": [
+        {
+          "id": "B1",
+          "tests": []
+        },
+        {
+          "id": "U1",
+          "tests": []
+        },
+        {
+          "id": "B2",
+          "tests": []
+        }
+      ],
+      "spec_hash": "e1131bb563e335ee70e38a407bdfa5aea26e7d2ad17681653b3b7f313a14ab50"
+    },
+    {
+      "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "flow_id": "$FLOW",
+      "format": "none",
+      "requirements": [
+        {
+          "id": "P1",
+          "tests": []
+        },
+        {
+          "id": "P2",
+          "tests": []
+        },
+        {
+          "id": "P3",
+          "tests": []
+        }
+      ],
+      "spec_hash": "9507903ade5576355b8783977e0bf198a41f7239dd1bb4141e9c67f0901877f2"
+    },
+    {
+      "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "covered": [],
+      "flow_id": "$FLOW",
+      "format": "jest",
+      "green_revision": 3,
+      "report_sha256": "$REPORT",
+      "requirements": [
+        {
+          "gap": "unverified",
+          "id": "P1",
+          "status": "uncovered",
+          "tests": [
+            {
+              "id": "Login.valid",
+              "status": "unverified"
+            }
+          ]
+        },
+        {
+          "gap": "no_tests",
+          "id": "P2",
+          "status": "uncovered",
+          "tests": []
+        },
+        {
+          "gap": "no_tests",
+          "id": "P3",
+          "status": "uncovered",
+          "tests": []
+        }
+      ],
+      "snapshot": "3436a122d8758a1c25bfc4ebeb58352e598bbcb0aa92123b3a12b18d70ee189b",
+      "spec_hash": "9507903ade5576355b8783977e0bf198a41f7239dd1bb4141e9c67f0901877f2",
+      "status": "current",
+      "uncovered": [
+        "P1",
+        "P2",
+        "P3"
+      ]
+    },
+    {
+      "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "covered": [],
+      "flow_id": "$FLOW",
+      "format": "jest",
+      "green_revision": 5,
+      "report_sha256": "$REPORT",
+      "requirements": [
+        {
+          "gap": "unverified",
+          "id": "P1",
+          "status": "uncovered",
+          "tests": [
+            {
+              "id": "Login.valid",
+              "status": "unverified"
+            }
+          ]
+        },
+        {
+          "gap": "no_tests",
+          "id": "P2",
+          "status": "uncovered",
+          "tests": []
+        },
+        {
+          "gap": "no_tests",
+          "id": "P3",
+          "status": "uncovered",
+          "tests": []
+        }
+      ],
+      "snapshot": "3436a122d8758a1c25bfc4ebeb58352e598bbcb0aa92123b3a12b18d70ee189b",
+      "spec_hash": "9507903ade5576355b8783977e0bf198a41f7239dd1bb4141e9c67f0901877f2",
+      "status": "current",
+      "uncovered": [
+        "P1",
+        "P2",
+        "P3"
+      ]
+    },
+    {
+      "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "covered": [],
+      "flow_id": "$FLOW",
+      "format": "jest",
+      "green_revision": 7,
+      "report_sha256": "$REPORT",
+      "requirements": [
+        {
+          "gap": "unverified",
+          "id": "P1",
+          "status": "uncovered",
+          "tests": [
+            {
+              "id": "Login.valid",
+              "status": "unverified"
+            }
+          ]
+        },
+        {
+          "gap": "no_tests",
+          "id": "P2",
+          "status": "uncovered",
+          "tests": []
+        },
+        {
+          "gap": "no_tests",
+          "id": "P3",
+          "status": "uncovered",
+          "tests": []
+        }
+      ],
+      "snapshot": "3436a122d8758a1c25bfc4ebeb58352e598bbcb0aa92123b3a12b18d70ee189b",
+      "spec_hash": "9507903ade5576355b8783977e0bf198a41f7239dd1bb4141e9c67f0901877f2",
+      "status": "current",
+      "uncovered": [
+        "P1",
+        "P2",
+        "P3"
+      ]
+    },
+    {
+      "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "covered": [],
+      "flow_id": "$FLOW",
+      "format": "jest",
+      "green_revision": 9,
+      "report_sha256": "$REPORT",
+      "requirements": [
+        {
+          "gap": "unverified",
+          "id": "P1",
+          "status": "uncovered",
+          "tests": [
+            {
+              "id": "Login.valid",
+              "status": "unverified"
+            }
+          ]
+        },
+        {
+          "gap": "no_tests",
+          "id": "P2",
+          "status": "uncovered",
+          "tests": []
+        },
+        {
+          "gap": "no_tests",
+          "id": "P3",
+          "status": "uncovered",
+          "tests": []
+        }
+      ],
+      "snapshot": "3436a122d8758a1c25bfc4ebeb58352e598bbcb0aa92123b3a12b18d70ee189b",
+      "spec_hash": "9507903ade5576355b8783977e0bf198a41f7239dd1bb4141e9c67f0901877f2",
+      "status": "current",
+      "uncovered": [
+        "P1",
+        "P2",
+        "P3"
+      ]
+    },
+    {
+      "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "covered": [],
+      "flow_id": "$FLOW",
+      "format": "jest",
+      "green_revision": 11,
+      "report_sha256": "$REPORT",
+      "requirements": [
+        {
+          "gap": "unverified",
+          "id": "P1",
+          "status": "uncovered",
+          "tests": [
+            {
+              "id": "Login.valid",
+              "status": "unverified"
+            }
+          ]
+        },
+        {
+          "gap": "no_tests",
+          "id": "P2",
+          "status": "uncovered",
+          "tests": []
+        },
+        {
+          "gap": "no_tests",
+          "id": "P3",
+          "status": "uncovered",
+          "tests": []
+        }
+      ],
+      "snapshot": "3436a122d8758a1c25bfc4ebeb58352e598bbcb0aa92123b3a12b18d70ee189b",
+      "spec_hash": "9507903ade5576355b8783977e0bf198a41f7239dd1bb4141e9c67f0901877f2",
+      "status": "current",
+      "uncovered": [
+        "P1",
+        "P2",
+        "P3"
+      ]
+    },
+    {
+      "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "covered": [
+        "AUTH-401"
+      ],
+      "flow_id": "$FLOW",
+      "format": "junit",
+      "green_revision": 3,
+      "report_sha256": "$REPORT",
+      "requirements": [
+        {
+          "id": "AUTH-401",
+          "status": "covered",
+          "tests": [
+            {
+              "id": "Login.valid",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "gap": "no_tests",
+          "id": "P1",
+          "status": "uncovered",
+          "tests": []
+        },
+        {
+          "gap": "no_tests",
+          "id": "P2",
+          "status": "uncovered",
+          "tests": []
+        },
+        {
+          "gap": "no_tests",
+          "id": "P3",
+          "status": "uncovered",
+          "tests": []
+        }
+      ],
+      "snapshot": "3436a122d8758a1c25bfc4ebeb58352e598bbcb0aa92123b3a12b18d70ee189b",
+      "spec_hash": "9507903ade5576355b8783977e0bf198a41f7239dd1bb4141e9c67f0901877f2",
+      "status": "current",
+      "uncovered": [
+        "P1",
+        "P2",
+        "P3"
+      ]
+    },
+    {
+      "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "covered": [],
+      "flow_id": "$FLOW",
+      "format": "junit",
+      "green_revision": 5,
+      "report_sha256": "$REPORT",
+      "requirements": [
+        {
+          "gap": "missing",
+          "id": "AUTH-401",
+          "status": "uncovered",
+          "tests": [
+            {
+              "id": "Login.valid",
+              "status": "missing"
+            }
+          ]
+        },
+        {
+          "gap": "no_tests",
+          "id": "P1",
+          "status": "uncovered",
+          "tests": []
+        },
+        {
+          "gap": "no_tests",
+          "id": "P2",
+          "status": "uncovered",
+          "tests": []
+        },
+        {
+          "gap": "no_tests",
+          "id": "P3",
+          "status": "uncovered",
+          "tests": []
+        }
+      ],
+      "snapshot": "3436a122d8758a1c25bfc4ebeb58352e598bbcb0aa92123b3a12b18d70ee189b",
+      "spec_hash": "9507903ade5576355b8783977e0bf198a41f7239dd1bb4141e9c67f0901877f2",
+      "status": "current",
+      "uncovered": [
+        "AUTH-401",
+        "P1",
+        "P2",
+        "P3"
+      ]
+    },
+    {
+      "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "covered": [
+        "AUTH-401"
+      ],
+      "flow_id": "$FLOW",
+      "format": "jest",
+      "green_revision": 7,
+      "report_sha256": "$REPORT",
+      "requirements": [
+        {
+          "id": "AUTH-401",
+          "status": "covered",
+          "tests": [
+            {
+              "id": "Login.valid",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "gap": "no_tests",
+          "id": "P1",
+          "status": "uncovered",
+          "tests": []
+        },
+        {
+          "gap": "no_tests",
+          "id": "P2",
+          "status": "uncovered",
+          "tests": []
+        },
+        {
+          "gap": "no_tests",
+          "id": "P3",
+          "status": "uncovered",
+          "tests": []
+        }
+      ],
+      "snapshot": "3436a122d8758a1c25bfc4ebeb58352e598bbcb0aa92123b3a12b18d70ee189b",
+      "spec_hash": "9507903ade5576355b8783977e0bf198a41f7239dd1bb4141e9c67f0901877f2",
+      "status": "current",
+      "uncovered": [
+        "P1",
+        "P2",
+        "P3"
+      ]
+    },
+    {
+      "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "covered": [],
+      "flow_id": "$FLOW",
+      "format": "jest",
+      "green_revision": 9,
+      "report_sha256": "$REPORT",
+      "requirements": [
+        {
+          "gap": "missing",
+          "id": "AUTH-401",
+          "status": "uncovered",
+          "tests": [
+            {
+              "id": "Login.valid",
+              "status": "missing"
+            }
+          ]
+        },
+        {
+          "gap": "no_tests",
+          "id": "P1",
+          "status": "uncovered",
+          "tests": []
+        },
+        {
+          "gap": "no_tests",
+          "id": "P2",
+          "status": "uncovered",
+          "tests": []
+        },
+        {
+          "gap": "no_tests",
+          "id": "P3",
+          "status": "uncovered",
+          "tests": []
+        }
+      ],
+      "snapshot": "3436a122d8758a1c25bfc4ebeb58352e598bbcb0aa92123b3a12b18d70ee189b",
+      "spec_hash": "9507903ade5576355b8783977e0bf198a41f7239dd1bb4141e9c67f0901877f2",
+      "status": "current",
+      "uncovered": [
+        "AUTH-401",
+        "P1",
+        "P2",
+        "P3"
+      ]
+    },
+    {
+      "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "covered": [
+        "P1"
+      ],
+      "flow_id": "$FLOW",
+      "format": "pytest",
+      "green_revision": 3,
+      "report_sha256": "$REPORT",
+      "requirements": [
+        {
+          "id": "P1",
+          "status": "covered",
+          "tests": [
+            {
+              "id": "test.py::one",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "gap": "skipped",
+          "id": "P2",
+          "status": "uncovered",
+          "tests": [
+            {
+              "id": "test.py::one",
+              "status": "passed"
+            },
+            {
+              "id": "test.py::two",
+              "status": "skipped"
+            }
+          ]
+        },
+        {
+          "gap": "manual verification",
+          "id": "P3",
+          "status": "uncovered",
+          "tests": []
+        }
+      ],
+      "snapshot": "3436a122d8758a1c25bfc4ebeb58352e598bbcb0aa92123b3a12b18d70ee189b",
+      "spec_hash": "9507903ade5576355b8783977e0bf198a41f7239dd1bb4141e9c67f0901877f2",
+      "status": "current",
+      "uncovered": [
+        "P2",
+        "P3"
+      ]
+    },
+    {
+      "covered": [],
+      "green_revision": 3,
+      "requirements": [],
+      "status": "stale",
+      "uncovered": []
+    },
+    {
+      "covered": [],
+      "requirements": [],
+      "status": "missing",
+      "uncovered": [
+        "B1",
+        "B1"
+      ]
+    },
+    {
+      "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "covered": [
+        "P1"
+      ],
+      "flow_id": "$FLOW",
+      "format": "pytest",
+      "green_revision": 3,
+      "report_sha256": "$REPORT",
+      "requirements": [
+        {
+          "id": "P1",
+          "status": "covered",
+          "tests": [
+            {
+              "id": "test.py::one",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "gap": "missing",
+          "id": "P2",
+          "status": "uncovered",
+          "tests": [
+            {
+              "id": "test.py::one",
+              "status": "passed"
+            },
+            {
+              "id": "test.py::two",
+              "status": "missing"
+            }
+          ]
+        },
+        {
+          "gap": "manual verification",
+          "id": "P3",
+          "status": "uncovered",
+          "tests": []
+        }
+      ],
+      "snapshot": "3436a122d8758a1c25bfc4ebeb58352e598bbcb0aa92123b3a12b18d70ee189b",
+      "spec_hash": "9507903ade5576355b8783977e0bf198a41f7239dd1bb4141e9c67f0901877f2",
+      "status": "current",
+      "uncovered": [
+        "P2",
+        "P3"
+      ]
+    },
+    {
+      "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "covered": [],
+      "flow_id": "$FLOW",
+      "format": "pytest",
+      "green_revision": 5,
+      "report_sha256": "$REPORT",
+      "requirements": [
+        {
+          "gap": "missing",
+          "id": "P1",
+          "status": "uncovered",
+          "tests": [
+            {
+              "id": "test.py::one",
+              "status": "missing"
+            }
+          ]
+        },
+        {
+          "gap": "missing",
+          "id": "P2",
+          "status": "uncovered",
+          "tests": [
+            {
+              "id": "test.py::one",
+              "status": "missing"
+            },
+            {
+              "id": "test.py::two",
+              "status": "missing"
+            }
+          ]
+        },
+        {
+          "gap": "manual verification",
+          "id": "P3",
+          "status": "uncovered",
+          "tests": []
+        }
+      ],
+      "snapshot": "3436a122d8758a1c25bfc4ebeb58352e598bbcb0aa92123b3a12b18d70ee189b",
+      "spec_hash": "9507903ade5576355b8783977e0bf198a41f7239dd1bb4141e9c67f0901877f2",
+      "status": "current",
+      "uncovered": [
+        "P1",
+        "P2",
+        "P3"
+      ]
+    },
+    {
+      "covered": [],
+      "green_revision": 5,
+      "requirements": [],
+      "status": "stale",
+      "uncovered": []
+    },
+    {
+      "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "covered": [],
+      "flow_id": "$FLOW",
+      "format": "pytest",
+      "green_revision": 7,
+      "report_sha256": "$REPORT",
+      "requirements": [
+        {
+          "gap": "ambiguous",
+          "id": "P1",
+          "status": "uncovered",
+          "tests": [
+            {
+              "id": "test.py::one",
+              "status": "ambiguous"
+            }
+          ]
+        },
+        {
+          "gap": "ambiguous, missing",
+          "id": "P2",
+          "status": "uncovered",
+          "tests": [
+            {
+              "id": "test.py::one",
+              "status": "ambiguous"
+            },
+            {
+              "id": "test.py::two",
+              "status": "missing"
+            }
+          ]
+        },
+        {
+          "gap": "manual verification",
+          "id": "P3",
+          "status": "uncovered",
+          "tests": []
+        }
+      ],
+      "snapshot": "3436a122d8758a1c25bfc4ebeb58352e598bbcb0aa92123b3a12b18d70ee189b",
+      "spec_hash": "9507903ade5576355b8783977e0bf198a41f7239dd1bb4141e9c67f0901877f2",
+      "status": "current",
+      "uncovered": [
+        "P1",
+        "P2",
+        "P3"
+      ]
+    },
+    {
+      "covered": [],
+      "green_revision": 7,
+      "requirements": [],
+      "status": "stale",
+      "uncovered": []
+    },
+    {
+      "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "covered": [],
+      "flow_id": "$FLOW",
+      "format": "pytest",
+      "green_revision": 9,
+      "report_sha256": null,
+      "requirements": [
+        {
+          "gap": "unverified",
+          "id": "P1",
+          "status": "uncovered",
+          "tests": [
+            {
+              "id": "test.py::one",
+              "status": "unverified"
+            }
+          ]
+        },
+        {
+          "gap": "unverified",
+          "id": "P2",
+          "status": "uncovered",
+          "tests": [
+            {
+              "id": "test.py::one",
+              "status": "unverified"
+            },
+            {
+              "id": "test.py::two",
+              "status": "unverified"
+            }
+          ]
+        },
+        {
+          "gap": "manual verification",
+          "id": "P3",
+          "status": "uncovered",
+          "tests": []
+        }
+      ],
+      "snapshot": "3436a122d8758a1c25bfc4ebeb58352e598bbcb0aa92123b3a12b18d70ee189b",
+      "spec_hash": "9507903ade5576355b8783977e0bf198a41f7239dd1bb4141e9c67f0901877f2",
+      "status": "current",
+      "uncovered": [
+        "P1",
+        "P2",
+        "P3"
+      ]
+    },
+    {
+      "covered": [],
+      "green_revision": 9,
+      "requirements": [],
+      "status": "stale",
+      "uncovered": []
+    },
+    {
+      "covered": [],
+      "green_revision": 11,
+      "requirements": [],
+      "status": "stale",
+      "uncovered": []
+    },
+    {
+      "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "flow_id": "$FLOW",
+      "format": "none",
+      "requirements": [
+        {
+          "id": "B1",
+          "tests": []
+        },
+        {
+          "id": "B2",
+          "tests": []
+        },
+        {
+          "id": "U1",
+          "tests": []
+        }
+      ],
+      "spec_hash": "c669f643e92ceaa982a7404c9771f04ef7f313b82316452b2d4fb50f18f2dab4"
+    },
+    {
+      "covered": [],
+      "requirements": [],
+      "status": "missing",
+      "uncovered": [
+        "B1",
+        "B2",
+        "U1"
+      ]
+    },
+    {
+      "covered": [],
+      "requirements": [],
+      "status": "missing",
+      "uncovered": [
+        "P1",
+        "P2",
+        "P3"
+      ]
+    },
+    {
+      "attempts": [
+        {
+          "accepted": true,
+          "attempt": 1,
+          "checks": {
+            "test": {
+              "exit": 0,
+              "reason": "passed"
+            }
+          },
+          "rejected": false,
+          "revision": 2
+        }
+      ],
+      "blockers": [
+        "invalid_artifact:test"
+      ],
+      "changed_files": [
+        "product",
+        "test.py"
+      ],
+      "checks": {
+        "test": {
+          "exit": 0,
+          "reason": "passed",
+          "required": true,
+          "sha256": "$LOG"
+        }
+      },
+      "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "deviations": [
+        "extra guard",
+        "[redacted]"
+      ],
+      "diagnostic": {
+        "evidence": "deliver-engine evidence",
+        "hint": "Review the evidence and preserve edits. Invalidate the outdated review and repeat checks before approval.",
+        "next_action": "invalidate",
+        "reason": "incomplete_gate_evidence"
+      },
+      "diff_base": "$HEAD",
+      "flow_id": "$FLOW",
+      "matrix": {
+        "covered": [],
+        "requirements": [],
+        "status": "missing",
+        "uncovered": [
+          "P1"
+        ]
+      },
+      "missing_local_count": 0,
+      "optional_failures": [],
+      "publication_plan": {
+        "base": "main",
+        "branch": "feature/demo",
+        "forge": "github",
+        "labels": [],
+        "mode": "operator"
+      },
+      "red": {},
+      "required_checks": [],
+      "review": {
+        "deviations": [
+          "extra guard",
+          "[redacted]"
+        ],
+        "issues": [
+          {
+            "confidence": "CONFIRMED",
+            "fix": "[redacted]",
+            "id": "M1",
+            "location": "test.py:1",
+            "owner": "tester",
+            "rule": "quality",
+            "severity": "MINOR",
+            "source": "deliver-correctness-reviewer",
+            "summary": "missing assertion"
+          }
+        ],
+        "reports_hash": "$REVIEWS",
+        "reviewers": [
+          "deliver-correctness-reviewer"
+        ],
+        "verdict": "NO_OBJECTIONS"
+      },
+      "review_revision": 4,
+      "reviewed_snapshot": "7768a4ce7379e149171ac201a7f250c2fb3a7fab46760edbc0ac093ae4737a79",
+      "reviews": [
+        {
+          "deviations": [
+            "extra guard",
+            "[redacted]"
+          ],
+          "issues": [
+            {
+              "confidence": "CONFIRMED",
+              "fix": "[redacted]",
+              "id": "M1",
+              "location": "test.py:1",
+              "owner": "tester",
+              "rule": "quality",
+              "severity": "MINOR",
+              "source": "deliver-correctness-reviewer",
+              "summary": "missing assertion"
+            }
+          ],
+          "reports_hash": "$REVIEWS",
+          "reviewers": [
+            "deliver-correctness-reviewer"
+          ],
+          "revision": 4,
+          "verdict": "NO_OBJECTIONS"
+        }
+      ],
+      "revision": 4,
+      "snapshot": "7768a4ce7379e149171ac201a7f250c2fb3a7fab46760edbc0ac093ae4737a79",
+      "spec_hash": "bae2ba5c1b90f3cbc0086cbfae600aa345a04ef6021ec5fe8b96929fd399c106",
+      "step": "gate_b",
+      "warnings": [
+        "no_simple_ci_commands_detected"
+      ]
+    },
+    {
+      "attempts": [
+        {
+          "accepted": true,
+          "attempt": 1,
+          "checks": {
+            "test": {
+              "exit": 0,
+              "reason": "passed"
+            }
+          },
+          "rejected": false,
+          "revision": 2
+        }
+      ],
+      "blockers": [
+        "stale_snapshot",
+        "stale_binding",
+        "stale_green",
+        "stale_review"
+      ],
+      "changed_files": [
+        "product",
+        "test.py"
+      ],
+      "checks": {
+        "test": {
+          "exit": 0,
+          "reason": "passed",
+          "required": true,
+          "sha256": "$LOG"
+        }
+      },
+      "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "deviations": [
+        "extra guard",
+        "[redacted]"
+      ],
+      "diagnostic": {
+        "evidence": "deliver-engine evidence",
+        "hint": "Review the evidence and preserve edits. Invalidate the outdated review and repeat checks before approval.",
+        "next_action": "invalidate",
+        "reason": "stale_snapshot"
+      },
+      "diff_base": "$HEAD",
+      "flow_id": "$FLOW",
+      "matrix": {
+        "covered": [],
+        "requirements": [],
+        "status": "missing",
+        "uncovered": [
+          "P1"
+        ]
+      },
+      "missing_local_count": 0,
+      "optional_failures": [],
+      "publication_plan": {
+        "base": "main",
+        "branch": "feature/demo",
+        "forge": "github",
+        "labels": [],
+        "mode": "operator"
+      },
+      "red": {},
+      "required_checks": [],
+      "review": {
+        "deviations": [
+          "extra guard",
+          "[redacted]"
+        ],
+        "issues": [
+          {
+            "confidence": "CONFIRMED",
+            "fix": "[redacted]",
+            "id": "M1",
+            "location": "test.py:1",
+            "owner": "tester",
+            "rule": "quality",
+            "severity": "MINOR",
+            "source": "deliver-correctness-reviewer",
+            "summary": "missing assertion"
+          }
+        ],
+        "reports_hash": "$REVIEWS",
+        "reviewers": [
+          "deliver-correctness-reviewer"
+        ],
+        "verdict": "NO_OBJECTIONS"
+      },
+      "review_revision": 4,
+      "reviewed_snapshot": "7768a4ce7379e149171ac201a7f250c2fb3a7fab46760edbc0ac093ae4737a79",
+      "reviews": [
+        {
+          "deviations": [
+            "extra guard",
+            "[redacted]"
+          ],
+          "issues": [
+            {
+              "confidence": "CONFIRMED",
+              "fix": "[redacted]",
+              "id": "M1",
+              "location": "test.py:1",
+              "owner": "tester",
+              "rule": "quality",
+              "severity": "MINOR",
+              "source": "deliver-correctness-reviewer",
+              "summary": "missing assertion"
+            }
+          ],
+          "reports_hash": "$REVIEWS",
+          "reviewers": [
+            "deliver-correctness-reviewer"
+          ],
+          "revision": 4,
+          "verdict": "NO_OBJECTIONS"
+        }
+      ],
+      "revision": 4,
+      "snapshot": "7768a4ce7379e149171ac201a7f250c2fb3a7fab46760edbc0ac093ae4737a79",
+      "spec_hash": "bae2ba5c1b90f3cbc0086cbfae600aa345a04ef6021ec5fe8b96929fd399c106",
+      "step": "gate_b",
+      "warnings": [
+        "no_simple_ci_commands_detected"
+      ]
+    },
+    {
+      "attempts": [
+        {
+          "accepted": true,
+          "attempt": 1,
+          "checks": {
+            "test": {
+              "exit": 0,
+              "reason": "passed"
+            }
+          },
+          "rejected": false,
+          "revision": 2
+        }
+      ],
+      "blockers": [],
+      "changed_files": [
+        "product",
+        "test.py"
+      ],
+      "checks": {
+        "test": {
+          "exit": 0,
+          "reason": "passed",
+          "required": true,
+          "sha256": "$LOG"
+        }
+      },
+      "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "deviations": [
+        "extra guard",
+        "[redacted]"
+      ],
+      "diff_base": "$HEAD",
+      "flow_id": "$FLOW",
+      "matrix": {
+        "covered": [],
+        "requirements": [],
+        "status": "missing",
+        "uncovered": [
+          "P1"
+        ]
+      },
+      "missing_local_count": 0,
+      "optional_failures": [],
+      "publication_plan": {
+        "base": "main",
+        "branch": "feature/demo",
+        "forge": "github",
+        "labels": [],
+        "mode": "operator"
+      },
+      "red": {},
+      "required_checks": [],
+      "review": {
+        "deviations": [
+          "extra guard",
+          "[redacted]"
+        ],
+        "issues": [
+          {
+            "confidence": "CONFIRMED",
+            "fix": "[redacted]",
+            "id": "M1",
+            "location": "test.py:1",
+            "owner": "tester",
+            "rule": "quality",
+            "severity": "MINOR",
+            "source": "deliver-correctness-reviewer",
+            "summary": "missing assertion"
+          }
+        ],
+        "reports_hash": "$REVIEWS",
+        "reviewers": [
+          "deliver-correctness-reviewer"
+        ],
+        "verdict": "NO_OBJECTIONS"
+      },
+      "review_revision": 4,
+      "reviewed_snapshot": "7768a4ce7379e149171ac201a7f250c2fb3a7fab46760edbc0ac093ae4737a79",
+      "reviews": [
+        {
+          "deviations": [
+            "extra guard",
+            "[redacted]"
+          ],
+          "issues": [
+            {
+              "confidence": "CONFIRMED",
+              "fix": "[redacted]",
+              "id": "M1",
+              "location": "test.py:1",
+              "owner": "tester",
+              "rule": "quality",
+              "severity": "MINOR",
+              "source": "deliver-correctness-reviewer",
+              "summary": "missing assertion"
+            }
+          ],
+          "reports_hash": "$REVIEWS",
+          "reviewers": [
+            "deliver-correctness-reviewer"
+          ],
+          "revision": 4,
+          "verdict": "NO_OBJECTIONS"
+        }
+      ],
+      "revision": 4,
+      "snapshot": "7768a4ce7379e149171ac201a7f250c2fb3a7fab46760edbc0ac093ae4737a79",
+      "spec_hash": "bae2ba5c1b90f3cbc0086cbfae600aa345a04ef6021ec5fe8b96929fd399c106",
+      "step": "gate_b",
+      "warnings": [
+        "no_simple_ci_commands_detected"
+      ]
+    }
+  ],
+  "tests": {
+    "test_duplicate_contract_ids": [
+      0
+    ],
+    "test_invalid_claims": [
+      1
+    ],
+    "test_jest_source_required": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "test_junit_and_jest_files_and_project_ids": [
+      1,
+      7,
+      8,
+      9,
+      10
+    ],
+    "test_light_gate_resume_and_replay": [
+      1,
+      11,
+      11,
+      12
+    ],
+    "test_log_drift_blocks_approval": [
+      25,
+      25
+    ],
+    "test_manual_mapping_cannot_hide_duplicate_contract": [
+      13
+    ],
+    "test_missing_review_and_stale_tree": [
+      26
+    ],
+    "test_no_credit_for_removed_renamed_duplicate_or_missing_report": [
+      1,
+      14,
+      12,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21
+    ],
+    "test_resume_and_read_only": [
+      27,
+      27
+    ],
+    "test_spec_inventory": [
+      22,
+      23
+    ],
+    "test_unreported_green_replaces_previous_matrix": [
+      1,
+      24,
+      24
+    ]
+  }
+}

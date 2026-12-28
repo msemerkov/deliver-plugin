@@ -1,0 +1,1928 @@
+{
+  "approval_delta": {
+    "approvals": {
+      "gate_b": {
+        "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "diff_base": "$HEAD",
+        "flow_id": "e39986cb7c8b4001bd16c03e8f23d458",
+        "snapshot": "e400f7185f8dad01d8e39a893f8f40c41760ed97620c35b671d3c310bc49967f",
+        "spec_hash": "6ef11ef4b245bef69ebacfeb411596e02a7638053d800fd2dec377150078174a"
+      }
+    },
+    "gates": {
+      "gate_a": "skipped",
+      "gate_b": "approved",
+      "gate_contract": "skipped",
+      "gate_spike": "skipped"
+    },
+    "journal": [
+      {
+        "at": "2026-12-28T13:58:44.314544Z",
+        "event_id": "init",
+        "next_step": "implement",
+        "outcome": "accepted",
+        "reason": "ok",
+        "request": "e0ec6a2d490af390c9cb381cc606ad0ac304e7614037be1b480485cacc6d0e8d",
+        "revision": 0,
+        "source": "engine",
+        "step": "init",
+        "type": "init"
+      },
+      {
+        "at": "2026-12-28T13:58:44.490896Z",
+        "event_id": "implement",
+        "evidence": {
+          "base": "$HEAD",
+          "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "snapshot": "e400f7185f8dad01d8e39a893f8f40c41760ed97620c35b671d3c310bc49967f",
+          "spec_hash": "6ef11ef4b245bef69ebacfeb411596e02a7638053d800fd2dec377150078174a",
+          "type": "implement"
+        },
+        "next_step": "tests",
+        "outcome": "accepted",
+        "reason": "ok",
+        "request": "1ca26f430476273ba7a2f03253772dd4d6ef3c10e76698a605cb6b49308825c9",
+        "revision": 1,
+        "source": "engine",
+        "step": "implement",
+        "type": "implement"
+      },
+      {
+        "at": "2026-12-28T13:58:44.660954Z",
+        "event_id": "tests",
+        "evidence": {
+          "base": "$HEAD",
+          "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "snapshot": "e400f7185f8dad01d8e39a893f8f40c41760ed97620c35b671d3c310bc49967f",
+          "spec_hash": "6ef11ef4b245bef69ebacfeb411596e02a7638053d800fd2dec377150078174a",
+          "type": "tests"
+        },
+        "next_step": "green",
+        "outcome": "accepted",
+        "reason": "ok",
+        "request": "92bbc60eecf642498444cdf827581ef9d2f9695a002784fbc65848e5f38c07d2",
+        "revision": 2,
+        "source": "engine",
+        "step": "tests",
+        "type": "tests"
+      },
+      {
+        "at": "2026-12-28T13:58:44.944935Z",
+        "event_id": "green",
+        "evidence": {
+          "base": "$HEAD",
+          "checks": {
+            "test": {
+              "exit": 0,
+              "log": ".agents/deliver/checks/e39986cb7c8b4001bd16c03e8f23d458/2/1/test.log",
+              "reason": "passed",
+              "required": true,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          },
+          "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "passed": true,
+          "snapshot": "e400f7185f8dad01d8e39a893f8f40c41760ed97620c35b671d3c310bc49967f",
+          "spec_hash": "6ef11ef4b245bef69ebacfeb411596e02a7638053d800fd2dec377150078174a",
+          "type": "green"
+        },
+        "next_step": "review",
+        "outcome": "accepted",
+        "reason": "ok",
+        "request": "e8fc7820854ea796a81f3bf7c8bc2a90a337d96f30a2e9d26623f81480bd5344",
+        "revision": 3,
+        "source": "engine",
+        "step": "green",
+        "type": "green"
+      },
+      {
+        "at": "2026-12-28T13:58:45.270899Z",
+        "event_id": "review",
+        "evidence": {
+          "base": "$HEAD",
+          "changed_files": [
+            "product"
+          ],
+          "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "deviations": [],
+          "green_hash": "4af0316eeaae61abbbaadd4cdcda2bbf771cdfec6db4e48b9648e57ff34bf666",
+          "issues": [],
+          "owners": [],
+          "plan_hash": "695937bba0adf7157581160393c289ab9c7a7c0a88949c29f6c0956d5d4c8dd7",
+          "reports_hash": "bcade27bd8964014725ee381aeb640c91d13160d63636b70a18717b4e0a58f73",
+          "review_hash": "ab202005c1875b6b559896931c14faee9c54f444321d506bb762fefaf4fabbb8",
+          "reviewers": [
+            "deliver-correctness-reviewer"
+          ],
+          "snapshot": "e400f7185f8dad01d8e39a893f8f40c41760ed97620c35b671d3c310bc49967f",
+          "spec_hash": "6ef11ef4b245bef69ebacfeb411596e02a7638053d800fd2dec377150078174a",
+          "type": "review",
+          "verdict": "NO_OBJECTIONS"
+        },
+        "next_step": "gate_b",
+        "outcome": "accepted",
+        "reason": "ok",
+        "request": "678a4a05078dcfaabfc8c2085b12e555f279b0a2b03de94f71bd3e101393307e",
+        "revision": 4,
+        "source": "engine",
+        "step": "review",
+        "type": "review"
+      },
+      {
+        "at": "2026-12-28T13:58:46.026260Z",
+        "event_id": "chat-4",
+        "evidence": {
+          "base": "$HEAD",
+          "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "decision_session": "primary",
+          "flow_id": "e39986cb7c8b4001bd16c03e8f23d458",
+          "gate": "gate_b",
+          "receipt": "565010d37b0fad575852f37c281f431075a908514b6077261d7a00f17e2a25b1",
+          "snapshot": "e400f7185f8dad01d8e39a893f8f40c41760ed97620c35b671d3c310bc49967f",
+          "spec_hash": "6ef11ef4b245bef69ebacfeb411596e02a7638053d800fd2dec377150078174a",
+          "trusted": true,
+          "type": "approve"
+        },
+        "next_step": "publish",
+        "outcome": "accepted",
+        "reason": "ok",
+        "request": "faa5044cb5252cc4fcf709d4f6872e9d4ca502751826bec44449d53194eb20fb",
+        "revision": 5,
+        "source": "chat_hook",
+        "step": "gate_b",
+        "type": "approve"
+      }
+    ],
+    "revision": 5,
+    "step": "publish"
+  },
+  "base_commit": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+  "calls": {
+    "absent": [
+      [
+        "preflight"
+      ],
+      1,
+      {
+        "accepted": false,
+        "reason": "[Errno 2] No such file or directory: '.agents/deliver/state.json'"
+      }
+    ],
+    "advice": [
+      [
+        "--compact",
+        "recommend-route",
+        "--route",
+        "light",
+        "--class",
+        "patch",
+        "--risk",
+        "payments",
+        "--paths",
+        "product",
+        "--lines",
+        "2",
+        "--coverage",
+        "adequate",
+        "--requirements",
+        "clear"
+      ],
+      0,
+      {
+        "advisory_only": true,
+        "current": "patch/light",
+        "files": 1,
+        "insufficient_data": false,
+        "lines": 2,
+        "matches": {},
+        "reasons": [
+          "payments"
+        ],
+        "recommended": "minor/spec"
+      }
+    ],
+    "approved": [
+      [
+        "preflight",
+        "--compact"
+      ],
+      0,
+      {
+        "auto_publish": false,
+        "delivery_status": "in_progress",
+        "evidence": "deliver-engine evidence",
+        "expected": [
+          "published",
+          "invalidate",
+          "abort"
+        ],
+        "flow_id": "e39986cb7c8b4001bd16c03e8f23d458",
+        "gates": {
+          "gate_a": "skipped",
+          "gate_b": "approved",
+          "gate_contract": "skipped",
+          "gate_spike": "skipped"
+        },
+        "instructions": {
+          "actions": [
+            "published",
+            "invalidate",
+            "abort"
+          ],
+          "goal": "Have the operator publish or verify the approved change.",
+          "path": "$PLUGIN/skills/deliver/references/publication.md",
+          "required_evidence": [
+            "gate_b",
+            "pushed_sha",
+            "mr_id"
+          ],
+          "required_roles": [
+            "operator"
+          ],
+          "section": "Publication"
+        },
+        "last_checks": {
+          "test": {
+            "exit": 0,
+            "log": ".agents/deliver/checks/e39986cb7c8b4001bd16c03e8f23d458/2/1/test.log",
+            "reason": "passed",
+            "required": true,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        },
+        "mode": "enforce",
+        "reason": "ok",
+        "revision": 5,
+        "route": "light",
+        "step": "publish"
+      }
+    ],
+    "approved-git": [
+      [
+        "git-check"
+      ],
+      0,
+      {
+        "flow_id": "e39986cb7c8b4001bd16c03e8f23d458",
+        "git": {
+          "branch": "feature/demo",
+          "changed_since_event": [],
+          "head": "$HEAD",
+          "main_branch": "main",
+          "main_unchanged": true
+        },
+        "revision": 5,
+        "step": "publish"
+      }
+    ],
+    "changed": [
+      [
+        "git-check"
+      ],
+      1,
+      {
+        "accepted": false,
+        "diagnostic": {
+          "evidence": "deliver-engine evidence",
+          "hint": "Compare the worktree, HEAD and index with the recorded snapshot. Preserve edits and verify the scope before retrying.",
+          "next_action": "evidence",
+          "reason": "stale_snapshot"
+        },
+        "reason": "stale_snapshot"
+      }
+    ],
+    "checksum": [
+      [
+        "status"
+      ],
+      1,
+      {
+        "accepted": false,
+        "reason": "state_checksum_mismatch"
+      }
+    ],
+    "clean": [
+      [
+        "doctor"
+      ],
+      0,
+      {
+        "authentication": "unknown_forge",
+        "checks": {
+          "codex_hook_registered": false,
+          "codex_install": true,
+          "engine": true,
+          "git": true,
+          "origin": true,
+          "push_matches_origin": true,
+          "skill": true
+        },
+        "codex_skill": {
+          "reason": "identical",
+          "status": "match"
+        },
+        "forge_cli": null
+      }
+    ],
+    "compact": [
+      [
+        "status",
+        "--compact"
+      ],
+      0,
+      {
+        "delivery_status": "in_progress",
+        "flow_id": "b2cff3917efa446f92b58dea2027cc4e",
+        "gates": {
+          "gate_a": "skipped",
+          "gate_b": "pending",
+          "gate_contract": "skipped",
+          "gate_spike": "skipped"
+        },
+        "mode": "enforce",
+        "revision": 0,
+        "route": "light",
+        "step": "implement"
+      }
+    ],
+    "doctor": [
+      [
+        "doctor"
+      ],
+      0,
+      {
+        "authentication": "unknown_forge",
+        "checks": {
+          "codex_hook_registered": false,
+          "codex_install": false,
+          "engine": true,
+          "git": true,
+          "origin": true,
+          "push_matches_origin": true,
+          "skill": true
+        },
+        "codex_skill": {
+          "reason": "installed_missing",
+          "status": "unavailable"
+        },
+        "forge_cli": null
+      }
+    ],
+    "edited": [
+      [
+        "--compact",
+        "doctor"
+      ],
+      0,
+      {
+        "authentication": "unknown_forge",
+        "checks": {
+          "codex_hook_registered": false,
+          "codex_install": false,
+          "engine": true,
+          "git": true,
+          "origin": true,
+          "push_matches_origin": true,
+          "skill": true
+        },
+        "codex_skill": {
+          "reason": "content_changed",
+          "status": "mismatch"
+        },
+        "forge_cli": null
+      }
+    ],
+    "evidence": [
+      [
+        "evidence"
+      ],
+      0,
+      {
+        "attempts": [],
+        "blockers": [
+          "not_at_gate_b"
+        ],
+        "changed_files": [],
+        "checks": {},
+        "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "deviations": [],
+        "diff_base": "$HEAD",
+        "flow_id": "b2cff3917efa446f92b58dea2027cc4e",
+        "matrix": {
+          "covered": [],
+          "requirements": [],
+          "status": "missing",
+          "uncovered": [
+            "P1"
+          ]
+        },
+        "missing_local_count": 0,
+        "optional_failures": [],
+        "publication_plan": {
+          "base": "main",
+          "branch": "feature/demo",
+          "forge": null,
+          "labels": [],
+          "mode": "operator"
+        },
+        "red": {},
+        "required_checks": [],
+        "review": null,
+        "review_revision": null,
+        "reviewed_snapshot": null,
+        "reviews": [],
+        "revision": 0,
+        "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+        "spec_hash": "6ef11ef4b245bef69ebacfeb411596e02a7638053d800fd2dec377150078174a",
+        "step": "implement",
+        "warnings": [
+          "no_simple_ci_commands_detected"
+        ]
+      }
+    ],
+    "failed": [
+      [
+        "git-check"
+      ],
+      1,
+      {
+        "accepted": false,
+        "reason": "required_local_check_not_passed:test"
+      }
+    ],
+    "forbidden": [
+      [
+        "git-check"
+      ],
+      1,
+      {
+        "accepted": false,
+        "diagnostic": {
+          "evidence": "deliver-engine evidence",
+          "hint": "Compare the worktree, HEAD and index with the recorded snapshot. Preserve edits and verify the scope before retrying.",
+          "next_action": "evidence",
+          "reason": "outside_scope"
+        },
+        "reason": "outside_scope:test.py"
+      }
+    ],
+    "gate-evidence": [
+      [
+        "evidence",
+        "--compact"
+      ],
+      0,
+      {
+        "attempts": [
+          {
+            "accepted": true,
+            "attempt": 1,
+            "checks": {
+              "test": {
+                "exit": 0,
+                "reason": "passed"
+              }
+            },
+            "rejected": false,
+            "revision": 2
+          }
+        ],
+        "blockers": [],
+        "changed_files": [
+          "product"
+        ],
+        "checks": {
+          "test": {
+            "exit": 0,
+            "reason": "passed",
+            "required": true,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        },
+        "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "deviations": [],
+        "diff_base": "$HEAD",
+        "flow_id": "e39986cb7c8b4001bd16c03e8f23d458",
+        "matrix": {
+          "covered": [],
+          "requirements": [],
+          "status": "missing",
+          "uncovered": [
+            "P1"
+          ]
+        },
+        "missing_local_count": 0,
+        "optional_failures": [],
+        "publication_plan": {
+          "base": "main",
+          "branch": "feature/demo",
+          "forge": "github",
+          "labels": [],
+          "mode": "operator"
+        },
+        "red": {},
+        "required_checks": [],
+        "review": {
+          "deviations": [],
+          "issues": [],
+          "reports_hash": "bcade27bd8964014725ee381aeb640c91d13160d63636b70a18717b4e0a58f73",
+          "reviewers": [
+            "deliver-correctness-reviewer"
+          ],
+          "verdict": "NO_OBJECTIONS"
+        },
+        "review_revision": 4,
+        "reviewed_snapshot": "e400f7185f8dad01d8e39a893f8f40c41760ed97620c35b671d3c310bc49967f",
+        "reviews": [
+          {
+            "deviations": [],
+            "issues": [],
+            "reports_hash": "bcade27bd8964014725ee381aeb640c91d13160d63636b70a18717b4e0a58f73",
+            "reviewers": [
+              "deliver-correctness-reviewer"
+            ],
+            "revision": 4,
+            "verdict": "NO_OBJECTIONS"
+          }
+        ],
+        "revision": 4,
+        "snapshot": "e400f7185f8dad01d8e39a893f8f40c41760ed97620c35b671d3c310bc49967f",
+        "spec_hash": "6ef11ef4b245bef69ebacfeb411596e02a7638053d800fd2dec377150078174a",
+        "step": "gate_b",
+        "warnings": [
+          "no_simple_ci_commands_detected"
+        ]
+      }
+    ],
+    "gate-status": [
+      [
+        "status",
+        "--compact"
+      ],
+      0,
+      {
+        "cycles": {
+          "code_review": 1,
+          "green_loop": 1,
+          "spec_review": 0
+        },
+        "delivery_status": "in_progress",
+        "diff_base": "$HEAD",
+        "flow_id": "e39986cb7c8b4001bd16c03e8f23d458",
+        "gates": {
+          "gate_a": "skipped",
+          "gate_b": "waiting",
+          "gate_contract": "skipped",
+          "gate_spike": "skipped"
+        },
+        "last_checks": {
+          "test": {
+            "exit": 0,
+            "log": ".agents/deliver/checks/e39986cb7c8b4001bd16c03e8f23d458/2/1/test.log",
+            "reason": "passed",
+            "required": true,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        },
+        "mode": "enforce",
+        "revision": 4,
+        "route": "light",
+        "snapshot": "e400f7185f8dad01d8e39a893f8f40c41760ed97620c35b671d3c310bc49967f",
+        "spec_hash": "6ef11ef4b245bef69ebacfeb411596e02a7638053d800fd2dec377150078174a",
+        "step": "gate_b"
+      }
+    ],
+    "gh": [
+      [
+        "doctor"
+      ],
+      0,
+      {
+        "authentication": "cli_status",
+        "checks": {
+          "authenticated": true,
+          "claude_session": true,
+          "engine": true,
+          "gh": true,
+          "git": true,
+          "origin": true,
+          "push_matches_origin": true,
+          "skill": true
+        },
+        "forge_cli": "gh"
+      }
+    ],
+    "gh-fail": [
+      [
+        "doctor"
+      ],
+      0,
+      {
+        "authentication": "cli_status",
+        "checks": {
+          "authenticated": false,
+          "claude_session": true,
+          "engine": true,
+          "gh": true,
+          "git": true,
+          "origin": true,
+          "push_matches_origin": true,
+          "skill": true
+        },
+        "forge_cli": "gh"
+      }
+    ],
+    "git-check": [
+      [
+        "git-check"
+      ],
+      0,
+      {
+        "flow_id": "b2cff3917efa446f92b58dea2027cc4e",
+        "git": {
+          "branch": "feature/demo",
+          "changed_since_event": [],
+          "head": "$HEAD",
+          "main_branch": "main",
+          "main_unchanged": true
+        },
+        "revision": 0,
+        "step": "implement"
+      }
+    ],
+    "glab": [
+      [
+        "doctor"
+      ],
+      0,
+      {
+        "authentication": "cli_status",
+        "checks": {
+          "authenticated": true,
+          "claude_session": true,
+          "engine": true,
+          "git": true,
+          "glab": true,
+          "origin": true,
+          "push_matches_origin": true,
+          "skill": true
+        },
+        "forge_cli": "glab"
+      }
+    ],
+    "glab-fail": [
+      [
+        "doctor"
+      ],
+      0,
+      {
+        "authentication": "cli_status",
+        "checks": {
+          "authenticated": false,
+          "claude_session": true,
+          "engine": true,
+          "git": true,
+          "glab": true,
+          "origin": true,
+          "push_matches_origin": true,
+          "skill": true
+        },
+        "forge_cli": "glab"
+      }
+    ],
+    "invalid": [
+      [
+        "status",
+        "--all"
+      ],
+      0,
+      {
+        "errors": [
+          {
+            "reason": "invalid_or_unreadable_state",
+            "worktree": "$ROOT/main"
+          }
+        ],
+        "flows": [
+          {
+            "branch": "feature/demo",
+            "data_class": "live",
+            "delivery_status": "in_progress",
+            "flow_id": "b2cff3917efa446f92b58dea2027cc4e",
+            "host": "test",
+            "notifications": true,
+            "revision": 0,
+            "route": "light",
+            "step": "implement",
+            "updated": "2026-12-28T13:58:40.747211Z",
+            "version": 2,
+            "worktree": "$ROOT/worktree"
+          }
+        ]
+      }
+    ],
+    "journal": [
+      [
+        "status"
+      ],
+      1,
+      {
+        "accepted": false,
+        "reason": "invalid_journal"
+      }
+    ],
+    "legacy": [
+      [
+        "--compact",
+        "status",
+        "--all"
+      ],
+      0,
+      {
+        "errors": [],
+        "flows": [
+          {
+            "step": "legacy",
+            "version": 1,
+            "worktree": "$ROOT/main"
+          },
+          {
+            "branch": "feature/demo",
+            "data_class": "live",
+            "delivery_status": "in_progress",
+            "flow_id": "b2cff3917efa446f92b58dea2027cc4e",
+            "host": "test",
+            "notifications": true,
+            "revision": 0,
+            "route": "light",
+            "step": "implement",
+            "updated": "2026-12-28T13:58:40.747211Z",
+            "version": 2,
+            "worktree": "$ROOT/worktree"
+          }
+        ]
+      }
+    ],
+    "link": [
+      [
+        "status",
+        "--all"
+      ],
+      0,
+      {
+        "errors": [
+          {
+            "reason": "invalid_or_unreadable_state",
+            "worktree": "$ROOT/main"
+          }
+        ],
+        "flows": [
+          {
+            "branch": "feature/demo",
+            "data_class": "live",
+            "delivery_status": "in_progress",
+            "flow_id": "b2cff3917efa446f92b58dea2027cc4e",
+            "host": "test",
+            "notifications": true,
+            "revision": 0,
+            "route": "light",
+            "step": "implement",
+            "updated": "2026-12-28T13:58:40.747211Z",
+            "version": 2,
+            "worktree": "$ROOT/worktree"
+          }
+        ]
+      }
+    ],
+    "linked": [
+      [
+        "doctor"
+      ],
+      0,
+      {
+        "authentication": "unknown_forge",
+        "checks": {
+          "codex_hook_registered": false,
+          "codex_install": false,
+          "engine": true,
+          "git": true,
+          "origin": true,
+          "push_matches_origin": true,
+          "skill": true
+        },
+        "codex_skill": {
+          "reason": "installed_symlink",
+          "status": "unavailable"
+        },
+        "forge_cli": null
+      }
+    ],
+    "lock": [
+      [
+        "git-check"
+      ],
+      1,
+      {
+        "accepted": false,
+        "diagnostic": {
+          "evidence": "deliver-engine evidence",
+          "hint": "Compare the worktree, HEAD and index with the recorded snapshot. Preserve edits and verify the scope before retrying.",
+          "next_action": "evidence",
+          "reason": "outside_scope"
+        },
+        "reason": "outside_scope:test.py"
+      }
+    ],
+    "main": [
+      [
+        "preflight"
+      ],
+      1,
+      {
+        "accepted": false,
+        "diagnostic": {
+          "evidence": "deliver-engine evidence",
+          "hint": "Compare the worktree, HEAD and index with the recorded snapshot. Preserve edits and verify the scope before retrying.",
+          "next_action": "evidence",
+          "reason": "main_checkout_changed"
+        },
+        "reason": "main_checkout_changed:product"
+      }
+    ],
+    "matrix": [
+      [
+        "matrix"
+      ],
+      0,
+      {
+        "covered": [],
+        "requirements": [],
+        "status": "missing",
+        "uncovered": [
+          "P1"
+        ]
+      }
+    ],
+    "modified": [
+      [
+        "git-check"
+      ],
+      0,
+      {
+        "flow_id": "b2cff3917efa446f92b58dea2027cc4e",
+        "git": {
+          "branch": "feature/demo",
+          "changed_since_event": [
+            "product"
+          ],
+          "head": "$HEAD",
+          "main_branch": "main",
+          "main_unchanged": true
+        },
+        "revision": 0,
+        "step": "implement"
+      }
+    ],
+    "pending": [
+      [
+        "--compact",
+        "git-check"
+      ],
+      0,
+      {
+        "flow_id": "b2cff3917efa446f92b58dea2027cc4e",
+        "git": {
+          "branch": "feature/demo",
+          "changed_since_event": [
+            "product"
+          ],
+          "head": "$HEAD",
+          "main_branch": "main",
+          "main_unchanged": true
+        },
+        "revision": 0,
+        "step": "implement"
+      }
+    ],
+    "preflight": [
+      [
+        "preflight"
+      ],
+      0,
+      {
+        "class": "patch",
+        "cycles": {
+          "code_review": 0,
+          "green_loop": 0,
+          "spec_review": 0
+        },
+        "delivery_status": "in_progress",
+        "diff_base": "$HEAD",
+        "evidence": "deliver-engine evidence",
+        "expected": [
+          "implement",
+          "invalidate",
+          "abort"
+        ],
+        "flow_id": "b2cff3917efa446f92b58dea2027cc4e",
+        "gates": {
+          "gate_a": "skipped",
+          "gate_b": "pending",
+          "gate_contract": "skipped",
+          "gate_spike": "skipped"
+        },
+        "host": "test",
+        "instructions": {
+          "actions": [
+            "implement",
+            "invalidate",
+            "abort"
+          ],
+          "goal": "Implement the agreed behavior without editing tests.",
+          "path": "$PLUGIN/skills/deliver/references/work.md",
+          "required_evidence": [
+            "product_diff",
+            "snapshot"
+          ],
+          "required_roles": [
+            "orchestrator"
+          ],
+          "section": "Implementation"
+        },
+        "local_checks": [
+          {
+            "argv": [
+              "true"
+            ],
+            "id": "test",
+            "required": true
+          }
+        ],
+        "mode": "enforce",
+        "plugin_version": "2.8.0",
+        "reason": "ok",
+        "reports": {},
+        "revision": 0,
+        "route": "light",
+        "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+        "spec_hash": "6ef11ef4b245bef69ebacfeb411596e02a7638053d800fd2dec377150078174a",
+        "spec_order": "code-first",
+        "step": "implement"
+      }
+    ],
+    "prepending": [
+      [
+        "preflight"
+      ],
+      1,
+      {
+        "accepted": false,
+        "diagnostic": {
+          "evidence": "deliver-engine evidence",
+          "hint": "Compare the worktree, HEAD and index with the recorded snapshot. Preserve edits and verify the scope before retrying.",
+          "next_action": "evidence",
+          "reason": "outside_scope"
+        },
+        "reason": "outside_scope:product"
+      }
+    ],
+    "ready": [
+      [
+        "preflight"
+      ],
+      0,
+      {
+        "auto_publish": false,
+        "class": "patch",
+        "cycles": {
+          "code_review": 1,
+          "green_loop": 1,
+          "spec_review": 0
+        },
+        "delivery_status": "in_progress",
+        "diff_base": "$HEAD",
+        "evidence": "deliver-engine evidence",
+        "expected": [
+          "published",
+          "invalidate",
+          "abort"
+        ],
+        "flow_id": "e39986cb7c8b4001bd16c03e8f23d458",
+        "gates": {
+          "gate_a": "skipped",
+          "gate_b": "approved",
+          "gate_contract": "skipped",
+          "gate_spike": "skipped"
+        },
+        "host": "claude",
+        "instructions": {
+          "actions": [
+            "published",
+            "invalidate",
+            "abort"
+          ],
+          "goal": "Have the operator publish or verify the approved change.",
+          "path": "$PLUGIN/skills/deliver/references/publication.md",
+          "required_evidence": [
+            "gate_b",
+            "pushed_sha",
+            "mr_id"
+          ],
+          "required_roles": [
+            "operator"
+          ],
+          "section": "Publication"
+        },
+        "last_checks": {
+          "test": {
+            "exit": 0,
+            "log": ".agents/deliver/checks/e39986cb7c8b4001bd16c03e8f23d458/2/1/test.log",
+            "reason": "passed",
+            "required": true,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        },
+        "mode": "enforce",
+        "plugin_version": "2.8.0",
+        "reason": "ok",
+        "reports": {},
+        "revision": 5,
+        "route": "light",
+        "snapshot": "e400f7185f8dad01d8e39a893f8f40c41760ed97620c35b671d3c310bc49967f",
+        "spec_hash": "6ef11ef4b245bef69ebacfeb411596e02a7638053d800fd2dec377150078174a",
+        "spec_order": "code-first",
+        "step": "publish"
+      }
+    ],
+    "redacted": [
+      [
+        "git-check"
+      ],
+      1,
+      {
+        "accepted": false,
+        "diagnostic": {
+          "evidence": "deliver-engine evidence",
+          "hint": "Compare the worktree, HEAD and index with the recorded snapshot. Preserve edits and verify the scope before retrying.",
+          "next_action": "evidence",
+          "reason": "outside_scope"
+        },
+        "reason": "outside_scope:[redacted]"
+      }
+    ],
+    "replayed": [
+      [
+        "status"
+      ],
+      0,
+      {
+        "approvals": {},
+        "base": "main",
+        "before": {
+          "branch": "feature/demo",
+          "files": {
+            ".gitignore": "420:c0a2deb26c4b142010e64847df9915128ac4a4ed5527bde09bbb608b8bcc5998",
+            "product": "420:992a93455c71fedd36ac9bbc439952c041cf61445958472af479269b8d873513"
+          },
+          "head": "$HEAD",
+          "index": "34174fa13c0398b0ea8a47daede0a2646f4311378a2f9cdd51e27a40f9d6c01b"
+        },
+        "branch": "feature/demo",
+        "class": "patch",
+        "config": {
+          "product": [
+            "product"
+          ],
+          "specs": [
+            ".agents/deliver/plan.md"
+          ],
+          "test": [
+            "true"
+          ],
+          "tests": [
+            "test.py"
+          ]
+        },
+        "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "cycles": {
+          "code_review": 0,
+          "green_loop": 0,
+          "spec_review": 0
+        },
+        "data_class": "live",
+        "delivery_status": "in_progress",
+        "diff_base": "$HEAD",
+        "fingerprint_cache": "3e04e523499bf80623b894e496e306509527f16638246b7a71d3efb924c89447",
+        "flow_id": "b2cff3917efa446f92b58dea2027cc4e",
+        "forge": null,
+        "gates": {
+          "gate_a": "skipped",
+          "gate_b": "pending",
+          "gate_contract": "skipped",
+          "gate_spike": "skipped"
+        },
+        "host": "test",
+        "initial_files": {},
+        "journal": [
+          {
+            "at": "2026-12-28T13:58:40.747211Z",
+            "event_id": "init",
+            "next_step": "implement",
+            "outcome": "accepted",
+            "reason": "ok",
+            "request": "516fab3d8ae7e53c61b337d700d5996d280595ddc02a1db9ac82ee187e63a2c7",
+            "revision": 0,
+            "source": "engine",
+            "step": "init",
+            "type": "init"
+          },
+          {
+            "at": "2026-12-28T14:00:08.242818Z",
+            "event_id": "implement-1",
+            "evidence": {
+              "base": "$HEAD",
+              "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+              "snapshot": "359a8721e1ebadaf428163cd9015f56dcfe77cebc49de662af8c471504fa29a7",
+              "spec_hash": "6ef11ef4b245bef69ebacfeb411596e02a7638053d800fd2dec377150078174a",
+              "type": "implement"
+            },
+            "next_step": "tests",
+            "outcome": "accepted",
+            "reason": "ok",
+            "request": "11b34d28e2c985de4d028f2bff618016fcf90302c644d3e50e64063adf35353b",
+            "revision": 1,
+            "source": "engine",
+            "step": "implement",
+            "type": "implement"
+          }
+        ],
+        "local_checks": [
+          {
+            "argv": [
+              "true"
+            ],
+            "id": "test",
+            "required": true
+          }
+        ],
+        "main": "$ROOT/main",
+        "main_before": {
+          "branch": "main",
+          "files": {
+            ".gitignore": "420:c0a2deb26c4b142010e64847df9915128ac4a4ed5527bde09bbb608b8bcc5998",
+            "product": "420:cb8a3630353617f1c831bb25b908a0d4ee1205d7ed59946000f2cd564a13450a"
+          },
+          "head": "$HEAD",
+          "index": "34174fa13c0398b0ea8a47daede0a2646f4311378a2f9cdd51e27a40f9d6c01b"
+        },
+        "mode": "enforce",
+        "plugin_version": "2.8.0",
+        "revision": 1,
+        "route": "light",
+        "session_id": "primary",
+        "snapshot": "359a8721e1ebadaf428163cd9015f56dcfe77cebc49de662af8c471504fa29a7",
+        "spec_hash": "6ef11ef4b245bef69ebacfeb411596e02a7638053d800fd2dec377150078174a",
+        "spec_order": "code-first",
+        "step": "tests",
+        "version": 2,
+        "worktree": "$ROOT/worktree"
+      }
+    ],
+    "shadow-evidence": [
+      [
+        "--shadow",
+        "evidence",
+        "--compact"
+      ],
+      1,
+      {
+        "accepted": false,
+        "reason": "enforce_only"
+      }
+    ],
+    "shadow-git-check": [
+      [
+        "--shadow",
+        "git-check",
+        "--compact"
+      ],
+      1,
+      {
+        "accepted": false,
+        "reason": "enforce_only"
+      }
+    ],
+    "shadow-matrix": [
+      [
+        "--shadow",
+        "matrix",
+        "--compact"
+      ],
+      1,
+      {
+        "accepted": false,
+        "reason": "enforce_only"
+      }
+    ],
+    "shadow-preflight": [
+      [
+        "--shadow",
+        "preflight",
+        "--compact"
+      ],
+      0,
+      {
+        "delivery_status": "in_progress",
+        "expected": [
+          "implement",
+          "invalidate",
+          "abort"
+        ],
+        "flow_id": "3925c465b9d8478cbf7c1266b82082f9",
+        "gates": {
+          "gate_a": "skipped",
+          "gate_b": "pending",
+          "gate_contract": "skipped",
+          "gate_spike": "skipped"
+        },
+        "instructions": {
+          "actions": [
+            "implement",
+            "invalidate",
+            "abort"
+          ],
+          "goal": "Simulate this transition without executing work.",
+          "path": "$PLUGIN/skills/deliver/references/work.md",
+          "required_evidence": [
+            "observation"
+          ],
+          "required_roles": [],
+          "section": "Implementation"
+        },
+        "local_checks": [
+          {
+            "argv": [
+              "true"
+            ],
+            "id": "test",
+            "required": true
+          }
+        ],
+        "mode": "shadow",
+        "reason": "ok",
+        "revision": 0,
+        "route": "light",
+        "step": "implement"
+      }
+    ],
+    "shadow-status": [
+      [
+        "--shadow",
+        "status",
+        "--compact"
+      ],
+      0,
+      {
+        "delivery_status": "in_progress",
+        "flow_id": "3925c465b9d8478cbf7c1266b82082f9",
+        "gates": {
+          "gate_a": "skipped",
+          "gate_b": "pending",
+          "gate_contract": "skipped",
+          "gate_spike": "skipped"
+        },
+        "mode": "shadow",
+        "revision": 0,
+        "route": "light",
+        "step": "implement"
+      }
+    ],
+    "sidecar": [
+      [
+        "evidence"
+      ],
+      0,
+      {
+        "attempts": [
+          {
+            "accepted": false,
+            "attempt": 1,
+            "checks": {
+              "test": {
+                "exit": null,
+                "reason": "unknown"
+              }
+            },
+            "rejected": true,
+            "revision": 0
+          }
+        ],
+        "blockers": [
+          "not_at_gate_b"
+        ],
+        "changed_files": [],
+        "checks": {},
+        "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "deviations": [],
+        "diff_base": "$HEAD",
+        "flow_id": "b2cff3917efa446f92b58dea2027cc4e",
+        "matrix": {
+          "covered": [],
+          "requirements": [],
+          "status": "missing",
+          "uncovered": [
+            "P1"
+          ]
+        },
+        "missing_local_count": 0,
+        "optional_failures": [],
+        "publication_plan": {
+          "base": "main",
+          "branch": "feature/demo",
+          "forge": null,
+          "labels": [],
+          "mode": "operator"
+        },
+        "red": {},
+        "required_checks": [],
+        "review": null,
+        "review_revision": null,
+        "reviewed_snapshot": null,
+        "reviews": [],
+        "revision": 0,
+        "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+        "spec_hash": "6ef11ef4b245bef69ebacfeb411596e02a7638053d800fd2dec377150078174a",
+        "step": "implement",
+        "warnings": [
+          "no_simple_ci_commands_detected"
+        ]
+      }
+    ],
+    "staged": [
+      [
+        "git-check"
+      ],
+      1,
+      {
+        "accepted": false,
+        "diagnostic": {
+          "evidence": "deliver-engine evidence",
+          "hint": "Compare the worktree, HEAD and index with the recorded snapshot. Preserve edits and verify the scope before retrying.",
+          "next_action": "evidence",
+          "reason": "HEAD_or_index_changed"
+        },
+        "reason": "HEAD_or_index_changed"
+      }
+    ],
+    "stale": [
+      [
+        "preflight"
+      ],
+      1,
+      {
+        "accepted": false,
+        "diagnostic": {
+          "evidence": "deliver-engine evidence",
+          "hint": "Compare the worktree, HEAD and index with the recorded snapshot. Preserve edits and verify the scope before retrying.",
+          "next_action": "evidence",
+          "reason": "stale_snapshot"
+        },
+        "reason": "stale_snapshot"
+      }
+    ],
+    "status": [
+      [
+        "status"
+      ],
+      0,
+      {
+        "approvals": {},
+        "base": "main",
+        "before": {
+          "branch": "feature/demo",
+          "files": {
+            ".gitignore": "420:c0a2deb26c4b142010e64847df9915128ac4a4ed5527bde09bbb608b8bcc5998",
+            "product": "420:ac1b5c0961a7269b6a053ee64276ed0e20a7f48aefb9f67519539d23aaf10149"
+          },
+          "head": "$HEAD",
+          "index": "34174fa13c0398b0ea8a47daede0a2646f4311378a2f9cdd51e27a40f9d6c01b"
+        },
+        "branch": "feature/demo",
+        "class": "patch",
+        "config": {
+          "product": [
+            "product"
+          ],
+          "specs": [
+            ".agents/deliver/plan.md"
+          ],
+          "test": [
+            "true"
+          ],
+          "tests": [
+            "test.py"
+          ]
+        },
+        "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "cycles": {
+          "code_review": 0,
+          "green_loop": 0,
+          "spec_review": 0
+        },
+        "data_class": "live",
+        "delivery_status": "in_progress",
+        "diff_base": "$HEAD",
+        "fingerprint_cache": "3e04e523499bf80623b894e496e306509527f16638246b7a71d3efb924c89447",
+        "flow_id": "b2cff3917efa446f92b58dea2027cc4e",
+        "forge": null,
+        "gates": {
+          "gate_a": "skipped",
+          "gate_b": "pending",
+          "gate_contract": "skipped",
+          "gate_spike": "skipped"
+        },
+        "host": "test",
+        "initial_files": {},
+        "journal": [
+          {
+            "at": "2026-12-28T13:58:40.747211Z",
+            "event_id": "init",
+            "next_step": "implement",
+            "outcome": "accepted",
+            "reason": "ok",
+            "request": "516fab3d8ae7e53c61b337d700d5996d280595ddc02a1db9ac82ee187e63a2c7",
+            "revision": 0,
+            "source": "engine",
+            "step": "init",
+            "type": "init"
+          }
+        ],
+        "local_checks": [
+          {
+            "argv": [
+              "true"
+            ],
+            "id": "test",
+            "required": true
+          }
+        ],
+        "main": "$ROOT/main",
+        "main_before": {
+          "branch": "main",
+          "files": {
+            ".gitignore": "420:c0a2deb26c4b142010e64847df9915128ac4a4ed5527bde09bbb608b8bcc5998",
+            "product": "420:cb8a3630353617f1c831bb25b908a0d4ee1205d7ed59946000f2cd564a13450a"
+          },
+          "head": "$HEAD",
+          "index": "34174fa13c0398b0ea8a47daede0a2646f4311378a2f9cdd51e27a40f9d6c01b"
+        },
+        "mode": "enforce",
+        "plugin_version": "2.8.0",
+        "revision": 0,
+        "route": "light",
+        "session_id": "primary",
+        "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+        "spec_hash": "6ef11ef4b245bef69ebacfeb411596e02a7638053d800fd2dec377150078174a",
+        "spec_order": "code-first",
+        "step": "implement",
+        "version": 2,
+        "worktree": "$ROOT/worktree"
+      }
+    ],
+    "truncated": [
+      [
+        "--compact",
+        "preflight"
+      ],
+      1,
+      {
+        "accepted": false,
+        "diagnostic": {
+          "evidence": "deliver-engine evidence",
+          "hint": "Compare the worktree, HEAD and index with the recorded snapshot. Preserve edits and verify the scope before retrying.",
+          "next_action": "evidence",
+          "reason": "outside_scope"
+        },
+        "reason": "outside_scope:0xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx,10xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx,11xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx,12xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx,13xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx,14xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx,15xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx,16xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx,17xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx,18xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx,19xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx,1xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx,2xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx,3xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx,4xxxxxxx",
+        "truncated": true
+      }
+    ],
+    "unapproved": [
+      [
+        "preflight"
+      ],
+      1,
+      {
+        "accepted": false,
+        "reason": "approval_required"
+      }
+    ],
+    "unsupported": [
+      [
+        "status"
+      ],
+      1,
+      {
+        "accepted": false,
+        "reason": "unsupported_state_use_migrate_for_v1"
+      }
+    ]
+  },
+  "files": {
+    "checks/e39986cb7c8b4001bd16c03e8f23d458/2/1/test.json": "{\"exit\": 0, \"log\": \".agents/deliver/checks/e39986cb7c8b4001bd16c03e8f23d458/2/1/test.log\", \"reason\": \"passed\", \"required\": true, \"sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"}",
+    "checks/e39986cb7c8b4001bd16c03e8f23d458/2/1/test.log": "",
+    "reports/e39986cb7c8b4001bd16c03e8f23d458-3-deliver-correctness-reviewer.json": "{\"flow_id\": \"e39986cb7c8b4001bd16c03e8f23d458\", \"revision\": 3, \"snapshot\": \"e400f7185f8dad01d8e39a893f8f40c41760ed97620c35b671d3c310bc49967f\", \"spec_hash\": \"6ef11ef4b245bef69ebacfeb411596e02a7638053d800fd2dec377150078174a\", \"diff_base\": \"$HEAD\", \"reviewer\": \"deliver-correctness-reviewer\", \"verdict\": \"NO_OBJECTIONS\", \"issues\": []}"
+  },
+  "gate": {
+    "approvals": {},
+    "base": "main",
+    "before": {
+      "branch": "feature/demo",
+      "files": {
+        ".gitignore": "420:c0a2deb26c4b142010e64847df9915128ac4a4ed5527bde09bbb608b8bcc5998",
+        "product": "420:27eb5e51506c911f6fc4bb345c0d9db6f60415fceab7c18e1e9b862637415777"
+      },
+      "head": "$HEAD",
+      "index": "34174fa13c0398b0ea8a47daede0a2646f4311378a2f9cdd51e27a40f9d6c01b"
+    },
+    "branch": "feature/demo",
+    "class": "patch",
+    "config": {
+      "product": [
+        "product"
+      ],
+      "specs": [
+        ".agents/deliver/plan.md"
+      ],
+      "terminal_only": false,
+      "test": [
+        "true"
+      ],
+      "tests": [
+        "test.py"
+      ]
+    },
+    "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "cycles": {
+      "code_review": 1,
+      "green_loop": 1,
+      "spec_review": 0
+    },
+    "data_class": "fixture",
+    "delivery_status": "in_progress",
+    "diff_base": "$HEAD",
+    "failures": {
+      "code_review": 0,
+      "green_loop": 0
+    },
+    "fingerprint_cache": "e72712b049ddce37c39f026dcfdb373b5dd3363c5c90f1db655ee3b4f96e9d8e",
+    "flow_id": "e39986cb7c8b4001bd16c03e8f23d458",
+    "forge": "github",
+    "gates": {
+      "gate_a": "skipped",
+      "gate_b": "waiting",
+      "gate_contract": "skipped",
+      "gate_spike": "skipped"
+    },
+    "host": "claude",
+    "initial_files": {},
+    "journal": [
+      {
+        "at": "2026-12-28T13:58:44.314544Z",
+        "event_id": "init",
+        "next_step": "implement",
+        "outcome": "accepted",
+        "reason": "ok",
+        "request": "e0ec6a2d490af390c9cb381cc606ad0ac304e7614037be1b480485cacc6d0e8d",
+        "revision": 0,
+        "source": "engine",
+        "step": "init",
+        "type": "init"
+      },
+      {
+        "at": "2026-12-28T13:58:44.490896Z",
+        "event_id": "implement",
+        "evidence": {
+          "base": "$HEAD",
+          "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "snapshot": "e400f7185f8dad01d8e39a893f8f40c41760ed97620c35b671d3c310bc49967f",
+          "spec_hash": "6ef11ef4b245bef69ebacfeb411596e02a7638053d800fd2dec377150078174a",
+          "type": "implement"
+        },
+        "next_step": "tests",
+        "outcome": "accepted",
+        "reason": "ok",
+        "request": "1ca26f430476273ba7a2f03253772dd4d6ef3c10e76698a605cb6b49308825c9",
+        "revision": 1,
+        "source": "engine",
+        "step": "implement",
+        "type": "implement"
+      },
+      {
+        "at": "2026-12-28T13:58:44.660954Z",
+        "event_id": "tests",
+        "evidence": {
+          "base": "$HEAD",
+          "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "snapshot": "e400f7185f8dad01d8e39a893f8f40c41760ed97620c35b671d3c310bc49967f",
+          "spec_hash": "6ef11ef4b245bef69ebacfeb411596e02a7638053d800fd2dec377150078174a",
+          "type": "tests"
+        },
+        "next_step": "green",
+        "outcome": "accepted",
+        "reason": "ok",
+        "request": "92bbc60eecf642498444cdf827581ef9d2f9695a002784fbc65848e5f38c07d2",
+        "revision": 2,
+        "source": "engine",
+        "step": "tests",
+        "type": "tests"
+      },
+      {
+        "at": "2026-12-28T13:58:44.944935Z",
+        "event_id": "green",
+        "evidence": {
+          "base": "$HEAD",
+          "checks": {
+            "test": {
+              "exit": 0,
+              "log": ".agents/deliver/checks/e39986cb7c8b4001bd16c03e8f23d458/2/1/test.log",
+              "reason": "passed",
+              "required": true,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          },
+          "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "passed": true,
+          "snapshot": "e400f7185f8dad01d8e39a893f8f40c41760ed97620c35b671d3c310bc49967f",
+          "spec_hash": "6ef11ef4b245bef69ebacfeb411596e02a7638053d800fd2dec377150078174a",
+          "type": "green"
+        },
+        "next_step": "review",
+        "outcome": "accepted",
+        "reason": "ok",
+        "request": "e8fc7820854ea796a81f3bf7c8bc2a90a337d96f30a2e9d26623f81480bd5344",
+        "revision": 3,
+        "source": "engine",
+        "step": "green",
+        "type": "green"
+      },
+      {
+        "at": "2026-12-28T13:58:45.270899Z",
+        "event_id": "review",
+        "evidence": {
+          "base": "$HEAD",
+          "changed_files": [
+            "product"
+          ],
+          "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "deviations": [],
+          "green_hash": "4af0316eeaae61abbbaadd4cdcda2bbf771cdfec6db4e48b9648e57ff34bf666",
+          "issues": [],
+          "owners": [],
+          "plan_hash": "695937bba0adf7157581160393c289ab9c7a7c0a88949c29f6c0956d5d4c8dd7",
+          "reports_hash": "bcade27bd8964014725ee381aeb640c91d13160d63636b70a18717b4e0a58f73",
+          "review_hash": "ab202005c1875b6b559896931c14faee9c54f444321d506bb762fefaf4fabbb8",
+          "reviewers": [
+            "deliver-correctness-reviewer"
+          ],
+          "snapshot": "e400f7185f8dad01d8e39a893f8f40c41760ed97620c35b671d3c310bc49967f",
+          "spec_hash": "6ef11ef4b245bef69ebacfeb411596e02a7638053d800fd2dec377150078174a",
+          "type": "review",
+          "verdict": "NO_OBJECTIONS"
+        },
+        "next_step": "gate_b",
+        "outcome": "accepted",
+        "reason": "ok",
+        "request": "678a4a05078dcfaabfc8c2085b12e555f279b0a2b03de94f71bd3e101393307e",
+        "revision": 4,
+        "source": "engine",
+        "step": "review",
+        "type": "review"
+      }
+    ],
+    "last_checks": {
+      "test": {
+        "exit": 0,
+        "log": ".agents/deliver/checks/e39986cb7c8b4001bd16c03e8f23d458/2/1/test.log",
+        "reason": "passed",
+        "required": true,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "local_checks": [
+      {
+        "argv": [
+          "true"
+        ],
+        "id": "test",
+        "required": true
+      }
+    ],
+    "main": "$ROOT/main",
+    "main_before": {
+      "branch": "main",
+      "files": {
+        ".gitignore": "420:c0a2deb26c4b142010e64847df9915128ac4a4ed5527bde09bbb608b8bcc5998",
+        "product": "420:cb8a3630353617f1c831bb25b908a0d4ee1205d7ed59946000f2cd564a13450a"
+      },
+      "head": "$HEAD",
+      "index": "34174fa13c0398b0ea8a47daede0a2646f4311378a2f9cdd51e27a40f9d6c01b"
+    },
+    "mode": "enforce",
+    "plugin_version": "2.8.0",
+    "revision": 4,
+    "route": "light",
+    "session_id": "primary",
+    "snapshot": "e400f7185f8dad01d8e39a893f8f40c41760ed97620c35b671d3c310bc49967f",
+    "spec_hash": "6ef11ef4b245bef69ebacfeb411596e02a7638053d800fd2dec377150078174a",
+    "spec_order": "code-first",
+    "step": "gate_b",
+    "version": 2,
+    "worktree": "$ROOT/worktree"
+  },
+  "initial": {
+    "approvals": {},
+    "base": "main",
+    "before": {
+      "branch": "feature/demo",
+      "files": {
+        ".gitignore": "420:c0a2deb26c4b142010e64847df9915128ac4a4ed5527bde09bbb608b8bcc5998",
+        "product": "420:ac1b5c0961a7269b6a053ee64276ed0e20a7f48aefb9f67519539d23aaf10149"
+      },
+      "head": "$HEAD",
+      "index": "34174fa13c0398b0ea8a47daede0a2646f4311378a2f9cdd51e27a40f9d6c01b"
+    },
+    "branch": "feature/demo",
+    "class": "patch",
+    "config": {
+      "product": [
+        "product"
+      ],
+      "specs": [
+        ".agents/deliver/plan.md"
+      ],
+      "test": [
+        "true"
+      ],
+      "tests": [
+        "test.py"
+      ]
+    },
+    "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "cycles": {
+      "code_review": 0,
+      "green_loop": 0,
+      "spec_review": 0
+    },
+    "data_class": "live",
+    "delivery_status": "in_progress",
+    "diff_base": "$HEAD",
+    "fingerprint_cache": "3e04e523499bf80623b894e496e306509527f16638246b7a71d3efb924c89447",
+    "flow_id": "b2cff3917efa446f92b58dea2027cc4e",
+    "forge": null,
+    "gates": {
+      "gate_a": "skipped",
+      "gate_b": "pending",
+      "gate_contract": "skipped",
+      "gate_spike": "skipped"
+    },
+    "host": "test",
+    "initial_files": {},
+    "journal": [
+      {
+        "at": "2026-12-28T13:58:40.747211Z",
+        "event_id": "init",
+        "next_step": "implement",
+        "outcome": "accepted",
+        "reason": "ok",
+        "request": "516fab3d8ae7e53c61b337d700d5996d280595ddc02a1db9ac82ee187e63a2c7",
+        "revision": 0,
+        "source": "engine",
+        "step": "init",
+        "type": "init"
+      }
+    ],
+    "local_checks": [
+      {
+        "argv": [
+          "true"
+        ],
+        "id": "test",
+        "required": true
+      }
+    ],
+    "main": "$ROOT/main",
+    "main_before": {
+      "branch": "main",
+      "files": {
+        ".gitignore": "420:c0a2deb26c4b142010e64847df9915128ac4a4ed5527bde09bbb608b8bcc5998",
+        "product": "420:cb8a3630353617f1c831bb25b908a0d4ee1205d7ed59946000f2cd564a13450a"
+      },
+      "head": "$HEAD",
+      "index": "34174fa13c0398b0ea8a47daede0a2646f4311378a2f9cdd51e27a40f9d6c01b"
+    },
+    "mode": "enforce",
+    "plugin_version": "2.8.0",
+    "revision": 0,
+    "route": "light",
+    "session_id": "primary",
+    "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+    "spec_hash": "6ef11ef4b245bef69ebacfeb411596e02a7638053d800fd2dec377150078174a",
+    "spec_order": "code-first",
+    "step": "implement",
+    "version": 2,
+    "worktree": "$ROOT/worktree"
+  },
+  "shadow": {
+    "approvals": {},
+    "base": "main",
+    "before": {
+      "branch": "feature/demo",
+      "files": {
+        ".gitignore": "420:c0a2deb26c4b142010e64847df9915128ac4a4ed5527bde09bbb608b8bcc5998",
+        "product": "420:ac1b5c0961a7269b6a053ee64276ed0e20a7f48aefb9f67519539d23aaf10149"
+      },
+      "head": "$HEAD",
+      "index": "34174fa13c0398b0ea8a47daede0a2646f4311378a2f9cdd51e27a40f9d6c01b"
+    },
+    "branch": "feature/demo",
+    "class": "patch",
+    "config": {
+      "product": [
+        "product"
+      ],
+      "specs": [
+        ".agents/deliver/plan.md"
+      ],
+      "test": [
+        "true"
+      ],
+      "tests": [
+        "test.py"
+      ]
+    },
+    "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "cycles": {
+      "code_review": 0,
+      "green_loop": 0,
+      "spec_review": 0
+    },
+    "data_class": "live",
+    "delivery_status": "in_progress",
+    "diff_base": "$HEAD",
+    "flow_id": "3925c465b9d8478cbf7c1266b82082f9",
+    "forge": null,
+    "gates": {
+      "gate_a": "skipped",
+      "gate_b": "pending",
+      "gate_contract": "skipped",
+      "gate_spike": "skipped"
+    },
+    "host": "test",
+    "initial_files": {},
+    "journal": [
+      {
+        "at": "2026-12-28T13:58:41.656921Z",
+        "event_id": "init",
+        "next_step": "implement",
+        "outcome": "accepted",
+        "reason": "ok",
+        "request": "4ae4b2f98257f004f1a2c6dd3c0e2baaf262c378ee8fa7ad8fd804752cff0d48",
+        "revision": 0,
+        "source": "engine",
+        "step": "init",
+        "type": "init"
+      }
+    ],
+    "local_checks": [
+      {
+        "argv": [
+          "true"
+        ],
+        "id": "test",
+        "required": true
+      }
+    ],
+    "main": "$ROOT/main",
+    "main_before": {
+      "branch": "main",
+      "files": {
+        ".gitignore": "420:c0a2deb26c4b142010e64847df9915128ac4a4ed5527bde09bbb608b8bcc5998",
+        "product": "420:cb8a3630353617f1c831bb25b908a0d4ee1205d7ed59946000f2cd564a13450a"
+      },
+      "head": "$HEAD",
+      "index": "34174fa13c0398b0ea8a47daede0a2646f4311378a2f9cdd51e27a40f9d6c01b"
+    },
+    "mode": "shadow",
+    "plugin_version": "2.8.0",
+    "revision": 0,
+    "route": "light",
+    "session_id": "primary",
+    "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+    "spec_hash": "6ef11ef4b245bef69ebacfeb411596e02a7638053d800fd2dec377150078174a",
+    "spec_order": "code-first",
+    "step": "implement",
+    "version": 2,
+    "worktree": "$ROOT/worktree"
+  }
+}

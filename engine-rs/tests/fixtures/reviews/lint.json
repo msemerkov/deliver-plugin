@@ -1,0 +1,1014 @@
+{
+  "fixtures": [
+    {
+      "args": [
+        "$fixtures/clean-config-flag.md",
+        "--mode",
+        "lightweight",
+        "--root",
+        "."
+      ],
+      "status": 0,
+      "report": 0
+    },
+    {
+      "args": [
+        "$fixtures/clean-config-flag.md",
+        "--mode",
+        "repo-workflow",
+        "--root",
+        "."
+      ],
+      "status": 0,
+      "report": 1
+    },
+    {
+      "args": [
+        "$fixtures/clean-small-feature.md",
+        "--mode",
+        "lightweight",
+        "--root",
+        "."
+      ],
+      "status": 0,
+      "report": 2
+    },
+    {
+      "args": [
+        "$fixtures/clean-small-feature.md",
+        "--mode",
+        "repo-workflow",
+        "--root",
+        "."
+      ],
+      "status": 0,
+      "report": 1
+    },
+    {
+      "args": [
+        "$fixtures/defect-bulk-delete.md",
+        "--mode",
+        "lightweight",
+        "--root",
+        "."
+      ],
+      "status": 1,
+      "report": 3
+    },
+    {
+      "args": [
+        "$fixtures/defect-bulk-delete.md",
+        "--mode",
+        "repo-workflow",
+        "--root",
+        "."
+      ],
+      "status": 1,
+      "report": 4
+    },
+    {
+      "args": [
+        "$fixtures/defect-untestable-b.md",
+        "--mode",
+        "lightweight",
+        "--root",
+        "."
+      ],
+      "status": 1,
+      "report": 5
+    },
+    {
+      "args": [
+        "$fixtures/defect-untestable-b.md",
+        "--mode",
+        "repo-workflow",
+        "--root",
+        "."
+      ],
+      "status": 0,
+      "report": 1
+    },
+    {
+      "args": [
+        "$fixtures/defect-vague-scope.md",
+        "--mode",
+        "lightweight",
+        "--root",
+        "."
+      ],
+      "status": 1,
+      "report": 6
+    },
+    {
+      "args": [
+        "$fixtures/defect-vague-scope.md",
+        "--mode",
+        "repo-workflow",
+        "--root",
+        "."
+      ],
+      "status": 0,
+      "report": 1
+    }
+  ],
+  "cli": [
+    {
+      "args": [],
+      "status": 2,
+      "stderr": "Usage: deliver-engine lint-spec <spec_path> [--mode lightweight|repo-workflow] [--root <worktree_root>] [--out <report.json>]\n"
+    },
+    {
+      "args": [
+        "missing"
+      ],
+      "status": 2,
+      "stderr": "Missing spec file: missing\n"
+    },
+    {
+      "args": [
+        "$fixtures/clean-config-flag.md",
+        "--help"
+      ],
+      "status": 0,
+      "stdout": "Usage: deliver-engine lint-spec <spec_path> [--mode lightweight|repo-workflow] [--root <worktree_root>] [--out <report.json>]\n"
+    },
+    {
+      "args": [
+        "$fixtures/clean-config-flag.md",
+        "--unknown"
+      ],
+      "status": 2,
+      "stderr": "Unknown argument: --unknown\n"
+    },
+    {
+      "args": [
+        "$fixtures/clean-config-flag.md",
+        "--mode",
+        "strict"
+      ],
+      "status": 2,
+      "stderr": "Unknown mode: strict (expected: lightweight, repo-workflow)\n"
+    },
+    {
+      "args": [
+        "$fixtures/clean-config-flag.md",
+        "--root"
+      ],
+      "status": 1
+    },
+    {
+      "args": [
+        "$fixtures/clean-config-flag.md",
+        "--mode"
+      ],
+      "status": 1
+    },
+    {
+      "args": [
+        "$fixtures/clean-config-flag.md",
+        "--out"
+      ],
+      "status": 1
+    },
+    {
+      "args": [
+        "$fixtures/clean-config-flag.md",
+        "--out",
+        "$root/reports/lint.json"
+      ],
+      "status": 0,
+      "out": "$root/reports/lint.json",
+      "report": 7
+    },
+    {
+      "args": [
+        "$fixtures/defect-bulk-delete.md",
+        "--out",
+        "$root/reports/lint.json"
+      ],
+      "status": 1,
+      "out": "$root/reports/lint.json",
+      "report": 8
+    }
+  ],
+  "structure": [
+    {
+      "args": [
+        "задача.md",
+        "--root",
+        "$root"
+      ],
+      "status": 1,
+      "body": "",
+      "report": 9
+    },
+    {
+      "args": [
+        "задача.md",
+        "--root",
+        "$root"
+      ],
+      "status": 1,
+      "body": "## Behaviour\n```\n## Goal\n```\n## Code impact\nhttps://example.test/a.py",
+      "report": 10
+    },
+    {
+      "args": [
+        "задача.md",
+        "--root",
+        "$root"
+      ],
+      "status": 1,
+      "body": "# Normalize email on user signup — AUTH-401\n\n## Context\nLowercase and trim email addresses during signup so duplicate accounts differing only by case cannot be created.\n\n## Context\n`src/auth/signup.py` currently passes raw `email` directly to `create_user`, causing case-variant duplicates.\n\n## Goal\n## Behaviour\n- B1 WHEN `normalize_email(\"  Alice@Example.COM \")` is called THE SYSTEM SHALL return `\"alice@example.com\"`.\n- B2 WHEN `signup(email, password)` is called THE SYSTEM SHALL store the normalized email, and IF a user with `\"ALICE@example.com\"` already exists THEN THE SYSTEM SHALL raise `DuplicateEmailError`.\n\n## Unchanged\n- U1 WHILE valid lowercase emails without surrounding whitespace are passed THE SYSTEM SHALL CONTINUE TO store and look up the identical email string.\n\n## Code impact\n- `src/auth/signup.py`\n\n## Non-goals\n- Backfilling existing database rows — handled in a separate migration ticket AUTH-402.\n\n## Decisions\n| Date | Decision | Alternatives | Why they lost |\n|---|---|---|---|\n| 2026-12-08 | Normalize only ASCII trim + lowercase | Full Unicode NFKC | RFC 5321 local-part folding risks colliding distinct addresses |\n\n## Open questions\nNone.\n",
+      "report": 11
+    },
+    {
+      "args": [
+        "задача.md",
+        "--root",
+        "$root"
+      ],
+      "status": 1,
+      "body": "## Behaviour\n- B7 intuitive\n* B8 works\n## Unchanged\nU1 look nice\n## Code impact\n`Makefile` `no/such/path`\nTBD ??? TODO TODO <TASK> <state>",
+      "report": 12
+    },
+    {
+      "args": [
+        "задача.md",
+        "--root",
+        "$root"
+      ],
+      "status": 0,
+      "body": "# Normalize email on user signup — AUTH-401\r\n\r\n## Goal\r\nLowercase and trim email addresses during signup so duplicate accounts differing only by case cannot be created.\r\n\r\n## Context\r\n`new.rs` currently passes raw `email` directly to `create_user`, causing case-variant duplicates.\r\n\r\n## Behaviour\r\n- B1 WHEN `normalize_email(\"  Alice@Example.COM \")` is called THE SYSTEM SHALL return `\"alice@example.com\"`.\r\n- B2 WHEN `signup(email, password)` is called THE SYSTEM SHALL store the normalized email, and IF a user with `\"ALICE@example.com\"` already exists THEN THE SYSTEM SHALL raise `DuplicateEmailError`.\r\n\r\n## Unchanged\r\n- U1 WHILE valid lowercase emails without surrounding whitespace are passed THE SYSTEM SHALL CONTINUE TO store and look up the identical email string.\r\n\r\n## Code impact\r\n- `new.rs`\r\n\r\n## Non-goals\r\n- Backfilling existing database rows — handled in a separate migration ticket AUTH-402.\r\n\r\n## Decisions\r\n| Date | Decision | Alternatives | Why they lost |\r\n|---|---|---|---|\r\n| 2026-12-08 | Normalize only ASCII trim + lowercase | Full Unicode NFKC | RFC 5321 local-part folding risks colliding distinct addresses |\r\n\r\n## Open questions\r\nNone.\r\n",
+      "report": 7
+    }
+  ],
+  "safeguards": [
+    {
+      "args": [
+        "$root/spec.md",
+        "--mode",
+        "lightweight"
+      ],
+      "status": 1,
+      "body": "## Behaviour\nDELETE FROM x\nwithout batching or a kill switch",
+      "report": 13
+    },
+    {
+      "args": [
+        "$root/spec.md",
+        "--mode",
+        "repo-workflow"
+      ],
+      "status": 1,
+      "body": "## Behaviour\nDELETE FROM x\nwithout batching or a kill switch",
+      "report": 14
+    },
+    {
+      "args": [
+        "$root/spec.md",
+        "--mode",
+        "lightweight"
+      ],
+      "status": 1,
+      "body": "## Behaviour\nDELETE FROM x\nNo LIMIT, but use chunks",
+      "report": 15
+    },
+    {
+      "args": [
+        "$root/spec.md",
+        "--mode",
+        "repo-workflow"
+      ],
+      "status": 0,
+      "body": "## Behaviour\nDELETE FROM x\nNo LIMIT, but use chunks",
+      "report": 1
+    },
+    {
+      "args": [
+        "$root/spec.md",
+        "--mode",
+        "lightweight"
+      ],
+      "status": 1,
+      "body": "## Behaviour\nDELETE FROM x\nNo more than 50 in a batch",
+      "report": 15
+    },
+    {
+      "args": [
+        "$root/spec.md",
+        "--mode",
+        "repo-workflow"
+      ],
+      "status": 0,
+      "body": "## Behaviour\nDELETE FROM x\nNo more than 50 in a batch",
+      "report": 1
+    },
+    {
+      "args": [
+        "$root/spec.md",
+        "--mode",
+        "lightweight"
+      ],
+      "status": 1,
+      "body": "## Behaviour\nDELETE FROM x\nnot only batching",
+      "report": 15
+    },
+    {
+      "args": [
+        "$root/spec.md",
+        "--mode",
+        "repo-workflow"
+      ],
+      "status": 0,
+      "body": "## Behaviour\nDELETE FROM x\nnot only batching",
+      "report": 1
+    },
+    {
+      "args": [
+        "$root/spec.md",
+        "--mode",
+        "lightweight"
+      ],
+      "status": 1,
+      "body": "## Behaviour\nDELETE FROM x\nNo throttling. Use batches",
+      "report": 15
+    },
+    {
+      "args": [
+        "$root/spec.md",
+        "--mode",
+        "repo-workflow"
+      ],
+      "status": 0,
+      "body": "## Behaviour\nDELETE FROM x\nNo throttling. Use batches",
+      "report": 1
+    },
+    {
+      "args": [
+        "$root/spec.md",
+        "--mode",
+        "lightweight"
+      ],
+      "status": 1,
+      "body": "## Behaviour\nDELETE FROM x\nBatching is explicitly out of scope",
+      "report": 13
+    },
+    {
+      "args": [
+        "$root/spec.md",
+        "--mode",
+        "repo-workflow"
+      ],
+      "status": 1,
+      "body": "## Behaviour\nDELETE FROM x\nBatching is explicitly out of scope",
+      "report": 14
+    },
+    {
+      "args": [
+        "$root/spec.md",
+        "--mode",
+        "lightweight"
+      ],
+      "status": 1,
+      "body": "## Behaviour\nDELETE FROM x\ndon't throttle",
+      "report": 13
+    },
+    {
+      "args": [
+        "$root/spec.md",
+        "--mode",
+        "repo-workflow"
+      ],
+      "status": 1,
+      "body": "## Behaviour\nDELETE FROM x\ndon't throttle",
+      "report": 14
+    },
+    {
+      "args": [
+        "$root/spec.md",
+        "--mode",
+        "lightweight"
+      ],
+      "status": 1,
+      "body": "## Behaviour\nDELETE FROM x\nnever use a feature flag",
+      "report": 13
+    },
+    {
+      "args": [
+        "$root/spec.md",
+        "--mode",
+        "repo-workflow"
+      ],
+      "status": 1,
+      "body": "## Behaviour\nDELETE FROM x\nnever use a feature flag",
+      "report": 14
+    },
+    {
+      "args": [
+        "$root/spec.md",
+        "--mode",
+        "lightweight"
+      ],
+      "status": 1,
+      "body": "## Behaviour\nDELETE FROM x\n## Non-goals\nBatching",
+      "report": 16
+    },
+    {
+      "args": [
+        "$root/spec.md",
+        "--mode",
+        "repo-workflow"
+      ],
+      "status": 1,
+      "body": "## Behaviour\nDELETE FROM x\n## Non-goals\nBatching",
+      "report": 14
+    },
+    {
+      "args": [
+        "$root/spec.md",
+        "--mode",
+        "lightweight"
+      ],
+      "status": 1,
+      "body": "## Behaviour\nDELETE FROM x\nbatching will be omitted",
+      "report": 13
+    },
+    {
+      "args": [
+        "$root/spec.md",
+        "--mode",
+        "repo-workflow"
+      ],
+      "status": 1,
+      "body": "## Behaviour\nDELETE FROM x\nbatching will be omitted",
+      "report": 14
+    },
+    {
+      "args": [
+        "$root/spec.md",
+        "--mode",
+        "lightweight"
+      ],
+      "status": 1,
+      "body": "## Behaviour\nDELETE FROM x\nneither LIMIT nor batching",
+      "report": 13
+    },
+    {
+      "args": [
+        "$root/spec.md",
+        "--mode",
+        "repo-workflow"
+      ],
+      "status": 1,
+      "body": "## Behaviour\nDELETE FROM x\nneither LIMIT nor batching",
+      "report": 14
+    }
+  ],
+  "reports": [
+    {
+      "reviewer": "deliver-spec-linter",
+      "mode": "lightweight",
+      "verdict": "NO_OBJECTIONS",
+      "issues": [
+        {
+          "id": "LINT-1",
+          "severity": "MINOR",
+          "owner": "orchestrator",
+          "location": "$fixtures/clean-config-flag.md#Code impact",
+          "rule": "Grounding",
+          "summary": "Path `src/webhooks/sender.py` and its parent directory do not exist under ..",
+          "fix": "Verify `src/webhooks/sender.py` is the intended path or document new directory creation.",
+          "source": "deliver-spec-linter"
+        }
+      ],
+      "positive_notes": []
+    },
+    {
+      "reviewer": "deliver-spec-linter",
+      "mode": "repo-workflow",
+      "verdict": "NO_OBJECTIONS",
+      "issues": [],
+      "positive_notes": []
+    },
+    {
+      "reviewer": "deliver-spec-linter",
+      "mode": "lightweight",
+      "verdict": "NO_OBJECTIONS",
+      "issues": [
+        {
+          "id": "LINT-1",
+          "severity": "MINOR",
+          "owner": "orchestrator",
+          "location": "$fixtures/clean-small-feature.md#Code impact",
+          "rule": "Grounding",
+          "summary": "Path `src/auth/signup.py` and its parent directory do not exist under ..",
+          "fix": "Verify `src/auth/signup.py` is the intended path or document new directory creation.",
+          "source": "deliver-spec-linter"
+        }
+      ],
+      "positive_notes": []
+    },
+    {
+      "reviewer": "deliver-spec-linter",
+      "mode": "lightweight",
+      "verdict": "OBJECTIONS",
+      "issues": [
+        {
+          "id": "LINT-1",
+          "severity": "MINOR",
+          "owner": "orchestrator",
+          "location": "$fixtures/defect-bulk-delete.md#Behaviour",
+          "rule": "Testable contracts (EARS)",
+          "summary": "Contract B1 does not strictly follow EARS form (WHEN/WHILE/IF ... THE SYSTEM SHALL ...).",
+          "fix": "Format B1 using EARS keywords (WHEN/WHILE/IF ... THE SYSTEM SHALL ...).",
+          "source": "deliver-spec-linter"
+        },
+        {
+          "id": "LINT-2",
+          "severity": "MINOR",
+          "owner": "orchestrator",
+          "location": "$fixtures/defect-bulk-delete.md#Behaviour",
+          "rule": "Testable contracts (EARS)",
+          "summary": "Contract B2 does not strictly follow EARS form (WHEN/WHILE/IF ... THE SYSTEM SHALL ...).",
+          "fix": "Format B2 using EARS keywords (WHEN/WHILE/IF ... THE SYSTEM SHALL ...).",
+          "source": "deliver-spec-linter"
+        },
+        {
+          "id": "LINT-3",
+          "severity": "MINOR",
+          "owner": "orchestrator",
+          "location": "$fixtures/defect-bulk-delete.md#Unchanged",
+          "rule": "Testable contracts (EARS)",
+          "summary": "Contract U1 does not strictly follow EARS form (WHEN/WHILE/IF ... THE SYSTEM SHALL ...).",
+          "fix": "Format U1 using EARS keywords (WHEN/WHILE/IF ... THE SYSTEM SHALL ...).",
+          "source": "deliver-spec-linter"
+        },
+        {
+          "id": "LINT-4",
+          "severity": "MINOR",
+          "owner": "orchestrator",
+          "location": "$fixtures/defect-bulk-delete.md#Code impact",
+          "rule": "Grounding",
+          "summary": "Path `src/audit/purge.py` and its parent directory do not exist under ..",
+          "fix": "Verify `src/audit/purge.py` is the intended path or document new directory creation.",
+          "source": "deliver-spec-linter"
+        },
+        {
+          "id": "LINT-5",
+          "severity": "MAJOR",
+          "owner": "orchestrator",
+          "location": "$fixtures/defect-bulk-delete.md",
+          "rule": "Destructive / bulk operations",
+          "summary": "Spec mentions bulk or destructive data operations without batching/LIMIT, throttling, or kill-switch safeguards.",
+          "fix": "Specify batching or LIMIT, lock impact at volume, and a kill switch or feature flag.",
+          "source": "deliver-spec-linter"
+        }
+      ],
+      "positive_notes": []
+    },
+    {
+      "reviewer": "deliver-spec-linter",
+      "mode": "repo-workflow",
+      "verdict": "OBJECTIONS",
+      "issues": [
+        {
+          "id": "LINT-1",
+          "severity": "MAJOR",
+          "owner": "orchestrator",
+          "location": "$fixtures/defect-bulk-delete.md",
+          "rule": "Destructive / bulk operations",
+          "summary": "Spec mentions bulk or destructive data operations without batching/LIMIT, throttling, or kill-switch safeguards.",
+          "fix": "Specify batching or LIMIT, lock impact at volume, and a kill switch or feature flag.",
+          "source": "deliver-spec-linter"
+        }
+      ],
+      "positive_notes": []
+    },
+    {
+      "reviewer": "deliver-spec-linter",
+      "mode": "lightweight",
+      "verdict": "OBJECTIONS",
+      "issues": [
+        {
+          "id": "LINT-1",
+          "severity": "MAJOR",
+          "owner": "orchestrator",
+          "location": "$fixtures/defect-untestable-b.md#Behaviour",
+          "rule": "Testable contracts",
+          "summary": "Contract B1 uses subjective/untestable wording: 'Search should feel fast, intuitive, and return good results.'.",
+          "fix": "Rewrite B1 in EARS form with an observable, verifiable trigger and outcome.",
+          "source": "deliver-spec-linter"
+        },
+        {
+          "id": "LINT-2",
+          "severity": "MAJOR",
+          "owner": "orchestrator",
+          "location": "$fixtures/defect-untestable-b.md#Behaviour",
+          "rule": "Testable contracts",
+          "summary": "Contract B2 uses subjective/untestable wording: 'The UI should look clean and modern.'.",
+          "fix": "Rewrite B2 in EARS form with an observable, verifiable trigger and outcome.",
+          "source": "deliver-spec-linter"
+        },
+        {
+          "id": "LINT-3",
+          "severity": "MINOR",
+          "owner": "orchestrator",
+          "location": "$fixtures/defect-untestable-b.md#Unchanged",
+          "rule": "Testable contracts (EARS)",
+          "summary": "Contract U1 does not strictly follow EARS form (WHEN/WHILE/IF ... THE SYSTEM SHALL ...).",
+          "fix": "Format U1 using EARS keywords (WHEN/WHILE/IF ... THE SYSTEM SHALL ...).",
+          "source": "deliver-spec-linter"
+        },
+        {
+          "id": "LINT-4",
+          "severity": "MINOR",
+          "owner": "orchestrator",
+          "location": "$fixtures/defect-untestable-b.md#Code impact",
+          "rule": "Grounding",
+          "summary": "Path `src/search/ranker.py` and its parent directory do not exist under ..",
+          "fix": "Verify `src/search/ranker.py` is the intended path or document new directory creation.",
+          "source": "deliver-spec-linter"
+        }
+      ],
+      "positive_notes": []
+    },
+    {
+      "reviewer": "deliver-spec-linter",
+      "mode": "lightweight",
+      "verdict": "OBJECTIONS",
+      "issues": [
+        {
+          "id": "LINT-1",
+          "severity": "MINOR",
+          "owner": "orchestrator",
+          "location": "$fixtures/defect-vague-scope.md#Behaviour",
+          "rule": "Testable contracts (EARS)",
+          "summary": "Contract B1 does not strictly follow EARS form (WHEN/WHILE/IF ... THE SYSTEM SHALL ...).",
+          "fix": "Format B1 using EARS keywords (WHEN/WHILE/IF ... THE SYSTEM SHALL ...).",
+          "source": "deliver-spec-linter"
+        },
+        {
+          "id": "LINT-2",
+          "severity": "MINOR",
+          "owner": "orchestrator",
+          "location": "$fixtures/defect-vague-scope.md#Behaviour",
+          "rule": "Testable contracts (EARS)",
+          "summary": "Contract B2 does not strictly follow EARS form (WHEN/WHILE/IF ... THE SYSTEM SHALL ...).",
+          "fix": "Format B2 using EARS keywords (WHEN/WHILE/IF ... THE SYSTEM SHALL ...).",
+          "source": "deliver-spec-linter"
+        },
+        {
+          "id": "LINT-3",
+          "severity": "MINOR",
+          "owner": "orchestrator",
+          "location": "$fixtures/defect-vague-scope.md#Unchanged",
+          "rule": "Testable contracts (EARS)",
+          "summary": "Contract U1 does not strictly follow EARS form (WHEN/WHILE/IF ... THE SYSTEM SHALL ...).",
+          "fix": "Format U1 using EARS keywords (WHEN/WHILE/IF ... THE SYSTEM SHALL ...).",
+          "source": "deliver-spec-linter"
+        },
+        {
+          "id": "LINT-4",
+          "severity": "MAJOR",
+          "owner": "orchestrator",
+          "location": "$fixtures/defect-vague-scope.md#Code impact",
+          "rule": "Derivable scope",
+          "summary": "Code impact does not name any concrete file or directory path.",
+          "fix": "List exact file paths (or directory + files) to derive implementer scope_paths.",
+          "source": "deliver-spec-linter"
+        }
+      ],
+      "positive_notes": []
+    },
+    {
+      "reviewer": "deliver-spec-linter",
+      "mode": "lightweight",
+      "verdict": "NO_OBJECTIONS",
+      "issues": [],
+      "positive_notes": []
+    },
+    {
+      "reviewer": "deliver-spec-linter",
+      "mode": "lightweight",
+      "verdict": "OBJECTIONS",
+      "issues": [
+        {
+          "id": "LINT-1",
+          "severity": "MINOR",
+          "owner": "orchestrator",
+          "location": "$fixtures/defect-bulk-delete.md#Behaviour",
+          "rule": "Testable contracts (EARS)",
+          "summary": "Contract B1 does not strictly follow EARS form (WHEN/WHILE/IF ... THE SYSTEM SHALL ...).",
+          "fix": "Format B1 using EARS keywords (WHEN/WHILE/IF ... THE SYSTEM SHALL ...).",
+          "source": "deliver-spec-linter"
+        },
+        {
+          "id": "LINT-2",
+          "severity": "MINOR",
+          "owner": "orchestrator",
+          "location": "$fixtures/defect-bulk-delete.md#Behaviour",
+          "rule": "Testable contracts (EARS)",
+          "summary": "Contract B2 does not strictly follow EARS form (WHEN/WHILE/IF ... THE SYSTEM SHALL ...).",
+          "fix": "Format B2 using EARS keywords (WHEN/WHILE/IF ... THE SYSTEM SHALL ...).",
+          "source": "deliver-spec-linter"
+        },
+        {
+          "id": "LINT-3",
+          "severity": "MINOR",
+          "owner": "orchestrator",
+          "location": "$fixtures/defect-bulk-delete.md#Unchanged",
+          "rule": "Testable contracts (EARS)",
+          "summary": "Contract U1 does not strictly follow EARS form (WHEN/WHILE/IF ... THE SYSTEM SHALL ...).",
+          "fix": "Format U1 using EARS keywords (WHEN/WHILE/IF ... THE SYSTEM SHALL ...).",
+          "source": "deliver-spec-linter"
+        },
+        {
+          "id": "LINT-4",
+          "severity": "MAJOR",
+          "owner": "orchestrator",
+          "location": "$fixtures/defect-bulk-delete.md",
+          "rule": "Destructive / bulk operations",
+          "summary": "Spec mentions bulk or destructive data operations without batching/LIMIT, throttling, or kill-switch safeguards.",
+          "fix": "Specify batching or LIMIT, lock impact at volume, and a kill switch or feature flag.",
+          "source": "deliver-spec-linter"
+        }
+      ],
+      "positive_notes": []
+    },
+    {
+      "reviewer": "deliver-spec-linter",
+      "mode": "lightweight",
+      "verdict": "OBJECTIONS",
+      "issues": [
+        {
+          "id": "LINT-1",
+          "severity": "BLOCKER",
+          "owner": "orchestrator",
+          "location": "задача.md",
+          "rule": "Template structure",
+          "summary": "Missing required section(s): Goal, Context, Behaviour, Unchanged, Code impact, Non-goals, Decisions, Open questions.",
+          "fix": "Add the missing ## sections in template order: Goal, Context, Behaviour, Unchanged, Code impact, Non-goals, Decisions, Open questions.",
+          "source": "deliver-spec-linter"
+        }
+      ],
+      "positive_notes": []
+    },
+    {
+      "reviewer": "deliver-spec-linter",
+      "mode": "lightweight",
+      "verdict": "OBJECTIONS",
+      "issues": [
+        {
+          "id": "LINT-1",
+          "severity": "BLOCKER",
+          "owner": "orchestrator",
+          "location": "задача.md",
+          "rule": "Template structure",
+          "summary": "Missing required section(s): Goal, Context, Unchanged, Non-goals, Decisions, Open questions.",
+          "fix": "Add the missing ## sections in template order: Goal, Context, Unchanged, Non-goals, Decisions, Open questions.",
+          "source": "deliver-spec-linter"
+        },
+        {
+          "id": "LINT-2",
+          "severity": "MAJOR",
+          "owner": "orchestrator",
+          "location": "задача.md#Behaviour",
+          "rule": "Testable contracts",
+          "summary": "Behaviour section has no numbered B* contract entries.",
+          "fix": "Add at least one numbered observable EARS contract (e.g. - B1 WHEN ... THE SYSTEM SHALL ...).",
+          "source": "deliver-spec-linter"
+        },
+        {
+          "id": "LINT-3",
+          "severity": "MAJOR",
+          "owner": "orchestrator",
+          "location": "задача.md#Code impact",
+          "rule": "Derivable scope",
+          "summary": "Code impact does not name any concrete file or directory path.",
+          "fix": "List exact file paths (or directory + files) to derive implementer scope_paths.",
+          "source": "deliver-spec-linter"
+        }
+      ],
+      "positive_notes": []
+    },
+    {
+      "reviewer": "deliver-spec-linter",
+      "mode": "lightweight",
+      "verdict": "OBJECTIONS",
+      "issues": [
+        {
+          "id": "LINT-1",
+          "severity": "MAJOR",
+          "owner": "orchestrator",
+          "location": "задача.md",
+          "rule": "Template structure",
+          "summary": "Required sections are out of template order.",
+          "fix": "Reorder sections to match: Goal, Context, Behaviour, Unchanged, Code impact, Non-goals, Decisions, Open questions.",
+          "source": "deliver-spec-linter"
+        },
+        {
+          "id": "LINT-2",
+          "severity": "MINOR",
+          "owner": "orchestrator",
+          "location": "задача.md#Code impact",
+          "rule": "Grounding",
+          "summary": "Path `src/auth/signup.py` and its parent directory do not exist under $root.",
+          "fix": "Verify `src/auth/signup.py` is the intended path or document new directory creation.",
+          "source": "deliver-spec-linter"
+        }
+      ],
+      "positive_notes": []
+    },
+    {
+      "reviewer": "deliver-spec-linter",
+      "mode": "lightweight",
+      "verdict": "OBJECTIONS",
+      "issues": [
+        {
+          "id": "LINT-1",
+          "severity": "BLOCKER",
+          "owner": "orchestrator",
+          "location": "задача.md",
+          "rule": "Template structure",
+          "summary": "Missing required section(s): Goal, Context, Non-goals, Decisions, Open questions.",
+          "fix": "Add the missing ## sections in template order: Goal, Context, Non-goals, Decisions, Open questions.",
+          "source": "deliver-spec-linter"
+        },
+        {
+          "id": "LINT-2",
+          "severity": "MAJOR",
+          "owner": "orchestrator",
+          "location": "задача.md",
+          "rule": "No placeholders",
+          "summary": "Unresolved placeholder text found: <task>, <state>, TBD, ???, TODO.",
+          "fix": "Replace all template placeholders and TODO/TBD markers with concrete content.",
+          "source": "deliver-spec-linter"
+        },
+        {
+          "id": "LINT-3",
+          "severity": "MAJOR",
+          "owner": "orchestrator",
+          "location": "задача.md#Behaviour",
+          "rule": "Testable contracts",
+          "summary": "Contract B7 uses subjective/untestable wording: 'intuitive'.",
+          "fix": "Rewrite B7 in EARS form with an observable, verifiable trigger and outcome.",
+          "source": "deliver-spec-linter"
+        },
+        {
+          "id": "LINT-4",
+          "severity": "MINOR",
+          "owner": "orchestrator",
+          "location": "задача.md#Behaviour",
+          "rule": "Testable contracts (EARS)",
+          "summary": "Contract B8 does not strictly follow EARS form (WHEN/WHILE/IF ... THE SYSTEM SHALL ...).",
+          "fix": "Format B8 using EARS keywords (WHEN/WHILE/IF ... THE SYSTEM SHALL ...).",
+          "source": "deliver-spec-linter"
+        },
+        {
+          "id": "LINT-5",
+          "severity": "MAJOR",
+          "owner": "orchestrator",
+          "location": "задача.md#Unchanged",
+          "rule": "Testable contracts",
+          "summary": "Contract U1 uses subjective/untestable wording: 'look nice'.",
+          "fix": "Rewrite U1 in EARS form with an observable, verifiable trigger and outcome.",
+          "source": "deliver-spec-linter"
+        },
+        {
+          "id": "LINT-6",
+          "severity": "MINOR",
+          "owner": "orchestrator",
+          "location": "задача.md#Code impact",
+          "rule": "Grounding",
+          "summary": "Path `no/such/path` and its parent directory do not exist under $root.",
+          "fix": "Verify `no/such/path` is the intended path or document new directory creation.",
+          "source": "deliver-spec-linter"
+        }
+      ],
+      "positive_notes": []
+    },
+    {
+      "reviewer": "deliver-spec-linter",
+      "mode": "lightweight",
+      "verdict": "OBJECTIONS",
+      "issues": [
+        {
+          "id": "LINT-1",
+          "severity": "BLOCKER",
+          "owner": "orchestrator",
+          "location": "$root/spec.md",
+          "rule": "Template structure",
+          "summary": "Missing required section(s): Goal, Context, Unchanged, Code impact, Non-goals, Decisions, Open questions.",
+          "fix": "Add the missing ## sections in template order: Goal, Context, Unchanged, Code impact, Non-goals, Decisions, Open questions.",
+          "source": "deliver-spec-linter"
+        },
+        {
+          "id": "LINT-2",
+          "severity": "MAJOR",
+          "owner": "orchestrator",
+          "location": "$root/spec.md#Behaviour",
+          "rule": "Testable contracts",
+          "summary": "Behaviour section has no numbered B* contract entries.",
+          "fix": "Add at least one numbered observable EARS contract (e.g. - B1 WHEN ... THE SYSTEM SHALL ...).",
+          "source": "deliver-spec-linter"
+        },
+        {
+          "id": "LINT-3",
+          "severity": "MAJOR",
+          "owner": "orchestrator",
+          "location": "$root/spec.md",
+          "rule": "Destructive / bulk operations",
+          "summary": "Spec mentions bulk or destructive data operations without batching/LIMIT, throttling, or kill-switch safeguards.",
+          "fix": "Specify batching or LIMIT, lock impact at volume, and a kill switch or feature flag.",
+          "source": "deliver-spec-linter"
+        }
+      ],
+      "positive_notes": []
+    },
+    {
+      "reviewer": "deliver-spec-linter",
+      "mode": "repo-workflow",
+      "verdict": "OBJECTIONS",
+      "issues": [
+        {
+          "id": "LINT-1",
+          "severity": "MAJOR",
+          "owner": "orchestrator",
+          "location": "$root/spec.md",
+          "rule": "Destructive / bulk operations",
+          "summary": "Spec mentions bulk or destructive data operations without batching/LIMIT, throttling, or kill-switch safeguards.",
+          "fix": "Specify batching or LIMIT, lock impact at volume, and a kill switch or feature flag.",
+          "source": "deliver-spec-linter"
+        }
+      ],
+      "positive_notes": []
+    },
+    {
+      "reviewer": "deliver-spec-linter",
+      "mode": "lightweight",
+      "verdict": "OBJECTIONS",
+      "issues": [
+        {
+          "id": "LINT-1",
+          "severity": "BLOCKER",
+          "owner": "orchestrator",
+          "location": "$root/spec.md",
+          "rule": "Template structure",
+          "summary": "Missing required section(s): Goal, Context, Unchanged, Code impact, Non-goals, Decisions, Open questions.",
+          "fix": "Add the missing ## sections in template order: Goal, Context, Unchanged, Code impact, Non-goals, Decisions, Open questions.",
+          "source": "deliver-spec-linter"
+        },
+        {
+          "id": "LINT-2",
+          "severity": "MAJOR",
+          "owner": "orchestrator",
+          "location": "$root/spec.md#Behaviour",
+          "rule": "Testable contracts",
+          "summary": "Behaviour section has no numbered B* contract entries.",
+          "fix": "Add at least one numbered observable EARS contract (e.g. - B1 WHEN ... THE SYSTEM SHALL ...).",
+          "source": "deliver-spec-linter"
+        }
+      ],
+      "positive_notes": []
+    },
+    {
+      "reviewer": "deliver-spec-linter",
+      "mode": "lightweight",
+      "verdict": "OBJECTIONS",
+      "issues": [
+        {
+          "id": "LINT-1",
+          "severity": "BLOCKER",
+          "owner": "orchestrator",
+          "location": "$root/spec.md",
+          "rule": "Template structure",
+          "summary": "Missing required section(s): Goal, Context, Unchanged, Code impact, Decisions, Open questions.",
+          "fix": "Add the missing ## sections in template order: Goal, Context, Unchanged, Code impact, Decisions, Open questions.",
+          "source": "deliver-spec-linter"
+        },
+        {
+          "id": "LINT-2",
+          "severity": "MAJOR",
+          "owner": "orchestrator",
+          "location": "$root/spec.md#Behaviour",
+          "rule": "Testable contracts",
+          "summary": "Behaviour section has no numbered B* contract entries.",
+          "fix": "Add at least one numbered observable EARS contract (e.g. - B1 WHEN ... THE SYSTEM SHALL ...).",
+          "source": "deliver-spec-linter"
+        },
+        {
+          "id": "LINT-3",
+          "severity": "MAJOR",
+          "owner": "orchestrator",
+          "location": "$root/spec.md",
+          "rule": "Destructive / bulk operations",
+          "summary": "Spec mentions bulk or destructive data operations without batching/LIMIT, throttling, or kill-switch safeguards.",
+          "fix": "Specify batching or LIMIT, lock impact at volume, and a kill switch or feature flag.",
+          "source": "deliver-spec-linter"
+        }
+      ],
+      "positive_notes": []
+    }
+  ]
+}

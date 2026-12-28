@@ -100,10 +100,11 @@ pub fn outcome(s: &mut Value, e: &Value) -> Result<()> {
     Ok(())
 }
 
-#[test]
-#[ignore = "launched with recorded responses by ci_contract.py"]
-fn replay() {
-    let request: Value = serde_json::from_reader(std::io::stdin()).unwrap();
+#[cfg(test)]
+mod adapters;
+
+#[cfg(test)]
+fn play(request: &Value) -> Result<Value> {
     let mut tape = request["tape"].as_array().unwrap().iter();
     let result = query(&request["state"], &mut |args| {
         let row = tape.next().expect("unrecorded request");
@@ -114,5 +115,13 @@ fn replay() {
         Ok(row["data"].clone())
     });
     assert!(tape.next().is_none(), "unused response");
+    result
+}
+
+#[test]
+#[ignore = "launched with recorded responses by ci_contract.py"]
+fn replay() {
+    let request: Value = serde_json::from_reader(std::io::stdin()).unwrap();
+    let result = play(&request);
     println!("REPLAY {}", serde_json::to_string(&result).unwrap());
 }

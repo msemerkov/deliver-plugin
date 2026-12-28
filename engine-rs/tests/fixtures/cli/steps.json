@@ -1,0 +1,122 @@
+{
+  "contract-first": {
+    "code-first": [
+      "intake",
+      "worktree",
+      "classify",
+      "contract",
+      "your review",
+      "spec draft",
+      "spec review",
+      "your review",
+      "implement",
+      "tests",
+      "green loop",
+      "code review",
+      "your review",
+      "mr"
+    ],
+    "tests-first": [
+      "intake",
+      "worktree",
+      "classify",
+      "contract",
+      "your review",
+      "spec draft",
+      "spec review",
+      "your review",
+      "tests (red)",
+      "implement",
+      "green loop",
+      "code review",
+      "your review",
+      "mr"
+    ]
+  },
+  "light": {
+    "code-first": [
+      "intake+plan",
+      "worktree",
+      "implement",
+      "tests",
+      "green loop",
+      "code review",
+      "your review",
+      "mr"
+    ],
+    "tests-first": [
+      "intake+plan",
+      "worktree",
+      "tests (red)",
+      "implement",
+      "green loop",
+      "code review",
+      "your review",
+      "mr"
+    ]
+  },
+  "prototype-first": {
+    "code-first": [
+      "intake",
+      "worktree",
+      "classify",
+      "spike",
+      "your review",
+      "spec draft",
+      "spec review",
+      "your review",
+      "implement",
+      "tests",
+      "green loop",
+      "code review",
+      "your review",
+      "mr"
+    ],
+    "tests-first": [
+      "intake",
+      "worktree",
+      "classify",
+      "spike",
+      "your review",
+      "spec draft",
+      "spec review",
+      "your review",
+      "tests (red)",
+      "implement",
+      "green loop",
+      "code review",
+      "your review",
+      "mr"
+    ]
+  },
+  "spec": {
+    "code-first": [
+      "intake",
+      "worktree",
+      "classify",
+      "spec draft",
+      "spec review",
+      "your review",
+      "implement",
+      "tests",
+      "green loop",
+      "code review",
+      "your review",
+      "mr"
+    ],
+    "tests-first": [
+      "intake",
+      "worktree",
+      "classify",
+      "spec draft",
+      "spec review",
+      "your review",
+      "tests (red)",
+      "implement",
+      "green loop",
+      "code review",
+      "your review",
+      "mr"
+    ]
+  }
+}

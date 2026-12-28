@@ -1,0 +1,25 @@
+[
+  [
+    "pr",
+    "view",
+    "7",
+    "--json",
+    "headRefOid,statusCheckRollup,state,mergedAt"
+  ],
+  [
+    "api",
+    "graphql",
+    "-f",
+    "query=query($owner:String!, $repo:String!, $number:Int!) {\n  repository(owner:$owner, name:$repo) {\n    pullRequest(number:$number) {\n      headRefOid baseRefName\n      baseRef { branchProtectionRule {\n        requiresStatusChecks requiredStatusChecks { context app { databaseId } }\n      } }\n    }\n  }\n}",
+    "-F",
+    "owner={owner}",
+    "-F",
+    "repo={repo}",
+    "-F",
+    "number=7"
+  ],
+  [
+    "api",
+    "repos/{owner}/{repo}/rules/branches/main?per_page=100"
+  ]
+]

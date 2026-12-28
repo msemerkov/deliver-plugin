@@ -1,0 +1,423 @@
+{
+  "approved": {
+    "auto_publish": false,
+    "class": "patch",
+    "cycles": {
+      "code_review": 1,
+      "green_loop": 1,
+      "spec_review": 0
+    },
+    "delivery_status": "in_progress",
+    "diff_base": "$HEAD",
+    "evidence": "deliver-engine evidence",
+    "expected": [
+      "published",
+      "invalidate",
+      "abort"
+    ],
+    "flow_id": "$FLOW",
+    "gates": {
+      "gate_a": "skipped",
+      "gate_b": "approved",
+      "gate_contract": "skipped",
+      "gate_spike": "skipped"
+    },
+    "host": "claude",
+    "instructions": {
+      "actions": [
+        "published",
+        "invalidate",
+        "abort"
+      ],
+      "goal": "Have the operator publish or verify the approved change.",
+      "path": "$PLUGIN/skills/deliver/references/publication.md",
+      "required_evidence": [
+        "gate_b",
+        "pushed_sha",
+        "mr_id"
+      ],
+      "required_roles": [
+        "operator"
+      ],
+      "section": "Publication"
+    },
+    "last_checks": {
+      "test": {
+        "exit": 0,
+        "log": ".agents/deliver/checks/$FLOW/2/1/test.log",
+        "reason": "passed",
+        "required": true,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "mode": "enforce",
+    "plugin_version": "2.8.0",
+    "reason": "ok",
+    "reports": {},
+    "revision": 5,
+    "route": "light",
+    "snapshot": "e400f7185f8dad01d8e39a893f8f40c41760ed97620c35b671d3c310bc49967f",
+    "spec_hash": "6ef11ef4b245bef69ebacfeb411596e02a7638053d800fd2dec377150078174a",
+    "spec_order": "code-first",
+    "step": "publish"
+  },
+  "budget": {
+    "class": "patch",
+    "cycles": {
+      "code_review": 0,
+      "green_loop": 0,
+      "spec_review": 0
+    },
+    "decision": "refresh usage, extend-budget or abort",
+    "delivery_status": "in_progress",
+    "diagnostic": {
+      "evidence": "deliver-engine next",
+      "hint": "Refresh the usage sample for all bound sessions and check next again.",
+      "next_action": "refresh_usage",
+      "reached": [],
+      "reason": "usage_unavailable",
+      "unavailable": [
+        "tokens"
+      ]
+    },
+    "diff_base": "$HEAD",
+    "evidence": "deliver-engine evidence",
+    "expected": [
+      "abort"
+    ],
+    "flow_id": "$FLOW",
+    "gates": {
+      "gate_a": "skipped",
+      "gate_b": "pending",
+      "gate_contract": "skipped",
+      "gate_spike": "skipped"
+    },
+    "host": "test",
+    "instructions": {
+      "actions": [
+        "abort"
+      ],
+      "goal": "Stop and resolve the budget pause with the operator.",
+      "path": "$PLUGIN/skills/deliver/references/recovery.md",
+      "required_evidence": [
+        "task_budget"
+      ],
+      "required_roles": [
+        "operator"
+      ],
+      "section": "Task budget"
+    },
+    "mode": "enforce",
+    "plugin_version": "2.8.0",
+    "reason": "task_budget_paused",
+    "reports": {},
+    "revision": 0,
+    "route": "light",
+    "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+    "spec_hash": "6ef11ef4b245bef69ebacfeb411596e02a7638053d800fd2dec377150078174a",
+    "spec_order": "code-first",
+    "step": "implement",
+    "task_budget": {
+      "actors": {},
+      "limits": {
+        "tokens": 1
+      },
+      "measured_at": null,
+      "paused": true,
+      "reached": [],
+      "unavailable": [
+        "cost_usd",
+        "tokens"
+      ],
+      "usage_issue": "usage_unavailable",
+      "used": {
+        "cost_usd": null,
+        "review_cycles": 0,
+        "seconds": 0,
+        "tokens": null
+      }
+    }
+  },
+  "default": {
+    "class": "patch",
+    "cycles": {
+      "code_review": 0,
+      "green_loop": 0,
+      "spec_review": 0
+    },
+    "delivery_status": "in_progress",
+    "diff_base": "$HEAD",
+    "evidence": "deliver-engine evidence",
+    "expected": [
+      "implement",
+      "invalidate",
+      "abort"
+    ],
+    "flow_id": "$FLOW",
+    "gates": {
+      "gate_a": "skipped",
+      "gate_b": "pending",
+      "gate_contract": "skipped",
+      "gate_spike": "skipped"
+    },
+    "host": "test",
+    "instructions": {
+      "actions": [
+        "implement",
+        "invalidate",
+        "abort"
+      ],
+      "goal": "Implement the agreed behavior without editing tests.",
+      "path": "$PLUGIN/skills/deliver/references/work.md",
+      "required_evidence": [
+        "product_diff",
+        "snapshot"
+      ],
+      "required_roles": [
+        "orchestrator"
+      ],
+      "section": "Implementation"
+    },
+    "local_checks": [
+      {
+        "argv": [
+          "true"
+        ],
+        "id": "test",
+        "required": true
+      }
+    ],
+    "mode": "enforce",
+    "plugin_version": "2.8.0",
+    "reason": "ok",
+    "reports": {},
+    "revision": 0,
+    "route": "light",
+    "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+    "spec_hash": "6ef11ef4b245bef69ebacfeb411596e02a7638053d800fd2dec377150078174a",
+    "spec_order": "code-first",
+    "step": "implement"
+  },
+  "interactive": {
+    "class": "patch",
+    "cycles": {
+      "code_review": 0,
+      "green_loop": 0,
+      "spec_review": 0
+    },
+    "delivery_status": "in_progress",
+    "diff_base": "$HEAD",
+    "evidence": "deliver-engine evidence",
+    "expected": [
+      "implement",
+      "invalidate",
+      "abort"
+    ],
+    "flow_id": "$FLOW",
+    "gates": {
+      "gate_a": "skipped",
+      "gate_b": "pending",
+      "gate_contract": "skipped",
+      "gate_spike": "skipped"
+    },
+    "host": "test",
+    "instructions": {
+      "actions": [
+        "implement",
+        "invalidate",
+        "abort"
+      ],
+      "goal": "Implement the agreed behavior without editing tests.",
+      "path": "$PLUGIN/skills/deliver/references/work.md",
+      "required_evidence": [
+        "product_diff",
+        "snapshot"
+      ],
+      "required_roles": [
+        "orchestrator"
+      ],
+      "section": "Implementation"
+    },
+    "local_checks": [
+      {
+        "argv": [
+          "true"
+        ],
+        "id": "test",
+        "required": true
+      }
+    ],
+    "mode": "enforce",
+    "plugin_version": "2.8.0",
+    "reason": "ok",
+    "reports": {},
+    "revision": 0,
+    "route": "light",
+    "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+    "spec_hash": "6ef11ef4b245bef69ebacfeb411596e02a7638053d800fd2dec377150078174a",
+    "spec_order": "code-first",
+    "step": "implement"
+  },
+  "late": {
+    "class": "patch",
+    "cycles": {
+      "code_review": 0,
+      "green_loop": 0,
+      "spec_review": 0
+    },
+    "delivery_status": "in_progress",
+    "diagnostic": {
+      "evidence": "deliver-engine evidence",
+      "hint": "Preserve edits. Read the current flow and revision with next. Ask the operator to verify the new snapshot in a terminal with deliver-engine review-main --flow FLOW --rev REV.",
+      "next_action": "review-main",
+      "reason": "main_confirmation_required"
+    },
+    "diff_base": "$HEAD",
+    "evidence": "deliver-engine evidence",
+    "evidence_blockers": [
+      "main_confirmation_required"
+    ],
+    "expected": [
+      "abort"
+    ],
+    "flow_id": "$FLOW",
+    "gates": {
+      "gate_a": "skipped",
+      "gate_b": "pending",
+      "gate_contract": "skipped",
+      "gate_spike": "skipped"
+    },
+    "host": "test",
+    "instructions": {
+      "actions": [
+        "abort"
+      ],
+      "goal": "Pause and ask the operator to review the main checkout independently.",
+      "path": "$PLUGIN/skills/deliver/references/recovery.md",
+      "required_evidence": [
+        "main_baseline"
+      ],
+      "required_roles": [
+        "operator"
+      ],
+      "section": "Stop"
+    },
+    "mode": "enforce",
+    "plugin_version": "2.8.0",
+    "reason": "main_confirmation_required",
+    "reports": {},
+    "revision": 0,
+    "route": "light",
+    "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+    "spec_hash": "6ef11ef4b245bef69ebacfeb411596e02a7638053d800fd2dec377150078174a",
+    "spec_order": "code-first",
+    "step": "implement"
+  },
+  "replay": {
+    "class": "patch",
+    "cycles": {
+      "code_review": 0,
+      "green_loop": 0,
+      "spec_review": 0
+    },
+    "delivery_status": "in_progress",
+    "diff_base": "$HEAD",
+    "evidence": "deliver-engine evidence",
+    "expected": [
+      "tests",
+      "invalidate",
+      "abort"
+    ],
+    "flow_id": "$FLOW",
+    "gates": {
+      "gate_a": "skipped",
+      "gate_b": "pending",
+      "gate_contract": "skipped",
+      "gate_spike": "skipped"
+    },
+    "host": "test",
+    "instructions": {
+      "actions": [
+        "tests",
+        "invalidate",
+        "abort"
+      ],
+      "goal": "Cover the agreed behavior without weakening assertions.",
+      "path": "$PLUGIN/skills/deliver/references/work.md",
+      "required_evidence": [
+        "test_diff",
+        "snapshot"
+      ],
+      "required_roles": [
+        "orchestrator"
+      ],
+      "section": "Tests"
+    },
+    "mode": "enforce",
+    "plugin_version": "2.8.0",
+    "reason": "ok",
+    "reports": {},
+    "revision": 1,
+    "route": "light",
+    "snapshot": "359a8721e1ebadaf428163cd9015f56dcfe77cebc49de662af8c471504fa29a7",
+    "spec_hash": "6ef11ef4b245bef69ebacfeb411596e02a7638053d800fd2dec377150078174a",
+    "spec_order": "code-first",
+    "step": "tests"
+  },
+  "shadow": {
+    "class": "patch",
+    "cycles": {
+      "code_review": 0,
+      "green_loop": 0,
+      "spec_review": 0
+    },
+    "delivery_status": "in_progress",
+    "diff_base": "$HEAD",
+    "expected": [
+      "implement",
+      "invalidate",
+      "abort"
+    ],
+    "flow_id": "$FLOW",
+    "gates": {
+      "gate_a": "skipped",
+      "gate_b": "pending",
+      "gate_contract": "skipped",
+      "gate_spike": "skipped"
+    },
+    "host": "test",
+    "instructions": {
+      "actions": [
+        "implement",
+        "invalidate",
+        "abort"
+      ],
+      "goal": "Simulate this transition without executing work.",
+      "path": "$PLUGIN/skills/deliver/references/work.md",
+      "required_evidence": [
+        "observation"
+      ],
+      "required_roles": [],
+      "section": "Implementation"
+    },
+    "local_checks": [
+      {
+        "argv": [
+          "true"
+        ],
+        "id": "test",
+        "required": true
+      }
+    ],
+    "mode": "shadow",
+    "plugin_version": "2.8.0",
+    "reason": "ok",
+    "reports": {},
+    "revision": 0,
+    "route": "light",
+    "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+    "spec_hash": "6ef11ef4b245bef69ebacfeb411596e02a7638053d800fd2dec377150078174a",
+    "spec_order": "code-first",
+    "step": "implement"
+  }
+}

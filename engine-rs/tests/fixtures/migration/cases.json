@@ -1,0 +1,1131 @@
+{
+  "accepted": {
+    "ci": {
+      "change": {
+        "current_step": 8,
+        "current_step_name": "mr",
+        "forge": "github",
+        "gates": {
+          "gate_b": "approved"
+        },
+        "mr_id": 123,
+        "pushed_sha": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20"
+      },
+      "extra": [],
+      "progress": "{\"ci_status\": null, \"current\": 8, \"delivery_status\": \"in_progress\", \"done\": false, \"flow\": \"deliver feature/demo\", \"note\": \"ci\", \"pr_status\": null, \"session_id\": \"\", \"steps\": [\"intake+plan\", \"worktree\", \"implement\", \"tests\", \"green loop\", \"code review\", \"your review\", \"mr\"]}\n",
+      "result": {
+        "class": "patch",
+        "cycles": {
+          "code_review": 1,
+          "green_loop": 2,
+          "spec_review": 0
+        },
+        "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+        "expected": [
+          "ci",
+          "abort"
+        ],
+        "gates": {
+          "gate_a": "skipped",
+          "gate_b": "pending",
+          "gate_contract": "skipped",
+          "gate_spike": "skipped"
+        },
+        "host": "unknown",
+        "instructions": {
+          "actions": [
+            "ci",
+            "abort"
+          ],
+          "goal": "Verify all required jobs for the published commit.",
+          "path": "$PLUGIN/skills/deliver/references/ci.md",
+          "required_evidence": [
+            "pushed_sha",
+            "ci_status"
+          ],
+          "required_roles": [
+            "orchestrator"
+          ],
+          "section": "CI"
+        },
+        "legacy_step": "publish",
+        "mr_id": "123",
+        "plugin_version": "2.8.0",
+        "pushed_sha": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+        "reports": {},
+        "route": "light",
+        "snapshot": "964b879a8b2c98d01786bcc57707067aa417778b4d96e62e876067969a8003ce",
+        "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e",
+        "spec_order": "code-first",
+        "step": "ci"
+      },
+      "row": {
+        "route": "light"
+      },
+      "state": {
+        "class": "patch",
+        "config": {
+          "contracts": [
+            "api"
+          ],
+          "expected_failure": "failure",
+          "product": [
+            "product"
+          ],
+          "regression": {
+            "format": "junit",
+            "id": "test.py",
+            "path": "test.py"
+          },
+          "specs": [
+            ".agents/deliver/plan.md"
+          ],
+          "test": [
+            "true"
+          ],
+          "tests": [
+            "test.py"
+          ]
+        },
+        "forge": "github",
+        "gates": {
+          "gate_a": "skipped",
+          "gate_b": "pending",
+          "gate_contract": "skipped",
+          "gate_spike": "skipped"
+        },
+        "initial_files": {},
+        "journal": [
+          {
+            "event_id": "migrate",
+            "next_step": "ci",
+            "outcome": "accepted",
+            "reason": "ok",
+            "request": "e445f49e5770a00c6355f39a742a078c265490df0a7b62694bf4ee0e1b2e5541",
+            "revision": 0,
+            "source": "engine",
+            "step": "migrate",
+            "type": "migrate"
+          }
+        ],
+        "legacy_step": "publish",
+        "mr_id": "123",
+        "pushed_sha": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+        "route": "light",
+        "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e",
+        "spec_order": "code-first",
+        "step": "ci"
+      }
+    },
+    "contract": {
+      "change": {
+        "current_step_name": null,
+        "route": "contract-first"
+      },
+      "extra": [
+        "--class",
+        "major"
+      ],
+      "progress": "{\"ci_status\": null, \"current\": 4, \"delivery_status\": \"in_progress\", \"done\": false, \"flow\": \"deliver feature/demo\", \"note\": \"contract\", \"pr_status\": null, \"session_id\": \"\", \"steps\": [\"intake\", \"worktree\", \"classify\", \"contract\", \"your review\", \"spec draft\", \"spec review\", \"your review\", \"implement\", \"tests\", \"green loop\", \"code review\", \"your review\", \"mr\"]}\n",
+      "result": {
+        "class": "major",
+        "cycles": {
+          "code_review": 1,
+          "green_loop": 2,
+          "spec_review": 0
+        },
+        "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+        "expected": [
+          "contract",
+          "invalidate",
+          "abort"
+        ],
+        "gates": {
+          "gate_a": "pending",
+          "gate_b": "pending",
+          "gate_contract": "pending",
+          "gate_spike": "skipped"
+        },
+        "host": "unknown",
+        "instructions": {
+          "actions": [
+            "contract",
+            "invalidate",
+            "abort"
+          ],
+          "goal": "Draft the interface in the agreed contract paths.",
+          "path": "$PLUGIN/skills/deliver/references/design.md",
+          "required_evidence": [
+            "contract_hash"
+          ],
+          "required_roles": [
+            "orchestrator"
+          ],
+          "section": "Contract"
+        },
+        "legacy_step": "spec",
+        "plugin_version": "2.8.0",
+        "reports": {},
+        "route": "contract-first",
+        "snapshot": "964b879a8b2c98d01786bcc57707067aa417778b4d96e62e876067969a8003ce",
+        "spec_hash": "39ba8519945d1b27c4810ddf364090100a886d6a7b62a642e9cafbefd6eeaff6",
+        "spec_order": "code-first",
+        "step": "contract"
+      },
+      "row": {
+        "route": "contract-first"
+      },
+      "state": {
+        "class": "major",
+        "config": {
+          "contracts": [
+            "api"
+          ],
+          "expected_failure": "failure",
+          "product": [
+            "product"
+          ],
+          "regression": {
+            "format": "junit",
+            "id": "test.py",
+            "path": "test.py"
+          },
+          "specs": [
+            ".agents/deliver/spec.md"
+          ],
+          "test": [
+            "true"
+          ],
+          "tests": [
+            "test.py"
+          ]
+        },
+        "forge": null,
+        "gates": {
+          "gate_a": "pending",
+          "gate_b": "pending",
+          "gate_contract": "pending",
+          "gate_spike": "skipped"
+        },
+        "initial_files": {},
+        "journal": [
+          {
+            "event_id": "migrate",
+            "next_step": "contract",
+            "outcome": "accepted",
+            "reason": "ok",
+            "request": "7b26cc6dd34b7d5d9b6f4239dcad248dc560723b8e44b0487a2a1b10ea0b532b",
+            "revision": 0,
+            "source": "engine",
+            "step": "migrate",
+            "type": "migrate"
+          }
+        ],
+        "legacy_step": "spec",
+        "route": "contract-first",
+        "spec_hash": "39ba8519945d1b27c4810ddf364090100a886d6a7b62a642e9cafbefd6eeaff6",
+        "spec_order": "code-first",
+        "step": "contract"
+      }
+    },
+    "override": {
+      "change": {
+        "current_step_name": "implement"
+      },
+      "extra": [
+        "--from-step",
+        "gate_b",
+        "--compact"
+      ],
+      "progress": "{\"ci_status\": null, \"current\": 5, \"delivery_status\": \"in_progress\", \"done\": false, \"flow\": \"deliver feature/demo\", \"note\": \"green\", \"pr_status\": null, \"session_id\": \"\", \"steps\": [\"intake+plan\", \"worktree\", \"implement\", \"tests\", \"green loop\", \"code review\", \"your review\", \"mr\"]}\n",
+      "result": {
+        "expected": [
+          "green",
+          "invalidate",
+          "abort"
+        ],
+        "gates": {
+          "gate_a": "skipped",
+          "gate_b": "pending",
+          "gate_contract": "skipped",
+          "gate_spike": "skipped"
+        },
+        "instructions": {
+          "actions": [
+            "green",
+            "invalidate",
+            "abort"
+          ],
+          "goal": "Run all checks and verify required results.",
+          "path": "$PLUGIN/skills/deliver/references/work.md",
+          "required_evidence": [
+            "snapshot",
+            "required_checks_passed"
+          ],
+          "required_roles": [
+            "engine"
+          ],
+          "section": "GREEN"
+        },
+        "route": "light",
+        "step": "green"
+      },
+      "retry": {
+        "class": "patch",
+        "cycles": {
+          "code_review": 1,
+          "green_loop": 2,
+          "spec_review": 0
+        },
+        "delivery_status": "in_progress",
+        "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+        "evidence": "deliver-engine evidence",
+        "expected": [
+          "green",
+          "invalidate",
+          "abort"
+        ],
+        "flow_id": "$FLOW",
+        "gates": {
+          "gate_a": "skipped",
+          "gate_b": "pending",
+          "gate_contract": "skipped",
+          "gate_spike": "skipped"
+        },
+        "host": "unknown",
+        "instructions": {
+          "actions": [
+            "green",
+            "invalidate",
+            "abort"
+          ],
+          "goal": "Run all checks and verify required results.",
+          "path": "$PLUGIN/skills/deliver/references/work.md",
+          "required_evidence": [
+            "snapshot",
+            "required_checks_passed"
+          ],
+          "required_roles": [
+            "engine"
+          ],
+          "section": "GREEN"
+        },
+        "legacy_step": "gate_b",
+        "local_checks": [
+          {
+            "argv": [
+              "true"
+            ],
+            "id": "test",
+            "required": true
+          }
+        ],
+        "mode": "enforce",
+        "plugin_version": "2.8.0",
+        "reason": "ok",
+        "reports": {},
+        "revision": 0,
+        "route": "light",
+        "snapshot": "964b879a8b2c98d01786bcc57707067aa417778b4d96e62e876067969a8003ce",
+        "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e",
+        "spec_order": "code-first",
+        "step": "green"
+      },
+      "row": {
+        "route": "light"
+      },
+      "state": {
+        "class": "patch",
+        "config": {
+          "contracts": [
+            "api"
+          ],
+          "expected_failure": "failure",
+          "product": [
+            "product"
+          ],
+          "regression": {
+            "format": "junit",
+            "id": "test.py",
+            "path": "test.py"
+          },
+          "specs": [
+            ".agents/deliver/plan.md"
+          ],
+          "test": [
+            "true"
+          ],
+          "tests": [
+            "test.py"
+          ]
+        },
+        "forge": null,
+        "gates": {
+          "gate_a": "skipped",
+          "gate_b": "pending",
+          "gate_contract": "skipped",
+          "gate_spike": "skipped"
+        },
+        "initial_files": {},
+        "journal": [
+          {
+            "event_id": "migrate",
+            "next_step": "green",
+            "outcome": "accepted",
+            "reason": "ok",
+            "request": "7ba9957ecd2233030622446e231639d53fa33f295389bfacca585e70fc22790e",
+            "revision": 0,
+            "source": "engine",
+            "step": "migrate",
+            "type": "migrate"
+          }
+        ],
+        "legacy_step": "gate_b",
+        "route": "light",
+        "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e",
+        "spec_order": "code-first",
+        "step": "green"
+      }
+    },
+    "prototype": {
+      "change": {
+        "current_step_name": null,
+        "route": "prototype-first"
+      },
+      "extra": [
+        "--class",
+        "minor"
+      ],
+      "progress": "{\"ci_status\": null, \"current\": 4, \"delivery_status\": \"in_progress\", \"done\": false, \"flow\": \"deliver feature/demo\", \"note\": \"spike\", \"pr_status\": null, \"session_id\": \"\", \"steps\": [\"intake\", \"worktree\", \"classify\", \"spike\", \"your review\", \"spec draft\", \"spec review\", \"your review\", \"implement\", \"tests\", \"green loop\", \"code review\", \"your review\", \"mr\"]}\n",
+      "result": {
+        "class": "minor",
+        "cycles": {
+          "code_review": 1,
+          "green_loop": 2,
+          "spec_review": 0
+        },
+        "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+        "expected": [
+          "spike",
+          "invalidate",
+          "abort"
+        ],
+        "gates": {
+          "gate_a": "pending",
+          "gate_b": "pending",
+          "gate_contract": "skipped",
+          "gate_spike": "pending"
+        },
+        "host": "unknown",
+        "instructions": {
+          "actions": [
+            "spike",
+            "invalidate",
+            "abort"
+          ],
+          "goal": "Prepare a disposable prototype for feedback.",
+          "path": "$PLUGIN/skills/deliver/references/design.md",
+          "required_evidence": [
+            "prototype_snapshot"
+          ],
+          "required_roles": [
+            "orchestrator"
+          ],
+          "section": "Prototype"
+        },
+        "legacy_step": "spec",
+        "plugin_version": "2.8.0",
+        "reports": {},
+        "route": "prototype-first",
+        "snapshot": "964b879a8b2c98d01786bcc57707067aa417778b4d96e62e876067969a8003ce",
+        "spec_hash": "39ba8519945d1b27c4810ddf364090100a886d6a7b62a642e9cafbefd6eeaff6",
+        "spec_order": "code-first",
+        "step": "spike"
+      },
+      "row": {
+        "route": "prototype-first"
+      },
+      "state": {
+        "class": "minor",
+        "config": {
+          "contracts": [
+            "api"
+          ],
+          "expected_failure": "failure",
+          "product": [
+            "product"
+          ],
+          "regression": {
+            "format": "junit",
+            "id": "test.py",
+            "path": "test.py"
+          },
+          "specs": [
+            ".agents/deliver/spec.md"
+          ],
+          "test": [
+            "true"
+          ],
+          "tests": [
+            "test.py"
+          ]
+        },
+        "forge": null,
+        "gates": {
+          "gate_a": "pending",
+          "gate_b": "pending",
+          "gate_contract": "skipped",
+          "gate_spike": "pending"
+        },
+        "initial_files": {
+          ".deliver.yaml": "420:74938992e0cd62c76c264025f770b717d1a62790b015d044d3dee4bdd40e0b9b",
+          ".gitignore": "420:c0a2deb26c4b142010e64847df9915128ac4a4ed5527bde09bbb608b8bcc5998",
+          "product": "420:31504c639219dd59d3a772fd323f5c0afe4850f3912121d3acc2ecc751681f24"
+        },
+        "journal": [
+          {
+            "event_id": "migrate",
+            "next_step": "spike",
+            "outcome": "accepted",
+            "reason": "ok",
+            "request": "a73b8a2d7dab07fc96ef080a71700814a4a363148422fc4d46c36a5bbe80d124",
+            "revision": 0,
+            "source": "engine",
+            "step": "migrate",
+            "type": "migrate"
+          }
+        ],
+        "legacy_step": "spec",
+        "route": "prototype-first",
+        "spec_hash": "39ba8519945d1b27c4810ddf364090100a886d6a7b62a642e9cafbefd6eeaff6",
+        "spec_order": "code-first",
+        "step": "spike"
+      }
+    },
+    "review": {
+      "change": {},
+      "extra": [],
+      "progress": "{\"ci_status\": null, \"current\": 5, \"delivery_status\": \"in_progress\", \"done\": false, \"flow\": \"deliver feature/demo\", \"note\": \"green\", \"pr_status\": null, \"session_id\": \"\", \"steps\": [\"intake+plan\", \"worktree\", \"implement\", \"tests\", \"green loop\", \"code review\", \"your review\", \"mr\"]}\n",
+      "result": {
+        "class": "patch",
+        "cycles": {
+          "code_review": 1,
+          "green_loop": 2,
+          "spec_review": 0
+        },
+        "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+        "expected": [
+          "green",
+          "invalidate",
+          "abort"
+        ],
+        "gates": {
+          "gate_a": "skipped",
+          "gate_b": "pending",
+          "gate_contract": "skipped",
+          "gate_spike": "skipped"
+        },
+        "host": "unknown",
+        "instructions": {
+          "actions": [
+            "green",
+            "invalidate",
+            "abort"
+          ],
+          "goal": "Run all checks and verify required results.",
+          "path": "$PLUGIN/skills/deliver/references/work.md",
+          "required_evidence": [
+            "snapshot",
+            "required_checks_passed"
+          ],
+          "required_roles": [
+            "engine"
+          ],
+          "section": "GREEN"
+        },
+        "legacy_step": "review",
+        "plugin_version": "2.8.0",
+        "reports": {},
+        "route": "light",
+        "snapshot": "964b879a8b2c98d01786bcc57707067aa417778b4d96e62e876067969a8003ce",
+        "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e",
+        "spec_order": "code-first",
+        "step": "green"
+      },
+      "row": {
+        "route": "light"
+      },
+      "state": {
+        "class": "patch",
+        "config": {
+          "contracts": [
+            "api"
+          ],
+          "expected_failure": "failure",
+          "product": [
+            "product"
+          ],
+          "regression": {
+            "format": "junit",
+            "id": "test.py",
+            "path": "test.py"
+          },
+          "specs": [
+            ".agents/deliver/plan.md"
+          ],
+          "test": [
+            "true"
+          ],
+          "tests": [
+            "test.py"
+          ]
+        },
+        "forge": null,
+        "gates": {
+          "gate_a": "skipped",
+          "gate_b": "pending",
+          "gate_contract": "skipped",
+          "gate_spike": "skipped"
+        },
+        "initial_files": {},
+        "journal": [
+          {
+            "event_id": "migrate",
+            "next_step": "green",
+            "outcome": "accepted",
+            "reason": "ok",
+            "request": "e445f49e5770a00c6355f39a742a078c265490df0a7b62694bf4ee0e1b2e5541",
+            "revision": 0,
+            "source": "engine",
+            "step": "migrate",
+            "type": "migrate"
+          }
+        ],
+        "legacy_step": "review",
+        "route": "light",
+        "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e",
+        "spec_order": "code-first",
+        "step": "green"
+      }
+    },
+    "spec": {
+      "change": {
+        "class": "minor",
+        "current_step_name": null,
+        "route": "spec"
+      },
+      "extra": [
+        "--route",
+        "light",
+        "--class",
+        "patch"
+      ],
+      "progress": "{\"ci_status\": null, \"current\": 4, \"delivery_status\": \"in_progress\", \"done\": false, \"flow\": \"deliver feature/demo\", \"note\": \"spec\", \"pr_status\": null, \"session_id\": \"\", \"steps\": [\"intake\", \"worktree\", \"classify\", \"spec draft\", \"spec review\", \"your review\", \"implement\", \"tests\", \"green loop\", \"code review\", \"your review\", \"mr\"]}\n",
+      "result": {
+        "class": "minor",
+        "cycles": {
+          "code_review": 1,
+          "green_loop": 2,
+          "spec_review": 0
+        },
+        "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+        "expected": [
+          "spec",
+          "invalidate",
+          "abort"
+        ],
+        "gates": {
+          "gate_a": "pending",
+          "gate_b": "pending",
+          "gate_contract": "skipped",
+          "gate_spike": "skipped"
+        },
+        "host": "unknown",
+        "instructions": {
+          "actions": [
+            "spec",
+            "invalidate",
+            "abort"
+          ],
+          "goal": "Write the requirements and scope in the agreed spec paths.",
+          "path": "$PLUGIN/skills/deliver/references/design.md",
+          "required_evidence": [
+            "spec_hash"
+          ],
+          "required_roles": [
+            "orchestrator"
+          ],
+          "section": "Specification"
+        },
+        "legacy_step": "gate_a",
+        "plugin_version": "2.8.0",
+        "reports": {},
+        "route": "spec",
+        "snapshot": "964b879a8b2c98d01786bcc57707067aa417778b4d96e62e876067969a8003ce",
+        "spec_hash": "39ba8519945d1b27c4810ddf364090100a886d6a7b62a642e9cafbefd6eeaff6",
+        "spec_order": "code-first",
+        "step": "spec"
+      },
+      "row": {
+        "route": "spec"
+      },
+      "state": {
+        "class": "minor",
+        "config": {
+          "contracts": [
+            "api"
+          ],
+          "expected_failure": "failure",
+          "product": [
+            "product"
+          ],
+          "regression": {
+            "format": "junit",
+            "id": "test.py",
+            "path": "test.py"
+          },
+          "specs": [
+            ".agents/deliver/spec.md"
+          ],
+          "test": [
+            "true"
+          ],
+          "tests": [
+            "test.py"
+          ]
+        },
+        "forge": null,
+        "gates": {
+          "gate_a": "pending",
+          "gate_b": "pending",
+          "gate_contract": "skipped",
+          "gate_spike": "skipped"
+        },
+        "initial_files": {},
+        "journal": [
+          {
+            "event_id": "migrate",
+            "next_step": "spec",
+            "outcome": "accepted",
+            "reason": "ok",
+            "request": "b6d6590570ff5d0f74c520c9ea0913aa84279994347745faa5218acb888da118",
+            "revision": 0,
+            "source": "engine",
+            "step": "migrate",
+            "type": "migrate"
+          }
+        ],
+        "legacy_step": "gate_a",
+        "route": "spec",
+        "spec_hash": "39ba8519945d1b27c4810ddf364090100a886d6a7b62a642e9cafbefd6eeaff6",
+        "spec_order": "code-first",
+        "step": "spec"
+      }
+    },
+    "tests_first": {
+      "change": {
+        "current_step": 3,
+        "current_step_name": "tests (red)",
+        "spec_order": "tests-first"
+      },
+      "extra": [],
+      "progress": "{\"ci_status\": null, \"current\": 3, \"delivery_status\": \"in_progress\", \"done\": false, \"flow\": \"deliver feature/demo\", \"note\": \"red\", \"pr_status\": null, \"session_id\": \"\", \"steps\": [\"intake+plan\", \"worktree\", \"tests (red)\", \"implement\", \"green loop\", \"code review\", \"your review\", \"mr\"]}\n",
+      "result": {
+        "class": "patch",
+        "cycles": {
+          "code_review": 1,
+          "green_loop": 2,
+          "spec_review": 0
+        },
+        "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+        "expected": [
+          "red",
+          "invalidate",
+          "abort"
+        ],
+        "gates": {
+          "gate_a": "skipped",
+          "gate_b": "pending",
+          "gate_contract": "skipped",
+          "gate_spike": "skipped"
+        },
+        "host": "unknown",
+        "instructions": {
+          "actions": [
+            "red",
+            "invalidate",
+            "abort"
+          ],
+          "goal": "Prove the target assertion fails on the original code.",
+          "path": "$PLUGIN/skills/deliver/references/work.md",
+          "required_evidence": [
+            "test_id",
+            "test_hash",
+            "expected_failure"
+          ],
+          "required_roles": [
+            "orchestrator"
+          ],
+          "section": "RED"
+        },
+        "legacy_step": "red",
+        "plugin_version": "2.8.0",
+        "reports": {},
+        "route": "light",
+        "snapshot": "964b879a8b2c98d01786bcc57707067aa417778b4d96e62e876067969a8003ce",
+        "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e",
+        "spec_order": "tests-first",
+        "step": "red"
+      },
+      "row": {
+        "route": "light"
+      },
+      "state": {
+        "class": "patch",
+        "config": {
+          "contracts": [
+            "api"
+          ],
+          "expected_failure": "failure",
+          "product": [
+            "product"
+          ],
+          "regression": {
+            "format": "junit",
+            "id": "test.py",
+            "path": "test.py"
+          },
+          "specs": [
+            ".agents/deliver/plan.md"
+          ],
+          "test": [
+            "true"
+          ],
+          "tests": [
+            "test.py"
+          ]
+        },
+        "forge": null,
+        "gates": {
+          "gate_a": "skipped",
+          "gate_b": "pending",
+          "gate_contract": "skipped",
+          "gate_spike": "skipped"
+        },
+        "initial_files": {},
+        "journal": [
+          {
+            "event_id": "migrate",
+            "next_step": "red",
+            "outcome": "accepted",
+            "reason": "ok",
+            "request": "e445f49e5770a00c6355f39a742a078c265490df0a7b62694bf4ee0e1b2e5541",
+            "revision": 0,
+            "source": "engine",
+            "step": "migrate",
+            "type": "migrate"
+          }
+        ],
+        "legacy_step": "red",
+        "route": "light",
+        "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e",
+        "spec_order": "tests-first",
+        "step": "red"
+      }
+    }
+  },
+  "config": {
+    "contracts": [
+      "api"
+    ],
+    "expected_failure": "failure",
+    "product": [
+      "product"
+    ],
+    "regression": {
+      "format": "junit",
+      "id": "test.py",
+      "path": "test.py"
+    },
+    "test": [
+      "true"
+    ],
+    "tests": [
+      "test.py"
+    ]
+  },
+  "rejected": {
+    "conflict": [
+      {
+        "change": {},
+        "error": {
+          "accepted": false,
+          "reason": "legacy_backup_conflict"
+        },
+        "extra": []
+      },
+      {
+        "change": {},
+        "error": {
+          "accepted": false,
+          "reason": "legacy_backup_conflict"
+        },
+        "extra": []
+      }
+    ],
+    "native_v2": [
+      {
+        "change": {},
+        "error": {
+          "accepted": false,
+          "reason": "expected_v1"
+        },
+        "extra": []
+      }
+    ],
+    "override": [
+      {
+        "change": {},
+        "error": {
+          "accepted": false,
+          "reason": "ambiguous_legacy_step_supply_from_step"
+        },
+        "extra": []
+      }
+    ],
+    "rejections": [
+      {
+        "change": {
+          "current_step": 0
+        },
+        "error": {
+          "accepted": false,
+          "reason": "invalid_legacy_index"
+        },
+        "extra": []
+      },
+      {
+        "change": {
+          "current_step": true
+        },
+        "error": {
+          "accepted": false,
+          "reason": "invalid_legacy_index"
+        },
+        "extra": []
+      },
+      {
+        "change": {
+          "current_step": 99
+        },
+        "error": {
+          "accepted": false,
+          "reason": "invalid_legacy_index"
+        },
+        "extra": []
+      },
+      {
+        "change": {
+          "branch": "wrong"
+        },
+        "error": {
+          "accepted": false,
+          "reason": "invalid_legacy_identity"
+        },
+        "extra": []
+      },
+      {
+        "change": {
+          "worktree": "$MAIN"
+        },
+        "error": {
+          "accepted": false,
+          "reason": "invalid_legacy_identity"
+        },
+        "extra": []
+      },
+      {
+        "change": {
+          "cycles": {
+            "code_review": -1,
+            "green_loop": 2,
+            "spec_review": 0
+          }
+        },
+        "error": {
+          "accepted": false,
+          "reason": "invalid_legacy_cycles"
+        },
+        "extra": []
+      },
+      {
+        "change": {
+          "mr_id": "1"
+        },
+        "error": {
+          "accepted": false,
+          "reason": "verify_legacy_mr_and_sha_first"
+        },
+        "extra": []
+      },
+      {
+        "change": {
+          "spec_order": "tests-first"
+        },
+        "error": {
+          "accepted": false,
+          "reason": "legacy_red_evidence_required_restart_from_clean_checkout"
+        },
+        "extra": []
+      },
+      {
+        "change": {
+          "class": "minor",
+          "current_step": 4,
+          "current_step_name": "spike",
+          "route": "prototype-first"
+        },
+        "error": {
+          "accepted": false,
+          "reason": "discard_or_finish_legacy_spike_first"
+        },
+        "extra": []
+      },
+      {
+        "change": {},
+        "error": {
+          "accepted": false,
+          "reason": "reconcile_legacy_publication_first"
+        },
+        "extra": [
+          "--from-step",
+          "publish"
+        ]
+      },
+      {
+        "change": {},
+        "error": {
+          "accepted": false,
+          "reason": "finish_intake_first"
+        },
+        "extra": [
+          "--from-step",
+          "worktree"
+        ]
+      },
+      {
+        "change": {},
+        "error": {
+          "accepted": false,
+          "reason": "invalid_legacy_step"
+        },
+        "extra": [
+          "--from-step",
+          "unknown"
+        ]
+      },
+      {
+        "change": {},
+        "error": {
+          "accepted": false,
+          "reason": "verify_legacy_mr_and_sha_first"
+        },
+        "extra": [
+          "--from-step",
+          "ci"
+        ]
+      }
+    ],
+    "shadow": {
+      "accepted": false,
+      "reason": "state_exists_or_wrong_mode"
+    }
+  },
+  "result": {
+    "delivery_status": "in_progress",
+    "evidence": "deliver-engine evidence",
+    "flow_id": "$FLOW",
+    "local_checks": [
+      {
+        "argv": [
+          "true"
+        ],
+        "id": "test",
+        "required": true
+      }
+    ],
+    "mode": "enforce",
+    "reason": "ok",
+    "revision": 0
+  },
+  "row": {
+    "ci_status": "unknown",
+    "data_class": "live",
+    "delivery_status": "in_progress",
+    "failures": {},
+    "host": "unknown",
+    "mode": "enforce",
+    "plugin_version": "2.8.0",
+    "pr_status": "unknown",
+    "recorded_interventions": 0,
+    "revision": 0,
+    "seconds": 0.0,
+    "session_hash": null,
+    "stage_seconds": {},
+    "status": "open",
+    "version": 2
+  },
+  "source": "{\r\n   \"version\": 1,\r\n   \"route\": \"light\",\r\n   \"branch\": \"feature/demo\",\r\n   \"worktree\": \"$WORK\",\r\n   \"base\": \"main\",\r\n   \"current_step\": 6,\r\n   \"current_step_name\": \"code review\",\r\n   \"cycles\": {\r\n      \"spec_review\": 0,\r\n      \"code_review\": 1,\r\n      \"green_loop\": 2\r\n   },\r\n   \"gates\": {\r\n      \"gate_b\": \"waiting\"\r\n   },\r\n   \"note\": \"исходник 🦀\"\r\n}  \r\n",
+  "state": {
+    "approvals": {},
+    "base": "main",
+    "before": {
+      "branch": "feature/demo",
+      "files": {
+        ".deliver.yaml": "420:74938992e0cd62c76c264025f770b717d1a62790b015d044d3dee4bdd40e0b9b",
+        ".gitignore": "420:c0a2deb26c4b142010e64847df9915128ac4a4ed5527bde09bbb608b8bcc5998",
+        "product": "420:31504c639219dd59d3a772fd323f5c0afe4850f3912121d3acc2ecc751681f24"
+      },
+      "head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+      "index": "34174fa13c0398b0ea8a47daede0a2646f4311378a2f9cdd51e27a40f9d6c01b"
+    },
+    "branch": "feature/demo",
+    "contract_hash": "a8504f5b3d1cce67e202ab45cb2d6df4f2f47f09518166692fb8f5a5160a2818",
+    "cycles": {
+      "code_review": 1,
+      "green_loop": 2,
+      "spec_review": 0
+    },
+    "data_class": "live",
+    "delivery_status": "in_progress",
+    "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+    "flow_id": "$FLOW",
+    "host": "unknown",
+    "local_checks": [
+      {
+        "argv": [
+          "true"
+        ],
+        "id": "test",
+        "required": true
+      }
+    ],
+    "main": "$MAIN",
+    "main_before": {
+      "branch": "main",
+      "files": {
+        ".gitignore": "420:c0a2deb26c4b142010e64847df9915128ac4a4ed5527bde09bbb608b8bcc5998",
+        "product": "420:cb8a3630353617f1c831bb25b908a0d4ee1205d7ed59946000f2cd564a13450a"
+      },
+      "head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+      "index": "34174fa13c0398b0ea8a47daede0a2646f4311378a2f9cdd51e27a40f9d6c01b"
+    },
+    "mode": "enforce",
+    "plugin_version": "2.8.0",
+    "revision": 0,
+    "session_id": "",
+    "snapshot": "964b879a8b2c98d01786bcc57707067aa417778b4d96e62e876067969a8003ce",
+    "version": 2,
+    "worktree": "$WORK"
+  }
+}

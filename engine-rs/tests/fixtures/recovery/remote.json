@@ -1,0 +1,3030 @@
+{
+  "rows": [
+    [
+      [
+        "gh",
+        "pr",
+        "view",
+        "7",
+        "--json",
+        "headRefOid,statusCheckRollup,state,mergedAt"
+      ],
+      {
+        "headRefOid": "0000000000000000000000000000000000000000",
+        "state": "OPEN",
+        "statusCheckRollup": [
+          {
+            "context": "lint",
+            "state": "PENDING"
+          }
+        ]
+      },
+      0,
+      ""
+    ],
+    [
+      [
+        "gh",
+        "pr",
+        "view",
+        "7",
+        "--json",
+        "headRefOid,statusCheckRollup,state,mergedAt"
+      ],
+      {
+        "headRefOid": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+        "state": "OPEN",
+        "statusCheckRollup": [
+          {
+            "context": "lint",
+            "state": "PENDING"
+          }
+        ]
+      },
+      0,
+      ""
+    ],
+    [
+      [
+        "gh",
+        "pr",
+        "view",
+        "7",
+        "--json",
+        "headRefOid,statusCheckRollup,state,mergedAt"
+      ],
+      {
+        "headRefOid": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+        "state": "OPEN",
+        "statusCheckRollup": [
+          {
+            "context": "lint",
+            "state": "SUCCESS"
+          }
+        ]
+      },
+      0,
+      ""
+    ],
+    [
+      [
+        "gh",
+        "api",
+        "graphql",
+        "-f",
+        "query=query($owner:String!, $repo:String!, $number:Int!) {\n  repository(owner:$owner, name:$repo) {\n    pullRequest(number:$number) {\n      headRefOid baseRefName\n      baseRef { branchProtectionRule {\n        requiresStatusChecks requiredStatusChecks { context app { databaseId } }\n      } }\n    }\n  }\n}",
+        "-F",
+        "owner={owner}",
+        "-F",
+        "repo={repo}",
+        "-F",
+        "number=7"
+      ],
+      {
+        "data": {
+          "repository": {
+            "pullRequest": {
+              "headRefOid": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+              "baseRefName": "main",
+              "baseRef": {
+                "branchProtectionRule": null
+              }
+            }
+          }
+        }
+      },
+      0,
+      ""
+    ],
+    [
+      [
+        "gh",
+        "api",
+        "repos/{owner}/{repo}/rules/branches/main?per_page=100"
+      ],
+      [],
+      0,
+      ""
+    ],
+    [
+      [
+        "gh",
+        "pr",
+        "view",
+        "7",
+        "--json",
+        "headRefOid,statusCheckRollup,state,mergedAt"
+      ],
+      {
+        "headRefOid": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+        "state": "OPEN",
+        "statusCheckRollup": [
+          {
+            "context": "lint",
+            "state": "FAILURE"
+          }
+        ]
+      },
+      0,
+      ""
+    ],
+    [
+      [
+        "gh",
+        "pr",
+        "view",
+        "7",
+        "--json",
+        "headRefOid,statusCheckRollup,state,mergedAt"
+      ],
+      {
+        "headRefOid": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+        "state": "MERGED",
+        "statusCheckRollup": [
+          {
+            "context": "lint",
+            "state": "SUCCESS"
+          }
+        ],
+        "mergedAt": "2026-01-01T10:00:00Z"
+      },
+      0,
+      ""
+    ],
+    [
+      [
+        "gh",
+        "pr",
+        "view",
+        "1",
+        "--json",
+        "headRefOid,statusCheckRollup,state,mergedAt"
+      ],
+      {},
+      1,
+      "private diagnostic"
+    ]
+  ],
+  "cases": {
+    "test_bad_head": [
+      {
+        "session": "not-saved",
+        "cmd": [
+          "resume"
+        ],
+        "exit": 1,
+        "result": {
+          "accepted": false,
+          "reason": "PR head changed"
+        },
+        "tape": [
+          0
+        ]
+      }
+    ],
+    "test_ci_rebind": [
+      {
+        "session": "new",
+        "cmd": [
+          "resume"
+        ],
+        "exit": 0,
+        "result": {
+          "flow_id": "00000000000000000000000000000000",
+          "revision": 3,
+          "mode": "enforce",
+          "host": "test",
+          "step": "ci",
+          "route": "light",
+          "class": "patch",
+          "spec_order": "code-first",
+          "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+          "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e",
+          "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "cycles": {
+            "code_review": 0,
+            "green_loop": 0,
+            "spec_review": 0
+          },
+          "plugin_version": "2.8.0",
+          "pr_status": "open",
+          "delivery_status": "in_progress",
+          "ci_status": "running",
+          "mr_id": "7",
+          "pushed_sha": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "gates": {
+            "gate_a": "skipped",
+            "gate_b": "approved",
+            "gate_contract": "skipped",
+            "gate_spike": "skipped"
+          },
+          "reports": {},
+          "reason": "ok",
+          "expected": [
+            "ci",
+            "abort"
+          ],
+          "evidence": "deliver-engine evidence",
+          "instructions": {
+            "goal": "Verify all required jobs for the published commit.",
+            "path": "$PLUGIN/skills/deliver/references/ci.md",
+            "section": "CI",
+            "required_roles": [
+              "orchestrator"
+            ],
+            "required_evidence": [
+              "pushed_sha",
+              "ci_status"
+            ],
+            "actions": [
+              "ci",
+              "abort"
+            ]
+          }
+        },
+        "progress": {
+          "flow": "deliver feature/demo",
+          "session_id": "new",
+          "steps": [
+            "intake+plan",
+            "worktree",
+            "implement",
+            "tests",
+            "green loop",
+            "code review",
+            "your review",
+            "mr"
+          ],
+          "current": 8,
+          "note": "ci",
+          "done": false,
+          "ci_status": "running",
+          "pr_status": "open",
+          "delivery_status": "in_progress"
+        },
+        "metrics": {
+          "version": 2,
+          "plugin_version": "2.8.0",
+          "failures": {},
+          "recorded_interventions": 1,
+          "session_hash": null,
+          "route": "light",
+          "host": "test",
+          "mode": "enforce",
+          "data_class": "live",
+          "ci_status": "running",
+          "pr_status": "open",
+          "delivery_status": "in_progress",
+          "status": "open",
+          "started": "2020-01-01T00:00:00+00:00",
+          "revision": 3
+        },
+        "tape": [
+          1
+        ],
+        "effect": {
+          "ci_status": "running",
+          "pr_status": "open",
+          "revision": 3,
+          "session_changed": true,
+          "session_id": "new",
+          "append": [
+            {
+              "event_id": "resume-ci-2",
+              "evidence": {
+                "base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+                "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+                "pr_status": "open",
+                "sha": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+                "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+                "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e",
+                "status": "running",
+                "type": "ci"
+              },
+              "next_step": "ci",
+              "outcome": "accepted",
+              "reason": "running",
+              "request": "b1a9f41a5c65e65862ddef6d1f030796abb710bc748ad3ddb537a051e302c00a",
+              "revision": 3,
+              "source": "engine",
+              "step": "ci",
+              "type": "ci"
+            }
+          ]
+        }
+      },
+      {
+        "session": "new",
+        "cmd": [
+          "resume",
+          "--compact"
+        ],
+        "exit": 0,
+        "result": {
+          "instructions": {
+            "goal": "Report CI, merge and delivery status separately.",
+            "path": "$PLUGIN/skills/deliver/references/completion.md",
+            "section": "Completion",
+            "required_roles": [],
+            "required_evidence": [
+              "ci_status",
+              "delivery_status"
+            ],
+            "actions": []
+          },
+          "flow_id": "00000000000000000000000000000000",
+          "step": "done",
+          "revision": 4,
+          "route": "light",
+          "mode": "enforce",
+          "reason": "ok",
+          "expected": [],
+          "evidence": "deliver-engine evidence",
+          "ci_status": "success",
+          "pr_status": "open",
+          "delivery_status": "awaiting_merge",
+          "mr_id": "7",
+          "pushed_sha": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "gates": {
+            "gate_a": "skipped",
+            "gate_b": "approved",
+            "gate_contract": "skipped",
+            "gate_spike": "skipped"
+          }
+        },
+        "progress": {
+          "flow": "deliver feature/demo",
+          "session_id": "new",
+          "steps": [
+            "intake+plan",
+            "worktree",
+            "implement",
+            "tests",
+            "green loop",
+            "code review",
+            "your review",
+            "mr"
+          ],
+          "current": 8,
+          "note": "done",
+          "done": true,
+          "ci_status": "success",
+          "pr_status": "open",
+          "delivery_status": "awaiting_merge"
+        },
+        "metrics": {
+          "version": 2,
+          "plugin_version": "2.8.0",
+          "failures": {},
+          "recorded_interventions": 1,
+          "session_hash": null,
+          "route": "light",
+          "host": "test",
+          "mode": "enforce",
+          "data_class": "live",
+          "ci_status": "success",
+          "pr_status": "open",
+          "delivery_status": "awaiting_merge",
+          "status": "done",
+          "started": "2020-01-01T00:00:00+00:00",
+          "revision": 4
+        },
+        "tape": [
+          2,
+          3,
+          4
+        ],
+        "effect": {
+          "ci_status": "success",
+          "delivery_status": "awaiting_merge",
+          "revision": 4,
+          "step": "done",
+          "append": [
+            {
+              "event_id": "resume-ci-3",
+              "evidence": {
+                "base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+                "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+                "pr_status": "open",
+                "sha": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+                "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+                "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e",
+                "status": "success",
+                "type": "ci"
+              },
+              "next_step": "done",
+              "outcome": "accepted",
+              "reason": "success",
+              "request": "56c555ee649b188d35abccaab7bed67e67e0bdd17a726a08ee21d38b9bafef29",
+              "revision": 4,
+              "source": "engine",
+              "step": "ci",
+              "type": "ci"
+            }
+          ]
+        }
+      },
+      {
+        "session": "ignored",
+        "cmd": [
+          "resume"
+        ],
+        "exit": 0,
+        "result": {
+          "flow_id": "00000000000000000000000000000000",
+          "revision": 4,
+          "mode": "enforce",
+          "host": "test",
+          "step": "done",
+          "route": "light",
+          "class": "patch",
+          "spec_order": "code-first",
+          "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+          "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e",
+          "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "cycles": {
+            "code_review": 0,
+            "green_loop": 0,
+            "spec_review": 0
+          },
+          "plugin_version": "2.8.0",
+          "pr_status": "open",
+          "delivery_status": "awaiting_merge",
+          "ci_status": "success",
+          "mr_id": "7",
+          "pushed_sha": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "gates": {
+            "gate_a": "skipped",
+            "gate_b": "approved",
+            "gate_contract": "skipped",
+            "gate_spike": "skipped"
+          },
+          "reports": {},
+          "reason": "ok",
+          "expected": [],
+          "evidence": "deliver-engine evidence",
+          "instructions": {
+            "goal": "Report CI, merge and delivery status separately.",
+            "path": "$PLUGIN/skills/deliver/references/completion.md",
+            "section": "Completion",
+            "required_roles": [],
+            "required_evidence": [
+              "ci_status",
+              "delivery_status"
+            ],
+            "actions": []
+          }
+        },
+        "tape": []
+      }
+    ],
+    "test_corrective_work": [
+      {
+        "session": null,
+        "cmd": [
+          "--compact",
+          "event",
+          "ci",
+          "--flow",
+          "00000000000000000000000000000000",
+          "--rev",
+          "2",
+          "--id",
+          "sample-2"
+        ],
+        "exit": 0,
+        "result": {
+          "instructions": {
+            "goal": "Address the assigned corrections. Implement the agreed behavior without editing tests.",
+            "path": "$PLUGIN/skills/deliver/references/work.md",
+            "section": "Implementation",
+            "required_roles": [
+              "orchestrator"
+            ],
+            "required_evidence": [
+              "product_diff",
+              "snapshot"
+            ],
+            "actions": [
+              "implement",
+              "invalidate",
+              "abort"
+            ]
+          },
+          "flow_id": "00000000000000000000000000000000",
+          "step": "implement",
+          "revision": 3,
+          "route": "light",
+          "mode": "enforce",
+          "reason": "ok",
+          "expected": [
+            "implement",
+            "invalidate",
+            "abort"
+          ],
+          "owners": [
+            "implementer"
+          ],
+          "evidence": "deliver-engine evidence",
+          "ci_status": "failed",
+          "pr_status": "open",
+          "delivery_status": "blocked",
+          "mr_id": "7",
+          "pushed_sha": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "failure_kind": "code",
+          "failure_evidence": [
+            {
+              "check": "lint",
+              "conclusion": "FAILURE",
+              "kind": "code"
+            }
+          ],
+          "gates": {
+            "gate_a": "skipped",
+            "gate_b": "pending",
+            "gate_contract": "skipped",
+            "gate_spike": "skipped"
+          }
+        },
+        "progress": {
+          "flow": "deliver feature/demo",
+          "session_id": "",
+          "steps": [
+            "intake+plan",
+            "worktree",
+            "implement",
+            "tests",
+            "green loop",
+            "code review",
+            "your review",
+            "mr"
+          ],
+          "current": 3,
+          "note": "implement",
+          "done": false,
+          "ci_status": "failed",
+          "pr_status": "open",
+          "delivery_status": "blocked"
+        },
+        "metrics": {
+          "version": 2,
+          "plugin_version": "2.8.0",
+          "failures": {
+            "ci_code": 1
+          },
+          "recorded_interventions": 1,
+          "session_hash": null,
+          "route": "light",
+          "host": "test",
+          "mode": "enforce",
+          "data_class": "live",
+          "ci_status": "failed",
+          "pr_status": "open",
+          "delivery_status": "blocked",
+          "status": "open",
+          "started": "2020-01-01T00:00:00+00:00",
+          "revision": 3
+        },
+        "tape": [
+          5
+        ],
+        "effect": {
+          "ci_status": "failed",
+          "delivery_status": "blocked",
+          "failure_kind": "code",
+          "follow_up": true,
+          "gates": {
+            "gate_a": "skipped",
+            "gate_b": "pending",
+            "gate_contract": "skipped",
+            "gate_spike": "skipped"
+          },
+          "owners": [
+            "implementer"
+          ],
+          "pr_status": "open",
+          "revision": 3,
+          "step": "implement",
+          "append": [
+            {
+              "event_id": "sample-2",
+              "evidence": {
+                "base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+                "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+                "failure_evidence": [
+                  {
+                    "check": "lint",
+                    "conclusion": "FAILURE",
+                    "kind": "code"
+                  }
+                ],
+                "failure_kind": "code",
+                "pr_status": "open",
+                "sha": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+                "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+                "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e",
+                "status": "failed",
+                "type": "ci"
+              },
+              "next_step": "implement",
+              "outcome": "accepted",
+              "reason": "failed",
+              "request": "1eed80a754e7f894210181fe3f1b528a0daa1e8479a5961e29047e89a1f95597",
+              "revision": 3,
+              "source": "engine",
+              "step": "ci",
+              "type": "ci"
+            }
+          ]
+        }
+      },
+      {
+        "session": null,
+        "cmd": [
+          "resume"
+        ],
+        "exit": 0,
+        "result": {
+          "flow_id": "00000000000000000000000000000000",
+          "revision": 4,
+          "mode": "enforce",
+          "host": "test",
+          "step": "implement",
+          "route": "light",
+          "class": "patch",
+          "spec_order": "code-first",
+          "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+          "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e",
+          "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "cycles": {
+            "code_review": 0,
+            "green_loop": 0,
+            "spec_review": 0
+          },
+          "owners": [
+            "implementer"
+          ],
+          "plugin_version": "2.8.0",
+          "pr_status": "open",
+          "delivery_status": "blocked",
+          "failure_kind": "code",
+          "previous_ci": {
+            "status": "success",
+            "pr_status": "open",
+            "sha": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20"
+          },
+          "ci_status": "failed",
+          "mr_id": "7",
+          "pushed_sha": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "gates": {
+            "gate_a": "skipped",
+            "gate_b": "pending",
+            "gate_contract": "skipped",
+            "gate_spike": "skipped"
+          },
+          "reports": {},
+          "reason": "ok",
+          "expected": [
+            "implement",
+            "invalidate",
+            "abort"
+          ],
+          "evidence": "deliver-engine evidence",
+          "instructions": {
+            "goal": "Address the assigned corrections. Implement the agreed behavior without editing tests.",
+            "path": "$PLUGIN/skills/deliver/references/work.md",
+            "section": "Implementation",
+            "required_roles": [
+              "orchestrator"
+            ],
+            "required_evidence": [
+              "product_diff",
+              "snapshot"
+            ],
+            "actions": [
+              "implement",
+              "invalidate",
+              "abort"
+            ]
+          }
+        },
+        "progress": {
+          "flow": "deliver feature/demo",
+          "session_id": "",
+          "steps": [
+            "intake+plan",
+            "worktree",
+            "implement",
+            "tests",
+            "green loop",
+            "code review",
+            "your review",
+            "mr"
+          ],
+          "current": 3,
+          "note": "implement",
+          "done": false,
+          "ci_status": "failed",
+          "pr_status": "open",
+          "delivery_status": "blocked"
+        },
+        "metrics": {
+          "version": 2,
+          "plugin_version": "2.8.0",
+          "failures": {
+            "ci_code": 1
+          },
+          "recorded_interventions": 1,
+          "session_hash": null,
+          "route": "light",
+          "host": "test",
+          "mode": "enforce",
+          "data_class": "live",
+          "ci_status": "failed",
+          "pr_status": "open",
+          "delivery_status": "blocked",
+          "status": "open",
+          "started": "2020-01-01T00:00:00+00:00",
+          "revision": 4
+        },
+        "product": "new work",
+        "tape": [
+          2,
+          3,
+          4
+        ],
+        "effect": {
+          "previous_ci": {
+            "pr_status": "open",
+            "sha": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+            "status": "success"
+          },
+          "revision": 4,
+          "append": [
+            {
+              "event_id": "sync-ci-3",
+              "evidence": {
+                "pr_status": "open",
+                "sha": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+                "status": "success"
+              },
+              "next_step": "implement",
+              "outcome": "accepted",
+              "reason": "success",
+              "request": "1b88f1723d759e9a02afc8ecd4925c63bd40c7f7d8ffac0171d4707a0387706d",
+              "revision": 4,
+              "source": "engine",
+              "step": "implement",
+              "type": "sync_ci"
+            }
+          ]
+        }
+      },
+      {
+        "session": null,
+        "cmd": [
+          "resume"
+        ],
+        "exit": 0,
+        "result": {
+          "flow_id": "00000000000000000000000000000000",
+          "revision": 4,
+          "mode": "enforce",
+          "host": "test",
+          "step": "implement",
+          "route": "light",
+          "class": "patch",
+          "spec_order": "code-first",
+          "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+          "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e",
+          "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "cycles": {
+            "code_review": 0,
+            "green_loop": 0,
+            "spec_review": 0
+          },
+          "owners": [
+            "implementer"
+          ],
+          "plugin_version": "2.8.0",
+          "pr_status": "open",
+          "delivery_status": "blocked",
+          "failure_kind": "code",
+          "previous_ci": {
+            "status": "success",
+            "pr_status": "open",
+            "sha": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20"
+          },
+          "ci_status": "failed",
+          "mr_id": "7",
+          "pushed_sha": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "gates": {
+            "gate_a": "skipped",
+            "gate_b": "pending",
+            "gate_contract": "skipped",
+            "gate_spike": "skipped"
+          },
+          "reports": {},
+          "reason": "ok",
+          "expected": [
+            "implement",
+            "invalidate",
+            "abort"
+          ],
+          "evidence": "deliver-engine evidence",
+          "instructions": {
+            "goal": "Address the assigned corrections. Implement the agreed behavior without editing tests.",
+            "path": "$PLUGIN/skills/deliver/references/work.md",
+            "section": "Implementation",
+            "required_roles": [
+              "orchestrator"
+            ],
+            "required_evidence": [
+              "product_diff",
+              "snapshot"
+            ],
+            "actions": [
+              "implement",
+              "invalidate",
+              "abort"
+            ]
+          }
+        },
+        "product": "new work",
+        "tape": [
+          2,
+          3,
+          4
+        ]
+      }
+    ],
+    "test_gitlab_no_automatic_poll": [
+      {
+        "session": null,
+        "cmd": [
+          "resume"
+        ],
+        "exit": 0,
+        "result": {
+          "flow_id": "00000000000000000000000000000000",
+          "revision": 2,
+          "mode": "enforce",
+          "host": "test",
+          "step": "ci",
+          "route": "light",
+          "class": "patch",
+          "spec_order": "code-first",
+          "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+          "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e",
+          "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "cycles": {
+            "code_review": 0,
+            "green_loop": 0,
+            "spec_review": 0
+          },
+          "plugin_version": "2.8.0",
+          "delivery_status": "in_progress",
+          "mr_id": "7",
+          "pushed_sha": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "gates": {
+            "gate_a": "skipped",
+            "gate_b": "approved",
+            "gate_contract": "skipped",
+            "gate_spike": "skipped"
+          },
+          "reports": {},
+          "reason": "ok",
+          "expected": [
+            "ci",
+            "abort"
+          ],
+          "evidence": "deliver-engine evidence",
+          "instructions": {
+            "goal": "Verify all required jobs for the published commit.",
+            "path": "$PLUGIN/skills/deliver/references/ci.md",
+            "section": "CI",
+            "required_roles": [
+              "orchestrator"
+            ],
+            "required_evidence": [
+              "pushed_sha",
+              "ci_status"
+            ],
+            "actions": [
+              "ci",
+              "abort"
+            ]
+          }
+        },
+        "tape": [],
+        "setup": {
+          "forge": "gitlab"
+        }
+      }
+    ],
+    "test_no_history": [
+      {
+        "session": null,
+        "cmd": [
+          "--compact",
+          "event",
+          "ci",
+          "--flow",
+          "00000000000000000000000000000000",
+          "--rev",
+          "2",
+          "--id",
+          "sample-2"
+        ],
+        "exit": 0,
+        "result": {
+          "instructions": {
+            "goal": "Address the assigned corrections. Implement the agreed behavior without editing tests.",
+            "path": "$PLUGIN/skills/deliver/references/work.md",
+            "section": "Implementation",
+            "required_roles": [
+              "orchestrator"
+            ],
+            "required_evidence": [
+              "product_diff",
+              "snapshot"
+            ],
+            "actions": [
+              "implement",
+              "invalidate",
+              "abort"
+            ]
+          },
+          "flow_id": "00000000000000000000000000000000",
+          "step": "implement",
+          "revision": 3,
+          "route": "light",
+          "mode": "enforce",
+          "reason": "ok",
+          "expected": [
+            "implement",
+            "invalidate",
+            "abort"
+          ],
+          "owners": [
+            "implementer"
+          ],
+          "evidence": "deliver-engine evidence",
+          "ci_status": "failed",
+          "pr_status": "open",
+          "delivery_status": "blocked",
+          "mr_id": "7",
+          "pushed_sha": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "failure_kind": "code",
+          "failure_evidence": [
+            {
+              "check": "lint",
+              "conclusion": "FAILURE",
+              "kind": "code"
+            }
+          ],
+          "gates": {
+            "gate_a": "skipped",
+            "gate_b": "pending",
+            "gate_contract": "skipped",
+            "gate_spike": "skipped"
+          }
+        },
+        "progress": {
+          "flow": "deliver feature/demo",
+          "session_id": "",
+          "steps": [
+            "intake+plan",
+            "worktree",
+            "implement",
+            "tests",
+            "green loop",
+            "code review",
+            "your review",
+            "mr"
+          ],
+          "current": 3,
+          "note": "implement",
+          "done": false,
+          "ci_status": "failed",
+          "pr_status": "open",
+          "delivery_status": "blocked"
+        },
+        "metrics": {
+          "version": 2,
+          "plugin_version": "2.8.0",
+          "failures": {
+            "ci_code": 1
+          },
+          "recorded_interventions": 1,
+          "session_hash": null,
+          "route": "light",
+          "host": "test",
+          "mode": "enforce",
+          "data_class": "live",
+          "ci_status": "failed",
+          "pr_status": "open",
+          "delivery_status": "blocked",
+          "status": "open",
+          "started": "2020-01-01T00:00:00+00:00",
+          "revision": 3
+        },
+        "tape": [
+          5
+        ],
+        "effect": {
+          "ci_status": "failed",
+          "delivery_status": "blocked",
+          "failure_kind": "code",
+          "follow_up": true,
+          "gates": {
+            "gate_a": "skipped",
+            "gate_b": "pending",
+            "gate_contract": "skipped",
+            "gate_spike": "skipped"
+          },
+          "owners": [
+            "implementer"
+          ],
+          "pr_status": "open",
+          "revision": 3,
+          "step": "implement",
+          "append": [
+            {
+              "event_id": "sample-2",
+              "evidence": {
+                "base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+                "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+                "failure_evidence": [
+                  {
+                    "check": "lint",
+                    "conclusion": "FAILURE",
+                    "kind": "code"
+                  }
+                ],
+                "failure_kind": "code",
+                "pr_status": "open",
+                "sha": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+                "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+                "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e",
+                "status": "failed",
+                "type": "ci"
+              },
+              "next_step": "implement",
+              "outcome": "accepted",
+              "reason": "failed",
+              "request": "1eed80a754e7f894210181fe3f1b528a0daa1e8479a5961e29047e89a1f95597",
+              "revision": 3,
+              "source": "engine",
+              "step": "ci",
+              "type": "ci"
+            }
+          ]
+        }
+      },
+      {
+        "session": null,
+        "cmd": [
+          "resume"
+        ],
+        "exit": 1,
+        "result": {
+          "accepted": false,
+          "reason": "unverified_publication_history"
+        },
+        "tape": [],
+        "setup": {
+          "replace": [
+            2,
+            {
+              "at": "2020-01-01T00:00:02Z",
+              "event_id": "pub",
+              "evidence": {
+                "base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+                "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+                "flow_id": "00000000000000000000000000000000",
+                "mr_id": "22",
+                "pushed_sha": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+                "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+                "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e"
+              },
+              "next_step": "ci",
+              "outcome": "accepted",
+              "reason": "ok",
+              "request": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "revision": 2,
+              "source": "operator",
+              "step": "publish",
+              "type": "published"
+            }
+          ]
+        }
+      }
+    ],
+    "test_paused_no_observation": [
+      {
+        "session": "metered",
+        "cmd": [
+          "resume"
+        ],
+        "exit": 0,
+        "result": {
+          "flow_id": "00000000000000000000000000000000",
+          "revision": 2,
+          "mode": "enforce",
+          "host": "test",
+          "step": "ci",
+          "route": "light",
+          "class": "patch",
+          "spec_order": "code-first",
+          "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+          "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e",
+          "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "cycles": {
+            "code_review": 0,
+            "green_loop": 0,
+            "spec_review": 0
+          },
+          "plugin_version": "2.8.0",
+          "delivery_status": "in_progress",
+          "mr_id": "7",
+          "pushed_sha": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "gates": {
+            "gate_a": "skipped",
+            "gate_b": "approved",
+            "gate_contract": "skipped",
+            "gate_spike": "skipped"
+          },
+          "reports": {},
+          "reason": "task_budget_paused",
+          "expected": [
+            "abort"
+          ],
+          "evidence": "deliver-engine evidence",
+          "task_budget": {
+            "limits": {
+              "tokens": 100
+            },
+            "used": {
+              "seconds": 220630234,
+              "review_cycles": 0,
+              "tokens": null,
+              "cost_usd": null
+            },
+            "unavailable": [
+              "cost_usd",
+              "tokens"
+            ],
+            "reached": [],
+            "usage_issue": "usage_unavailable",
+            "actors": {},
+            "measured_at": null,
+            "paused": true
+          },
+          "decision": "refresh usage, extend-budget or abort",
+          "diagnostic": {
+            "reason": "usage_unavailable",
+            "next_action": "refresh_usage",
+            "hint": "Refresh the usage sample for all bound sessions and check next again.",
+            "evidence": "deliver-engine next",
+            "reached": [],
+            "unavailable": [
+              "tokens"
+            ]
+          },
+          "instructions": {
+            "goal": "Stop and resolve the budget pause with the operator.",
+            "path": "$PLUGIN/skills/deliver/references/recovery.md",
+            "section": "Task budget",
+            "required_roles": [
+              "operator"
+            ],
+            "required_evidence": [
+              "task_budget"
+            ],
+            "actions": [
+              "abort"
+            ]
+          }
+        },
+        "progress": {
+          "flow": "deliver feature/demo",
+          "session_id": "metered",
+          "steps": [
+            "intake+plan",
+            "worktree",
+            "implement",
+            "tests",
+            "green loop",
+            "code review",
+            "your review",
+            "mr"
+          ],
+          "current": 8,
+          "note": "ci",
+          "done": false,
+          "ci_status": null,
+          "pr_status": null,
+          "delivery_status": "in_progress"
+        },
+        "metrics": {
+          "version": 2,
+          "plugin_version": "2.8.0",
+          "failures": {},
+          "recorded_interventions": 1,
+          "session_hash": null,
+          "route": "light",
+          "host": "test",
+          "mode": "enforce",
+          "data_class": "live",
+          "ci_status": "unknown",
+          "pr_status": "unknown",
+          "delivery_status": "in_progress",
+          "status": "open",
+          "started": "2020-01-01T00:00:00+00:00",
+          "revision": 2
+        },
+        "tape": [],
+        "setup": {
+          "config": {
+            "failure_checks": {
+              "lint": "code"
+            },
+            "notifications": false,
+            "product": [
+              "product"
+            ],
+            "required_checks": [
+              "lint"
+            ],
+            "specs": [
+              ".agents/deliver/plan.md"
+            ],
+            "task_budget": {
+              "tokens": 100
+            },
+            "test": [
+              "true"
+            ],
+            "tests": [
+              "test.py"
+            ]
+          }
+        },
+        "effect": {
+          "budget_sessions": [
+            "1f5cb49b00bc8f3acf36f9970fd1fc0df7e479b29361421f8dadb9bf8656f65b"
+          ],
+          "session_changed": true,
+          "session_id": "metered"
+        }
+      }
+    ],
+    "test_pending_decision": [
+      {
+        "session": null,
+        "cmd": [
+          "resume"
+        ],
+        "exit": 0,
+        "result": {
+          "flow_id": "00000000000000000000000000000000",
+          "revision": 3,
+          "mode": "enforce",
+          "host": "test",
+          "step": "gate_b",
+          "route": "light",
+          "class": "patch",
+          "spec_order": "code-first",
+          "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+          "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e",
+          "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "cycles": {
+            "code_review": 0,
+            "green_loop": 0,
+            "spec_review": 0
+          },
+          "plugin_version": "2.8.0",
+          "pr_status": "open",
+          "delivery_status": "in_progress",
+          "previous_ci": {
+            "status": "success",
+            "pr_status": "open",
+            "sha": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20"
+          },
+          "mr_id": "7",
+          "pushed_sha": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "gates": {
+            "gate_a": "skipped",
+            "gate_b": "waiting",
+            "gate_contract": "skipped",
+            "gate_spike": "skipped"
+          },
+          "reports": {},
+          "reason": "incomplete_gate_evidence",
+          "expected": [
+            "reject",
+            "invalidate",
+            "abort"
+          ],
+          "evidence": "deliver-engine evidence",
+          "evidence_blockers": [
+            "stale_green",
+            "stale_review",
+            "missing_review",
+            "stale_publication_plan",
+            "stale_changed_files",
+            "invalid_green",
+            "missing_check:test"
+          ],
+          "diagnostic": {
+            "reason": "stale_publication_plan",
+            "next_action": "invalidate",
+            "hint": "Review the evidence and preserve edits. Invalidate the outdated review and repeat checks before approval.",
+            "evidence": "deliver-engine evidence"
+          },
+          "instructions": {
+            "goal": "Resolve the evidence blockers before requesting approval.",
+            "path": "$PLUGIN/skills/deliver/references/gates.md",
+            "section": "Operator decisions",
+            "required_roles": [
+              "orchestrator"
+            ],
+            "required_evidence": [
+              "evidence_blockers"
+            ],
+            "actions": [
+              "reject",
+              "invalidate",
+              "abort"
+            ]
+          }
+        },
+        "progress": {
+          "flow": "deliver feature/demo",
+          "session_id": "",
+          "steps": [
+            "intake+plan",
+            "worktree",
+            "implement",
+            "tests",
+            "green loop",
+            "code review",
+            "your review",
+            "mr"
+          ],
+          "current": 7,
+          "note": "gate_b",
+          "done": false,
+          "ci_status": null,
+          "pr_status": "open",
+          "delivery_status": "in_progress"
+        },
+        "metrics": {
+          "version": 2,
+          "plugin_version": "2.8.0",
+          "failures": {},
+          "recorded_interventions": 1,
+          "session_hash": null,
+          "route": "light",
+          "host": "test",
+          "mode": "enforce",
+          "data_class": "live",
+          "ci_status": "unknown",
+          "pr_status": "open",
+          "delivery_status": "in_progress",
+          "status": "open",
+          "started": "2020-01-01T00:00:00+00:00",
+          "revision": 3
+        },
+        "tape": [
+          2,
+          3,
+          4
+        ],
+        "setup": {
+          "gates": {
+            "gate_a": "skipped",
+            "gate_b": "waiting",
+            "gate_contract": "skipped",
+            "gate_spike": "skipped"
+          },
+          "revision": 3,
+          "step": "gate_b",
+          "append": [
+            {
+              "at": "2020-01-01T00:00:03Z",
+              "event_id": "review",
+              "next_step": "gate_b",
+              "outcome": "accepted",
+              "reason": "ok",
+              "request": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "revision": 3,
+              "source": "engine",
+              "step": "ci",
+              "type": "review"
+            }
+          ]
+        },
+        "effect": {
+          "pr_status": "open",
+          "previous_ci": {
+            "pr_status": "open",
+            "sha": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+            "status": "success"
+          }
+        }
+      }
+    ],
+    "test_restore_approval": [
+      {
+        "session": null,
+        "cmd": [
+          "--compact",
+          "event",
+          "ci",
+          "--flow",
+          "00000000000000000000000000000000",
+          "--rev",
+          "2",
+          "--id",
+          "sample-2"
+        ],
+        "exit": 0,
+        "result": {
+          "instructions": {
+            "goal": "Address the assigned corrections. Implement the agreed behavior without editing tests.",
+            "path": "$PLUGIN/skills/deliver/references/work.md",
+            "section": "Implementation",
+            "required_roles": [
+              "orchestrator"
+            ],
+            "required_evidence": [
+              "product_diff",
+              "snapshot"
+            ],
+            "actions": [
+              "implement",
+              "invalidate",
+              "abort"
+            ]
+          },
+          "flow_id": "00000000000000000000000000000000",
+          "step": "implement",
+          "revision": 3,
+          "route": "light",
+          "mode": "enforce",
+          "reason": "ok",
+          "expected": [
+            "implement",
+            "invalidate",
+            "abort"
+          ],
+          "owners": [
+            "implementer"
+          ],
+          "evidence": "deliver-engine evidence",
+          "ci_status": "failed",
+          "pr_status": "open",
+          "delivery_status": "blocked",
+          "mr_id": "7",
+          "pushed_sha": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "failure_kind": "code",
+          "failure_evidence": [
+            {
+              "check": "lint",
+              "conclusion": "FAILURE",
+              "kind": "code"
+            }
+          ],
+          "gates": {
+            "gate_a": "skipped",
+            "gate_b": "pending",
+            "gate_contract": "skipped",
+            "gate_spike": "skipped"
+          }
+        },
+        "progress": {
+          "flow": "deliver feature/demo",
+          "session_id": "",
+          "steps": [
+            "intake+plan",
+            "worktree",
+            "implement",
+            "tests",
+            "green loop",
+            "code review",
+            "your review",
+            "mr"
+          ],
+          "current": 3,
+          "note": "implement",
+          "done": false,
+          "ci_status": "failed",
+          "pr_status": "open",
+          "delivery_status": "blocked"
+        },
+        "metrics": {
+          "version": 2,
+          "plugin_version": "2.8.0",
+          "failures": {
+            "ci_code": 1
+          },
+          "recorded_interventions": 1,
+          "session_hash": null,
+          "route": "light",
+          "host": "test",
+          "mode": "enforce",
+          "data_class": "live",
+          "ci_status": "failed",
+          "pr_status": "open",
+          "delivery_status": "blocked",
+          "status": "open",
+          "started": "2020-01-01T00:00:00+00:00",
+          "revision": 3
+        },
+        "tape": [
+          5
+        ],
+        "effect": {
+          "ci_status": "failed",
+          "delivery_status": "blocked",
+          "failure_kind": "code",
+          "follow_up": true,
+          "gates": {
+            "gate_a": "skipped",
+            "gate_b": "pending",
+            "gate_contract": "skipped",
+            "gate_spike": "skipped"
+          },
+          "owners": [
+            "implementer"
+          ],
+          "pr_status": "open",
+          "revision": 3,
+          "step": "implement",
+          "append": [
+            {
+              "event_id": "sample-2",
+              "evidence": {
+                "base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+                "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+                "failure_evidence": [
+                  {
+                    "check": "lint",
+                    "conclusion": "FAILURE",
+                    "kind": "code"
+                  }
+                ],
+                "failure_kind": "code",
+                "pr_status": "open",
+                "sha": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+                "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+                "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e",
+                "status": "failed",
+                "type": "ci"
+              },
+              "next_step": "implement",
+              "outcome": "accepted",
+              "reason": "failed",
+              "request": "1eed80a754e7f894210181fe3f1b528a0daa1e8479a5961e29047e89a1f95597",
+              "revision": 3,
+              "source": "engine",
+              "step": "ci",
+              "type": "ci"
+            }
+          ]
+        }
+      },
+      {
+        "session": null,
+        "cmd": [
+          "resume"
+        ],
+        "exit": 0,
+        "result": {
+          "flow_id": "00000000000000000000000000000000",
+          "revision": 4,
+          "mode": "enforce",
+          "host": "test",
+          "step": "done",
+          "route": "light",
+          "class": "patch",
+          "spec_order": "code-first",
+          "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+          "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e",
+          "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "cycles": {
+            "code_review": 0,
+            "green_loop": 0,
+            "spec_review": 0
+          },
+          "plugin_version": "2.8.0",
+          "pr_status": "open",
+          "delivery_status": "awaiting_merge",
+          "ci_status": "success",
+          "mr_id": "7",
+          "pushed_sha": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "gates": {
+            "gate_a": "skipped",
+            "gate_b": "approved",
+            "gate_contract": "skipped",
+            "gate_spike": "skipped"
+          },
+          "reports": {},
+          "reason": "ok",
+          "expected": [],
+          "evidence": "deliver-engine evidence",
+          "instructions": {
+            "goal": "Report CI, merge and delivery status separately.",
+            "path": "$PLUGIN/skills/deliver/references/completion.md",
+            "section": "Completion",
+            "required_roles": [],
+            "required_evidence": [
+              "ci_status",
+              "delivery_status"
+            ],
+            "actions": []
+          }
+        },
+        "progress": {
+          "flow": "deliver feature/demo",
+          "session_id": "",
+          "steps": [
+            "intake+plan",
+            "worktree",
+            "implement",
+            "tests",
+            "green loop",
+            "code review",
+            "your review",
+            "mr"
+          ],
+          "current": 8,
+          "note": "done",
+          "done": true,
+          "ci_status": "success",
+          "pr_status": "open",
+          "delivery_status": "awaiting_merge"
+        },
+        "metrics": {
+          "version": 2,
+          "plugin_version": "2.8.0",
+          "failures": {
+            "ci_code": 1
+          },
+          "recorded_interventions": 1,
+          "session_hash": null,
+          "route": "light",
+          "host": "test",
+          "mode": "enforce",
+          "data_class": "live",
+          "ci_status": "success",
+          "pr_status": "open",
+          "delivery_status": "awaiting_merge",
+          "status": "done",
+          "started": "2020-01-01T00:00:00+00:00",
+          "revision": 4
+        },
+        "tape": [
+          2,
+          3,
+          4
+        ],
+        "effect": {
+          "approvals": {
+            "gate_b": {
+              "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+              "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+              "flow_id": "00000000000000000000000000000000",
+              "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+              "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e"
+            }
+          },
+          "ci_status": "success",
+          "delivery_status": "awaiting_merge",
+          "gates": {
+            "gate_a": "skipped",
+            "gate_b": "approved",
+            "gate_contract": "skipped",
+            "gate_spike": "skipped"
+          },
+          "revision": 4,
+          "step": "done",
+          "failure_kind": null,
+          "owners": null,
+          "append": [
+            {
+              "event_id": "sync-ci-3",
+              "evidence": {
+                "pr_status": "open",
+                "sha": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+                "status": "success"
+              },
+              "next_step": "done",
+              "outcome": "accepted",
+              "reason": "success",
+              "request": "1b88f1723d759e9a02afc8ecd4925c63bd40c7f7d8ffac0171d4707a0387706d",
+              "revision": 4,
+              "source": "engine",
+              "step": "implement",
+              "type": "sync_ci"
+            }
+          ]
+        }
+      }
+    ],
+    "test_dry_apply_repeat": [
+      {
+        "cmd": [
+          "reconcile",
+          "--all",
+          "--dry-run"
+        ],
+        "result": {
+          "dry_run": true,
+          "flows": [
+            {
+              "flow_id": "00000000000000000000000000000000",
+              "branch": "feature/demo",
+              "mr_id": "7",
+              "revision": 3,
+              "step": "done",
+              "pushed_sha": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+              "ci_status": "success",
+              "pr_status": "merged",
+              "merged_at": "2026-01-01T10:00:00Z",
+              "delivery_status": "completed",
+              "changed": true,
+              "discrepancy": true,
+              "dry_run": true,
+              "remote_ci": "success",
+              "run_ids": [],
+              "superseded_run_ids": [],
+              "worktree": "$ROOT/worktree"
+            }
+          ],
+          "errors": []
+        },
+        "exit": 0,
+        "progress": {},
+        "tape": [
+          6,
+          3,
+          4
+        ],
+        "extra": [],
+        "effects": {}
+      },
+      {
+        "cmd": [
+          "reconcile",
+          "--all"
+        ],
+        "result": {
+          "dry_run": false,
+          "flows": [
+            {
+              "flow_id": "00000000000000000000000000000000",
+              "branch": "feature/demo",
+              "mr_id": "7",
+              "revision": 3,
+              "step": "done",
+              "pushed_sha": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+              "ci_status": "success",
+              "pr_status": "merged",
+              "merged_at": "2026-01-01T10:00:00Z",
+              "delivery_status": "completed",
+              "changed": true,
+              "discrepancy": true,
+              "dry_run": false,
+              "remote_ci": "success",
+              "run_ids": [],
+              "superseded_run_ids": [],
+              "worktree": "$ROOT/worktree"
+            }
+          ],
+          "errors": []
+        },
+        "exit": 0,
+        "progress": {
+          "worktree": {
+            "flow": "deliver feature/demo",
+            "session_id": "",
+            "steps": [
+              "intake+plan",
+              "worktree",
+              "implement",
+              "tests",
+              "green loop",
+              "code review",
+              "your review",
+              "mr"
+            ],
+            "current": 8,
+            "note": "done",
+            "done": true,
+            "ci_status": "success",
+            "pr_status": "merged",
+            "delivery_status": "completed"
+          }
+        },
+        "tape": [
+          6,
+          3,
+          4
+        ],
+        "effects": {
+          "worktree": {
+            "ci_status": "success",
+            "delivery_status": "completed",
+            "merged_at": "2026-01-01T10:00:00Z",
+            "pr_status": "merged",
+            "revision": 3,
+            "step": "done",
+            "append": [
+              {
+                "event_id": "sync-ci-2",
+                "evidence": {
+                  "merged_at": "2026-01-01T10:00:00Z",
+                  "pr_status": "merged",
+                  "sha": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+                  "status": "success"
+                },
+                "next_step": "done",
+                "outcome": "accepted",
+                "reason": "success",
+                "request": "8ffeaaabbabdb827f8cb10495cc4cc15d588e608f888318381c090624a36476f",
+                "revision": 3,
+                "source": "engine",
+                "step": "ci",
+                "type": "sync_ci"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "cmd": [
+          "reconcile",
+          "--all"
+        ],
+        "result": {
+          "dry_run": false,
+          "flows": [
+            {
+              "flow_id": "00000000000000000000000000000000",
+              "branch": "feature/demo",
+              "mr_id": "7",
+              "revision": 3,
+              "step": "done",
+              "pushed_sha": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+              "ci_status": "success",
+              "pr_status": "merged",
+              "merged_at": "2026-01-01T10:00:00Z",
+              "delivery_status": "completed",
+              "changed": false,
+              "discrepancy": false,
+              "dry_run": false,
+              "remote_ci": "success",
+              "run_ids": [],
+              "superseded_run_ids": [],
+              "worktree": "$ROOT/worktree"
+            }
+          ],
+          "errors": []
+        },
+        "exit": 0,
+        "progress": {},
+        "tape": [
+          6,
+          3,
+          4
+        ],
+        "effects": {}
+      }
+    ],
+    "test_dry_run_no_files": [
+      {
+        "cmd": [
+          "reconcile",
+          "--all",
+          "--dry-run"
+        ],
+        "result": {
+          "dry_run": true,
+          "flows": [
+            {
+              "flow_id": "00000000000000000000000000000000",
+              "branch": "feature/demo",
+              "mr_id": "7",
+              "revision": 3,
+              "step": "done",
+              "pushed_sha": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+              "ci_status": "success",
+              "pr_status": "open",
+              "merged_at": null,
+              "delivery_status": "awaiting_merge",
+              "changed": true,
+              "discrepancy": true,
+              "dry_run": true,
+              "remote_ci": "success",
+              "run_ids": [],
+              "superseded_run_ids": [],
+              "worktree": "$ROOT/worktree"
+            }
+          ],
+          "errors": [
+            {
+              "worktree": "$ROOT/busy",
+              "reason": "busy"
+            },
+            {
+              "worktree": "$ROOT/missing",
+              "reason": "missing_or_unsafe_lock"
+            }
+          ]
+        },
+        "exit": 1,
+        "progress": {},
+        "tape": [
+          2,
+          3,
+          4
+        ],
+        "extra": [
+          "busy",
+          "missing"
+        ],
+        "effects": {}
+      }
+    ],
+    "test_invalid_approval_record": [
+      {
+        "session": null,
+        "cmd": [
+          "--compact",
+          "event",
+          "ci",
+          "--flow",
+          "00000000000000000000000000000000",
+          "--rev",
+          "2",
+          "--id",
+          "sample-2"
+        ],
+        "exit": 0,
+        "result": {
+          "instructions": {
+            "goal": "Address the assigned corrections. Implement the agreed behavior without editing tests.",
+            "path": "$PLUGIN/skills/deliver/references/work.md",
+            "section": "Implementation",
+            "required_roles": [
+              "orchestrator"
+            ],
+            "required_evidence": [
+              "product_diff",
+              "snapshot"
+            ],
+            "actions": [
+              "implement",
+              "invalidate",
+              "abort"
+            ]
+          },
+          "flow_id": "00000000000000000000000000000000",
+          "step": "implement",
+          "revision": 3,
+          "route": "light",
+          "mode": "enforce",
+          "reason": "ok",
+          "expected": [
+            "implement",
+            "invalidate",
+            "abort"
+          ],
+          "owners": [
+            "implementer"
+          ],
+          "evidence": "deliver-engine evidence",
+          "ci_status": "failed",
+          "pr_status": "open",
+          "delivery_status": "blocked",
+          "mr_id": "7",
+          "pushed_sha": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "failure_kind": "code",
+          "failure_evidence": [
+            {
+              "check": "lint",
+              "conclusion": "FAILURE",
+              "kind": "code"
+            }
+          ],
+          "gates": {
+            "gate_a": "skipped",
+            "gate_b": "pending",
+            "gate_contract": "skipped",
+            "gate_spike": "skipped"
+          }
+        },
+        "progress": {
+          "flow": "deliver feature/demo",
+          "session_id": "",
+          "steps": [
+            "intake+plan",
+            "worktree",
+            "implement",
+            "tests",
+            "green loop",
+            "code review",
+            "your review",
+            "mr"
+          ],
+          "current": 3,
+          "note": "implement",
+          "done": false,
+          "ci_status": "failed",
+          "pr_status": "open",
+          "delivery_status": "blocked"
+        },
+        "metrics": {
+          "version": 2,
+          "plugin_version": "2.8.0",
+          "failures": {
+            "ci_code": 1
+          },
+          "recorded_interventions": 1,
+          "session_hash": null,
+          "route": "light",
+          "host": "test",
+          "mode": "enforce",
+          "data_class": "live",
+          "ci_status": "failed",
+          "pr_status": "open",
+          "delivery_status": "blocked",
+          "status": "open",
+          "started": "2020-01-01T00:00:00+00:00",
+          "revision": 3
+        },
+        "tape": [
+          5
+        ],
+        "effect": {
+          "ci_status": "failed",
+          "delivery_status": "blocked",
+          "failure_kind": "code",
+          "follow_up": true,
+          "gates": {
+            "gate_a": "skipped",
+            "gate_b": "pending",
+            "gate_contract": "skipped",
+            "gate_spike": "skipped"
+          },
+          "owners": [
+            "implementer"
+          ],
+          "pr_status": "open",
+          "revision": 3,
+          "step": "implement",
+          "append": [
+            {
+              "event_id": "sample-2",
+              "evidence": {
+                "base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+                "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+                "failure_evidence": [
+                  {
+                    "check": "lint",
+                    "conclusion": "FAILURE",
+                    "kind": "code"
+                  }
+                ],
+                "failure_kind": "code",
+                "pr_status": "open",
+                "sha": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+                "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+                "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e",
+                "status": "failed",
+                "type": "ci"
+              },
+              "next_step": "implement",
+              "outcome": "accepted",
+              "reason": "failed",
+              "request": "1eed80a754e7f894210181fe3f1b528a0daa1e8479a5961e29047e89a1f95597",
+              "revision": 3,
+              "source": "engine",
+              "step": "ci",
+              "type": "ci"
+            }
+          ]
+        }
+      },
+      {
+        "cmd": [
+          "reconcile",
+          "--all"
+        ],
+        "result": {
+          "dry_run": false,
+          "flows": [],
+          "errors": [
+            {
+              "worktree": "$ROOT/worktree",
+              "reason": "reconciliation_failed"
+            }
+          ]
+        },
+        "exit": 1,
+        "progress": {},
+        "tape": [
+          2,
+          3,
+          4
+        ],
+        "setup": {
+          "approvals": []
+        },
+        "effects": {}
+      }
+    ],
+    "test_mixed": [
+      {
+        "cmd": [
+          "reconcile",
+          "--all"
+        ],
+        "result": {
+          "dry_run": false,
+          "flows": [
+            {
+              "flow_id": "00000000000000000000000000000000",
+              "branch": "feature/demo",
+              "mr_id": "7",
+              "revision": 3,
+              "step": "done",
+              "pushed_sha": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+              "ci_status": "success",
+              "pr_status": "merged",
+              "merged_at": "2026-01-01T10:00:00Z",
+              "delivery_status": "completed",
+              "changed": true,
+              "discrepancy": true,
+              "dry_run": false,
+              "remote_ci": "success",
+              "run_ids": [],
+              "superseded_run_ids": [],
+              "worktree": "$ROOT/worktree"
+            }
+          ],
+          "errors": [
+            {
+              "worktree": "$ROOT/bad",
+              "reason": "invalid_state"
+            },
+            {
+              "worktree": "$ROOT/broken",
+              "reason": "reconciliation_failed"
+            },
+            {
+              "worktree": "$ROOT/busy",
+              "reason": "busy"
+            },
+            {
+              "worktree": "$ROOT/link",
+              "reason": "invalid_worktree"
+            },
+            {
+              "worktree": "$ROOT/missing",
+              "reason": "missing_or_unsafe_lock"
+            },
+            {
+              "worktree": "$ROOT/unsafe",
+              "reason": "missing_or_unsafe_lock"
+            }
+          ]
+        },
+        "exit": 1,
+        "progress": {
+          "worktree": {
+            "flow": "deliver feature/demo",
+            "session_id": "",
+            "steps": [
+              "intake+plan",
+              "worktree",
+              "implement",
+              "tests",
+              "green loop",
+              "code review",
+              "your review",
+              "mr"
+            ],
+            "current": 8,
+            "note": "done",
+            "done": true,
+            "ci_status": "success",
+            "pr_status": "merged",
+            "delivery_status": "completed"
+          }
+        },
+        "tape": [
+          7,
+          6,
+          3,
+          4
+        ],
+        "extra": [
+          "aborted",
+          "broken",
+          "busy",
+          "gitlab",
+          "legacy",
+          "migrated",
+          "missing",
+          "pending",
+          "unsafe"
+        ],
+        "effects": {
+          "worktree": {
+            "ci_status": "success",
+            "delivery_status": "completed",
+            "merged_at": "2026-01-01T10:00:00Z",
+            "pr_status": "merged",
+            "revision": 3,
+            "step": "done",
+            "append": [
+              {
+                "event_id": "sync-ci-2",
+                "evidence": {
+                  "merged_at": "2026-01-01T10:00:00Z",
+                  "pr_status": "merged",
+                  "sha": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+                  "status": "success"
+                },
+                "next_step": "done",
+                "outcome": "accepted",
+                "reason": "success",
+                "request": "8ffeaaabbabdb827f8cb10495cc4cc15d588e608f888318381c090624a36476f",
+                "revision": 3,
+                "source": "engine",
+                "step": "ci",
+                "type": "sync_ci"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "test_multiple_publications": [
+      {
+        "cmd": [
+          "reconcile",
+          "--all"
+        ],
+        "result": {
+          "dry_run": false,
+          "flows": [
+            {
+              "flow_id": "other",
+              "branch": "feature/next",
+              "mr_id": "7",
+              "revision": 3,
+              "step": "done",
+              "pushed_sha": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+              "ci_status": "success",
+              "pr_status": "open",
+              "merged_at": null,
+              "delivery_status": "awaiting_merge",
+              "changed": true,
+              "discrepancy": true,
+              "dry_run": false,
+              "remote_ci": "success",
+              "run_ids": [],
+              "superseded_run_ids": [],
+              "worktree": "$ROOT/next"
+            },
+            {
+              "flow_id": "00000000000000000000000000000000",
+              "branch": "feature/demo",
+              "mr_id": "7",
+              "revision": 3,
+              "step": "ci",
+              "pushed_sha": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+              "ci_status": "running",
+              "pr_status": "open",
+              "merged_at": null,
+              "delivery_status": "in_progress",
+              "changed": true,
+              "discrepancy": true,
+              "dry_run": false,
+              "remote_ci": "running",
+              "run_ids": [],
+              "superseded_run_ids": [],
+              "worktree": "$ROOT/worktree"
+            }
+          ],
+          "errors": []
+        },
+        "exit": 0,
+        "progress": {
+          "next": {
+            "flow": "deliver feature/next",
+            "session_id": "other-owner",
+            "steps": [
+              "intake+plan",
+              "worktree",
+              "implement",
+              "tests",
+              "green loop",
+              "code review",
+              "your review",
+              "mr"
+            ],
+            "current": 8,
+            "note": "done",
+            "done": true,
+            "ci_status": "success",
+            "pr_status": "open",
+            "delivery_status": "awaiting_merge"
+          },
+          "worktree": {
+            "flow": "deliver feature/demo",
+            "session_id": "",
+            "steps": [
+              "intake+plan",
+              "worktree",
+              "implement",
+              "tests",
+              "green loop",
+              "code review",
+              "your review",
+              "mr"
+            ],
+            "current": 8,
+            "note": "ci",
+            "done": false,
+            "ci_status": "running",
+            "pr_status": "open",
+            "delivery_status": "in_progress"
+          }
+        },
+        "tape": [
+          2,
+          3,
+          4,
+          1
+        ],
+        "extra": [
+          "next"
+        ],
+        "effects": {
+          "next": {
+            "ci_status": "success",
+            "delivery_status": "awaiting_merge",
+            "pr_status": "open",
+            "revision": 3,
+            "step": "done",
+            "append": [
+              {
+                "event_id": "sync-ci-2",
+                "evidence": {
+                  "pr_status": "open",
+                  "sha": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+                  "status": "success"
+                },
+                "next_step": "done",
+                "outcome": "accepted",
+                "reason": "success",
+                "request": "1b88f1723d759e9a02afc8ecd4925c63bd40c7f7d8ffac0171d4707a0387706d",
+                "revision": 3,
+                "source": "engine",
+                "step": "ci",
+                "type": "sync_ci"
+              }
+            ]
+          },
+          "worktree": {
+            "ci_status": "running",
+            "pr_status": "open",
+            "revision": 3,
+            "append": [
+              {
+                "event_id": "sync-ci-2",
+                "evidence": {
+                  "pr_status": "open",
+                  "sha": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+                  "status": "running"
+                },
+                "next_step": "ci",
+                "outcome": "accepted",
+                "reason": "running",
+                "request": "692ac52c9a174d819bb24cc746ea1a2dac2cd566b4a8b29855358002856a5a9a",
+                "revision": 3,
+                "source": "engine",
+                "step": "ci",
+                "type": "sync_ci"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "test_shadow": []
+  },
+  "extra": {
+    "busy": {
+      "approvals": {},
+      "branch": "feature/busy",
+      "class": "patch",
+      "config": {},
+      "contract_hash": "2222222222222222222222222222222222222222222222222222222222222222",
+      "cycles": {
+        "code_review": 0,
+        "green_loop": 0,
+        "spec_review": 0
+      },
+      "data_class": "live",
+      "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+      "flow_id": "busy",
+      "forge": "github",
+      "gates": {
+        "gate_a": "skipped",
+        "gate_b": "pending",
+        "gate_contract": "skipped",
+        "gate_spike": "skipped"
+      },
+      "host": "codex",
+      "journal": [
+        {
+          "at": "2020-01-01T00:00:03Z",
+          "event_id": "case",
+          "next_step": "ci",
+          "outcome": "accepted",
+          "reason": "ok",
+          "request": "d0eba251409d5f9adb8636e41d9c71ca6dbfb15a29aba94e22a4eb42227aa98d",
+          "revision": 0,
+          "source": "engine",
+          "step": "init",
+          "type": "init"
+        }
+      ],
+      "main": "$ROOT/main",
+      "mode": "enforce",
+      "mr_id": "1",
+      "pushed_sha": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+      "revision": 0,
+      "route": "light",
+      "session_id": "original",
+      "snapshot": "0000000000000000000000000000000000000000000000000000000000000000",
+      "spec_hash": "1111111111111111111111111111111111111111111111111111111111111111",
+      "spec_order": "code-first",
+      "step": "ci",
+      "version": 2,
+      "worktree": "$ROOT/busy"
+    },
+    "missing": {
+      "approvals": {},
+      "branch": "feature/missing",
+      "class": "patch",
+      "config": {},
+      "contract_hash": "2222222222222222222222222222222222222222222222222222222222222222",
+      "cycles": {
+        "code_review": 0,
+        "green_loop": 0,
+        "spec_review": 0
+      },
+      "data_class": "live",
+      "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+      "flow_id": "missing",
+      "forge": "github",
+      "gates": {
+        "gate_a": "skipped",
+        "gate_b": "pending",
+        "gate_contract": "skipped",
+        "gate_spike": "skipped"
+      },
+      "host": "codex",
+      "journal": [
+        {
+          "at": "2020-01-01T00:00:03Z",
+          "event_id": "case",
+          "next_step": "ci",
+          "outcome": "accepted",
+          "reason": "ok",
+          "request": "4b62d186290abd5651b6ca8a99670b9e820692e11ed5ff8b5e786d6c59475917",
+          "revision": 0,
+          "source": "engine",
+          "step": "init",
+          "type": "init"
+        }
+      ],
+      "main": "$ROOT/main",
+      "mode": "enforce",
+      "mr_id": "1",
+      "pushed_sha": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+      "revision": 0,
+      "route": "light",
+      "session_id": "original",
+      "snapshot": "0000000000000000000000000000000000000000000000000000000000000000",
+      "spec_hash": "1111111111111111111111111111111111111111111111111111111111111111",
+      "spec_order": "code-first",
+      "step": "ci",
+      "version": 2,
+      "worktree": "$ROOT/missing"
+    },
+    "gitlab": {
+      "approvals": {},
+      "branch": "feature/gitlab",
+      "class": "patch",
+      "config": {},
+      "contract_hash": "2222222222222222222222222222222222222222222222222222222222222222",
+      "cycles": {
+        "code_review": 0,
+        "green_loop": 0,
+        "spec_review": 0
+      },
+      "data_class": "live",
+      "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+      "flow_id": "gitlab",
+      "forge": "gitlab",
+      "gates": {
+        "gate_a": "skipped",
+        "gate_b": "pending",
+        "gate_contract": "skipped",
+        "gate_spike": "skipped"
+      },
+      "host": "codex",
+      "journal": [
+        {
+          "at": "2020-01-01T00:00:03Z",
+          "event_id": "case",
+          "next_step": "ci",
+          "outcome": "accepted",
+          "reason": "ok",
+          "request": "873004d86e41869795a23513d939e460f363c98ffe49ba3276bd23a143836b39",
+          "revision": 0,
+          "source": "engine",
+          "step": "init",
+          "type": "init"
+        }
+      ],
+      "main": "$ROOT/main",
+      "mode": "enforce",
+      "mr_id": "1",
+      "pushed_sha": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+      "revision": 0,
+      "route": "light",
+      "session_id": "original",
+      "snapshot": "0000000000000000000000000000000000000000000000000000000000000000",
+      "spec_hash": "1111111111111111111111111111111111111111111111111111111111111111",
+      "spec_order": "code-first",
+      "step": "ci",
+      "version": 2,
+      "worktree": "$ROOT/gitlab"
+    },
+    "broken": {
+      "approvals": {},
+      "branch": "feature/broken",
+      "class": "patch",
+      "config": {},
+      "contract_hash": "2222222222222222222222222222222222222222222222222222222222222222",
+      "cycles": {
+        "code_review": 0,
+        "green_loop": 0,
+        "spec_review": 0
+      },
+      "data_class": "live",
+      "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+      "flow_id": "broken",
+      "forge": "github",
+      "gates": {
+        "gate_a": "skipped",
+        "gate_b": "pending",
+        "gate_contract": "skipped",
+        "gate_spike": "skipped"
+      },
+      "host": "codex",
+      "journal": [
+        {
+          "at": "2020-01-01T00:00:03Z",
+          "event_id": "case",
+          "next_step": "ci",
+          "outcome": "accepted",
+          "reason": "ok",
+          "request": "590797fb2b2397e2955fa86c42b8ca2214fcd82b4fbd856eeb6ee5dd2faa6c1b",
+          "revision": 0,
+          "source": "engine",
+          "step": "init",
+          "type": "init"
+        }
+      ],
+      "main": "$ROOT/main",
+      "mode": "enforce",
+      "mr_id": "1",
+      "pushed_sha": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+      "revision": 0,
+      "route": "light",
+      "session_id": "original",
+      "snapshot": "0000000000000000000000000000000000000000000000000000000000000000",
+      "spec_hash": "1111111111111111111111111111111111111111111111111111111111111111",
+      "spec_order": "code-first",
+      "step": "ci",
+      "version": 2,
+      "worktree": "$ROOT/broken"
+    },
+    "legacy": {
+      "approvals": {},
+      "branch": "feature/legacy",
+      "class": "patch",
+      "config": {},
+      "contract_hash": "2222222222222222222222222222222222222222222222222222222222222222",
+      "cycles": {
+        "code_review": 0,
+        "green_loop": 0,
+        "spec_review": 0
+      },
+      "data_class": "live",
+      "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+      "flow_id": "legacy",
+      "forge": "github",
+      "gates": {
+        "gate_a": "skipped",
+        "gate_b": "pending",
+        "gate_contract": "skipped",
+        "gate_spike": "skipped"
+      },
+      "host": "codex",
+      "journal": [
+        {
+          "at": "2020-01-01T00:00:03Z",
+          "event_id": "case",
+          "next_step": "ci",
+          "outcome": "accepted",
+          "reason": "ok",
+          "request": "e4c13c4401d43136853edf41d4fa114389d5228b7f01ca06038e4ec9b73796ea",
+          "revision": 0,
+          "source": "engine",
+          "step": "init",
+          "type": "init"
+        }
+      ],
+      "main": "$ROOT/main",
+      "mode": "enforce",
+      "mr_id": "1",
+      "pushed_sha": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+      "revision": 0,
+      "route": "light",
+      "session_id": "original",
+      "snapshot": "0000000000000000000000000000000000000000000000000000000000000000",
+      "spec_hash": "1111111111111111111111111111111111111111111111111111111111111111",
+      "spec_order": "code-first",
+      "step": "ci",
+      "version": 1,
+      "worktree": "$ROOT/legacy"
+    },
+    "aborted": {
+      "approvals": {},
+      "branch": "feature/aborted",
+      "class": "patch",
+      "config": {},
+      "contract_hash": "2222222222222222222222222222222222222222222222222222222222222222",
+      "cycles": {
+        "code_review": 0,
+        "green_loop": 0,
+        "spec_review": 0
+      },
+      "data_class": "live",
+      "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+      "flow_id": "aborted",
+      "forge": "github",
+      "gates": {
+        "gate_a": "skipped",
+        "gate_b": "pending",
+        "gate_contract": "skipped",
+        "gate_spike": "skipped"
+      },
+      "host": "codex",
+      "journal": [
+        {
+          "at": "2020-01-01T00:00:03Z",
+          "event_id": "case",
+          "next_step": "aborted",
+          "outcome": "accepted",
+          "reason": "ok",
+          "request": "0450a4f8387578c450eddb7e6b882821ad3a5ada15aa7309425b7b0a223b2333",
+          "revision": 0,
+          "source": "engine",
+          "step": "init",
+          "type": "init"
+        }
+      ],
+      "main": "$ROOT/main",
+      "mode": "enforce",
+      "mr_id": "1",
+      "pushed_sha": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+      "revision": 0,
+      "route": "light",
+      "session_id": "original",
+      "snapshot": "0000000000000000000000000000000000000000000000000000000000000000",
+      "spec_hash": "1111111111111111111111111111111111111111111111111111111111111111",
+      "spec_order": "code-first",
+      "step": "aborted",
+      "version": 2,
+      "worktree": "$ROOT/aborted"
+    },
+    "migrated": {
+      "approvals": {},
+      "branch": "feature/migrated",
+      "class": "patch",
+      "config": {},
+      "contract_hash": "2222222222222222222222222222222222222222222222222222222222222222",
+      "cycles": {
+        "code_review": 0,
+        "green_loop": 0,
+        "spec_review": 0
+      },
+      "data_class": "live",
+      "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+      "flow_id": "migrated",
+      "forge": "github",
+      "gates": {
+        "gate_a": "skipped",
+        "gate_b": "pending",
+        "gate_contract": "skipped",
+        "gate_spike": "skipped"
+      },
+      "host": "codex",
+      "journal": [
+        {
+          "at": "2020-01-01T00:00:03Z",
+          "event_id": "case",
+          "next_step": "ci",
+          "outcome": "accepted",
+          "reason": "ok",
+          "request": "6cc3fa71f312b0ed5ff8edd9c5098381e057ef269f6cb4ca2a8bd85ef70c1cb3",
+          "revision": 0,
+          "source": "engine",
+          "step": "init",
+          "type": "init"
+        }
+      ],
+      "legacy_step": "ci",
+      "main": "$ROOT/main",
+      "mode": "enforce",
+      "mr_id": "1",
+      "pushed_sha": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+      "revision": 0,
+      "route": "light",
+      "session_id": "original",
+      "snapshot": "0000000000000000000000000000000000000000000000000000000000000000",
+      "spec_hash": "1111111111111111111111111111111111111111111111111111111111111111",
+      "spec_order": "code-first",
+      "step": "ci",
+      "version": 2,
+      "worktree": "$ROOT/migrated"
+    },
+    "unsafe": {
+      "approvals": {},
+      "branch": "feature/unsafe",
+      "class": "patch",
+      "config": {},
+      "contract_hash": "2222222222222222222222222222222222222222222222222222222222222222",
+      "cycles": {
+        "code_review": 0,
+        "green_loop": 0,
+        "spec_review": 0
+      },
+      "data_class": "live",
+      "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+      "flow_id": "unsafe",
+      "forge": "github",
+      "gates": {
+        "gate_a": "skipped",
+        "gate_b": "pending",
+        "gate_contract": "skipped",
+        "gate_spike": "skipped"
+      },
+      "host": "codex",
+      "journal": [
+        {
+          "at": "2020-01-01T00:00:03Z",
+          "event_id": "case",
+          "next_step": "ci",
+          "outcome": "accepted",
+          "reason": "ok",
+          "request": "8ff7822444f519c7057b746373d9eeb00eddb24d2419d6cff32a2e368ac14991",
+          "revision": 0,
+          "source": "engine",
+          "step": "init",
+          "type": "init"
+        }
+      ],
+      "main": "$ROOT/main",
+      "mode": "enforce",
+      "mr_id": "1",
+      "pushed_sha": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+      "revision": 0,
+      "route": "light",
+      "session_id": "original",
+      "snapshot": "0000000000000000000000000000000000000000000000000000000000000000",
+      "spec_hash": "1111111111111111111111111111111111111111111111111111111111111111",
+      "spec_order": "code-first",
+      "step": "ci",
+      "version": 2,
+      "worktree": "$ROOT/unsafe"
+    },
+    "pending": {
+      "approvals": {},
+      "branch": "feature/pending",
+      "class": "patch",
+      "config": {},
+      "contract_hash": "2222222222222222222222222222222222222222222222222222222222222222",
+      "cycles": {
+        "code_review": 0,
+        "green_loop": 0,
+        "spec_review": 0
+      },
+      "data_class": "live",
+      "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+      "flow_id": "pending",
+      "forge": "github",
+      "gates": {
+        "gate_a": "skipped",
+        "gate_b": "pending",
+        "gate_contract": "skipped",
+        "gate_spike": "skipped"
+      },
+      "host": "codex",
+      "journal": [
+        {
+          "at": "2020-01-01T00:00:03Z",
+          "event_id": "case",
+          "next_step": "ci",
+          "outcome": "accepted",
+          "reason": "ok",
+          "request": "12adac54ac6f7140109391b670b3cbcd51f083d8f5ee62ce26857c794ed67d36",
+          "revision": 0,
+          "source": "engine",
+          "step": "init",
+          "type": "init"
+        }
+      ],
+      "main": "$ROOT/main",
+      "mode": "enforce",
+      "mr_id": "1",
+      "publication": {
+        "intent": "request"
+      },
+      "pushed_sha": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+      "revision": 0,
+      "route": "light",
+      "session_id": "original",
+      "snapshot": "0000000000000000000000000000000000000000000000000000000000000000",
+      "spec_hash": "1111111111111111111111111111111111111111111111111111111111111111",
+      "spec_order": "code-first",
+      "step": "ci",
+      "version": 2,
+      "worktree": "$ROOT/pending"
+    },
+    "next": {
+      "approvals": {},
+      "base": "main",
+      "before": {
+        "branch": "feature/next",
+        "files": {
+          ".gitignore": "420:c0a2deb26c4b142010e64847df9915128ac4a4ed5527bde09bbb608b8bcc5998",
+          "product": "420:ac1b5c0961a7269b6a053ee64276ed0e20a7f48aefb9f67519539d23aaf10149"
+        },
+        "head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+        "index": "34174fa13c0398b0ea8a47daede0a2646f4311378a2f9cdd51e27a40f9d6c01b"
+      },
+      "branch": "feature/next",
+      "class": "patch",
+      "config": {
+        "failure_checks": {
+          "lint": "code"
+        },
+        "notifications": false,
+        "product": [
+          "product"
+        ],
+        "required_checks": [
+          "lint"
+        ],
+        "specs": [
+          ".agents/deliver/plan.md"
+        ],
+        "test": [
+          "true"
+        ],
+        "tests": [
+          "test.py"
+        ]
+      },
+      "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "cycles": {
+        "code_review": 0,
+        "green_loop": 0,
+        "spec_review": 0
+      },
+      "data_class": "live",
+      "delivery_status": "in_progress",
+      "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+      "flow_id": "other",
+      "forge": "github",
+      "gates": {
+        "gate_a": "skipped",
+        "gate_b": "approved",
+        "gate_contract": "skipped",
+        "gate_spike": "skipped"
+      },
+      "host": "test",
+      "initial_files": {},
+      "journal": [
+        {
+          "at": "2020-01-01T00:00:00Z",
+          "event_id": "init",
+          "next_step": "gate_b",
+          "outcome": "accepted",
+          "reason": "ok",
+          "request": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "revision": 0,
+          "source": "engine",
+          "step": "init",
+          "type": "init"
+        },
+        {
+          "at": "2020-01-01T00:00:01Z",
+          "event_id": "approve",
+          "evidence": {
+            "base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+            "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "flow_id": "other",
+            "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+            "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e"
+          },
+          "next_step": "publish",
+          "outcome": "accepted",
+          "reason": "ok",
+          "request": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "revision": 1,
+          "source": "operator",
+          "step": "gate_b",
+          "type": "approve"
+        },
+        {
+          "at": "2020-01-01T00:00:02Z",
+          "event_id": "pub",
+          "evidence": {
+            "base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+            "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "flow_id": "other",
+            "mr_id": "7",
+            "pushed_sha": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+            "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+            "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e"
+          },
+          "next_step": "ci",
+          "outcome": "accepted",
+          "reason": "ok",
+          "request": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "revision": 2,
+          "source": "operator",
+          "step": "publish",
+          "type": "published"
+        }
+      ],
+      "local_checks": [
+        {
+          "argv": [
+            "true"
+          ],
+          "id": "test",
+          "required": true
+        }
+      ],
+      "main": "$ROOT/main",
+      "main_before": {
+        "branch": "main",
+        "files": {
+          ".gitignore": "420:c0a2deb26c4b142010e64847df9915128ac4a4ed5527bde09bbb608b8bcc5998",
+          "product": "420:cb8a3630353617f1c831bb25b908a0d4ee1205d7ed59946000f2cd564a13450a"
+        },
+        "head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+        "index": "34174fa13c0398b0ea8a47daede0a2646f4311378a2f9cdd51e27a40f9d6c01b"
+      },
+      "mode": "enforce",
+      "mr_id": "7",
+      "plugin_version": "2.8.0",
+      "pushed_sha": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+      "revision": 2,
+      "route": "light",
+      "session_id": "other-owner",
+      "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+      "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e",
+      "spec_order": "code-first",
+      "step": "ci",
+      "version": 2,
+      "worktree": "$ROOT/next"
+    }
+  }
+}

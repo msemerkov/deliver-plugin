@@ -1,0 +1,142 @@
+{
+  "approvals": {},
+  "base": "main",
+  "before": {
+    "branch": "feature/demo",
+    "files": {
+      ".gitignore": "420:c0a2deb26c4b142010e64847df9915128ac4a4ed5527bde09bbb608b8bcc5998",
+      "product": "420:ac1b5c0961a7269b6a053ee64276ed0e20a7f48aefb9f67519539d23aaf10149"
+    },
+    "head": "@sha",
+    "index": "34174fa13c0398b0ea8a47daede0a2646f4311378a2f9cdd51e27a40f9d6c01b"
+  },
+  "branch": "feature/demo",
+  "class": "patch",
+  "config": {
+    "failure_checks": {
+      "lint": "code"
+    },
+    "notifications": true,
+    "product": [
+      "product"
+    ],
+    "required_checks": [
+      "lint"
+    ],
+    "specs": [
+      ".agents/deliver/plan.md"
+    ],
+    "test": [
+      "true"
+    ],
+    "tests": [
+      "test.py"
+    ]
+  },
+  "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+  "cycles": {
+    "code_review": 0,
+    "green_loop": 0,
+    "spec_review": 0
+  },
+  "data_class": "live",
+  "delivery_status": "in_progress",
+  "diff_base": "@sha",
+  "fingerprint_cache": "61bbb5503c13d0fd60153c601958b9a627fba7ce9414fd328626b14c53ab5c28",
+  "flow_id": "11111111111111111111111111111111",
+  "forge": "github",
+  "gates": {
+    "gate_a": "skipped",
+    "gate_b": "approved",
+    "gate_contract": "skipped",
+    "gate_spike": "skipped"
+  },
+  "host": "test",
+  "initial_files": {},
+  "journal": [
+    {
+      "at": "2020-01-01T00:00:00Z",
+      "event_id": "init",
+      "next_step": "gate_b",
+      "outcome": "accepted",
+      "reason": "ok",
+      "request": "874b123801477d51fe6d9b588c912c1890bb89c98cea937ae97a4e443344eea9",
+      "revision": 0,
+      "source": "engine",
+      "step": "init",
+      "type": "init"
+    },
+    {
+      "at": "2020-01-01T00:00:00Z",
+      "event_id": "approve",
+      "evidence": {
+        "base": "@sha",
+        "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "flow_id": "11111111111111111111111111111111",
+        "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+        "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e"
+      },
+      "next_step": "publish",
+      "outcome": "accepted",
+      "reason": "ok",
+      "request": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "revision": 1,
+      "source": "operator",
+      "step": "gate_b",
+      "type": "approve"
+    },
+    {
+      "at": "2020-01-01T00:00:00Z",
+      "event_id": "pub",
+      "evidence": {
+        "base": "@sha",
+        "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "flow_id": "11111111111111111111111111111111",
+        "mr_id": "7",
+        "pushed_sha": "@sha",
+        "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+        "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e"
+      },
+      "next_step": "ci",
+      "outcome": "accepted",
+      "reason": "ok",
+      "request": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "revision": 2,
+      "source": "operator",
+      "step": "publish",
+      "type": "published"
+    }
+  ],
+  "local_checks": [
+    {
+      "argv": [
+        "true"
+      ],
+      "id": "test",
+      "required": true
+    }
+  ],
+  "main": "@main",
+  "main_before": {
+    "branch": "main",
+    "files": {
+      ".gitignore": "420:c0a2deb26c4b142010e64847df9915128ac4a4ed5527bde09bbb608b8bcc5998",
+      "product": "420:cb8a3630353617f1c831bb25b908a0d4ee1205d7ed59946000f2cd564a13450a"
+    },
+    "head": "@sha",
+    "index": "34174fa13c0398b0ea8a47daede0a2646f4311378a2f9cdd51e27a40f9d6c01b"
+  },
+  "mode": "enforce",
+  "mr_id": "7",
+  "plugin_version": "2.8.0",
+  "pushed_sha": "@sha",
+  "revision": 2,
+  "route": "light",
+  "session_id": "",
+  "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+  "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e",
+  "spec_order": "code-first",
+  "step": "ci",
+  "version": 2,
+  "worktree": "@wt"
+}

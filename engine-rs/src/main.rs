@@ -26,6 +26,9 @@ mod config;
 mod context;
 mod doctor;
 mod event;
+#[cfg(all(test, not(feature = "legacy-compat")))]
+#[path = "../tests/events/fault.rs"]
+mod event_fault;
 mod gate;
 mod github;
 mod gitlab;
@@ -34,11 +37,17 @@ mod guidance;
 mod handoff;
 mod initialize;
 mod intake;
+#[cfg(all(test, not(feature = "legacy-compat")))]
+#[path = "../tests/intake/fault.rs"]
+mod intake_fault;
 mod lint;
 mod maintenance;
 mod matrix;
 mod metrics;
 mod migration;
+#[cfg(all(test, not(feature = "legacy-compat")))]
+#[path = "../tests/migration/fault.rs"]
+mod migration_fault;
 mod operator;
 mod profile;
 mod projection;
@@ -51,8 +60,23 @@ mod review;
 mod review_stop;
 mod routes;
 mod runner;
+#[cfg(all(test, not(feature = "legacy-compat")))]
+#[path = "../tests/reviews/spec.rs"]
+mod spec_contract;
 mod state;
 mod storage;
+#[cfg(all(test, not(feature = "legacy-compat")))]
+#[path = "../tests/common/bounded.rs"]
+mod test_bounded;
+#[cfg(all(test, not(feature = "legacy-compat")))]
+#[path = "../tests/common/crash.rs"]
+mod test_crash;
+#[cfg(all(test, not(feature = "legacy-compat")))]
+#[path = "../tests/common/hash.rs"]
+mod test_hash;
+#[cfg(all(test, not(feature = "legacy-compat")))]
+#[path = "../tests/common/sandbox.rs"]
+mod test_sandbox;
 mod transition;
 mod view;
 mod watch;

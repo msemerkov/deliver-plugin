@@ -1,0 +1,228 @@
+{
+  "success": {
+    "instructions": {
+      "goal": "Report CI, merge and delivery status separately.",
+      "path": "@root/skills/deliver/references/completion.md",
+      "section": "Completion",
+      "required_roles": [],
+      "required_evidence": [
+        "ci_status",
+        "delivery_status"
+      ],
+      "actions": []
+    },
+    "flow_id": "@flow",
+    "step": "done",
+    "revision": 3,
+    "route": "light",
+    "mode": "enforce",
+    "reason": "ok",
+    "expected": [],
+    "evidence": "deliver-engine evidence",
+    "ci_status": "success",
+    "pr_status": "open",
+    "delivery_status": "awaiting_merge",
+    "mr_id": "7",
+    "pushed_sha": "@sha",
+    "gates": {
+      "gate_a": "skipped",
+      "gate_b": "approved",
+      "gate_contract": "skipped",
+      "gate_spike": "skipped"
+    }
+  },
+  "failure": {
+    "instructions": {
+      "goal": "Address the assigned corrections. Implement the agreed behavior without editing tests.",
+      "path": "@root/skills/deliver/references/work.md",
+      "section": "Implementation",
+      "required_roles": [
+        "orchestrator"
+      ],
+      "required_evidence": [
+        "product_diff",
+        "snapshot"
+      ],
+      "actions": [
+        "implement",
+        "invalidate",
+        "abort"
+      ]
+    },
+    "flow_id": "@flow",
+    "step": "implement",
+    "revision": 3,
+    "route": "light",
+    "mode": "enforce",
+    "reason": "ok",
+    "expected": [
+      "implement",
+      "invalidate",
+      "abort"
+    ],
+    "owners": [
+      "implementer"
+    ],
+    "evidence": "deliver-engine evidence",
+    "operation": "ci",
+    "observations": 1,
+    "ci_status": "failed",
+    "pr_status": "open",
+    "delivery_status": "blocked",
+    "mr_id": "7",
+    "pushed_sha": "@sha",
+    "failure_kind": "code",
+    "failure_evidence": [
+      {
+        "check": "lint",
+        "conclusion": "FAILURE",
+        "kind": "code"
+      }
+    ],
+    "gates": {
+      "gate_a": "skipped",
+      "gate_b": "pending",
+      "gate_contract": "skipped",
+      "gate_spike": "skipped"
+    }
+  },
+  "watchdog": {
+    "stalled": [
+      {
+        "branch": "feature/demo",
+        "minutes": 44640,
+        "emitted": true
+      }
+    ],
+    "errors": [],
+    "github": {
+      "dry_run": true,
+      "flows": [
+        {
+          "flow_id": "@flow",
+          "branch": "feature/demo",
+          "mr_id": "7",
+          "revision": 3,
+          "step": "ci",
+          "pushed_sha": "@sha",
+          "ci_status": "running",
+          "pr_status": "open",
+          "merged_at": null,
+          "delivery_status": "in_progress",
+          "changed": true,
+          "discrepancy": true,
+          "dry_run": true,
+          "remote_ci": "running",
+          "run_ids": [],
+          "superseded_run_ids": [],
+          "worktree": "@wt",
+          "emitted": true
+        }
+      ],
+      "errors": []
+    }
+  },
+  "event_error": {
+    "accepted": false,
+    "reason": "stale_revision"
+  },
+  "ship_error": {
+    "accepted": false,
+    "reason": "stale_ship_request"
+  },
+  "pending": {
+    "instructions": {
+      "goal": "Verify all required jobs for the published commit.",
+      "path": "@root/skills/deliver/references/ci.md",
+      "section": "CI",
+      "required_roles": [
+        "orchestrator"
+      ],
+      "required_evidence": [
+        "pushed_sha",
+        "ci_status"
+      ],
+      "actions": [
+        "ci",
+        "abort"
+      ]
+    },
+    "flow_id": "@flow",
+    "step": "ci",
+    "revision": 3,
+    "route": "light",
+    "mode": "enforce",
+    "reason": "ok",
+    "expected": [
+      "ci",
+      "abort"
+    ],
+    "evidence": "deliver-engine evidence",
+    "operation": "ci",
+    "observations": 1,
+    "ci_status": "running",
+    "pr_status": "open",
+    "delivery_status": "in_progress",
+    "mr_id": "7",
+    "pushed_sha": "@sha",
+    "gates": {
+      "gate_a": "skipped",
+      "gate_b": "approved",
+      "gate_contract": "skipped",
+      "gate_spike": "skipped"
+    }
+  },
+  "repeated": {
+    "instructions": {
+      "goal": "Address the assigned corrections. Implement the agreed behavior without editing tests.",
+      "path": "@root/skills/deliver/references/work.md",
+      "section": "Implementation",
+      "required_roles": [
+        "orchestrator"
+      ],
+      "required_evidence": [
+        "product_diff",
+        "snapshot"
+      ],
+      "actions": [
+        "implement",
+        "invalidate",
+        "abort"
+      ]
+    },
+    "flow_id": "@flow",
+    "step": "implement",
+    "revision": 3,
+    "route": "light",
+    "mode": "enforce",
+    "reason": "ok",
+    "expected": [
+      "implement",
+      "invalidate",
+      "abort"
+    ],
+    "owners": [
+      "implementer"
+    ],
+    "evidence": "deliver-engine evidence",
+    "ci_status": "failed",
+    "pr_status": "open",
+    "delivery_status": "blocked",
+    "mr_id": "7",
+    "pushed_sha": "@sha",
+    "failure_kind": "code",
+    "failure_evidence": [
+      {
+        "check": "lint",
+        "conclusion": "FAILURE",
+        "kind": "code"
+      }
+    ],
+    "gates": {
+      "gate_a": "skipped",
+      "gate_b": "pending",
+      "gate_contract": "skipped",
+      "gate_spike": "skipped"
+    }
+  }
+}

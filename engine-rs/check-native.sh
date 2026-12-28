@@ -4,7 +4,12 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-cargo test --manifest-path engine-rs/Cargo.toml --locked
+cargo test --manifest-path engine-rs/Cargo.toml --locked --no-default-features \
+  -- --format pretty --color never | tee "$tmp/results"
+rustc --edition 2021 --test engine-rs/tools/coverage.rs -o "$tmp/check-coverage"
+"$tmp/check-coverage"
+rustc --edition 2021 engine-rs/tools/coverage.rs -o "$tmp/coverage"
+"$tmp/coverage" < "$tmp/results"
 cargo build --manifest-path engine-rs/Cargo.toml --release --locked
 rustc --edition 2021 evals/portability/probe123.rs -o "$tmp/suite"
 binary="$PWD/engine-rs/target/release/deliver-engine"

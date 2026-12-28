@@ -1,0 +1,3309 @@
+{
+  "bad_profile": {
+    "commands": [
+      [
+        [
+          "profile",
+          "--config",
+          ".agents/deliver/config.json",
+          "--base",
+          "main",
+          "--route",
+          "light"
+        ],
+        1,
+        {
+          "accepted": false,
+          "reason": "invalid_profile"
+        }
+      ],
+      [
+        [
+          "profile",
+          "--config",
+          ".agents/deliver/config.json",
+          "--base",
+          "main",
+          "--route",
+          "light"
+        ],
+        1,
+        {
+          "accepted": false,
+          "reason": "invalid_profile"
+        }
+      ],
+      [
+        [
+          "profile",
+          "--config",
+          ".agents/deliver/config.json",
+          "--base",
+          "main",
+          "--route",
+          "light"
+        ],
+        1,
+        {
+          "accepted": false,
+          "reason": "invalid_profile"
+        }
+      ],
+      [
+        [
+          "profile",
+          "--config",
+          ".agents/deliver/config.json",
+          "--base",
+          "main",
+          "--route",
+          "light"
+        ],
+        1,
+        {
+          "accepted": false,
+          "reason": "invalid_local_check: expected id, argv, required"
+        }
+      ],
+      [
+        [
+          "profile",
+          "--config",
+          ".agents/deliver/config.json",
+          "--base",
+          "main",
+          "--route",
+          "light"
+        ],
+        1,
+        {
+          "accepted": false,
+          "reason": "invalid_scope_path"
+        }
+      ],
+      [
+        [
+          "profile",
+          "--config",
+          ".agents/deliver/config.json",
+          "--base",
+          "main",
+          "--route",
+          "light"
+        ],
+        1,
+        {
+          "accepted": false,
+          "reason": "invalid_required_checks"
+        }
+      ],
+      [
+        [
+          "profile",
+          "--config",
+          ".agents/deliver/config.json",
+          "--base",
+          "main",
+          "--route",
+          "light"
+        ],
+        1,
+        {
+          "accepted": false,
+          "reason": "invalid_command:test"
+        }
+      ],
+      [
+        [
+          "profile",
+          "--config",
+          ".agents/deliver/config.json",
+          "--base",
+          "main",
+          "--route",
+          "light"
+        ],
+        1,
+        {
+          "accepted": false,
+          "reason": "invalid_profile"
+        }
+      ]
+    ]
+  },
+  "budget": {
+    "commands": [
+      [
+        [
+          "init",
+          "--config",
+          ".agents/deliver/config.json",
+          "--base",
+          "main",
+          "--route",
+          "light",
+          "--host",
+          "codex"
+        ],
+        0,
+        {
+          "class": "patch",
+          "cycles": {
+            "code_review": 0,
+            "green_loop": 0,
+            "spec_review": 0
+          },
+          "decision": "refresh usage, extend-budget or abort",
+          "delivery_status": "in_progress",
+          "diagnostic": {
+            "evidence": "deliver-engine next",
+            "hint": "Refresh the usage sample for all bound sessions and check next again.",
+            "next_action": "refresh_usage",
+            "reached": [],
+            "reason": "usage_unavailable",
+            "unavailable": [
+              "cost_usd",
+              "tokens"
+            ]
+          },
+          "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "evidence": "deliver-engine evidence",
+          "expected": [
+            "abort"
+          ],
+          "flow_id": "$FLOW",
+          "gates": {
+            "gate_a": "skipped",
+            "gate_b": "pending",
+            "gate_contract": "skipped",
+            "gate_spike": "skipped"
+          },
+          "host": "codex",
+          "instructions": {
+            "actions": [
+              "abort"
+            ],
+            "goal": "Stop and resolve the budget pause with the operator.",
+            "path": "$PLUGIN/skills/deliver/references/recovery.md",
+            "required_evidence": [
+              "task_budget"
+            ],
+            "required_roles": [
+              "operator"
+            ],
+            "section": "Task budget"
+          },
+          "mode": "enforce",
+          "plugin_version": "$VERSION",
+          "reason": "task_budget_paused",
+          "reports": {},
+          "revision": 0,
+          "route": "light",
+          "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+          "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e",
+          "spec_order": "code-first",
+          "step": "implement",
+          "task_budget": {
+            "actors": {},
+            "limits": {
+              "cost_usd": 0.1,
+              "tokens": 300
+            },
+            "measured_at": null,
+            "paused": true,
+            "reached": [],
+            "unavailable": [
+              "cost_usd",
+              "tokens"
+            ],
+            "usage_issue": "usage_unavailable",
+            "used": {
+              "cost_usd": null,
+              "review_cycles": 0,
+              "seconds": 0,
+              "tokens": null
+            }
+          }
+        }
+      ],
+      [
+        [
+          "next"
+        ],
+        0,
+        {
+          "class": "patch",
+          "cycles": {
+            "code_review": 0,
+            "green_loop": 0,
+            "spec_review": 0
+          },
+          "decision": "refresh usage, extend-budget or abort",
+          "delivery_status": "in_progress",
+          "diagnostic": {
+            "evidence": "deliver-engine next",
+            "hint": "Refresh the usage sample for all bound sessions and check next again.",
+            "next_action": "refresh_usage",
+            "reached": [],
+            "reason": "usage_unavailable",
+            "unavailable": [
+              "cost_usd",
+              "tokens"
+            ]
+          },
+          "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "evidence": "deliver-engine evidence",
+          "expected": [
+            "abort"
+          ],
+          "flow_id": "$FLOW",
+          "gates": {
+            "gate_a": "skipped",
+            "gate_b": "pending",
+            "gate_contract": "skipped",
+            "gate_spike": "skipped"
+          },
+          "host": "codex",
+          "instructions": {
+            "actions": [
+              "abort"
+            ],
+            "goal": "Stop and resolve the budget pause with the operator.",
+            "path": "$PLUGIN/skills/deliver/references/recovery.md",
+            "required_evidence": [
+              "task_budget"
+            ],
+            "required_roles": [
+              "operator"
+            ],
+            "section": "Task budget"
+          },
+          "mode": "enforce",
+          "plugin_version": "$VERSION",
+          "reason": "task_budget_paused",
+          "reports": {},
+          "revision": 0,
+          "route": "light",
+          "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+          "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e",
+          "spec_order": "code-first",
+          "step": "implement",
+          "task_budget": {
+            "actors": {},
+            "limits": {
+              "cost_usd": 0.1,
+              "tokens": 300
+            },
+            "measured_at": null,
+            "paused": true,
+            "reached": [],
+            "unavailable": [
+              "cost_usd",
+              "tokens"
+            ],
+            "usage_issue": "usage_unavailable",
+            "used": {
+              "cost_usd": null,
+              "review_cycles": 0,
+              "seconds": 0,
+              "tokens": null
+            }
+          }
+        }
+      ],
+      [
+        [
+          "init",
+          "--config",
+          ".agents/deliver/config.json",
+          "--base",
+          "main",
+          "--route",
+          "light",
+          "--host",
+          "codex"
+        ],
+        1,
+        {
+          "accepted": false,
+          "reason": "state_exists_or_wrong_mode"
+        }
+      ]
+    ],
+    "config": {
+      "product": [
+        "product"
+      ],
+      "task_budget": {
+        "cost_usd": 0.1,
+        "tokens": 300
+      },
+      "test": [
+        "true"
+      ],
+      "tests": [
+        "test.py"
+      ]
+    },
+    "metric": {
+      "ci_status": "unknown",
+      "data_class": "live",
+      "delivery_status": "in_progress",
+      "failures": {},
+      "host": "codex",
+      "mode": "enforce",
+      "plugin_version": "$VERSION",
+      "pr_status": "unknown",
+      "recorded_interventions": 0,
+      "revision": 0,
+      "route": "light",
+      "seconds": 0.0,
+      "session_hash": "2a97516c354b68848cdbd8f54a226a0a55b21ed138e207ad6c5cbb9c00aa5aea",
+      "stage_seconds": {},
+      "started": "$AT",
+      "status": "open",
+      "updated": "$AT",
+      "version": 2
+    },
+    "progress": "{\"ci_status\": null, \"current\": 3, \"delivery_status\": \"in_progress\", \"done\": false, \"flow\": \"deliver feature/demo\", \"note\": \"implement\", \"pr_status\": null, \"session_id\": \"demo\", \"steps\": [\"intake+plan\", \"worktree\", \"implement\", \"tests\", \"green loop\", \"code review\", \"your review\", \"mr\"]}\n",
+    "state": {
+      "approvals": {},
+      "base": "main",
+      "before": {
+        "branch": "feature/demo",
+        "files": {
+          ".gitignore": "420:c0a2deb26c4b142010e64847df9915128ac4a4ed5527bde09bbb608b8bcc5998",
+          "product": "420:ac1b5c0961a7269b6a053ee64276ed0e20a7f48aefb9f67519539d23aaf10149"
+        },
+        "head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+        "index": "34174fa13c0398b0ea8a47daede0a2646f4311378a2f9cdd51e27a40f9d6c01b"
+      },
+      "branch": "feature/demo",
+      "budget_sessions": [
+        "2a97516c354b68848cdbd8f54a226a0a55b21ed138e207ad6c5cbb9c00aa5aea"
+      ],
+      "class": "patch",
+      "config": {
+        "product": [
+          "product"
+        ],
+        "specs": [
+          ".agents/deliver/plan.md"
+        ],
+        "task_budget": {
+          "cost_usd": 0.1,
+          "tokens": 300
+        },
+        "test": [
+          "true"
+        ],
+        "tests": [
+          "test.py"
+        ]
+      },
+      "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "cycles": {
+        "code_review": 0,
+        "green_loop": 0,
+        "spec_review": 0
+      },
+      "data_class": "live",
+      "delivery_status": "in_progress",
+      "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+      "fingerprint_cache": "$CACHE",
+      "flow_id": "$FLOW",
+      "forge": null,
+      "gates": {
+        "gate_a": "skipped",
+        "gate_b": "pending",
+        "gate_contract": "skipped",
+        "gate_spike": "skipped"
+      },
+      "host": "codex",
+      "initial_files": {},
+      "journal": [
+        {
+          "at": "$AT",
+          "event_id": "init",
+          "next_step": "implement",
+          "outcome": "accepted",
+          "reason": "ok",
+          "request": "68d58b338ac64db60f0ae4b96c4b7a39b3b9684a5b3ef4ce9f389a6c2b222a52",
+          "revision": 0,
+          "source": "engine",
+          "step": "init",
+          "type": "init"
+        }
+      ],
+      "local_checks": [
+        {
+          "argv": [
+            "true"
+          ],
+          "id": "test",
+          "required": true
+        }
+      ],
+      "main": "$ROOT/main",
+      "main_before": {
+        "branch": "main",
+        "files": {
+          ".gitignore": "420:c0a2deb26c4b142010e64847df9915128ac4a4ed5527bde09bbb608b8bcc5998",
+          "product": "420:cb8a3630353617f1c831bb25b908a0d4ee1205d7ed59946000f2cd564a13450a"
+        },
+        "head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+        "index": "34174fa13c0398b0ea8a47daede0a2646f4311378a2f9cdd51e27a40f9d6c01b"
+      },
+      "mode": "enforce",
+      "plugin_version": "$VERSION",
+      "revision": 0,
+      "route": "light",
+      "session_id": "demo",
+      "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+      "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e",
+      "spec_order": "code-first",
+      "step": "implement",
+      "version": 2,
+      "worktree": "$ROOT/worktree"
+    }
+  },
+  "contract": {
+    "commands": [
+      [
+        [
+          "init",
+          "--config",
+          ".agents/deliver/config.json",
+          "--base",
+          "main",
+          "--route",
+          "light",
+          "--route",
+          "contract-first",
+          "--class",
+          "major",
+          "--forge",
+          "gitlab"
+        ],
+        0,
+        {
+          "class": "major",
+          "cycles": {
+            "code_review": 0,
+            "green_loop": 0,
+            "spec_review": 0
+          },
+          "delivery_status": "in_progress",
+          "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "evidence": "deliver-engine evidence",
+          "expected": [
+            "contract",
+            "invalidate",
+            "abort"
+          ],
+          "flow_id": "$FLOW",
+          "gates": {
+            "gate_a": "pending",
+            "gate_b": "pending",
+            "gate_contract": "pending",
+            "gate_spike": "skipped"
+          },
+          "host": "unknown",
+          "instructions": {
+            "actions": [
+              "contract",
+              "invalidate",
+              "abort"
+            ],
+            "goal": "Draft the interface in the agreed contract paths.",
+            "path": "$PLUGIN/skills/deliver/references/design.md",
+            "required_evidence": [
+              "contract_hash"
+            ],
+            "required_roles": [
+              "orchestrator"
+            ],
+            "section": "Contract"
+          },
+          "local_checks": [
+            {
+              "argv": [
+                "true"
+              ],
+              "id": "test",
+              "required": true
+            }
+          ],
+          "mode": "enforce",
+          "plugin_version": "$VERSION",
+          "reason": "ok",
+          "reports": {},
+          "revision": 0,
+          "route": "contract-first",
+          "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+          "spec_hash": "39ba8519945d1b27c4810ddf364090100a886d6a7b62a642e9cafbefd6eeaff6",
+          "spec_order": "code-first",
+          "step": "contract"
+        }
+      ],
+      [
+        [
+          "next"
+        ],
+        0,
+        {
+          "class": "major",
+          "cycles": {
+            "code_review": 0,
+            "green_loop": 0,
+            "spec_review": 0
+          },
+          "delivery_status": "in_progress",
+          "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "evidence": "deliver-engine evidence",
+          "expected": [
+            "contract",
+            "invalidate",
+            "abort"
+          ],
+          "flow_id": "$FLOW",
+          "gates": {
+            "gate_a": "pending",
+            "gate_b": "pending",
+            "gate_contract": "pending",
+            "gate_spike": "skipped"
+          },
+          "host": "unknown",
+          "instructions": {
+            "actions": [
+              "contract",
+              "invalidate",
+              "abort"
+            ],
+            "goal": "Draft the interface in the agreed contract paths.",
+            "path": "$PLUGIN/skills/deliver/references/design.md",
+            "required_evidence": [
+              "contract_hash"
+            ],
+            "required_roles": [
+              "orchestrator"
+            ],
+            "section": "Contract"
+          },
+          "local_checks": [
+            {
+              "argv": [
+                "true"
+              ],
+              "id": "test",
+              "required": true
+            }
+          ],
+          "mode": "enforce",
+          "plugin_version": "$VERSION",
+          "reason": "ok",
+          "reports": {},
+          "revision": 0,
+          "route": "contract-first",
+          "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+          "spec_hash": "39ba8519945d1b27c4810ddf364090100a886d6a7b62a642e9cafbefd6eeaff6",
+          "spec_order": "code-first",
+          "step": "contract"
+        }
+      ],
+      [
+        [
+          "init",
+          "--config",
+          ".agents/deliver/config.json",
+          "--base",
+          "main",
+          "--route",
+          "light",
+          "--route",
+          "contract-first",
+          "--class",
+          "major",
+          "--forge",
+          "gitlab"
+        ],
+        1,
+        {
+          "accepted": false,
+          "reason": "state_exists_or_wrong_mode"
+        }
+      ]
+    ],
+    "config": {
+      "auto_labels": true,
+      "auto_publish": true,
+      "contracts": [
+        "api.txt"
+      ],
+      "message": "test",
+      "product": [
+        "product"
+      ],
+      "test": [
+        "true"
+      ],
+      "tests": [
+        "test.py"
+      ]
+    },
+    "metric": {
+      "ci_status": "unknown",
+      "data_class": "live",
+      "delivery_status": "in_progress",
+      "failures": {},
+      "host": "unknown",
+      "mode": "enforce",
+      "plugin_version": "$VERSION",
+      "pr_status": "unknown",
+      "recorded_interventions": 0,
+      "revision": 0,
+      "route": "contract-first",
+      "seconds": 0.0,
+      "session_hash": null,
+      "stage_seconds": {},
+      "started": "$AT",
+      "status": "open",
+      "updated": "$AT",
+      "version": 2
+    },
+    "progress": "{\"ci_status\": null, \"current\": 4, \"delivery_status\": \"in_progress\", \"done\": false, \"flow\": \"deliver feature/demo\", \"note\": \"contract\", \"pr_status\": null, \"session_id\": \"\", \"steps\": [\"intake\", \"worktree\", \"classify\", \"contract\", \"your review\", \"spec draft\", \"spec review\", \"your review\", \"implement\", \"tests\", \"green loop\", \"code review\", \"your review\", \"mr\"]}\n",
+    "state": {
+      "approvals": {},
+      "base": "main",
+      "before": {
+        "branch": "feature/demo",
+        "files": {
+          ".gitignore": "420:c0a2deb26c4b142010e64847df9915128ac4a4ed5527bde09bbb608b8bcc5998",
+          "product": "420:ac1b5c0961a7269b6a053ee64276ed0e20a7f48aefb9f67519539d23aaf10149"
+        },
+        "head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+        "index": "34174fa13c0398b0ea8a47daede0a2646f4311378a2f9cdd51e27a40f9d6c01b"
+      },
+      "branch": "feature/demo",
+      "class": "major",
+      "config": {
+        "auto_labels": true,
+        "auto_publish": true,
+        "contracts": [
+          "api.txt"
+        ],
+        "message": "test",
+        "product": [
+          "product"
+        ],
+        "specs": [
+          ".agents/deliver/spec.md"
+        ],
+        "test": [
+          "true"
+        ],
+        "tests": [
+          "test.py"
+        ]
+      },
+      "contract_hash": "caa1714237e9c610e4c4fcf5f86a40c1ce36b46380b59b91a1474cb635fe4ba1",
+      "cycles": {
+        "code_review": 0,
+        "green_loop": 0,
+        "spec_review": 0
+      },
+      "data_class": "live",
+      "delivery_status": "in_progress",
+      "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+      "explicit_labels": [],
+      "fingerprint_cache": "$CACHE",
+      "flow_id": "$FLOW",
+      "forge": "gitlab",
+      "gates": {
+        "gate_a": "pending",
+        "gate_b": "pending",
+        "gate_contract": "pending",
+        "gate_spike": "skipped"
+      },
+      "host": "unknown",
+      "initial_files": {},
+      "journal": [
+        {
+          "at": "$AT",
+          "event_id": "init",
+          "next_step": "contract",
+          "outcome": "accepted",
+          "reason": "ok",
+          "request": "af6e52c33ad2b413230626534c0bf83fc1b5e602c436d591aeea86222dba63eb",
+          "revision": 0,
+          "source": "engine",
+          "step": "init",
+          "type": "init"
+        }
+      ],
+      "local_checks": [
+        {
+          "argv": [
+            "true"
+          ],
+          "id": "test",
+          "required": true
+        }
+      ],
+      "main": "$ROOT/main",
+      "main_before": {
+        "branch": "main",
+        "files": {
+          ".gitignore": "420:c0a2deb26c4b142010e64847df9915128ac4a4ed5527bde09bbb608b8bcc5998",
+          "product": "420:cb8a3630353617f1c831bb25b908a0d4ee1205d7ed59946000f2cd564a13450a"
+        },
+        "head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+        "index": "34174fa13c0398b0ea8a47daede0a2646f4311378a2f9cdd51e27a40f9d6c01b"
+      },
+      "mode": "enforce",
+      "plugin_version": "$VERSION",
+      "revision": 0,
+      "route": "contract-first",
+      "session_id": "",
+      "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+      "spec_hash": "39ba8519945d1b27c4810ddf364090100a886d6a7b62a642e9cafbefd6eeaff6",
+      "spec_order": "code-first",
+      "step": "contract",
+      "version": 2,
+      "worktree": "$ROOT/worktree"
+    }
+  },
+  "default": {
+    "commands": [
+      [
+        [
+          "init",
+          "--config",
+          ".agents/deliver/config.json",
+          "--base",
+          "main",
+          "--route",
+          "light"
+        ],
+        0,
+        {
+          "class": "patch",
+          "cycles": {
+            "code_review": 0,
+            "green_loop": 0,
+            "spec_review": 0
+          },
+          "delivery_status": "in_progress",
+          "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "evidence": "deliver-engine evidence",
+          "expected": [
+            "implement",
+            "invalidate",
+            "abort"
+          ],
+          "flow_id": "$FLOW",
+          "gates": {
+            "gate_a": "skipped",
+            "gate_b": "pending",
+            "gate_contract": "skipped",
+            "gate_spike": "skipped"
+          },
+          "host": "unknown",
+          "instructions": {
+            "actions": [
+              "implement",
+              "invalidate",
+              "abort"
+            ],
+            "goal": "Implement the agreed behavior without editing tests.",
+            "path": "$PLUGIN/skills/deliver/references/work.md",
+            "required_evidence": [
+              "product_diff",
+              "snapshot"
+            ],
+            "required_roles": [
+              "orchestrator"
+            ],
+            "section": "Implementation"
+          },
+          "local_checks": [
+            {
+              "argv": [
+                "true"
+              ],
+              "id": "test",
+              "required": true
+            }
+          ],
+          "mode": "enforce",
+          "plugin_version": "$VERSION",
+          "reason": "ok",
+          "reports": {},
+          "revision": 0,
+          "route": "light",
+          "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+          "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e",
+          "spec_order": "code-first",
+          "step": "implement"
+        }
+      ],
+      [
+        [
+          "next"
+        ],
+        0,
+        {
+          "class": "patch",
+          "cycles": {
+            "code_review": 0,
+            "green_loop": 0,
+            "spec_review": 0
+          },
+          "delivery_status": "in_progress",
+          "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "evidence": "deliver-engine evidence",
+          "expected": [
+            "implement",
+            "invalidate",
+            "abort"
+          ],
+          "flow_id": "$FLOW",
+          "gates": {
+            "gate_a": "skipped",
+            "gate_b": "pending",
+            "gate_contract": "skipped",
+            "gate_spike": "skipped"
+          },
+          "host": "unknown",
+          "instructions": {
+            "actions": [
+              "implement",
+              "invalidate",
+              "abort"
+            ],
+            "goal": "Implement the agreed behavior without editing tests.",
+            "path": "$PLUGIN/skills/deliver/references/work.md",
+            "required_evidence": [
+              "product_diff",
+              "snapshot"
+            ],
+            "required_roles": [
+              "orchestrator"
+            ],
+            "section": "Implementation"
+          },
+          "local_checks": [
+            {
+              "argv": [
+                "true"
+              ],
+              "id": "test",
+              "required": true
+            }
+          ],
+          "mode": "enforce",
+          "plugin_version": "$VERSION",
+          "reason": "ok",
+          "reports": {},
+          "revision": 0,
+          "route": "light",
+          "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+          "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e",
+          "spec_order": "code-first",
+          "step": "implement"
+        }
+      ],
+      [
+        [
+          "init",
+          "--config",
+          ".agents/deliver/config.json",
+          "--base",
+          "main",
+          "--route",
+          "light"
+        ],
+        1,
+        {
+          "accepted": false,
+          "reason": "state_exists_or_wrong_mode"
+        }
+      ]
+    ],
+    "config": {
+      "product": [
+        "product"
+      ],
+      "test": [
+        "true"
+      ],
+      "tests": [
+        "test.py"
+      ]
+    },
+    "metric": {
+      "ci_status": "unknown",
+      "data_class": "live",
+      "delivery_status": "in_progress",
+      "failures": {},
+      "host": "unknown",
+      "mode": "enforce",
+      "plugin_version": "$VERSION",
+      "pr_status": "unknown",
+      "recorded_interventions": 0,
+      "revision": 0,
+      "route": "light",
+      "seconds": 0.0,
+      "session_hash": null,
+      "stage_seconds": {},
+      "started": "$AT",
+      "status": "open",
+      "updated": "$AT",
+      "version": 2
+    },
+    "progress": "{\"ci_status\": null, \"current\": 3, \"delivery_status\": \"in_progress\", \"done\": false, \"flow\": \"deliver feature/demo\", \"note\": \"implement\", \"pr_status\": null, \"session_id\": \"\", \"steps\": [\"intake+plan\", \"worktree\", \"implement\", \"tests\", \"green loop\", \"code review\", \"your review\", \"mr\"]}\n",
+    "state": {
+      "approvals": {},
+      "base": "main",
+      "before": {
+        "branch": "feature/demo",
+        "files": {
+          ".gitignore": "420:c0a2deb26c4b142010e64847df9915128ac4a4ed5527bde09bbb608b8bcc5998",
+          "product": "420:ac1b5c0961a7269b6a053ee64276ed0e20a7f48aefb9f67519539d23aaf10149"
+        },
+        "head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+        "index": "34174fa13c0398b0ea8a47daede0a2646f4311378a2f9cdd51e27a40f9d6c01b"
+      },
+      "branch": "feature/demo",
+      "class": "patch",
+      "config": {
+        "product": [
+          "product"
+        ],
+        "specs": [
+          ".agents/deliver/plan.md"
+        ],
+        "test": [
+          "true"
+        ],
+        "tests": [
+          "test.py"
+        ]
+      },
+      "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "cycles": {
+        "code_review": 0,
+        "green_loop": 0,
+        "spec_review": 0
+      },
+      "data_class": "live",
+      "delivery_status": "in_progress",
+      "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+      "fingerprint_cache": "$CACHE",
+      "flow_id": "$FLOW",
+      "forge": null,
+      "gates": {
+        "gate_a": "skipped",
+        "gate_b": "pending",
+        "gate_contract": "skipped",
+        "gate_spike": "skipped"
+      },
+      "host": "unknown",
+      "initial_files": {},
+      "journal": [
+        {
+          "at": "$AT",
+          "event_id": "init",
+          "next_step": "implement",
+          "outcome": "accepted",
+          "reason": "ok",
+          "request": "aad3cefdccf702c88f01e1ec64ba88cfbf89f030e954b2030e561aa0d79f70ae",
+          "revision": 0,
+          "source": "engine",
+          "step": "init",
+          "type": "init"
+        }
+      ],
+      "local_checks": [
+        {
+          "argv": [
+            "true"
+          ],
+          "id": "test",
+          "required": true
+        }
+      ],
+      "main": "$ROOT/main",
+      "main_before": {
+        "branch": "main",
+        "files": {
+          ".gitignore": "420:c0a2deb26c4b142010e64847df9915128ac4a4ed5527bde09bbb608b8bcc5998",
+          "product": "420:cb8a3630353617f1c831bb25b908a0d4ee1205d7ed59946000f2cd564a13450a"
+        },
+        "head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+        "index": "34174fa13c0398b0ea8a47daede0a2646f4311378a2f9cdd51e27a40f9d6c01b"
+      },
+      "mode": "enforce",
+      "plugin_version": "$VERSION",
+      "revision": 0,
+      "route": "light",
+      "session_id": "",
+      "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+      "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e",
+      "spec_order": "code-first",
+      "step": "implement",
+      "version": 2,
+      "worktree": "$ROOT/worktree"
+    }
+  },
+  "dirty_and_missing": {
+    "commands": [
+      [
+        [
+          "init",
+          "--config",
+          ".agents/deliver/config.json",
+          "--base",
+          "main",
+          "--route",
+          "light"
+        ],
+        1,
+        {
+          "accepted": false,
+          "reason": "confirmed_plan_required"
+        }
+      ],
+      [
+        [
+          "init",
+          "--config",
+          ".agents/deliver/config.json",
+          "--base",
+          "main",
+          "--route",
+          "light"
+        ],
+        1,
+        {
+          "accepted": false,
+          "reason": "clean_initial_worktree_required"
+        }
+      ]
+    ]
+  },
+  "invalid": {
+    "commands": [
+      [
+        [
+          "profile",
+          "--config",
+          ".agents/deliver/config.json",
+          "--base",
+          "main",
+          "--route",
+          "light"
+        ],
+        1,
+        {
+          "accepted": false,
+          "reason": "invalid_timeout"
+        }
+      ],
+      [
+        [
+          "profile",
+          "--config",
+          ".agents/deliver/config.json",
+          "--base",
+          "main",
+          "--route",
+          "light"
+        ],
+        1,
+        {
+          "accepted": false,
+          "reason": "scope_conflict:product=product,tests=product"
+        }
+      ],
+      [
+        [
+          "profile",
+          "--config",
+          ".agents/deliver/config.json",
+          "--base",
+          "main",
+          "--route",
+          "light"
+        ],
+        1,
+        {
+          "accepted": false,
+          "reason": "unsafe_path"
+        }
+      ],
+      [
+        [
+          "profile",
+          "--config",
+          ".agents/deliver/config.json",
+          "--base",
+          "main",
+          "--route",
+          "light"
+        ],
+        1,
+        {
+          "accepted": false,
+          "reason": "reserved_scope"
+        }
+      ],
+      [
+        [
+          "profile",
+          "--config",
+          ".agents/deliver/config.json",
+          "--base",
+          "main",
+          "--route",
+          "light"
+        ],
+        1,
+        {
+          "accepted": false,
+          "reason": "invalid_command:test"
+        }
+      ],
+      [
+        [
+          "profile",
+          "--config",
+          ".agents/deliver/config.json",
+          "--base",
+          "main",
+          "--route",
+          "light"
+        ],
+        1,
+        {
+          "accepted": false,
+          "reason": "invalid_task_budget"
+        }
+      ],
+      [
+        [
+          "profile",
+          "--config",
+          ".agents/deliver/config.json",
+          "--base",
+          "main",
+          "--route",
+          "light"
+        ],
+        1,
+        {
+          "accepted": false,
+          "reason": "invalid_required_checks"
+        }
+      ],
+      [
+        [
+          "profile",
+          "--config",
+          ".agents/deliver/config.json",
+          "--base",
+          "main",
+          "--route",
+          "light"
+        ],
+        1,
+        {
+          "accepted": false,
+          "reason": "invalid_labels"
+        }
+      ],
+      [
+        [
+          "profile",
+          "--config",
+          ".agents/deliver/config.json",
+          "--base",
+          "main",
+          "--route",
+          "light"
+        ],
+        1,
+        {
+          "accepted": false,
+          "reason": "unknown_config:unknown: use local_checks with id, argv, required"
+        }
+      ],
+      [
+        [
+          "profile",
+          "--config",
+          ".agents/deliver/config.json",
+          "--base",
+          "main",
+          "--route",
+          "light"
+        ],
+        1,
+        {
+          "accepted": false,
+          "reason": "duplicate_local_check:test"
+        }
+      ],
+      [
+        [
+          "profile",
+          "--config",
+          ".agents/deliver/config.json",
+          "--base",
+          "main",
+          "--route",
+          "light"
+        ],
+        1,
+        {
+          "accepted": false,
+          "reason": "regression_path_mismatch"
+        }
+      ],
+      [
+        [
+          "profile",
+          "--config",
+          ".agents/deliver/config.json",
+          "--base",
+          "main",
+          "--route",
+          "light"
+        ],
+        1,
+        {
+          "accepted": false,
+          "reason": "duplicate_config_key:a"
+        }
+      ]
+    ]
+  },
+  "light": {
+    "commands": [
+      [
+        [
+          "profile",
+          "--config",
+          ".agents/deliver/config.json",
+          "--base",
+          "main",
+          "--route",
+          "light"
+        ],
+        0,
+        {
+          "approval": "not_required",
+          "base": "main",
+          "class": "patch",
+          "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "forge": null,
+          "local_checks": [
+            {
+              "argv": [
+                "true"
+              ],
+              "id": "test",
+              "required": true
+            }
+          ],
+          "required_checks": [],
+          "route": "light",
+          "sensitive_paths": [],
+          "sources": {
+            "base": "task",
+            "class": "default",
+            "diff_base": "task",
+            "forge": "default",
+            "local_checks": {
+              "test": "task"
+            },
+            "required_checks": {},
+            "route": "task",
+            "sensitive_paths": "default"
+          }
+        }
+      ],
+      [
+        [
+          "init",
+          "--config",
+          ".agents/deliver/config.json",
+          "--base",
+          "main",
+          "--route",
+          "light",
+          "--host",
+          "codex",
+          "--compact"
+        ],
+        0,
+        {
+          "delivery_status": "in_progress",
+          "evidence": "deliver-engine evidence",
+          "expected": [
+            "implement",
+            "invalidate",
+            "abort"
+          ],
+          "flow_id": "$FLOW",
+          "gates": {
+            "gate_a": "skipped",
+            "gate_b": "pending",
+            "gate_contract": "skipped",
+            "gate_spike": "skipped"
+          },
+          "instructions": {
+            "actions": [
+              "implement",
+              "invalidate",
+              "abort"
+            ],
+            "goal": "Implement the agreed behavior without editing tests.",
+            "path": "$PLUGIN/skills/deliver/references/work.md",
+            "required_evidence": [
+              "product_diff",
+              "snapshot"
+            ],
+            "required_roles": [
+              "orchestrator"
+            ],
+            "section": "Implementation"
+          },
+          "local_checks": [
+            {
+              "argv": [
+                "true"
+              ],
+              "id": "test",
+              "required": true
+            }
+          ],
+          "mode": "enforce",
+          "reason": "ok",
+          "revision": 0,
+          "route": "light",
+          "step": "implement"
+        }
+      ],
+      [
+        [
+          "next"
+        ],
+        0,
+        {
+          "class": "patch",
+          "cycles": {
+            "code_review": 0,
+            "green_loop": 0,
+            "spec_review": 0
+          },
+          "delivery_status": "in_progress",
+          "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "evidence": "deliver-engine evidence",
+          "expected": [
+            "implement",
+            "invalidate",
+            "abort"
+          ],
+          "flow_id": "$FLOW",
+          "gates": {
+            "gate_a": "skipped",
+            "gate_b": "pending",
+            "gate_contract": "skipped",
+            "gate_spike": "skipped"
+          },
+          "host": "codex",
+          "instructions": {
+            "actions": [
+              "implement",
+              "invalidate",
+              "abort"
+            ],
+            "goal": "Implement the agreed behavior without editing tests.",
+            "path": "$PLUGIN/skills/deliver/references/work.md",
+            "required_evidence": [
+              "product_diff",
+              "snapshot"
+            ],
+            "required_roles": [
+              "orchestrator"
+            ],
+            "section": "Implementation"
+          },
+          "local_checks": [
+            {
+              "argv": [
+                "true"
+              ],
+              "id": "test",
+              "required": true
+            }
+          ],
+          "mode": "enforce",
+          "plugin_version": "$VERSION",
+          "reason": "ok",
+          "reports": {},
+          "revision": 0,
+          "route": "light",
+          "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+          "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e",
+          "spec_order": "code-first",
+          "step": "implement"
+        }
+      ],
+      [
+        [
+          "init",
+          "--config",
+          ".agents/deliver/config.json",
+          "--base",
+          "main",
+          "--route",
+          "light",
+          "--host",
+          "codex",
+          "--compact"
+        ],
+        1,
+        {
+          "accepted": false,
+          "reason": "state_exists_or_wrong_mode"
+        }
+      ],
+      [
+        [
+          "next"
+        ],
+        0,
+        {
+          "class": "patch",
+          "cycles": {
+            "code_review": 0,
+            "green_loop": 0,
+            "spec_review": 0
+          },
+          "delivery_status": "in_progress",
+          "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "evidence": "deliver-engine evidence",
+          "expected": [
+            "tests",
+            "invalidate",
+            "abort"
+          ],
+          "flow_id": "$FLOW",
+          "gates": {
+            "gate_a": "skipped",
+            "gate_b": "pending",
+            "gate_contract": "skipped",
+            "gate_spike": "skipped"
+          },
+          "host": "codex",
+          "instructions": {
+            "actions": [
+              "tests",
+              "invalidate",
+              "abort"
+            ],
+            "goal": "Cover the agreed behavior without weakening assertions.",
+            "path": "$PLUGIN/skills/deliver/references/work.md",
+            "required_evidence": [
+              "test_diff",
+              "snapshot"
+            ],
+            "required_roles": [
+              "orchestrator"
+            ],
+            "section": "Tests"
+          },
+          "mode": "enforce",
+          "plugin_version": "$VERSION",
+          "reason": "ok",
+          "reports": {},
+          "revision": 1,
+          "route": "light",
+          "snapshot": "ba50565907f997b3d6e15e46f30e58175e5be06782803a3e267847d7637e06b8",
+          "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e",
+          "spec_order": "code-first",
+          "step": "tests"
+        }
+      ]
+    ],
+    "config": {
+      "product": [
+        "product"
+      ],
+      "test": [
+        "true"
+      ],
+      "tests": [
+        "test.py"
+      ]
+    },
+    "metric": {
+      "ci_status": "unknown",
+      "data_class": "live",
+      "delivery_status": "in_progress",
+      "failures": {},
+      "host": "codex",
+      "mode": "enforce",
+      "plugin_version": "$VERSION",
+      "pr_status": "unknown",
+      "recorded_interventions": 0,
+      "revision": 0,
+      "route": "light",
+      "seconds": 0.0,
+      "session_hash": "2a97516c354b68848cdbd8f54a226a0a55b21ed138e207ad6c5cbb9c00aa5aea",
+      "stage_seconds": {},
+      "started": "$AT",
+      "status": "open",
+      "updated": "$AT",
+      "version": 2
+    },
+    "progress": "{\"ci_status\": null, \"current\": 3, \"delivery_status\": \"in_progress\", \"done\": false, \"flow\": \"deliver feature/demo\", \"note\": \"implement\", \"pr_status\": null, \"session_id\": \"demo\", \"steps\": [\"intake+plan\", \"worktree\", \"implement\", \"tests\", \"green loop\", \"code review\", \"your review\", \"mr\"]}\n",
+    "state": {
+      "approvals": {},
+      "base": "main",
+      "before": {
+        "branch": "feature/demo",
+        "files": {
+          ".gitignore": "420:c0a2deb26c4b142010e64847df9915128ac4a4ed5527bde09bbb608b8bcc5998",
+          "product": "420:ac1b5c0961a7269b6a053ee64276ed0e20a7f48aefb9f67519539d23aaf10149"
+        },
+        "head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+        "index": "34174fa13c0398b0ea8a47daede0a2646f4311378a2f9cdd51e27a40f9d6c01b"
+      },
+      "branch": "feature/demo",
+      "class": "patch",
+      "config": {
+        "product": [
+          "product"
+        ],
+        "specs": [
+          ".agents/deliver/plan.md"
+        ],
+        "test": [
+          "true"
+        ],
+        "tests": [
+          "test.py"
+        ]
+      },
+      "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "cycles": {
+        "code_review": 0,
+        "green_loop": 0,
+        "spec_review": 0
+      },
+      "data_class": "live",
+      "delivery_status": "in_progress",
+      "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+      "fingerprint_cache": "$CACHE",
+      "flow_id": "$FLOW",
+      "forge": null,
+      "gates": {
+        "gate_a": "skipped",
+        "gate_b": "pending",
+        "gate_contract": "skipped",
+        "gate_spike": "skipped"
+      },
+      "host": "codex",
+      "initial_files": {},
+      "journal": [
+        {
+          "at": "$AT",
+          "event_id": "init",
+          "next_step": "implement",
+          "outcome": "accepted",
+          "reason": "ok",
+          "request": "68d58b338ac64db60f0ae4b96c4b7a39b3b9684a5b3ef4ce9f389a6c2b222a52",
+          "revision": 0,
+          "source": "engine",
+          "step": "init",
+          "type": "init"
+        }
+      ],
+      "local_checks": [
+        {
+          "argv": [
+            "true"
+          ],
+          "id": "test",
+          "required": true
+        }
+      ],
+      "main": "$ROOT/main",
+      "main_before": {
+        "branch": "main",
+        "files": {
+          ".gitignore": "420:c0a2deb26c4b142010e64847df9915128ac4a4ed5527bde09bbb608b8bcc5998",
+          "product": "420:cb8a3630353617f1c831bb25b908a0d4ee1205d7ed59946000f2cd564a13450a"
+        },
+        "head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+        "index": "34174fa13c0398b0ea8a47daede0a2646f4311378a2f9cdd51e27a40f9d6c01b"
+      },
+      "mode": "enforce",
+      "plugin_version": "$VERSION",
+      "revision": 0,
+      "route": "light",
+      "session_id": "demo",
+      "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+      "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e",
+      "spec_order": "code-first",
+      "step": "implement",
+      "version": 2,
+      "worktree": "$ROOT/worktree"
+    }
+  },
+  "policy_failure": {
+    "commands": [
+      [
+        [
+          "init",
+          "--config",
+          ".agents/deliver/config.json",
+          "--base",
+          "main",
+          "--route",
+          "light",
+          "--diff-base",
+          "HEAD"
+        ],
+        1,
+        {
+          "accepted": false,
+          "reason": "invalid_base_deliver_policy"
+        }
+      ]
+    ]
+  },
+  "profile": {
+    "commands": [
+      [
+        [
+          "profile",
+          "--config",
+          ".agents/deliver/config.json",
+          "--diff-base",
+          "HEAD"
+        ],
+        0,
+        {
+          "approval": "required",
+          "base": "main",
+          "class": "patch",
+          "commands_digest": "028cca647303085be0a071497e8b4b5e9b59a44d2ca9bddc81f4cb0536af7729",
+          "diff_base": "824c8fcfba54da1bb42d4405c8c0e6166d9805b6",
+          "forge": "github",
+          "local_checks": [
+            {
+              "argv": [
+                "true"
+              ],
+              "id": "build",
+              "required": true
+            },
+            {
+              "argv": [
+                "true"
+              ],
+              "id": "test",
+              "required": true
+            },
+            {
+              "argv": [
+                "false"
+              ],
+              "id": "lint",
+              "required": false
+            }
+          ],
+          "required_checks": [
+            "extra",
+            "policy",
+            "project",
+            "shared"
+          ],
+          "route": "light",
+          "sensitive_paths": [
+            "lib/tenant/**"
+          ],
+          "sources": {
+            "base": "profile",
+            "class": "default",
+            "diff_base": "task",
+            "forge": "profile",
+            "local_checks": {
+              "build": "profile",
+              "lint": "profile",
+              "test": "task"
+            },
+            "required_checks": {
+              "extra": [
+                "task"
+              ],
+              "policy": [
+                "base"
+              ],
+              "project": [
+                "profile"
+              ],
+              "shared": [
+                "profile",
+                "task",
+                "base"
+              ]
+            },
+            "route": "profile",
+            "sensitive_paths": "profile"
+          }
+        }
+      ],
+      [
+        [
+          "init",
+          "--config",
+          ".agents/deliver/config.json",
+          "--diff-base",
+          "HEAD"
+        ],
+        1,
+        {
+          "accepted": false,
+          "reason": "profile_approval_required: review deliver-engine profile --config ... --approve"
+        }
+      ],
+      [
+        [
+          "profile",
+          "--config",
+          ".agents/deliver/config.json",
+          "--diff-base",
+          "HEAD",
+          "--approve"
+        ],
+        1,
+        {
+          "accepted": false,
+          "reason": "operator_terminal_required"
+        }
+      ],
+      [
+        [
+          "--shadow",
+          "profile",
+          "--config",
+          ".agents/deliver/config.json",
+          "--diff-base",
+          "HEAD",
+          "--approve"
+        ],
+        1,
+        {
+          "accepted": false,
+          "reason": "enforce_only"
+        }
+      ],
+      [
+        [
+          "profile",
+          "--config",
+          ".agents/deliver/config.json",
+          "--diff-base",
+          "HEAD"
+        ],
+        0,
+        {
+          "approval": "required",
+          "base": "main",
+          "class": "patch",
+          "commands_digest": "028cca647303085be0a071497e8b4b5e9b59a44d2ca9bddc81f4cb0536af7729",
+          "diff_base": "824c8fcfba54da1bb42d4405c8c0e6166d9805b6",
+          "forge": "github",
+          "local_checks": [
+            {
+              "argv": [
+                "true"
+              ],
+              "id": "build",
+              "required": true
+            },
+            {
+              "argv": [
+                "true"
+              ],
+              "id": "test",
+              "required": true
+            },
+            {
+              "argv": [
+                "false"
+              ],
+              "id": "lint",
+              "required": false
+            }
+          ],
+          "required_checks": [
+            "extra",
+            "policy",
+            "project",
+            "shared"
+          ],
+          "route": "light",
+          "sensitive_paths": [
+            "lib/tenant/**"
+          ],
+          "sources": {
+            "base": "profile",
+            "class": "default",
+            "diff_base": "task",
+            "forge": "profile",
+            "local_checks": {
+              "build": "profile",
+              "lint": "profile",
+              "test": "task"
+            },
+            "required_checks": {
+              "extra": [
+                "task"
+              ],
+              "policy": [
+                "base"
+              ],
+              "project": [
+                "profile"
+              ],
+              "shared": [
+                "profile",
+                "task",
+                "base"
+              ]
+            },
+            "route": "profile",
+            "sensitive_paths": "profile"
+          }
+        }
+      ],
+      [
+        [
+          "profile",
+          "--config",
+          ".agents/deliver/config.json",
+          "--diff-base",
+          "HEAD"
+        ],
+        0,
+        {
+          "approval": "approved",
+          "base": "main",
+          "class": "patch",
+          "commands_digest": "028cca647303085be0a071497e8b4b5e9b59a44d2ca9bddc81f4cb0536af7729",
+          "diff_base": "824c8fcfba54da1bb42d4405c8c0e6166d9805b6",
+          "forge": "github",
+          "local_checks": [
+            {
+              "argv": [
+                "true"
+              ],
+              "id": "build",
+              "required": true
+            },
+            {
+              "argv": [
+                "true"
+              ],
+              "id": "test",
+              "required": true
+            },
+            {
+              "argv": [
+                "false"
+              ],
+              "id": "lint",
+              "required": false
+            }
+          ],
+          "required_checks": [
+            "extra",
+            "policy",
+            "project",
+            "shared"
+          ],
+          "route": "light",
+          "sensitive_paths": [
+            "lib/tenant/**"
+          ],
+          "sources": {
+            "base": "profile",
+            "class": "default",
+            "diff_base": "task",
+            "forge": "profile",
+            "local_checks": {
+              "build": "profile",
+              "lint": "profile",
+              "test": "task"
+            },
+            "required_checks": {
+              "extra": [
+                "task"
+              ],
+              "policy": [
+                "base"
+              ],
+              "project": [
+                "profile"
+              ],
+              "shared": [
+                "profile",
+                "task",
+                "base"
+              ]
+            },
+            "route": "profile",
+            "sensitive_paths": "profile"
+          }
+        }
+      ],
+      [
+        [
+          "profile",
+          "--config",
+          ".agents/deliver/config.json",
+          "--diff-base",
+          "HEAD"
+        ],
+        0,
+        {
+          "approval": "required",
+          "base": "main",
+          "class": "patch",
+          "commands_digest": "213696e461789dd25b352dd30bce0c6961c8058882ec242ea84c38a59d4ac56b",
+          "diff_base": "824c8fcfba54da1bb42d4405c8c0e6166d9805b6",
+          "forge": "github",
+          "local_checks": [
+            {
+              "argv": [
+                "true"
+              ],
+              "id": "build",
+              "required": true
+            },
+            {
+              "argv": [
+                "different"
+              ],
+              "id": "test",
+              "required": true
+            },
+            {
+              "argv": [
+                "false"
+              ],
+              "id": "lint",
+              "required": false
+            }
+          ],
+          "required_checks": [
+            "policy",
+            "project",
+            "shared"
+          ],
+          "route": "light",
+          "sensitive_paths": [
+            "lib/tenant/**"
+          ],
+          "sources": {
+            "base": "profile",
+            "class": "default",
+            "diff_base": "task",
+            "forge": "profile",
+            "local_checks": {
+              "build": "profile",
+              "lint": "profile",
+              "test": "task"
+            },
+            "required_checks": {
+              "policy": [
+                "base"
+              ],
+              "project": [
+                "profile"
+              ],
+              "shared": [
+                "profile",
+                "base"
+              ]
+            },
+            "route": "profile",
+            "sensitive_paths": "profile"
+          }
+        }
+      ],
+      [
+        [
+          "init",
+          "--config",
+          ".agents/deliver/config.json",
+          "--diff-base",
+          "HEAD"
+        ],
+        0,
+        {
+          "class": "patch",
+          "cycles": {
+            "code_review": 0,
+            "green_loop": 0,
+            "spec_review": 0
+          },
+          "delivery_status": "in_progress",
+          "diff_base": "824c8fcfba54da1bb42d4405c8c0e6166d9805b6",
+          "evidence": "deliver-engine evidence",
+          "expected": [
+            "implement",
+            "invalidate",
+            "abort"
+          ],
+          "flow_id": "$FLOW",
+          "gates": {
+            "gate_a": "skipped",
+            "gate_b": "pending",
+            "gate_contract": "skipped",
+            "gate_spike": "skipped"
+          },
+          "host": "unknown",
+          "instructions": {
+            "actions": [
+              "implement",
+              "invalidate",
+              "abort"
+            ],
+            "goal": "Implement the agreed behavior without editing tests.",
+            "path": "$PLUGIN/skills/deliver/references/work.md",
+            "required_evidence": [
+              "product_diff",
+              "snapshot"
+            ],
+            "required_roles": [
+              "orchestrator"
+            ],
+            "section": "Implementation"
+          },
+          "local_checks": [
+            {
+              "argv": [
+                "true"
+              ],
+              "id": "build",
+              "required": true
+            },
+            {
+              "argv": [
+                "true"
+              ],
+              "id": "test",
+              "required": true
+            },
+            {
+              "argv": [
+                "false"
+              ],
+              "id": "lint",
+              "required": false
+            }
+          ],
+          "mode": "enforce",
+          "plugin_version": "$VERSION",
+          "reason": "ok",
+          "reports": {},
+          "revision": 0,
+          "route": "light",
+          "snapshot": "3839adadc5e22e36c5c860e9f0ff01de1d91bafad7b221ea4c3171e91223c6ef",
+          "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e",
+          "spec_order": "code-first",
+          "step": "implement"
+        }
+      ],
+      [
+        [
+          "next"
+        ],
+        0,
+        {
+          "class": "patch",
+          "cycles": {
+            "code_review": 0,
+            "green_loop": 0,
+            "spec_review": 0
+          },
+          "delivery_status": "in_progress",
+          "diff_base": "824c8fcfba54da1bb42d4405c8c0e6166d9805b6",
+          "evidence": "deliver-engine evidence",
+          "expected": [
+            "implement",
+            "invalidate",
+            "abort"
+          ],
+          "flow_id": "$FLOW",
+          "gates": {
+            "gate_a": "skipped",
+            "gate_b": "pending",
+            "gate_contract": "skipped",
+            "gate_spike": "skipped"
+          },
+          "host": "unknown",
+          "instructions": {
+            "actions": [
+              "implement",
+              "invalidate",
+              "abort"
+            ],
+            "goal": "Implement the agreed behavior without editing tests.",
+            "path": "$PLUGIN/skills/deliver/references/work.md",
+            "required_evidence": [
+              "product_diff",
+              "snapshot"
+            ],
+            "required_roles": [
+              "orchestrator"
+            ],
+            "section": "Implementation"
+          },
+          "local_checks": [
+            {
+              "argv": [
+                "true"
+              ],
+              "id": "build",
+              "required": true
+            },
+            {
+              "argv": [
+                "true"
+              ],
+              "id": "test",
+              "required": true
+            },
+            {
+              "argv": [
+                "false"
+              ],
+              "id": "lint",
+              "required": false
+            }
+          ],
+          "mode": "enforce",
+          "plugin_version": "$VERSION",
+          "reason": "ok",
+          "reports": {},
+          "revision": 0,
+          "route": "light",
+          "snapshot": "3839adadc5e22e36c5c860e9f0ff01de1d91bafad7b221ea4c3171e91223c6ef",
+          "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e",
+          "spec_order": "code-first",
+          "step": "implement"
+        }
+      ],
+      [
+        [
+          "init",
+          "--config",
+          ".agents/deliver/config.json",
+          "--diff-base",
+          "HEAD"
+        ],
+        1,
+        {
+          "accepted": false,
+          "reason": "state_exists_or_wrong_mode"
+        }
+      ]
+    ],
+    "config": {
+      "product": [
+        "product"
+      ],
+      "required_checks": [
+        "shared",
+        "extra"
+      ],
+      "test": [
+        "true"
+      ],
+      "tests": [
+        "test.py"
+      ]
+    },
+    "metric": {
+      "ci_status": "unknown",
+      "data_class": "live",
+      "delivery_status": "in_progress",
+      "failures": {},
+      "host": "unknown",
+      "mode": "enforce",
+      "plugin_version": "$VERSION",
+      "pr_status": "unknown",
+      "recorded_interventions": 0,
+      "revision": 0,
+      "route": "light",
+      "seconds": 0.0,
+      "session_hash": null,
+      "stage_seconds": {},
+      "started": "$AT",
+      "status": "open",
+      "updated": "$AT",
+      "version": 2
+    },
+    "progress": "{\"ci_status\": null, \"current\": 3, \"delivery_status\": \"in_progress\", \"done\": false, \"flow\": \"deliver feature/demo\", \"note\": \"implement\", \"pr_status\": null, \"session_id\": \"\", \"steps\": [\"intake+plan\", \"worktree\", \"implement\", \"tests\", \"green loop\", \"code review\", \"your review\", \"mr\"]}\n",
+    "state": {
+      "approvals": {},
+      "base": "main",
+      "before": {
+        "branch": "feature/demo",
+        "files": {
+          ".deliver.yaml": "420:4b9f1e47e1ff07b65abc87845c6241862803f0ff2a9628664dbac5652a3d1e1e",
+          ".github/deliver.json": "420:7a647e31d8775a6a151722e51d4ca61724d17f4416700926796c3f383e5104b1",
+          ".gitignore": "420:c0a2deb26c4b142010e64847df9915128ac4a4ed5527bde09bbb608b8bcc5998",
+          "product": "420:ac1b5c0961a7269b6a053ee64276ed0e20a7f48aefb9f67519539d23aaf10149"
+        },
+        "head": "824c8fcfba54da1bb42d4405c8c0e6166d9805b6",
+        "index": "e300222678009c4f38fc443d035d6434987595943e49079753fdce5a44fdd740"
+      },
+      "branch": "feature/demo",
+      "class": "patch",
+      "config": {
+        "local_checks": [
+          {
+            "argv": [
+              "true"
+            ],
+            "id": "build",
+            "required": true
+          },
+          {
+            "argv": [
+              "true"
+            ],
+            "id": "test",
+            "required": true
+          },
+          {
+            "argv": [
+              "false"
+            ],
+            "id": "lint",
+            "required": false
+          }
+        ],
+        "product": [
+          "product"
+        ],
+        "required_checks": [
+          "extra",
+          "policy",
+          "project",
+          "shared"
+        ],
+        "specs": [
+          ".agents/deliver/plan.md"
+        ],
+        "tests": [
+          "test.py"
+        ]
+      },
+      "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "cycles": {
+        "code_review": 0,
+        "green_loop": 0,
+        "spec_review": 0
+      },
+      "data_class": "live",
+      "delivery_status": "in_progress",
+      "diff_base": "824c8fcfba54da1bb42d4405c8c0e6166d9805b6",
+      "fingerprint_cache": "$CACHE",
+      "flow_id": "$FLOW",
+      "forge": "github",
+      "gates": {
+        "gate_a": "skipped",
+        "gate_b": "pending",
+        "gate_contract": "skipped",
+        "gate_spike": "skipped"
+      },
+      "host": "unknown",
+      "initial_files": {},
+      "journal": [
+        {
+          "at": "$AT",
+          "event_id": "init",
+          "next_step": "implement",
+          "outcome": "accepted",
+          "reason": "ok",
+          "request": "35e8d3c7d64d8c80716d1c45cd58da0705c7b8d961577a708110309ddb4e9582",
+          "revision": 0,
+          "source": "engine",
+          "step": "init",
+          "type": "init"
+        }
+      ],
+      "local_checks": [
+        {
+          "argv": [
+            "true"
+          ],
+          "id": "build",
+          "required": true
+        },
+        {
+          "argv": [
+            "true"
+          ],
+          "id": "test",
+          "required": true
+        },
+        {
+          "argv": [
+            "false"
+          ],
+          "id": "lint",
+          "required": false
+        }
+      ],
+      "main": "$ROOT/main",
+      "main_before": {
+        "branch": "main",
+        "files": {
+          ".gitignore": "420:c0a2deb26c4b142010e64847df9915128ac4a4ed5527bde09bbb608b8bcc5998",
+          "product": "420:cb8a3630353617f1c831bb25b908a0d4ee1205d7ed59946000f2cd564a13450a"
+        },
+        "head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+        "index": "34174fa13c0398b0ea8a47daede0a2646f4311378a2f9cdd51e27a40f9d6c01b"
+      },
+      "mode": "enforce",
+      "plugin_version": "$VERSION",
+      "repository_profile": {
+        "commands_digest": "028cca647303085be0a071497e8b4b5e9b59a44d2ca9bddc81f4cb0536af7729",
+        "sensitive_paths": [
+          "lib/tenant/**"
+        ],
+        "sources": {
+          "base": "profile",
+          "class": "default",
+          "diff_base": "task",
+          "forge": "profile",
+          "local_checks": {
+            "build": "profile",
+            "lint": "profile",
+            "test": "task"
+          },
+          "required_checks": {
+            "extra": [
+              "task"
+            ],
+            "policy": [
+              "base"
+            ],
+            "project": [
+              "profile"
+            ],
+            "shared": [
+              "profile",
+              "task",
+              "base"
+            ]
+          },
+          "route": "profile",
+          "sensitive_paths": "profile"
+        }
+      },
+      "revision": 0,
+      "route": "light",
+      "session_id": "",
+      "snapshot": "3839adadc5e22e36c5c860e9f0ff01de1d91bafad7b221ea4c3171e91223c6ef",
+      "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e",
+      "spec_order": "code-first",
+      "step": "implement",
+      "version": 2,
+      "worktree": "$ROOT/worktree"
+    }
+  },
+  "prototype": {
+    "commands": [
+      [
+        [
+          "init",
+          "--config",
+          ".agents/deliver/config.json",
+          "--base",
+          "main",
+          "--route",
+          "light",
+          "--route",
+          "prototype-first",
+          "--class",
+          "major"
+        ],
+        0,
+        {
+          "class": "major",
+          "cycles": {
+            "code_review": 0,
+            "green_loop": 0,
+            "spec_review": 0
+          },
+          "delivery_status": "in_progress",
+          "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "evidence": "deliver-engine evidence",
+          "expected": [
+            "spike",
+            "invalidate",
+            "abort"
+          ],
+          "flow_id": "$FLOW",
+          "gates": {
+            "gate_a": "pending",
+            "gate_b": "pending",
+            "gate_contract": "skipped",
+            "gate_spike": "pending"
+          },
+          "host": "unknown",
+          "instructions": {
+            "actions": [
+              "spike",
+              "invalidate",
+              "abort"
+            ],
+            "goal": "Prepare a disposable prototype for feedback.",
+            "path": "$PLUGIN/skills/deliver/references/design.md",
+            "required_evidence": [
+              "prototype_snapshot"
+            ],
+            "required_roles": [
+              "orchestrator"
+            ],
+            "section": "Prototype"
+          },
+          "local_checks": [
+            {
+              "argv": [
+                "true"
+              ],
+              "id": "test",
+              "required": true
+            }
+          ],
+          "mode": "enforce",
+          "plugin_version": "$VERSION",
+          "reason": "ok",
+          "reports": {},
+          "revision": 0,
+          "route": "prototype-first",
+          "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+          "spec_hash": "39ba8519945d1b27c4810ddf364090100a886d6a7b62a642e9cafbefd6eeaff6",
+          "spec_order": "code-first",
+          "step": "spike"
+        }
+      ],
+      [
+        [
+          "next"
+        ],
+        0,
+        {
+          "class": "major",
+          "cycles": {
+            "code_review": 0,
+            "green_loop": 0,
+            "spec_review": 0
+          },
+          "delivery_status": "in_progress",
+          "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "evidence": "deliver-engine evidence",
+          "expected": [
+            "spike",
+            "invalidate",
+            "abort"
+          ],
+          "flow_id": "$FLOW",
+          "gates": {
+            "gate_a": "pending",
+            "gate_b": "pending",
+            "gate_contract": "skipped",
+            "gate_spike": "pending"
+          },
+          "host": "unknown",
+          "instructions": {
+            "actions": [
+              "spike",
+              "invalidate",
+              "abort"
+            ],
+            "goal": "Prepare a disposable prototype for feedback.",
+            "path": "$PLUGIN/skills/deliver/references/design.md",
+            "required_evidence": [
+              "prototype_snapshot"
+            ],
+            "required_roles": [
+              "orchestrator"
+            ],
+            "section": "Prototype"
+          },
+          "local_checks": [
+            {
+              "argv": [
+                "true"
+              ],
+              "id": "test",
+              "required": true
+            }
+          ],
+          "mode": "enforce",
+          "plugin_version": "$VERSION",
+          "reason": "ok",
+          "reports": {},
+          "revision": 0,
+          "route": "prototype-first",
+          "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+          "spec_hash": "39ba8519945d1b27c4810ddf364090100a886d6a7b62a642e9cafbefd6eeaff6",
+          "spec_order": "code-first",
+          "step": "spike"
+        }
+      ],
+      [
+        [
+          "init",
+          "--config",
+          ".agents/deliver/config.json",
+          "--base",
+          "main",
+          "--route",
+          "light",
+          "--route",
+          "prototype-first",
+          "--class",
+          "major"
+        ],
+        1,
+        {
+          "accepted": false,
+          "reason": "state_exists_or_wrong_mode"
+        }
+      ]
+    ],
+    "config": {
+      "product": [
+        "product"
+      ],
+      "test": [
+        "true"
+      ],
+      "tests": [
+        "test.py"
+      ]
+    },
+    "metric": {
+      "ci_status": "unknown",
+      "data_class": "live",
+      "delivery_status": "in_progress",
+      "failures": {},
+      "host": "unknown",
+      "mode": "enforce",
+      "plugin_version": "$VERSION",
+      "pr_status": "unknown",
+      "recorded_interventions": 0,
+      "revision": 0,
+      "route": "prototype-first",
+      "seconds": 0.0,
+      "session_hash": null,
+      "stage_seconds": {},
+      "started": "$AT",
+      "status": "open",
+      "updated": "$AT",
+      "version": 2
+    },
+    "progress": "{\"ci_status\": null, \"current\": 4, \"delivery_status\": \"in_progress\", \"done\": false, \"flow\": \"deliver feature/demo\", \"note\": \"spike\", \"pr_status\": null, \"session_id\": \"\", \"steps\": [\"intake\", \"worktree\", \"classify\", \"spike\", \"your review\", \"spec draft\", \"spec review\", \"your review\", \"implement\", \"tests\", \"green loop\", \"code review\", \"your review\", \"mr\"]}\n",
+    "state": {
+      "approvals": {},
+      "base": "main",
+      "before": {
+        "branch": "feature/demo",
+        "files": {
+          ".gitignore": "420:c0a2deb26c4b142010e64847df9915128ac4a4ed5527bde09bbb608b8bcc5998",
+          "product": "420:ac1b5c0961a7269b6a053ee64276ed0e20a7f48aefb9f67519539d23aaf10149"
+        },
+        "head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+        "index": "34174fa13c0398b0ea8a47daede0a2646f4311378a2f9cdd51e27a40f9d6c01b"
+      },
+      "branch": "feature/demo",
+      "class": "major",
+      "config": {
+        "product": [
+          "product"
+        ],
+        "specs": [
+          ".agents/deliver/spec.md"
+        ],
+        "test": [
+          "true"
+        ],
+        "tests": [
+          "test.py"
+        ]
+      },
+      "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "cycles": {
+        "code_review": 0,
+        "green_loop": 0,
+        "spec_review": 0
+      },
+      "data_class": "live",
+      "delivery_status": "in_progress",
+      "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+      "fingerprint_cache": "$CACHE",
+      "flow_id": "$FLOW",
+      "forge": null,
+      "gates": {
+        "gate_a": "pending",
+        "gate_b": "pending",
+        "gate_contract": "skipped",
+        "gate_spike": "pending"
+      },
+      "host": "unknown",
+      "initial_files": {
+        ".gitignore": "420:c0a2deb26c4b142010e64847df9915128ac4a4ed5527bde09bbb608b8bcc5998",
+        "product": "420:ac1b5c0961a7269b6a053ee64276ed0e20a7f48aefb9f67519539d23aaf10149"
+      },
+      "journal": [
+        {
+          "at": "$AT",
+          "event_id": "init",
+          "next_step": "spike",
+          "outcome": "accepted",
+          "reason": "ok",
+          "request": "4b7c2ce6e166e3549ff58a139594acc657190e4ee8176032aa9ec9c16fc1879c",
+          "revision": 0,
+          "source": "engine",
+          "step": "init",
+          "type": "init"
+        }
+      ],
+      "local_checks": [
+        {
+          "argv": [
+            "true"
+          ],
+          "id": "test",
+          "required": true
+        }
+      ],
+      "main": "$ROOT/main",
+      "main_before": {
+        "branch": "main",
+        "files": {
+          ".gitignore": "420:c0a2deb26c4b142010e64847df9915128ac4a4ed5527bde09bbb608b8bcc5998",
+          "product": "420:cb8a3630353617f1c831bb25b908a0d4ee1205d7ed59946000f2cd564a13450a"
+        },
+        "head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+        "index": "34174fa13c0398b0ea8a47daede0a2646f4311378a2f9cdd51e27a40f9d6c01b"
+      },
+      "mode": "enforce",
+      "plugin_version": "$VERSION",
+      "revision": 0,
+      "route": "prototype-first",
+      "session_id": "",
+      "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+      "spec_hash": "39ba8519945d1b27c4810ddf364090100a886d6a7b62a642e9cafbefd6eeaff6",
+      "spec_order": "code-first",
+      "step": "spike",
+      "version": 2,
+      "worktree": "$ROOT/worktree"
+    }
+  },
+  "shadow": {
+    "commands": [
+      [
+        [
+          "--shadow",
+          "init",
+          "--config",
+          ".agents/deliver/config.json",
+          "--base",
+          "main",
+          "--route",
+          "light"
+        ],
+        0,
+        {
+          "class": "patch",
+          "cycles": {
+            "code_review": 0,
+            "green_loop": 0,
+            "spec_review": 0
+          },
+          "delivery_status": "in_progress",
+          "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "expected": [
+            "implement",
+            "invalidate",
+            "abort"
+          ],
+          "flow_id": "$FLOW",
+          "gates": {
+            "gate_a": "skipped",
+            "gate_b": "pending",
+            "gate_contract": "skipped",
+            "gate_spike": "skipped"
+          },
+          "host": "unknown",
+          "instructions": {
+            "actions": [
+              "implement",
+              "invalidate",
+              "abort"
+            ],
+            "goal": "Simulate this transition without executing work.",
+            "path": "$PLUGIN/skills/deliver/references/work.md",
+            "required_evidence": [
+              "observation"
+            ],
+            "required_roles": [],
+            "section": "Implementation"
+          },
+          "local_checks": [
+            {
+              "argv": [
+                "true"
+              ],
+              "id": "test",
+              "required": true
+            }
+          ],
+          "mode": "shadow",
+          "plugin_version": "$VERSION",
+          "reason": "ok",
+          "reports": {},
+          "revision": 0,
+          "route": "light",
+          "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+          "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e",
+          "spec_order": "code-first",
+          "step": "implement"
+        }
+      ],
+      [
+        [
+          "--shadow",
+          "next"
+        ],
+        0,
+        {
+          "class": "patch",
+          "cycles": {
+            "code_review": 0,
+            "green_loop": 0,
+            "spec_review": 0
+          },
+          "delivery_status": "in_progress",
+          "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "expected": [
+            "implement",
+            "invalidate",
+            "abort"
+          ],
+          "flow_id": "$FLOW",
+          "gates": {
+            "gate_a": "skipped",
+            "gate_b": "pending",
+            "gate_contract": "skipped",
+            "gate_spike": "skipped"
+          },
+          "host": "unknown",
+          "instructions": {
+            "actions": [
+              "implement",
+              "invalidate",
+              "abort"
+            ],
+            "goal": "Simulate this transition without executing work.",
+            "path": "$PLUGIN/skills/deliver/references/work.md",
+            "required_evidence": [
+              "observation"
+            ],
+            "required_roles": [],
+            "section": "Implementation"
+          },
+          "local_checks": [
+            {
+              "argv": [
+                "true"
+              ],
+              "id": "test",
+              "required": true
+            }
+          ],
+          "mode": "shadow",
+          "plugin_version": "$VERSION",
+          "reason": "ok",
+          "reports": {},
+          "revision": 0,
+          "route": "light",
+          "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+          "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e",
+          "spec_order": "code-first",
+          "step": "implement"
+        }
+      ],
+      [
+        [
+          "--shadow",
+          "init",
+          "--config",
+          ".agents/deliver/config.json",
+          "--base",
+          "main",
+          "--route",
+          "light"
+        ],
+        1,
+        {
+          "accepted": false,
+          "reason": "state_exists_or_wrong_mode"
+        }
+      ]
+    ],
+    "config": {
+      "product": [
+        "product"
+      ],
+      "test": [
+        "true"
+      ],
+      "tests": [
+        "test.py"
+      ]
+    },
+    "metric": {
+      "ci_status": "unknown",
+      "data_class": "live",
+      "delivery_status": "in_progress",
+      "failures": {},
+      "host": "unknown",
+      "mode": "shadow",
+      "plugin_version": "$VERSION",
+      "pr_status": "unknown",
+      "recorded_interventions": 0,
+      "revision": 0,
+      "route": "light",
+      "seconds": 0.0,
+      "session_hash": null,
+      "stage_seconds": {},
+      "started": "$AT",
+      "status": "open",
+      "updated": "$AT",
+      "version": 2
+    },
+    "progress": null,
+    "state": {
+      "approvals": {},
+      "base": "main",
+      "before": {
+        "branch": "feature/demo",
+        "files": {
+          ".gitignore": "420:c0a2deb26c4b142010e64847df9915128ac4a4ed5527bde09bbb608b8bcc5998",
+          "product": "420:ac1b5c0961a7269b6a053ee64276ed0e20a7f48aefb9f67519539d23aaf10149"
+        },
+        "head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+        "index": "34174fa13c0398b0ea8a47daede0a2646f4311378a2f9cdd51e27a40f9d6c01b"
+      },
+      "branch": "feature/demo",
+      "class": "patch",
+      "config": {
+        "product": [
+          "product"
+        ],
+        "specs": [
+          ".agents/deliver/plan.md"
+        ],
+        "test": [
+          "true"
+        ],
+        "tests": [
+          "test.py"
+        ]
+      },
+      "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "cycles": {
+        "code_review": 0,
+        "green_loop": 0,
+        "spec_review": 0
+      },
+      "data_class": "live",
+      "delivery_status": "in_progress",
+      "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+      "flow_id": "$FLOW",
+      "forge": null,
+      "gates": {
+        "gate_a": "skipped",
+        "gate_b": "pending",
+        "gate_contract": "skipped",
+        "gate_spike": "skipped"
+      },
+      "host": "unknown",
+      "initial_files": {},
+      "journal": [
+        {
+          "at": "$AT",
+          "event_id": "init",
+          "next_step": "implement",
+          "outcome": "accepted",
+          "reason": "ok",
+          "request": "31d5b2421eb721871342b41869eb92626f355de9674708a73f42f02f5df3f44b",
+          "revision": 0,
+          "source": "engine",
+          "step": "init",
+          "type": "init"
+        }
+      ],
+      "local_checks": [
+        {
+          "argv": [
+            "true"
+          ],
+          "id": "test",
+          "required": true
+        }
+      ],
+      "main": "$ROOT/main",
+      "main_before": {
+        "branch": "main",
+        "files": {
+          ".gitignore": "420:c0a2deb26c4b142010e64847df9915128ac4a4ed5527bde09bbb608b8bcc5998",
+          "product": "420:cb8a3630353617f1c831bb25b908a0d4ee1205d7ed59946000f2cd564a13450a"
+        },
+        "head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+        "index": "34174fa13c0398b0ea8a47daede0a2646f4311378a2f9cdd51e27a40f9d6c01b"
+      },
+      "mode": "shadow",
+      "plugin_version": "$VERSION",
+      "revision": 0,
+      "route": "light",
+      "session_id": "",
+      "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+      "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e",
+      "spec_order": "code-first",
+      "step": "implement",
+      "version": 2,
+      "worktree": "$ROOT/worktree"
+    }
+  },
+  "spec": {
+    "commands": [
+      [
+        [
+          "init",
+          "--config",
+          ".agents/deliver/config.json",
+          "--base",
+          "main",
+          "--route",
+          "light",
+          "--route=spec",
+          "--class",
+          "minor",
+          "--order",
+          "tests-first"
+        ],
+        0,
+        {
+          "class": "minor",
+          "cycles": {
+            "code_review": 0,
+            "green_loop": 0,
+            "spec_review": 0
+          },
+          "delivery_status": "in_progress",
+          "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "evidence": "deliver-engine evidence",
+          "expected": [
+            "spec",
+            "invalidate",
+            "abort"
+          ],
+          "flow_id": "$FLOW",
+          "gates": {
+            "gate_a": "pending",
+            "gate_b": "pending",
+            "gate_contract": "skipped",
+            "gate_spike": "skipped"
+          },
+          "host": "unknown",
+          "instructions": {
+            "actions": [
+              "spec",
+              "invalidate",
+              "abort"
+            ],
+            "goal": "Write the requirements and scope in the agreed spec paths.",
+            "path": "$PLUGIN/skills/deliver/references/design.md",
+            "required_evidence": [
+              "spec_hash"
+            ],
+            "required_roles": [
+              "orchestrator"
+            ],
+            "section": "Specification"
+          },
+          "local_checks": [
+            {
+              "argv": [
+                "true"
+              ],
+              "id": "test",
+              "required": true
+            }
+          ],
+          "mode": "enforce",
+          "plugin_version": "$VERSION",
+          "reason": "ok",
+          "reports": {},
+          "revision": 0,
+          "route": "spec",
+          "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+          "spec_hash": "39ba8519945d1b27c4810ddf364090100a886d6a7b62a642e9cafbefd6eeaff6",
+          "spec_order": "tests-first",
+          "step": "spec"
+        }
+      ],
+      [
+        [
+          "next"
+        ],
+        0,
+        {
+          "class": "minor",
+          "cycles": {
+            "code_review": 0,
+            "green_loop": 0,
+            "spec_review": 0
+          },
+          "delivery_status": "in_progress",
+          "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "evidence": "deliver-engine evidence",
+          "expected": [
+            "spec",
+            "invalidate",
+            "abort"
+          ],
+          "flow_id": "$FLOW",
+          "gates": {
+            "gate_a": "pending",
+            "gate_b": "pending",
+            "gate_contract": "skipped",
+            "gate_spike": "skipped"
+          },
+          "host": "unknown",
+          "instructions": {
+            "actions": [
+              "spec",
+              "invalidate",
+              "abort"
+            ],
+            "goal": "Write the requirements and scope in the agreed spec paths.",
+            "path": "$PLUGIN/skills/deliver/references/design.md",
+            "required_evidence": [
+              "spec_hash"
+            ],
+            "required_roles": [
+              "orchestrator"
+            ],
+            "section": "Specification"
+          },
+          "local_checks": [
+            {
+              "argv": [
+                "true"
+              ],
+              "id": "test",
+              "required": true
+            }
+          ],
+          "mode": "enforce",
+          "plugin_version": "$VERSION",
+          "reason": "ok",
+          "reports": {},
+          "revision": 0,
+          "route": "spec",
+          "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+          "spec_hash": "39ba8519945d1b27c4810ddf364090100a886d6a7b62a642e9cafbefd6eeaff6",
+          "spec_order": "tests-first",
+          "step": "spec"
+        }
+      ],
+      [
+        [
+          "init",
+          "--config",
+          ".agents/deliver/config.json",
+          "--base",
+          "main",
+          "--route",
+          "light",
+          "--route=spec",
+          "--class",
+          "minor",
+          "--order",
+          "tests-first"
+        ],
+        1,
+        {
+          "accepted": false,
+          "reason": "state_exists_or_wrong_mode"
+        }
+      ]
+    ],
+    "config": {
+      "expected_failure": "failure",
+      "product": [
+        "product"
+      ],
+      "regression": {
+        "format": "junit",
+        "id": "test.py",
+        "path": "test.py"
+      },
+      "test": [
+        "true"
+      ],
+      "tests": [
+        "test.py"
+      ]
+    },
+    "metric": {
+      "ci_status": "unknown",
+      "data_class": "live",
+      "delivery_status": "in_progress",
+      "failures": {},
+      "host": "unknown",
+      "mode": "enforce",
+      "plugin_version": "$VERSION",
+      "pr_status": "unknown",
+      "recorded_interventions": 0,
+      "revision": 0,
+      "route": "spec",
+      "seconds": 0.0,
+      "session_hash": null,
+      "stage_seconds": {},
+      "started": "$AT",
+      "status": "open",
+      "updated": "$AT",
+      "version": 2
+    },
+    "progress": "{\"ci_status\": null, \"current\": 4, \"delivery_status\": \"in_progress\", \"done\": false, \"flow\": \"deliver feature/demo\", \"note\": \"spec\", \"pr_status\": null, \"session_id\": \"\", \"steps\": [\"intake\", \"worktree\", \"classify\", \"spec draft\", \"spec review\", \"your review\", \"tests (red)\", \"implement\", \"green loop\", \"code review\", \"your review\", \"mr\"]}\n",
+    "state": {
+      "approvals": {},
+      "base": "main",
+      "before": {
+        "branch": "feature/demo",
+        "files": {
+          ".gitignore": "420:c0a2deb26c4b142010e64847df9915128ac4a4ed5527bde09bbb608b8bcc5998",
+          "product": "420:ac1b5c0961a7269b6a053ee64276ed0e20a7f48aefb9f67519539d23aaf10149"
+        },
+        "head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+        "index": "34174fa13c0398b0ea8a47daede0a2646f4311378a2f9cdd51e27a40f9d6c01b"
+      },
+      "branch": "feature/demo",
+      "class": "minor",
+      "config": {
+        "expected_failure": "failure",
+        "product": [
+          "product"
+        ],
+        "regression": {
+          "format": "junit",
+          "id": "test.py",
+          "path": "test.py"
+        },
+        "specs": [
+          ".agents/deliver/spec.md"
+        ],
+        "test": [
+          "true"
+        ],
+        "tests": [
+          "test.py"
+        ]
+      },
+      "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "cycles": {
+        "code_review": 0,
+        "green_loop": 0,
+        "spec_review": 0
+      },
+      "data_class": "live",
+      "delivery_status": "in_progress",
+      "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+      "fingerprint_cache": "$CACHE",
+      "flow_id": "$FLOW",
+      "forge": null,
+      "gates": {
+        "gate_a": "pending",
+        "gate_b": "pending",
+        "gate_contract": "skipped",
+        "gate_spike": "skipped"
+      },
+      "host": "unknown",
+      "initial_files": {},
+      "journal": [
+        {
+          "at": "$AT",
+          "event_id": "init",
+          "next_step": "spec",
+          "outcome": "accepted",
+          "reason": "ok",
+          "request": "94e6631f07ee17c15807c59473c673a0c7f8b71f2dfdaf09205e709d9ce90e30",
+          "revision": 0,
+          "source": "engine",
+          "step": "init",
+          "type": "init"
+        }
+      ],
+      "local_checks": [
+        {
+          "argv": [
+            "true"
+          ],
+          "id": "test",
+          "required": true
+        }
+      ],
+      "main": "$ROOT/main",
+      "main_before": {
+        "branch": "main",
+        "files": {
+          ".gitignore": "420:c0a2deb26c4b142010e64847df9915128ac4a4ed5527bde09bbb608b8bcc5998",
+          "product": "420:cb8a3630353617f1c831bb25b908a0d4ee1205d7ed59946000f2cd564a13450a"
+        },
+        "head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+        "index": "34174fa13c0398b0ea8a47daede0a2646f4311378a2f9cdd51e27a40f9d6c01b"
+      },
+      "mode": "enforce",
+      "plugin_version": "$VERSION",
+      "revision": 0,
+      "route": "spec",
+      "session_id": "",
+      "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+      "spec_hash": "39ba8519945d1b27c4810ddf364090100a886d6a7b62a642e9cafbefd6eeaff6",
+      "spec_order": "tests-first",
+      "step": "spec",
+      "version": 2,
+      "worktree": "$ROOT/worktree"
+    }
+  }
+}

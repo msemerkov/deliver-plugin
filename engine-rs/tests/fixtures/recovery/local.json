@@ -1,0 +1,1000 @@
+{
+  "test_main": [
+    [
+      {
+        "class": "patch",
+        "cycles": {
+          "code_review": 0,
+          "green_loop": 0,
+          "spec_review": 0
+        },
+        "decision": "refresh usage, extend-budget or abort",
+        "delivery_status": "in_progress",
+        "diagnostic": {
+          "evidence": "deliver-engine next",
+          "hint": "Refresh the usage sample for all bound sessions and check next again.",
+          "next_action": "refresh_usage",
+          "reached": [],
+          "reason": "missing_or_stale_sample",
+          "unavailable": [
+            "tokens"
+          ]
+        },
+        "diff_base": "$HEAD",
+        "evidence": "deliver-engine evidence",
+        "evidence_blockers": [
+          "main_confirmation_required"
+        ],
+        "expected": [
+          "abort"
+        ],
+        "flow_id": "$FLOW",
+        "gates": {
+          "gate_a": "skipped",
+          "gate_b": "pending",
+          "gate_contract": "skipped",
+          "gate_spike": "skipped"
+        },
+        "host": "codex",
+        "instructions": {
+          "actions": [
+            "abort"
+          ],
+          "goal": "Stop and resolve the budget pause with the operator.",
+          "path": "$PLUGIN/skills/deliver/references/recovery.md",
+          "required_evidence": [
+            "task_budget"
+          ],
+          "required_roles": [
+            "operator"
+          ],
+          "section": "Task budget"
+        },
+        "mode": "enforce",
+        "plugin_version": "2.8.0",
+        "reason": "task_budget_paused",
+        "reports": {},
+        "revision": 0,
+        "route": "light",
+        "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+        "spec_hash": "6ef11ef4b245bef69ebacfeb411596e02a7638053d800fd2dec377150078174a",
+        "spec_order": "code-first",
+        "step": "implement",
+        "task_budget": {
+          "actors": {},
+          "limits": {
+            "tokens": 100
+          },
+          "measured_at": null,
+          "paused": true,
+          "reached": [],
+          "unavailable": [
+            "cost_usd",
+            "tokens"
+          ],
+          "usage_issue": "missing_or_stale_sample",
+          "used": {
+            "cost_usd": null,
+            "review_cycles": 0,
+            "seconds": 0,
+            "tokens": null
+          }
+        }
+      },
+      {
+        "budget_sessions": [
+          "4813494d137e1631bba301d5acab6e7bb7aa74ce1185d456565ef51d737677b2",
+          "d9298a10d1b0735837dc4bd85dac641b0f3cef27a47e5d53a54f2f3f5b2fcffa"
+        ],
+        "session_changed": true,
+        "session_id": "other"
+      }
+    ]
+  ],
+  "test_missing": [
+    [
+      {
+        "class": "patch",
+        "cycles": {
+          "code_review": 0,
+          "green_loop": 0,
+          "spec_review": 0
+        },
+        "delivery_status": "in_progress",
+        "diff_base": "$HEAD",
+        "evidence": "deliver-engine evidence",
+        "expected": [
+          "implement",
+          "invalidate",
+          "abort"
+        ],
+        "flow_id": "$FLOW",
+        "gates": {
+          "gate_a": "skipped",
+          "gate_b": "pending",
+          "gate_contract": "skipped",
+          "gate_spike": "skipped"
+        },
+        "host": "codex",
+        "instructions": {
+          "actions": [
+            "implement",
+            "invalidate",
+            "abort"
+          ],
+          "goal": "Implement the agreed behavior without editing tests.",
+          "path": "$PLUGIN/skills/deliver/references/work.md",
+          "required_evidence": [
+            "product_diff",
+            "snapshot"
+          ],
+          "required_roles": [
+            "orchestrator"
+          ],
+          "section": "Implementation"
+        },
+        "local_checks": [
+          {
+            "argv": [
+              "true"
+            ],
+            "id": "test",
+            "required": true
+          }
+        ],
+        "mode": "enforce",
+        "plugin_version": "2.8.0",
+        "reason": "ok",
+        "reports": {},
+        "revision": 0,
+        "route": "light",
+        "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+        "spec_hash": "6ef11ef4b245bef69ebacfeb411596e02a7638053d800fd2dec377150078174a",
+        "spec_order": "code-first",
+        "step": "implement",
+        "task_budget": {
+          "actors": {
+            "auto_review": {
+              "cached_input_tokens": 6,
+              "calls": 1,
+              "cost_usd": null,
+              "input_tokens": 8,
+              "output_tokens": 2,
+              "total_tokens": 10,
+              "uncached_input_tokens": 2
+            },
+            "main": {
+              "cached_input_tokens": 6,
+              "calls": 1,
+              "cost_usd": null,
+              "input_tokens": 8,
+              "output_tokens": 2,
+              "total_tokens": 10,
+              "uncached_input_tokens": 2
+            },
+            "subagents": {
+              "cached_input_tokens": 6,
+              "calls": 1,
+              "cost_usd": null,
+              "input_tokens": 8,
+              "output_tokens": 2,
+              "total_tokens": 10,
+              "uncached_input_tokens": 2
+            }
+          },
+          "limits": {
+            "tokens": 50
+          },
+          "measured_at": "2026-12-28T14:12:00.879126+00:00",
+          "paused": false,
+          "reached": [],
+          "unavailable": [
+            "cost_usd"
+          ],
+          "usage_issue": null,
+          "used": {
+            "cost_usd": null,
+            "review_cycles": 0,
+            "seconds": 0,
+            "tokens": 30
+          }
+        }
+      },
+      {
+        "budget_sample": {
+          "actors": {
+            "auto_review": {
+              "cached_input_tokens": 6,
+              "calls": 1,
+              "cost_usd": null,
+              "input_tokens": 8,
+              "output_tokens": 2,
+              "total_tokens": 10,
+              "uncached_input_tokens": 2
+            },
+            "main": {
+              "cached_input_tokens": 6,
+              "calls": 1,
+              "cost_usd": null,
+              "input_tokens": 8,
+              "output_tokens": 2,
+              "total_tokens": 10,
+              "uncached_input_tokens": 2
+            },
+            "subagents": {
+              "cached_input_tokens": 6,
+              "calls": 1,
+              "cost_usd": null,
+              "input_tokens": 8,
+              "output_tokens": 2,
+              "total_tokens": 10,
+              "uncached_input_tokens": 2
+            }
+          },
+          "cost_usd": null,
+          "measured_at": "2026-12-28T14:12:00.879126+00:00",
+          "responses": {
+            "4813494d137e1631bba301d5acab6e7bb7aa74ce1185d456565ef51d737677b2": {
+              "cost": null,
+              "record": "0069c59470e816047fceaa4260bcec7619622620b583a93ed73b872bd2629e8b"
+            },
+            "931b53ab572b9b25303d5d1a5203221b8748a94436df542103b9d4b0969930d6": {
+              "cost": null,
+              "record": "8d129cc32d972e531e9c7a9b48842a80d1d3f60e954b12fcbbd0d1ec35be05ee"
+            },
+            "9b987a0e76e1757b65156f489e9dcdc3570121522b762c963b4163945996599b": {
+              "cost": null,
+              "record": "512b0332c3d4348af188f98d0cb7c898834e7efc0137b1dc0280ad7f5e39f4a7"
+            }
+          },
+          "tokens": 30
+        }
+      }
+    ],
+    [
+      {
+        "class": "patch",
+        "cycles": {
+          "code_review": 0,
+          "green_loop": 0,
+          "spec_review": 0
+        },
+        "decision": "refresh usage, extend-budget or abort",
+        "delivery_status": "in_progress",
+        "diagnostic": {
+          "evidence": "deliver-engine next",
+          "hint": "Refresh the usage sample for all bound sessions and check next again.",
+          "next_action": "refresh_usage",
+          "reached": [],
+          "reason": "missing_or_stale_sample",
+          "unavailable": [
+            "tokens"
+          ]
+        },
+        "diff_base": "$HEAD",
+        "evidence": "deliver-engine evidence",
+        "expected": [
+          "abort"
+        ],
+        "flow_id": "$FLOW",
+        "gates": {
+          "gate_a": "skipped",
+          "gate_b": "pending",
+          "gate_contract": "skipped",
+          "gate_spike": "skipped"
+        },
+        "host": "codex",
+        "instructions": {
+          "actions": [
+            "abort"
+          ],
+          "goal": "Stop and resolve the budget pause with the operator.",
+          "path": "$PLUGIN/skills/deliver/references/recovery.md",
+          "required_evidence": [
+            "task_budget"
+          ],
+          "required_roles": [
+            "operator"
+          ],
+          "section": "Task budget"
+        },
+        "mode": "enforce",
+        "plugin_version": "2.8.0",
+        "reason": "task_budget_paused",
+        "reports": {},
+        "revision": 0,
+        "route": "light",
+        "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+        "spec_hash": "6ef11ef4b245bef69ebacfeb411596e02a7638053d800fd2dec377150078174a",
+        "spec_order": "code-first",
+        "step": "implement",
+        "task_budget": {
+          "actors": {
+            "auto_review": {
+              "cached_input_tokens": 6,
+              "calls": 1,
+              "cost_usd": null,
+              "input_tokens": 8,
+              "output_tokens": 2,
+              "total_tokens": 10,
+              "uncached_input_tokens": 2
+            },
+            "main": {
+              "cached_input_tokens": 6,
+              "calls": 1,
+              "cost_usd": null,
+              "input_tokens": 8,
+              "output_tokens": 2,
+              "total_tokens": 10,
+              "uncached_input_tokens": 2
+            },
+            "subagents": {
+              "cached_input_tokens": 6,
+              "calls": 1,
+              "cost_usd": null,
+              "input_tokens": 8,
+              "output_tokens": 2,
+              "total_tokens": 10,
+              "uncached_input_tokens": 2
+            }
+          },
+          "limits": {
+            "tokens": 50
+          },
+          "measured_at": "2026-12-28T14:12:00.879126+00:00",
+          "paused": true,
+          "reached": [],
+          "unavailable": [
+            "cost_usd",
+            "tokens"
+          ],
+          "usage_issue": "missing_or_stale_sample",
+          "used": {
+            "cost_usd": null,
+            "review_cycles": 0,
+            "seconds": 0,
+            "tokens": 30
+          }
+        }
+      },
+      {
+        "budget_sessions": [
+          "4813494d137e1631bba301d5acab6e7bb7aa74ce1185d456565ef51d737677b2",
+          "d9298a10d1b0735837dc4bd85dac641b0f3cef27a47e5d53a54f2f3f5b2fcffa"
+        ],
+        "session_changed": true,
+        "session_id": "other"
+      }
+    ],
+    [
+      {
+        "class": "patch",
+        "cycles": {
+          "code_review": 0,
+          "green_loop": 0,
+          "spec_review": 0
+        },
+        "decision": "refresh usage, extend-budget or abort",
+        "delivery_status": "in_progress",
+        "diagnostic": {
+          "evidence": "deliver-engine next",
+          "hint": "Ask the operator to raise the reached limits with extend-budget or abort the flow.",
+          "next_action": "extend-budget",
+          "reached": [
+            "tokens"
+          ],
+          "reason": "budget_limit_reached",
+          "unavailable": []
+        },
+        "diff_base": "$HEAD",
+        "evidence": "deliver-engine evidence",
+        "expected": [
+          "abort"
+        ],
+        "flow_id": "$FLOW",
+        "gates": {
+          "gate_a": "skipped",
+          "gate_b": "pending",
+          "gate_contract": "skipped",
+          "gate_spike": "skipped"
+        },
+        "host": "codex",
+        "instructions": {
+          "actions": [
+            "abort"
+          ],
+          "goal": "Stop and resolve the budget pause with the operator.",
+          "path": "$PLUGIN/skills/deliver/references/recovery.md",
+          "required_evidence": [
+            "task_budget"
+          ],
+          "required_roles": [
+            "operator"
+          ],
+          "section": "Task budget"
+        },
+        "mode": "enforce",
+        "plugin_version": "2.8.0",
+        "reason": "task_budget_paused",
+        "reports": {},
+        "revision": 0,
+        "route": "light",
+        "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+        "spec_hash": "6ef11ef4b245bef69ebacfeb411596e02a7638053d800fd2dec377150078174a",
+        "spec_order": "code-first",
+        "step": "implement",
+        "task_budget": {
+          "actors": {
+            "auto_review": {
+              "cached_input_tokens": 12,
+              "calls": 2,
+              "cost_usd": null,
+              "input_tokens": 16,
+              "output_tokens": 4,
+              "total_tokens": 20,
+              "uncached_input_tokens": 4
+            },
+            "main": {
+              "cached_input_tokens": 12,
+              "calls": 2,
+              "cost_usd": null,
+              "input_tokens": 16,
+              "output_tokens": 4,
+              "total_tokens": 20,
+              "uncached_input_tokens": 4
+            },
+            "subagents": {
+              "cached_input_tokens": 12,
+              "calls": 2,
+              "cost_usd": null,
+              "input_tokens": 16,
+              "output_tokens": 4,
+              "total_tokens": 20,
+              "uncached_input_tokens": 4
+            }
+          },
+          "limits": {
+            "tokens": 50
+          },
+          "measured_at": "2026-12-28T14:12:01.298962+00:00",
+          "paused": true,
+          "reached": [
+            "tokens"
+          ],
+          "unavailable": [
+            "cost_usd"
+          ],
+          "usage_issue": null,
+          "used": {
+            "cost_usd": null,
+            "review_cycles": 0,
+            "seconds": 0,
+            "tokens": 60
+          }
+        }
+      },
+      {
+        "budget_sample": {
+          "actors": {
+            "auto_review": {
+              "cached_input_tokens": 12,
+              "calls": 2,
+              "cost_usd": null,
+              "input_tokens": 16,
+              "output_tokens": 4,
+              "total_tokens": 20,
+              "uncached_input_tokens": 4
+            },
+            "main": {
+              "cached_input_tokens": 12,
+              "calls": 2,
+              "cost_usd": null,
+              "input_tokens": 16,
+              "output_tokens": 4,
+              "total_tokens": 20,
+              "uncached_input_tokens": 4
+            },
+            "subagents": {
+              "cached_input_tokens": 12,
+              "calls": 2,
+              "cost_usd": null,
+              "input_tokens": 16,
+              "output_tokens": 4,
+              "total_tokens": 20,
+              "uncached_input_tokens": 4
+            }
+          },
+          "cost_usd": null,
+          "measured_at": "2026-12-28T14:12:01.298962+00:00",
+          "responses": {
+            "02888bf6288e5f41a877bd920a649070338f8b4c55d2821be88e1bef45b1da56": {
+              "cost": 0.1,
+              "record": "02c12196d20651d939ae29bc99500f75a457246afc80d94e6a3cad564363b857"
+            },
+            "4813494d137e1631bba301d5acab6e7bb7aa74ce1185d456565ef51d737677b2": {
+              "cost": null,
+              "record": "0069c59470e816047fceaa4260bcec7619622620b583a93ed73b872bd2629e8b"
+            },
+            "653834e47df45a0a006e9bf4c84a22e565ba4270120f5dae4f8a532b5406e65d": {
+              "cost": 0.1,
+              "record": "79a5cc505d2faa862cdd6337c3db1eb359cc5cdcca5ff6c412b1ea8977448997"
+            },
+            "931b53ab572b9b25303d5d1a5203221b8748a94436df542103b9d4b0969930d6": {
+              "cost": null,
+              "record": "8d129cc32d972e531e9c7a9b48842a80d1d3f60e954b12fcbbd0d1ec35be05ee"
+            },
+            "9b987a0e76e1757b65156f489e9dcdc3570121522b762c963b4163945996599b": {
+              "cost": null,
+              "record": "512b0332c3d4348af188f98d0cb7c898834e7efc0137b1dc0280ad7f5e39f4a7"
+            },
+            "d9298a10d1b0735837dc4bd85dac641b0f3cef27a47e5d53a54f2f3f5b2fcffa": {
+              "cost": 0.1,
+              "record": "4b70a620eab209a67139084736036742876fae9f0b9b93f467e84519d3193029"
+            }
+          },
+          "tokens": 60
+        }
+      }
+    ],
+    [
+      {
+        "class": "patch",
+        "cycles": {
+          "code_review": 0,
+          "green_loop": 0,
+          "spec_review": 0
+        },
+        "decision": "refresh usage, extend-budget or abort",
+        "delivery_status": "in_progress",
+        "diagnostic": {
+          "evidence": "deliver-engine next",
+          "hint": "Refresh the usage sample for all bound sessions and check next again.",
+          "next_action": "refresh_usage",
+          "reached": [
+            "tokens"
+          ],
+          "reason": "usage_unavailable",
+          "unavailable": [
+            "tokens"
+          ]
+        },
+        "diff_base": "$HEAD",
+        "evidence": "deliver-engine evidence",
+        "expected": [
+          "abort"
+        ],
+        "flow_id": "$FLOW",
+        "gates": {
+          "gate_a": "skipped",
+          "gate_b": "pending",
+          "gate_contract": "skipped",
+          "gate_spike": "skipped"
+        },
+        "host": "codex",
+        "instructions": {
+          "actions": [
+            "abort"
+          ],
+          "goal": "Stop and resolve the budget pause with the operator.",
+          "path": "$PLUGIN/skills/deliver/references/recovery.md",
+          "required_evidence": [
+            "task_budget"
+          ],
+          "required_roles": [
+            "operator"
+          ],
+          "section": "Task budget"
+        },
+        "mode": "enforce",
+        "plugin_version": "2.8.0",
+        "reason": "task_budget_paused",
+        "reports": {},
+        "revision": 0,
+        "route": "light",
+        "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+        "spec_hash": "6ef11ef4b245bef69ebacfeb411596e02a7638053d800fd2dec377150078174a",
+        "spec_order": "code-first",
+        "step": "implement",
+        "task_budget": {
+          "actors": {
+            "auto_review": {
+              "cached_input_tokens": 12,
+              "calls": 2,
+              "cost_usd": null,
+              "input_tokens": 16,
+              "output_tokens": 4,
+              "total_tokens": 20,
+              "uncached_input_tokens": 4
+            },
+            "main": {
+              "cached_input_tokens": 12,
+              "calls": 2,
+              "cost_usd": null,
+              "input_tokens": 16,
+              "output_tokens": 4,
+              "total_tokens": 20,
+              "uncached_input_tokens": 4
+            },
+            "subagents": {
+              "cached_input_tokens": 12,
+              "calls": 2,
+              "cost_usd": null,
+              "input_tokens": 16,
+              "output_tokens": 4,
+              "total_tokens": 20,
+              "uncached_input_tokens": 4
+            }
+          },
+          "limits": {
+            "tokens": 50
+          },
+          "measured_at": "2026-12-28T14:12:01.298962+00:00",
+          "paused": true,
+          "reached": [
+            "tokens"
+          ],
+          "unavailable": [
+            "cost_usd",
+            "tokens"
+          ],
+          "usage_issue": "usage_unavailable",
+          "used": {
+            "cost_usd": null,
+            "review_cycles": 0,
+            "seconds": 1,
+            "tokens": 60
+          }
+        }
+      },
+      {}
+    ]
+  ],
+  "test_projections": [
+    {
+      "ci_status": null,
+      "current": 3,
+      "delivery_status": "in_progress",
+      "done": false,
+      "flow": "deliver feature/demo",
+      "note": "implement",
+      "pr_status": null,
+      "session_id": "",
+      "steps": [
+        "intake+plan",
+        "worktree",
+        "implement",
+        "tests",
+        "green loop",
+        "code review",
+        "your review",
+        "mr"
+      ]
+    },
+    {
+      "ci_status": "unknown",
+      "data_class": "live",
+      "delivery_status": "in_progress",
+      "failures": {},
+      "host": "codex",
+      "mode": "enforce",
+      "plugin_version": "2.8.0",
+      "pr_status": "unknown",
+      "recorded_interventions": 0,
+      "revision": 0,
+      "route": "light",
+      "seconds": 0.0,
+      "session_hash": null,
+      "stage_seconds": {},
+      "started": "2026-12-28T14:12:04.569613+00:00",
+      "status": "open",
+      "updated": "2026-12-28T14:12:04.569613+00:00",
+      "version": 2
+    }
+  ],
+  "test_rebind": [
+    [
+      {
+        "class": "patch",
+        "cycles": {
+          "code_review": 0,
+          "green_loop": 0,
+          "spec_review": 0
+        },
+        "decision": "refresh usage, extend-budget or abort",
+        "delivery_status": "in_progress",
+        "diagnostic": {
+          "evidence": "deliver-engine next",
+          "hint": "Refresh the usage sample for all bound sessions and check next again.",
+          "next_action": "refresh_usage",
+          "reached": [],
+          "reason": "missing_session",
+          "unavailable": [
+            "tokens"
+          ]
+        },
+        "diff_base": "$HEAD",
+        "evidence": "deliver-engine evidence",
+        "expected": [
+          "abort"
+        ],
+        "flow_id": "$FLOW",
+        "gates": {
+          "gate_a": "skipped",
+          "gate_b": "pending",
+          "gate_contract": "skipped",
+          "gate_spike": "skipped"
+        },
+        "host": "codex",
+        "instructions": {
+          "actions": [
+            "abort"
+          ],
+          "goal": "Stop and resolve the budget pause with the operator.",
+          "path": "$PLUGIN/skills/deliver/references/recovery.md",
+          "required_evidence": [
+            "task_budget"
+          ],
+          "required_roles": [
+            "operator"
+          ],
+          "section": "Task budget"
+        },
+        "mode": "enforce",
+        "plugin_version": "2.8.0",
+        "reason": "task_budget_paused",
+        "reports": {},
+        "revision": 0,
+        "route": "light",
+        "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+        "spec_hash": "6ef11ef4b245bef69ebacfeb411596e02a7638053d800fd2dec377150078174a",
+        "spec_order": "code-first",
+        "step": "implement",
+        "task_budget": {
+          "actors": {},
+          "limits": {
+            "tokens": 25
+          },
+          "measured_at": null,
+          "paused": true,
+          "reached": [],
+          "unavailable": [
+            "cost_usd",
+            "tokens"
+          ],
+          "usage_issue": "missing_session",
+          "used": {
+            "cost_usd": null,
+            "review_cycles": 0,
+            "seconds": 0,
+            "tokens": null
+          }
+        }
+      },
+      {
+        "budget_sessions": [
+          "4813494d137e1631bba301d5acab6e7bb7aa74ce1185d456565ef51d737677b2",
+          "d9298a10d1b0735837dc4bd85dac641b0f3cef27a47e5d53a54f2f3f5b2fcffa"
+        ],
+        "session_changed": true,
+        "session_id": "other"
+      }
+    ],
+    [
+      {
+        "class": "patch",
+        "cycles": {
+          "code_review": 0,
+          "green_loop": 0,
+          "spec_review": 0
+        },
+        "decision": "refresh usage, extend-budget or abort",
+        "delivery_status": "in_progress",
+        "diagnostic": {
+          "evidence": "deliver-engine next",
+          "hint": "Ask the operator to raise the reached limits with extend-budget or abort the flow.",
+          "next_action": "extend-budget",
+          "reached": [
+            "tokens"
+          ],
+          "reason": "budget_limit_reached",
+          "unavailable": []
+        },
+        "diff_base": "$HEAD",
+        "evidence": "deliver-engine evidence",
+        "expected": [
+          "abort"
+        ],
+        "flow_id": "$FLOW",
+        "gates": {
+          "gate_a": "skipped",
+          "gate_b": "pending",
+          "gate_contract": "skipped",
+          "gate_spike": "skipped"
+        },
+        "host": "codex",
+        "instructions": {
+          "actions": [
+            "abort"
+          ],
+          "goal": "Stop and resolve the budget pause with the operator.",
+          "path": "$PLUGIN/skills/deliver/references/recovery.md",
+          "required_evidence": [
+            "task_budget"
+          ],
+          "required_roles": [
+            "operator"
+          ],
+          "section": "Task budget"
+        },
+        "mode": "enforce",
+        "plugin_version": "2.8.0",
+        "reason": "task_budget_paused",
+        "reports": {},
+        "revision": 0,
+        "route": "light",
+        "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+        "spec_hash": "6ef11ef4b245bef69ebacfeb411596e02a7638053d800fd2dec377150078174a",
+        "spec_order": "code-first",
+        "step": "implement",
+        "task_budget": {
+          "actors": {
+            "auto_review": {
+              "cached_input_tokens": 12,
+              "calls": 2,
+              "cost_usd": 0.2,
+              "input_tokens": 16,
+              "output_tokens": 4,
+              "total_tokens": 20,
+              "uncached_input_tokens": 4
+            },
+            "main": {
+              "cached_input_tokens": 12,
+              "calls": 2,
+              "cost_usd": 0.2,
+              "input_tokens": 16,
+              "output_tokens": 4,
+              "total_tokens": 20,
+              "uncached_input_tokens": 4
+            },
+            "subagents": {
+              "cached_input_tokens": 12,
+              "calls": 2,
+              "cost_usd": 0.2,
+              "input_tokens": 16,
+              "output_tokens": 4,
+              "total_tokens": 20,
+              "uncached_input_tokens": 4
+            }
+          },
+          "limits": {
+            "tokens": 25
+          },
+          "measured_at": "2026-12-28T14:12:02.431568+00:00",
+          "paused": true,
+          "reached": [
+            "tokens"
+          ],
+          "unavailable": [],
+          "usage_issue": null,
+          "used": {
+            "cost_usd": 0.6,
+            "review_cycles": 0,
+            "seconds": 0,
+            "tokens": 60
+          }
+        }
+      },
+      {
+        "budget_sample": {
+          "actors": {
+            "auto_review": {
+              "cached_input_tokens": 12,
+              "calls": 2,
+              "cost_usd": 0.2,
+              "input_tokens": 16,
+              "output_tokens": 4,
+              "total_tokens": 20,
+              "uncached_input_tokens": 4
+            },
+            "main": {
+              "cached_input_tokens": 12,
+              "calls": 2,
+              "cost_usd": 0.2,
+              "input_tokens": 16,
+              "output_tokens": 4,
+              "total_tokens": 20,
+              "uncached_input_tokens": 4
+            },
+            "subagents": {
+              "cached_input_tokens": 12,
+              "calls": 2,
+              "cost_usd": 0.2,
+              "input_tokens": 16,
+              "output_tokens": 4,
+              "total_tokens": 20,
+              "uncached_input_tokens": 4
+            }
+          },
+          "cost_usd": 0.6,
+          "measured_at": "2026-12-28T14:12:02.431568+00:00",
+          "responses": {
+            "02888bf6288e5f41a877bd920a649070338f8b4c55d2821be88e1bef45b1da56": {
+              "cost": 0.1,
+              "record": "036281e68271b0fecb9c9adba0ceb2db16590592f238f92f831bea6b6038c28c"
+            },
+            "4813494d137e1631bba301d5acab6e7bb7aa74ce1185d456565ef51d737677b2": {
+              "cost": 0.1,
+              "record": "0917ea1e97d4bc3c33e19744fb96044e694b6f5b8dd5163b4c023a12166869ce"
+            },
+            "653834e47df45a0a006e9bf4c84a22e565ba4270120f5dae4f8a532b5406e65d": {
+              "cost": 0.1,
+              "record": "e0a566cb80d2960b142ecee1e667850ef0ffcc4add5cee73b8141f9bef787954"
+            },
+            "931b53ab572b9b25303d5d1a5203221b8748a94436df542103b9d4b0969930d6": {
+              "cost": 0.1,
+              "record": "42235a5312860387553830d3d61c392859484fdae27c3f6dc6849c49465e70d8"
+            },
+            "9b987a0e76e1757b65156f489e9dcdc3570121522b762c963b4163945996599b": {
+              "cost": 0.1,
+              "record": "f8381c83dc4493ed422845b17c742eb35a84819cf391d71e1a92bc3344336ac4"
+            },
+            "d9298a10d1b0735837dc4bd85dac641b0f3cef27a47e5d53a54f2f3f5b2fcffa": {
+              "cost": 0.1,
+              "record": "783110b1a87c510497c67f674101a138afcdfd7033b7a34b7c2dc34958073a8c"
+            }
+          },
+          "tokens": 60
+        }
+      }
+    ]
+  ],
+  "test_shadow": [
+    {
+      "delivery_status": "in_progress",
+      "expected": [
+        "implement",
+        "invalidate",
+        "abort"
+      ],
+      "flow_id": "$FLOW",
+      "gates": {
+        "gate_a": "skipped",
+        "gate_b": "pending",
+        "gate_contract": "skipped",
+        "gate_spike": "skipped"
+      },
+      "instructions": {
+        "actions": [
+          "implement",
+          "invalidate",
+          "abort"
+        ],
+        "goal": "Simulate this transition without executing work.",
+        "path": "$PLUGIN/skills/deliver/references/work.md",
+        "required_evidence": [
+          "observation"
+        ],
+        "required_roles": [],
+        "section": "Implementation"
+      },
+      "local_checks": [
+        {
+          "argv": [
+            "true"
+          ],
+          "id": "test",
+          "required": true
+        }
+      ],
+      "mode": "shadow",
+      "reason": "ok",
+      "revision": 0,
+      "route": "light",
+      "step": "implement"
+    },
+    {
+      "session_changed": true,
+      "session_id": "new"
+    }
+  ]
+}

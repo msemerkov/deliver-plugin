@@ -1,0 +1,187 @@
+{
+  "args": [
+    "event",
+    "review",
+    "--flow",
+    "11111111111111111111111111111111",
+    "--rev",
+    "0",
+    "--id",
+    "0"
+  ],
+  "merged": {
+    "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+    "issues": [
+      {
+        "confidence": "CONFIRMED",
+        "fix": "password=private",
+        "id": "1",
+        "location": "test.py:11",
+        "owner": "tester",
+        "rule": "validation",
+        "severity": "MAJOR",
+        "source": "deliver-correctness-reviewer+deliver-code-reviewer",
+        "sources": [
+          "deliver-correctness-reviewer",
+          "deliver-code-reviewer"
+        ],
+        "summary": "Straße lacks test coverage"
+      }
+    ],
+    "merged_from": [
+      "deliver-correctness-reviewer",
+      "deliver-code-reviewer"
+    ],
+    "positive_notes": [
+      "ok"
+    ],
+    "reviewer": "deliver-merged-review",
+    "verdict": "OBJECTIONS"
+  },
+  "proof": {
+    "base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+    "contract_hash": "a8504f5b3d1cce67e202ab45cb2d6df4f2f47f09518166692fb8f5a5160a2818",
+    "deviations": [],
+    "issues": [
+      {
+        "confidence": "CONFIRMED",
+        "fix": "[redacted]",
+        "id": "1",
+        "location": "test.py:11",
+        "owner": "tester",
+        "rule": "validation",
+        "severity": "MAJOR",
+        "source": "deliver-correctness-reviewer+deliver-code-reviewer",
+        "sources": [
+          "deliver-correctness-reviewer",
+          "deliver-code-reviewer"
+        ],
+        "summary": "Straße lacks test coverage"
+      }
+    ],
+    "owners": [
+      "tester"
+    ],
+    "reviewers": [
+      "deliver-correctness-reviewer",
+      "deliver-code-reviewer"
+    ],
+    "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+    "spec_hash": "39ba8519945d1b27c4810ddf364090100a886d6a7b62a642e9cafbefd6eeaff6",
+    "type": "review",
+    "verdict": "OBJECTIONS"
+  },
+  "reports": {
+    "11111111111111111111111111111111-0-deliver-code-reviewer.json": {
+      "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+      "flow_id": "11111111111111111111111111111111",
+      "issues": [
+        {
+          "confidence": "CONFIRMED",
+          "fix": "password=private",
+          "id": "1",
+          "location": "test.py:11",
+          "owner": "tester",
+          "rule": "validation",
+          "severity": "MAJOR",
+          "source": "deliver-code-reviewer",
+          "summary": "Straße lacks test coverage"
+        }
+      ],
+      "positive_notes": [
+        "ok"
+      ],
+      "reviewer": "deliver-code-reviewer",
+      "revision": 0,
+      "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+      "spec_hash": "39ba8519945d1b27c4810ddf364090100a886d6a7b62a642e9cafbefd6eeaff6",
+      "verdict": "OBJECTIONS"
+    },
+    "11111111111111111111111111111111-0-deliver-correctness-reviewer.json": {
+      "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+      "flow_id": "11111111111111111111111111111111",
+      "issues": [
+        {
+          "confidence": "CONFIRMED",
+          "fix": "password=private",
+          "id": "0",
+          "location": "test.py:10",
+          "owner": "tester",
+          "rule": "validation",
+          "severity": "MINOR",
+          "source": "deliver-correctness-reviewer",
+          "summary": "STRASSE lacks test coverage"
+        }
+      ],
+      "positive_notes": [
+        "ok"
+      ],
+      "reviewer": "deliver-correctness-reviewer",
+      "revision": 0,
+      "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+      "spec_hash": "39ba8519945d1b27c4810ddf364090100a886d6a7b62a642e9cafbefd6eeaff6",
+      "verdict": "NO_OBJECTIONS"
+    }
+  },
+  "view": {
+    "class": "major",
+    "cycles": {
+      "code_review": 1,
+      "green_loop": 0,
+      "spec_review": 0
+    },
+    "delivery_status": "in_progress",
+    "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+    "evidence": "deliver-engine evidence",
+    "expected": [
+      "tests",
+      "invalidate",
+      "abort"
+    ],
+    "flow_id": "11111111111111111111111111111111",
+    "gates": {
+      "gate_a": "approved",
+      "gate_b": "pending",
+      "gate_contract": "skipped",
+      "gate_spike": "skipped"
+    },
+    "host": "test",
+    "instructions": {
+      "actions": [
+        "tests",
+        "invalidate",
+        "abort"
+      ],
+      "goal": "Address the assigned corrections. Cover the agreed behavior without weakening assertions.",
+      "path": "$PLUGIN/skills/deliver/references/work.md",
+      "required_evidence": [
+        "test_diff",
+        "snapshot"
+      ],
+      "required_roles": [
+        "deliver-tester"
+      ],
+      "section": "Tests"
+    },
+    "last_checks": {
+      "test": {
+        "exit": 0,
+        "log": ".agents/deliver/test.log",
+        "reason": "passed"
+      }
+    },
+    "mode": "enforce",
+    "owners": [
+      "tester"
+    ],
+    "plugin_version": "2.8.0",
+    "reason": "ok",
+    "reports": {},
+    "revision": 1,
+    "route": "spec",
+    "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+    "spec_hash": "39ba8519945d1b27c4810ddf364090100a886d6a7b62a642e9cafbefd6eeaff6",
+    "spec_order": "code-first",
+    "step": "tests"
+  }
+}

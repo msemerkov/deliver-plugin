@@ -1,0 +1,16 @@
+route: light
+base: main
+forge: github
+sensitive_paths:
+  - "lib/tenant/**"
+required_checks: ["project", "shared"]
+local_checks:
+  - id: build
+    argv: ["true"]
+    required: true
+  - id: test
+    argv: ["true"]
+    required: true
+  - id: lint
+    argv: ["false"]
+    required: false
