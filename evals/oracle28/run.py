@@ -42,6 +42,7 @@ def prepare(dest):
     work = dest / "engine-rs"
     (work / "src").mkdir()
     shutil.copyfile(ENGINE / "src/guidance.json", work / "src/guidance.json")
+    shutil.copyfile(ENGINE / "src/steps.json", work / "src/steps.json")
     # Only the version expected by the harness for the new executable varies.
     version = tomllib.loads((ENGINE / "Cargo.toml").read_text())["package"]["version"]
     fixture = work / "release_fixture.py"

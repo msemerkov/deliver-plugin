@@ -5,9 +5,11 @@
 задачах нужны отдельные прогоны с человеком. Нулевые расходы на вызовы моделей
 в локальном тесте ничего не говорят о стоимости живой задачи.
 
+Команды исторических проверок ниже относятся к [снимку 3.0](https://github.com/msemerkov/deliver-plugin/tree/c040edcc92287ecdc5b69946277cacbecb33a68e). Из текущего дерева запускайте [изолированный эталон](../evals/oracle28/README.md).
+
 ## Контракт CLI до оптимизации · №101
 
-Из корня проекта запустите [шесть сценариев](../tests/engine/test_cli_contract.py).
+Из корня проекта запустите [шесть сценариев](https://github.com/msemerkov/deliver-plugin/blob/c040edcc92287ecdc5b69946277cacbecb33a68e/tests/engine/test_cli_contract.py).
 Они также входят в общий запуск unittest в CI.
 
 ```sh
@@ -59,14 +61,14 @@ inode, права, размер, ctime, mtime и прежний отпечато
 оба дерева независимо от кеша. Для принудительного полного обхода
 достаточно убрать только файл кеша из каталога процесса.
 
-[Контрольные сценарии](../tests/engine/test_snapshot_cache.py) сравнивают
+[Контрольные сценарии](https://github.com/msemerkov/deliver-plugin/blob/c040edcc92287ecdc5b69946277cacbecb33a68e/tests/engine/test_snapshot_cache.py) сравнивают
 результаты с полным обходом. [Парные замеры](../evals/performance/README.md#повторная-проверка-86)
 проводятся отдельно для чистого дерева и одной правки.
 
 ## Типы переходов и совместимость v2 · №104
 
-[Строгая проверка](../pyrightconfig.json) охватывает [ядро](../lib/deliver_engine/core.py),
-[типы данных](../lib/deliver_engine/transitions.py) и [контрольные примеры](../tests/typing/core_contract.py).
+[Строгая проверка](https://github.com/msemerkov/deliver-plugin/blob/c040edcc92287ecdc5b69946277cacbecb33a68e/pyrightconfig.json) охватывает [ядро](https://github.com/msemerkov/deliver-plugin/blob/c040edcc92287ecdc5b69946277cacbecb33a68e/lib/deliver_engine/core.py),
+[типы данных](https://github.com/msemerkov/deliver-plugin/blob/c040edcc92287ecdc5b69946277cacbecb33a68e/lib/deliver_engine/transitions.py) и [контрольные примеры](https://github.com/msemerkov/deliver-plugin/blob/c040edcc92287ecdc5b69946277cacbecb33a68e/tests/typing/core_contract.py).
 Поле `type` определяет набор полей события. Для этапов и решений используются
 строковые Enum. Состояния, согласования и события сохраняют формат JSON v2.
 Входные данные по-прежнему проверяются при загрузке и переходе.
@@ -83,7 +85,7 @@ PYTHONPATH=lib:tests/engine python3 -B -m unittest -v test_core test_transition_
 начнёт принимать несовместимое событие, неиспользованное исключение само
 вызовет ошибку CI. Для работы плагина Node.js и Pyright не требуются.
 
-[Тест совместимости](../tests/engine/test_transition_types.py) загружает
+[Тест совместимости](https://github.com/msemerkov/deliver-plugin/blob/c040edcc92287ecdc5b69946277cacbecb33a68e/tests/engine/test_transition_types.py) загружает
 сохранённый пример 2.7.0, проверяет побайтовое совпадение после записи,
 продолжает процесс и проверяет отказ при изменении состояния без обновления
 контрольной суммы. В примере пути заменены на фиктивные до вычисления суммы.
@@ -97,22 +99,22 @@ PYTHONPATH=lib:tests/engine python3 -B -m unittest -v test_core test_transition_
 PYTHONPATH=lib:tests/engine python3 -B -m unittest -v test_workflow test_cli_contract test_e2e.Flow.test_cli_pilot_and_rollback
 ```
 
-[Инициализация](../lib/deliver_engine/intake.py) принимает `Start` или `Migration`.
+[Инициализация](https://github.com/msemerkov/deliver-plugin/blob/c040edcc92287ecdc5b69946277cacbecb33a68e/lib/deliver_engine/intake.py) принимает `Start` или `Migration`.
 Оба запроса — отдельные неизменяемые именованные кортежи. Для получения полей
 используйте `_asdict()`, для определения операции — `command`. Раньше
 `Migration` наследовал `Start`. Формат запроса в журнале v2 сохранён.
-[Сценарии](../lib/deliver_engine/workflow.py) работают в текущем рабочем дереве.
+[Сценарии](https://github.com/msemerkov/deliver-plugin/blob/c040edcc92287ecdc5b69946277cacbecb33a68e/lib/deliver_engine/workflow.py) работают в текущем рабочем дереве.
 `initialize`, `event`, `resume` и `ship` сами берут блокировку. Между опросами CI
 `ship` освобождает её и при следующем опросе снова сверяет процесс и ревизию.
 Обработчик чата и `run` вызывают `event_locked` внутри уже взятой блокировки.
 
-[Обработчики действий](../lib/deliver_engine/actions.py) собирают доказательства
+[Обработчики действий](https://github.com/msemerkov/deliver-plugin/blob/c040edcc92287ecdc5b69946277cacbecb33a68e/lib/deliver_engine/actions.py) собирают доказательства
 для ядра и вызывают адаптер площадки через `publish`. Для ручного решения CLI
 передаёт функцию подтверждения. При отказе она должна выбросить исключение.
 Без неё ручное согласование и отправка завершаются с `operator_terminal_required`.
 Для решения через чат по-прежнему проверяются сообщение хоста и привязка к сессии.
 
-[Тесты](../tests/engine/test_workflow.py) сверяют хеши запросов v2 для старта,
+[Тесты](https://github.com/msemerkov/deliver-plugin/blob/c040edcc92287ecdc5b69946277cacbecb33a68e/tests/engine/test_workflow.py) сверяют хеши запросов v2 для старта,
 миграции и события. Один и тот же запрос можно повторить через другой интерфейс
 без новой ревизии. После сбоя между записью состояния и обновлением `progress.json`
 команда `resume` восстанавливает отображение прогресса по сохранённому состоянию.

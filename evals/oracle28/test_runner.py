@@ -59,3 +59,6 @@ class Isolation(unittest.TestCase):
             self.assertFalse((dest / ".git").exists())
             self.assertTrue((work / "hook_contract.py").is_file())
             self.assertTrue((work / "src/guidance.json").is_file())
+            for table in ["steps.json", "guidance.json"]:
+                self.assertEqual((work / "src" / table).read_bytes(),
+                                 (run.ENGINE / "src" / table).read_bytes())

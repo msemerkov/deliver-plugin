@@ -7,12 +7,12 @@ The shared publisher rechecks Gate B and the worktree before it writes.
 
 ## Forge adapters
 
-[The publisher](../lib/deliver_engine/publish.py) owns approval binding,
+[The publisher](../engine-rs/src/publish.rs) owns approval binding,
 commit, push, request intent and recovery. Each adapter implements `lookup`,
 `create`, `labels` and `observe`. Only `create` receives the write command
 runner. Select the adapter with `--forge` at intake.
 
-| Capability | [GitHub](../lib/deliver_engine/github.py) | [GitLab](../lib/deliver_engine/gitlab.py) |
+| Capability | [GitHub](../engine-rs/src/github.rs) | [GitLab](../engine-rs/src/gitlab.rs) |
 |---|---|---|
 | Find or create an open same-project request and verify labels | PR via gh | MR via glab |
 | Required checks on the pushed SHA | Check runs, commit contexts and branch rules | Current jobs in the latest matching MR pipeline |
@@ -67,13 +67,12 @@ on the forge. A new approved push needs a new SHA and observation.
 ## Reproduce the offline tests
 
 ```sh
-python3 -m unittest discover -v -s tests/engine -p test_e2e.py
+cargo test --manifest-path engine-rs/Cargo.toml --release --locked --test publish
+cargo test --manifest-path engine-rs/Cargo.toml --release --locked --bin deliver-engine publish_replay::
 ```
 
-The test uses a real local bare Git remote, a dirty main checkout and a linked
-worktree. Only the file transport is enabled. User approvals, role outcomes
-and forge CLI responses are simulated. The route matrix exercises the core
-and publisher in process. Crash tests interrupt calls on either side of a
-write and reload the last checkpoint. Run the separate CLI and storage tests
-for locking, persistence and host integration. Passing this simulation does
-not certify a real authenticated GitHub or GitLab installation.
+These tests use local Git repositories, a dirty main checkout and a linked
+worktree. Only the file transport is enabled. Operator responses and forge
+CLI responses are simulated. Crash tests interrupt calls on either side of
+a write and reload the last checkpoint. Authenticated publication requires
+a separate integration check.

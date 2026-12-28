@@ -56,7 +56,7 @@ def rewrite(src, text):
     text = text.replace(" | jq .pointer", "").replace(
         "and give that small JSON object", "and give only the pointer object"
     )
-    text = re.sub(r"\[([^]]+)\]\(\.\./(?:tests|lib)/[^)]+\)", r"\1", text)
+    text = re.sub(r"\[([^]]+)\]\(\.\./(?:tests|lib|engine-rs)/[^)]+\)", r"\1", text)
     if src.name == "SKILL.md" and src.parent.name == "deliver":
         text = (text[:text.index("Existing state determines")]
                 + "Require `enforce`. Stop on any error or unknown state. "
@@ -84,9 +84,6 @@ report_path: .agents/deliver/reports/assigned.json
 ```
 
 For all other assignments follow the rules below.""")
-    if src.name == "engine-routes.md":
-        text = text.replace("Исполняемая таблица находится в core.py.", "Маршруты исполняет deliver-engine.")
-        text = text.replace("Проверка матрицы в test_core.py", "Проверка матрицы")
     if src.name == "engine.md":
         text = text.replace("Python fnmatch", "wildcard matching")
         text = (
@@ -290,7 +287,7 @@ def stage(binary, dest, prefix=None, *, sequence=1):
                 [engine, "doctor"], env=dict(PATH=home, HOME=home), cwd=home, timeout=15
             )
             if json.loads(report).get("runtime") != "rust":
-                raise ValueError("native build required, omit legacy-compat")
+                raise ValueError("native build required")
             mode = subprocess.check_output(
                 [engine, "mode"], env=dict(PATH=home, HOME=home, DELIVER_ENGINE="legacy"),
                 cwd=home, timeout=15

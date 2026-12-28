@@ -23,7 +23,7 @@ lets an operator accept a new baseline. Both modes depend on host permissions
 for prevention.
 
 The following results cover macOS 26.7.3, Darwin 25.6.0, Deliver 2.8 development
-tree based on `69f182b`. The [installed adapter test](../tests/engine/test_install.py)
+tree based on `69f182b`. The [installed adapter test](https://github.com/msemerkov/deliver-plugin/blob/c040edcc92287ecdc5b69946277cacbecb33a68e/tests/engine/test_install.py)
 ran a direct shell write from a linked worktree with each target installed.
 In **all four layouts**, the dirty main file changed, `git-check` reported
 `main_checkout_changed:product` and the saved flow stayed byte-for-byte

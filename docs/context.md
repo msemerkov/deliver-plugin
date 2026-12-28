@@ -93,20 +93,13 @@ A guard checks snapshots at workflow boundaries. It cannot prevent every
 shell side effect, infer intent or prove who edited a file. The host and
 orchestrator must isolate workers and preserve independent review.
 
-The [route tests](../tests/engine/test_instructions.py) check headings, role
-identities, permissions and guide fields including retries and stops.
-The [instruction tests](../tests/engine/test_instruction_contract.py)
-parse CLI examples without executing them. They compare the **Enforce write
-scope** tables in both writer files with the actual guard on nested paths.
-Each table must list product, tests, specs, contracts and outside once.
-The tests deliberately reverse both an allowed and a denied edit.
-The engine never loads these tables as authorization.
-
 When changing instructions, review the prose against the table above and
-the [RED](../tests/engine/test_regression.py), [local check](../tests/engine/test_local_checks.py)
-and [publication](../tests/engine/test_chat.py) scenarios. Check who acts,
-which artifacts can change, which command runs and when to stop. Resolve
-semantic differences in review. CI checks the structured examples only.
+the RED, local check and publication scenarios. Check who acts, which
+artifacts can change, which command runs and when to stop. Both writers
+must describe product, tests, specs, contracts and outside paths exactly once
+in the **Enforce write scope** table. The engine never uses these tables
+as authorization. Verify the actual guard on nested paths and check the
+instructions for retries and stops.
 
 ## Optional source reads
 

@@ -3,25 +3,32 @@
 Only local bare Git, scripted PTY answers and the #97 fake GitHub CLI are used.
 No model session, user profile or network remote is involved.
 """
+import hashlib
 import json
 import os
 from pathlib import Path
+import pty
+import select
 import shlex
 import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = ROOT / "evals/reliability/readiness97"
 PORT = ROOT / "evals/portability"
-sys.path.insert(0, str(FIXTURES))
-import codex97
+sys.path.insert(0, str(PORT))
 from test_update123 import bootstrap, keypair, pack, seal, writable
 
 
-class Active(codex97.Trial):
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+class Active(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         temp = tempfile.TemporaryDirectory()
@@ -48,12 +55,32 @@ class Active(codex97.Trial):
             seal(pack(engine, seq), release, cls.media[seq])
 
     def setUp(self):
-        super().setUp()
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name).resolve()
+        self.main = self.root / "main"
+        self.wt = self.root / "worktree"
+        self.remote = self.root / "origin.git"
+        self.env = dict(HOME=str(self.root), PATH="/usr/bin:/bin", GIT_ALLOW_PROTOCOL="file",
+                        GIT_CONFIG_NOSYSTEM="1", GIT_TERMINAL_PROMPT="0", GIT_AUTHOR_NAME="Test",
+                        GIT_COMMITTER_NAME="Test", GIT_AUTHOR_EMAIL="test@example.org",
+                        GIT_COMMITTER_EMAIL="test@example.org")
+        self.git("init", "--bare", "-b", "main", self.remote, cwd=self.root)
+        self.git("init", "-b", "main", self.main, cwd=self.root)
+        self.git("remote", "add", "origin", self.remote, cwd=self.main)
+        (self.main / ".gitignore").write_text(".agents/\n")
+        (self.main / "product").write_text("initial")
+        self.git("add", ".", cwd=self.main)
+        self.git("commit", "-m", "base", cwd=self.main)
+        self.git("push", "origin", "main", cwd=self.main)
+        self.git("worktree", "add", "-b", "feature/demo", self.wt, cwd=self.main)
+        (self.main / "product").write_text("unsaved user edits")
+        self.data = self.wt / ".agents/deliver"
+        self.data.mkdir(parents=True)
+        (self.data / "plan.md").write_text("confirmed")
+        self.sid = "primary"
         self.home = self.root / "store"
         self.addCleanup(writable, self.home)
-        self.prefix = []
-        self.order = "tests-first"
-        self.terminal = True
         self.state = self.data / "state.json"
         self.tools = self.root / "tools"
         self.tools.mkdir()
@@ -76,12 +103,99 @@ exec /usr/bin/git "$@"
                         CODEX_THREAD_ID=self.sid, DELIVER_NOTIFY_DRY_RUN="1",
                         PATH=str(self.tools) + ":/usr/bin:/bin")
 
+    def git(self, *args, cwd):
+        return subprocess.check_output(["/usr/bin/git", *args], cwd=cwd, env=self.env,
+                                       stderr=subprocess.PIPE, text=True, timeout=30).strip()
+
+    def assert_main_intact(self):
+        files = {path.name: path.read_bytes() for path in self.main.iterdir() if path.name != ".git"}
+        self.assertEqual(files, {".gitignore": b".agents/\n", "product": b"unsaved user edits"})
+
+    def manage(self, action, *args):
+        return Path(subprocess.check_output([self.updater, action, self.home, *args],
+                    cwd=self.root, env=dict(HOME=str(self.root), PATH="/nonexistent"),
+                    text=True, timeout=30).strip())
+
+    def call(self, *args, error=None):
+        p = subprocess.run([self.engine, *args], cwd=self.wt, env=self.env,
+                           capture_output=True, timeout=30)
+        self.assertEqual(p.returncode, int(error is not None), p)
+        self.assertFalse(p.stdout if error else p.stderr, p)
+        result = json.loads(p.stderr if error else p.stdout)
+        if error:
+            self.assertEqual(result["reason"], error)
+        return result
+
+    def gate(self, *, terminal_only=True, notifications):
+        config = self.data / "config.json"
+        config.write_text(json.dumps(dict(
+            product=["product"], tests=["test.txt"], test=[str(self.suite)],
+            expected_failure="broken", required_checks=["lint"], terminal_only=terminal_only,
+            notifications=notifications, message="local light", labels=["gate-change", "team one"],
+            regression=dict(format="junit", id="target", path="test.txt", targeted=True))))
+        state = self.call("init", "--host", "codex", "--base", "main", "--forge", "github",
+                          "--route", "light", "--order", "tests-first", "--config", config)
+        for action in ["red", "implement", "green", "review"]:
+            self.assertEqual(state["step"], action)
+            if action in ("red", "implement"):
+                (self.wt / ("test.txt" if action == "red" else "product")).write_text("fixed")
+            if action == "review":
+                role = "deliver-correctness-reviewer"
+                report = self.wt / state["reports"][role]
+                report.parent.mkdir(parents=True, exist_ok=True)
+                report.write_text(json.dumps(dict(state["report_fields"], reviewer=role,
+                                                   verdict="NO_OBJECTIONS", issues=[])))
+            state = self.call("event", action, "--flow", state["flow_id"], "--rev",
+                              str(state["revision"]), "--id", action)
+        self.assertEqual(state["step"], "gate_b")
+
+    def read(self):
+        state = json.loads(self.state.read_bytes())
+        expected = state.pop("checksum")
+        raw = json.dumps(state, sort_keys=True, separators=(",", ":")).encode()
+        self.assertEqual(expected, hashlib.sha256(raw).hexdigest())
+        self.assertEqual(state["session_id"], self.sid)
+        return state
+
+    def operator(self, kind):
+        # Only the local bare remote and the disposable fixture use these answers.
+        state = self.read()
+        args = ["event", kind, "--id", state["step"] + "-" + kind, "--rev", str(state["revision"]),
+                "--flow", state["flow_id"]]
+        self.call(*args, error="operator_terminal_required")
+        fields = [state[k] for k in ("flow_id", "revision", "step", "host", "session_id",
+                                     "snapshot", "spec_hash", "contract_hash", "diff_base", "config")]
+        raw = json.dumps(fields, sort_keys=True, separators=(",", ":")).encode()
+        token = hashlib.sha256(raw).hexdigest()[:6].upper()
+        answer = f"{kind} {token}".encode()
+        master, slave = pty.openpty()
+        try:
+            with subprocess.Popen([self.engine, *args], env=self.env, cwd=self.wt,
+                                  stdin=slave, stderr=slave, stdout=subprocess.PIPE) as proc:
+                try:
+                    deadline = time.monotonic() + 15
+                    prompt = b""
+                    while answer not in prompt.splitlines():
+                        self.assertIsNone(proc.poll(), prompt)
+                        self.assertLess(time.monotonic(), deadline, prompt)
+                        if select.select([master], [], [], 0.1)[0]:
+                            prompt += os.read(master, 2048)
+                    os.write(master, answer + b"\n")
+                    out = proc.communicate(timeout=40)[0]
+                    self.assertEqual(proc.returncode, 0, out[:60])
+                finally:
+                    if proc.poll() is None:
+                        proc.kill()
+        finally:
+            os.close(slave)
+            os.close(master)
+
     def install(self, seq):
         args = ["/bin/sh", ROOT / "scripts/install.sh", "--updater", self.updater,
-                "--updater-sha256", codex97.digest(self.updater), "--store", self.home,
+                "--updater-sha256", digest(self.updater), "--store", self.home,
                 "--target", "codex", "--chat-approvals", "--bundle", self.media[seq]]
         if seq == 1:
-            args.extend(["--kit", self.kit, "--kit-sha256", codex97.digest(self.kit)])
+            args.extend(["--kit", self.kit, "--kit-sha256", digest(self.kit)])
         subprocess.run(args, cwd=self.root, env={"HOME": str(self.root), "PATH": "/nonexistent"},
                        stdout=subprocess.PIPE, check=True, timeout=30)
 

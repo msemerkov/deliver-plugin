@@ -1,19 +1,41 @@
 name: Deliver engine
-on: [pull_request, push]
+on:
+  pull_request:
+  push:
+    branches: ['**']
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
+  rust-reader:
+    name: Required Rust / ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, ubuntu-24.04-arm, ubuntu-24.04]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    env:
+      RUSTUP_TOOLCHAIN: 1.87.0
+      RUST_TEST_THREADS: '4'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install 1.87.0 --profile minimal --component rustfmt --component clippy
+      - name: Build, lint and test both packages
+        run: |
+          rustc --edition 2021 -D warnings tools/check.rs -o "$RUNNER_TEMP/check"
+          "$RUNNER_TEMP/check"
+
   signed-update:
+    name: Integration / signed update
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - run: cargo fmt --manifest-path updater-rs/Cargo.toml --check
-      # Use the release toolchain for both linters. Builds and tests stay on stable.
-      - run: rustup toolchain install 1.87.0 --profile minimal --component clippy
-      - run: cargo +1.87.0 clippy --manifest-path updater-rs/Cargo.toml --locked --all-targets -- -D warnings
       - run: cargo build --manifest-path updater-rs/Cargo.toml --release --locked
       - run: cargo build --manifest-path engine-rs/Cargo.toml --release --locked
       - run: CARGO_PROFILE_DEV_DEBUG=0 cargo build --manifest-path engine-rs/Cargo.toml --locked
@@ -23,6 +45,7 @@ jobs:
       - run: python3 -IB evals/portability/test_audit123.py
 
   native-install:
+    name: Integration / installation / ${{ matrix.runner }}
     strategy:
       fail-fast: false
       matrix:
@@ -32,6 +55,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -62,8 +86,9 @@ jobs:
           python3 -IB evals/portability/test_restore123.py
 
   rust-release-contract:
+    name: Integration / Rust and pinned 2.8
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
         with:
@@ -72,15 +97,21 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Install schema validator for isolated contract tests
-        run: |
-          python3 -Im pip install 'jsonschema>=4.22,<5'
-          python3 -IB -c 'from jsonschema import Draft202012Validator; from referencing import Registry, Resource'
-      - run: bash engine-rs/check-release.sh
+      - run: python3 -Im pip install 'jsonschema>=4.22,<5'
+      - run: python3 -IB -m unittest discover -s evals/oracle28 -v
+      - name: Compare release binary and all pinned contracts
+        run: python3 -IB evals/oracle28/run.py full
+      - name: Check staged package and isolated command paths
+        run: python3 -IB evals/oracle28/run.py package
 
-  rust-reader:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
+  verify:
+    name: Reference / Python 2.8 / ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, ubuntu-24.04]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
         with:
@@ -89,22 +120,15 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Install schema validator for isolated contract tests
-        run: |
-          python3 -Im pip install 'jsonschema>=4.22,<5'
-          python3 -IB -c 'from jsonschema import Draft202012Validator; from referencing import Registry, Resource'
-      # Clippy 1.100 suggests unwrap_or for the allowlists in projection.rs and
-      # reports.rs. That would expose arbitrary strings instead of "unknown"
-      # for unrecognized hosts, CI failure kinds and untrusted sidecar reasons.
-      - run: rustup toolchain install 1.87.0 --profile minimal --component clippy
-      - run: cargo +1.87.0 clippy --manifest-path engine-rs/Cargo.toml --locked --all-targets -- -D warnings
-      - run: bash engine-rs/check.sh
-      - run: bash engine-rs/check-native.sh
+      - run: python3 -Im pip install 'jsonschema>=4.22,<5'
+      - name: Replay archived engine, hooks, audit and process budgets
+        run: python3 -IB evals/oracle28/run.py reference
 
   experiment-compatibility:
-    # Grading uses macOS sandbox-exec and two immutable commits from Git history.
+    name: Experiments / offline archive
+    # Grading uses macOS sandbox-exec and immutable commits from Git history.
     runs-on: macos-15
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
@@ -115,65 +139,9 @@ jobs:
           brew list --versions git || brew install git
           test -x /opt/homebrew/opt/git/bin/git
           brew list --versions python@3.13 || brew install python@3.13
+          echo /opt/homebrew/opt/git/bin >> "$GITHUB_PATH"
           echo "$(brew --prefix python@3.13)/libexec/bin" >> "$GITHUB_PATH"
-      - name: Check frozen runtime, isolation and phased RED and GREEN for experiment 93
-        working-directory: evals/reliability/experiment93
-        run: env -u P93_CODEX_LOOPBACK python3 -B -m unittest -v test_compatibility test_isolation test_phases
-      - name: Check pilot budgets and experiment 94 review fixtures
-        working-directory: evals/reliability
-        run: |
-          for suite in pilot93 review94 review94/control; do
-            (cd "$suite" && env -u P94_OFFLINE_CLI python3 -B -m unittest discover -v)
-          done
-      - name: Verify the v2 host and route evidence matrix
-        run: python3 -IB -m unittest discover -s evals/reliability/readiness97
-      - name: Replay all three experiment 96 blocks with offline fixtures
-        working-directory: evals/reliability/stages96
-        run: env -u P96_LOCAL python3 -B -m unittest discover -v
-  transitions:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.9'
-      - name: Type-check transitions and rejected event examples
-        run: npx --yes pyright@1.1.409 --project pyrightconfig.json
-      - name: Check the v2 state and CLI contract on minimum Python
-        env:
-          PYTHONPATH: lib:tests/engine
-        run: python3 -B -m unittest -v test_core test_transition_types test_cli_contract test_workflow test_profile test_guidance test_instructions test_instruction_contract test_cli_cost test_merge_review
-  verify:
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-latest, ubuntu-latest]
-    timeout-minutes: ${{ matrix.os == 'macos-latest' && 30 || 15 }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-      - name: Run existing plugin regression tests
-        if: runner.os == 'macOS'
-        run: bash tests/test-hooks-and-statusline.sh
-      - name: Install test-only Draft 2020-12 validator
-        run: python3 -m pip install 'jsonschema>=4.22,<5'
-      - name: Replay audit decisions without a model
-        run: python3 evals/audit/test_audit.py > "$RUNNER_TEMP/audit-117.json"
-      - name: Replay engine scenarios and fault injections
-        env:
-          PYTHONPATH: lib
-        run: python3 -m unittest discover -v -s tests/engine
-      - name: Check instruction sizes and required roles
-        working-directory: evals/performance
-        run: python3 -B -m unittest test_bench.Benchmark.test_instruction_footprint
-      - name: Check CLI process and state parsing budgets
-        working-directory: evals/performance
-        run: python3 -B -m unittest test_bench.Benchmark.test_flow test_bench.Benchmark.test_cli_process_budget
+      - name: Verify isolation and frozen inputs
+        run: python3 -IB -m unittest discover -s evals/reliability -p test_offline.py -v
+      - name: Replay 93, 94, 96 and 97 without model calls
+        run: python3 -IB evals/reliability/offline.py

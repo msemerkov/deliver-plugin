@@ -12,11 +12,12 @@
 с Python 3.13 выполните
 
 ```sh
-(cd evals/reliability/experiment93 && env -u P93_CODEX_LOOPBACK python3 -B -m unittest -v test_compatibility test_isolation test_phases)
-(cd evals/reliability/stages96 && env -u P96_LOCAL python3 -B -m unittest discover -v)
+python3 -IB evals/reliability/offline.py --suite 93 --suite 96
 ```
 
-Команды не вызывают модель и не перезаписывают результаты серий.
+[Изолированный стенд](../README.md) не вызывает модель и не перезаписывает
+результаты серий. Команды первоначальной серии ниже относятся к исходному
+окружению с библиотекой Python.
 
 ## История серии
 

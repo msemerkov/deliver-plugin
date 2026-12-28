@@ -1,6 +1,7 @@
 """Install signed native artifacts into disposable host homes with no interpreter on PATH."""
 import base64
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
@@ -8,6 +9,7 @@ import shlex
 import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
 import unittest
 
@@ -17,6 +19,7 @@ from test_update123 import keypair, pack, seal, bootstrap, writable
 
 ENGINE = Path(os.environ.get("DELIVER_TEST_ENGINE", ROOT / "engine-rs/target/release/deliver-engine"))
 UPDATE = Path(os.environ.get("DELIVER_TEST_UPDATER", ROOT / "updater-rs/target/release/deliver-update"))
+REFERENCE = "72239d5831256c8a9e9bacc83c49cdbfcff894c4"  # deliver--v2.8.0
 
 
 def sha(path):
@@ -70,6 +73,81 @@ class Install(unittest.TestCase):
             args.append("--chat-approvals")
         return self.invoke(*args, **kw)
 
+    def install_reference(self, target, *, chat=False):
+        """Only the disposable 2.8 source tree uses Bash and Python."""
+        old = self.root / "source tree"
+        old.mkdir()
+        archive = subprocess.run(
+            ["git", "--no-replace-objects", "archive", "--format=tar", REFERENCE, "--",
+             ".claude-plugin", "adapters/antigravity", "agents", "bin", "docs", "hooks",
+             "lib", "schemas", "skills", "scripts/install.sh", "scripts/install-chat-hook.py",
+             "scripts/render-antigravity-agents.sh"],
+            cwd=ROOT, env=dict(HOME=str(self.home), PATH=os.environ["PATH"],
+                               GIT_CONFIG_NOSYSTEM="1", GIT_NO_LAZY_FETCH="1",
+                               GIT_ALLOW_PROTOCOL="file", GIT_TERMINAL_PROMPT="0"),
+            stdout=subprocess.PIPE, check=True, timeout=30)
+        with tarfile.open(fileobj=io.BytesIO(archive.stdout), mode="r:") as tree:
+            self.assertTrue(all(entry.isdir() or entry.isfile() for entry in tree))
+            tree.extractall(old, filter="data")
+        self.assertEqual(json.loads((old / ".claude-plugin/plugin.json").read_bytes())["version"], "2.8.0")
+        tools = self.root / "reference-bin"
+        tools.mkdir()
+        (tools / "python3").symlink_to(sys.executable)
+        if target == "all":
+            # Never discover a real Claude installation on the test host.
+            cli = tools / "claude"
+            cli.write_text('#!/bin/sh\ncase "$*" in\n'
+                           '  "plugin marketplace add "*) printf "%s\\n" "$4" > "$HOME/market" ;;\n'
+                           '  "plugin install deliver@deliver-local") ln -s "$(cat "$HOME/market")" "$HOME/cache" ;;\n'
+                           '  *) exit 2 ;;\nesac\n')
+            cli.chmod(0o700)
+        path = f"{tools}:/usr/bin:/bin"
+        args = ["/bin/bash", old / "scripts/install.sh", "--target", target]
+        if chat:
+            args.append("--chat-approvals")
+        self.invoke(*args, PATH=path)
+        self.assertTrue(self.skill.joinpath("lib").samefile(old / "lib"))
+        self.assertEqual(self.skill.joinpath("SKILL.md").read_bytes(),
+                         (old / "skills/deliver/SKILL.md").read_bytes())
+        result = self.invoke(self.skill / "bin/deliver-engine", "steps", "light", PATH=path)
+        self.assertIn("green loop", json.loads(result.stdout))
+        return old
+
+    def test_upgrade_archived_28(self):
+        old = self.install_reference("all", chat=True)
+        old_kimi = self.home / ".kimi/skills/deliver"
+        gravity = self.home / ".gemini/config/plugins/deliver"
+        self.assertTrue((self.home / "cache").samefile(old))
+        for dest in [self.skill, old_kimi, gravity]:
+            for name in ["bin", "lib", "schemas", "docs"]:
+                self.assertTrue((dest / name).samefile(old / name))
+        self.assertIn("subagent: true", (gravity / "agents/deliver-tester.md").read_text())
+        group, = json.loads(self.hooks.read_bytes())["hooks"]["UserPromptSubmit"]
+        self.assertEqual(shlex.split(group["hooks"][0]["command"]),
+                         ["python3", "-I", str(old / "hooks/chat-gate.py"), "codex"])
+        release = self.store / "releases/1/plugin"
+        self.claude_stale_cache(self.home / "cache")
+        self.install("all")
+        self.assertTrue((self.home / "updated").exists())
+        self.assertFalse(old_kimi.exists())
+        for dest in [self.skill, self.kimi.parent / "skills/deliver", gravity]:
+            self.assertTrue((dest / "bin/deliver-engine").samefile(release / "bin/deliver-engine"))
+            self.assertFalse(os.path.lexists(dest / "lib"))
+        group, = json.loads(self.hooks.read_bytes())["hooks"]["UserPromptSubmit"]
+        self.assertEqual(shlex.split(group["hooks"][0]["command"]),
+                         [str(release / "bin/deliver-engine"), "chat-gate", "codex"])
+        for root in [self.home / ".codex", self.home / ".kimi", self.home / ".gemini/config"]:
+            backup, = (root / ".deliver-backups").glob("*/bin")
+            self.assertTrue(backup.samefile(old / "bin"))
+
+    def test_upgrade_archived_28_without_chat(self):
+        self.install_reference("codex")
+        self.assertFalse(self.hooks.exists())
+        self.install()
+        self.assertFalse(self.hooks.exists())
+        self.assertTrue((self.skill / "bin/deliver-engine").samefile(
+            self.store / "releases/1/plugin/bin/deliver-engine"))
+
     def test_all(self):
         cli = self.bin / "claude"
         listing = json.dumps([dict(id="deliver@deliver-local", version="3.0.0+1",
@@ -92,10 +170,10 @@ class Install(unittest.TestCase):
             self.assertFalse((dest / "lib").exists())
         self.assertFalse((self.skill / "SKILL.md").is_symlink())
 
-    def test_claude_success_exit_with_stale_cache(self):
+    def claude_stale_cache(self, old):
         cli = self.bin / "claude"
         stale = json.dumps([dict(id="deliver@deliver-local", version="2.8.0",
-                                 scope="user", enabled=True, installPath=str(self.root / "stale"))])
+                                 scope="user", enabled=True, installPath=str(old))])
         current = json.dumps([dict(id="deliver@deliver-local", version="3.0.0+1",
                                    scope="user", enabled=True, installPath=str(self.store / "releases/1/plugin"))])
         cli.write_text('#!/bin/sh\ncase "$*" in\n'
@@ -103,6 +181,9 @@ class Install(unittest.TestCase):
                        '"plugin list --json") if [ -f "$HOME/updated" ] && [ -z "$STUCK" ]; then echo '
                        + shlex.quote(current) + '; else echo ' + shlex.quote(stale) + '; fi ;;\nesac\n')
         cli.chmod(0o700)
+
+    def test_claude_success_exit_with_stale_cache(self):
+        self.claude_stale_cache(self.root / "stale")
         self.install("claude")
         self.assertTrue((self.home / "updated").exists())
         result = self.invoke(UPDATE, "register", self.store, "claude", STUCK="1", fail=True)

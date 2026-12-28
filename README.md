@@ -138,7 +138,16 @@ See the [host instructions](skills/deliver/references/ready.md). The published
 
 ## Developer verification
 
-Compiling the two binaries requires the Rust and system build toolchains.
+Run the [native checks](docs/rust-checks.md) with Rust 1.87.0, rustfmt, Clippy and Git.
+The same entry point builds both binaries, tests the release profile and verifies state schemas.
+
+```sh
+work=$(mktemp -d)
+rustc --edition 2021 -D warnings tools/check.rs -o "$work/check"
+"$work/check"
+```
+
+Installation tests require a full Git checkout for the upgrade from 2.8.
 The checks below also use Python 3, Bash for Antigravity packaging, and OpenSSL
 with local test keys and disposable profiles. The historical contract suite
 uses jq as well. See the [dependency audit](docs/dependencies-3.1.md).
@@ -155,5 +164,5 @@ python3 -IB evals/portability/test_restore123.py
 ```
 
 The [historical regression suite](https://github.com/msemerkov/deliver-plugin/tree/deliver--v3.0.0/tests/engine/) exercises the 2.8 reference implementation.
-Run `bash engine-rs/check-release.sh` to compare the Rust release with the frozen reference.
+See the [isolated oracle](evals/oracle28/README.md) to compare the Rust release with the pinned 2.8 reference.
 See [role evaluations](https://github.com/msemerkov/deliver-plugin/blob/deliver--v3.0.0/evals/README.md) for separate model-backed experiments.
