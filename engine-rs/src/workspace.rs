@@ -131,6 +131,40 @@ fn cwd() -> Result<PathBuf> {
     std::env::current_dir().map_err(|_| "workspace_unavailable".into())
 }
 
+// Only the read-only lookup overlaps the progress commit. Always reap
+// the probe and never return a metrics destination on a failed commit.
+pub fn common_dir_after(progress: impl FnOnce() -> Result<()>) -> Result<PathBuf> {
+    let args = ["rev-parse", "--git-common-dir"];
+    let root = Path::new(".");
+    let probe = git_command(root, &args).stdout(Stdio::piped()).spawn();
+    let committed = progress();
+    let path = match probe {
+        Ok(child) => git_reply(args[0], child.wait_with_output()),
+        Err(e) if launch_limit(&e) => {
+            committed?;
+            return git(root, &args).map(PathBuf::from);
+        }
+        Err(_) => Err("git_rev-parse_failed".into()),
+    };
+    committed?;
+    path.map(PathBuf::from)
+}
+
+#[test]
+fn failed_progress_prevents_metrics_destination() {
+    assert_eq!(
+        common_dir_after(|| Err("progress_failed".into())).unwrap_err(),
+        "progress_failed"
+    );
+}
+
+fn launch_limit(e: &io::Error) -> bool {
+    matches!(
+        e.raw_os_error(),
+        Some(libc::EAGAIN | libc::EMFILE | libc::ENFILE)
+    )
+}
+
 // A second child may exceed the PID or pipe limit. Retry only a failed
 // launch of this read-only probe, once the first child has been reaped.
 fn worktrees_after(
@@ -139,14 +173,7 @@ fn worktrees_after(
 ) -> Result<String> {
     match listing {
         Ok(child) => git_reply("worktree", child.wait_with_output()),
-        Err(e)
-            if matches!(
-                e.raw_os_error(),
-                Some(libc::EAGAIN | libc::EMFILE | libc::ENFILE)
-            ) =>
-        {
-            sequential()
-        }
+        Err(e) if launch_limit(&e) => sequential(),
         Err(_) => Err("git_worktree_failed".into()),
     }
 }

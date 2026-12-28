@@ -1,12 +1,6 @@
 //! Rebuild derived documents from the committed journal, including on replay.
 use crate::{
-    budget::iso,
-    gate::{git, hash},
-    metrics::timestamp,
-    routes,
-    state::field,
-    storage::atomic,
-    Result,
+    budget::iso, gate::hash, metrics::timestamp, routes, state::field, storage::atomic, Result,
 };
 use chrono::{SecondsFormat, Utc};
 use serde_json::{json, Value};
@@ -157,7 +151,7 @@ pub fn metrics(s: &Value) -> Result<Value> {
 }
 
 pub fn project(s: &Value) -> Result<()> {
-    if s["mode"] == "enforce" {
+    let common = if s["mode"] == "enforce" {
         let route = field(s, "route")?;
         let order = field(s, "spec_order")?;
         let steps = routes::steps(route, order)?;
@@ -172,9 +166,13 @@ pub fn project(s: &Value) -> Result<()> {
         let progress = json!({"flow":format!("deliver {}",field(s,"branch")?),"session_id":s["session_id"],
  "steps":routes::labels(route,order)?,"current":current,"note":s.get("reason").unwrap_or(&s["step"]),
  "done":matches!(step,"done"|"aborted"),"ci_status":s["ci_status"],"pr_status":s["pr_status"],"delivery_status":s["delivery_status"]});
-        atomic(Path::new(".agents/deliver/progress.json"), &progress)?;
-    }
-    let dir = PathBuf::from(git(&["rev-parse", "--git-common-dir"])?).join("deliver-metrics");
+        crate::workspace::common_dir_after(|| {
+            atomic(Path::new(".agents/deliver/progress.json"), &progress)
+        })?
+    } else {
+        PathBuf::from(crate::gate::git(&["rev-parse", "--git-common-dir"])?)
+    };
+    let dir = common.join("deliver-metrics");
     if dir.is_symlink() {
         return Err("unsafe_metrics_directory".into());
     }
