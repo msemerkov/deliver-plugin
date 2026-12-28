@@ -11,7 +11,9 @@ jobs:
         with:
           persist-credentials: false
       - run: cargo fmt --manifest-path updater-rs/Cargo.toml --check
-      - run: cargo clippy --manifest-path updater-rs/Cargo.toml --locked --all-targets -- -D warnings
+      # Use the release toolchain for both linters. Builds and tests stay on stable.
+      - run: rustup toolchain install 1.87.0 --profile minimal --component clippy
+      - run: cargo +1.87.0 clippy --manifest-path updater-rs/Cargo.toml --locked --all-targets -- -D warnings
       - run: cargo build --manifest-path updater-rs/Cargo.toml --release --locked
       - run: cargo build --manifest-path engine-rs/Cargo.toml --release --locked
       - run: CARGO_PROFILE_DEV_DEBUG=0 cargo build --manifest-path engine-rs/Cargo.toml --locked
@@ -91,9 +93,13 @@ jobs:
         run: |
           python3 -Im pip install 'jsonschema>=4.22,<5'
           python3 -IB -c 'from jsonschema import Draft202012Validator; from referencing import Registry, Resource'
+      # Clippy 1.100 suggests unwrap_or for the allowlists in projection.rs and
+      # reports.rs. That would expose arbitrary strings instead of "unknown"
+      # for unrecognized hosts, CI failure kinds and untrusted sidecar reasons.
+      - run: rustup toolchain install 1.87.0 --profile minimal --component clippy
+      - run: cargo +1.87.0 clippy --manifest-path engine-rs/Cargo.toml --locked --all-targets -- -D warnings
       - run: bash engine-rs/check.sh
       - run: bash engine-rs/check-native.sh
-      - run: cargo clippy --manifest-path engine-rs/Cargo.toml --locked --all-targets -- -D warnings
 
   experiment-compatibility:
     # Grading uses macOS sandbox-exec and two immutable commits from Git history.
