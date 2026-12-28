@@ -43,6 +43,7 @@ jobs:
       - run: python3 -IB evals/portability/test_claude123.py
       - run: python3 -IB evals/portability/test_kimi123.py Offline
       - run: python3 -IB evals/portability/test_audit123.py
+      - run: python3 -IB -m unittest discover -s tools/release -v
 
   native-install:
     name: Integration / installation / ${{ matrix.runner }}
@@ -84,6 +85,10 @@ jobs:
           python3 -IB tests/install3/test_registration.py
           python3 -IB tests/install3/test_active.py
           python3 -IB evals/portability/test_restore123.py
+      - name: Check approval boundaries in four signed host profiles
+        run: python3 -IB tests/install3/test_authority.py
+      - name: Verify native signed index, update and rollback without publishing
+        run: python3 -IB tests/install3/test_index.py
 
   rust-release-contract:
     name: Integration / Rust and pinned 2.8

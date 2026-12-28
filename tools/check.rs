@@ -123,7 +123,7 @@ fn verify(log: &str, package: &str) -> Result<()> {
                 || !stats.starts_with(&format!(
                     "ok. {passed} passed; 0 failed; {ignored} ignored; 0 measured; 0 filtered out;"
                 ))
-                || (passed == 0 && package != UPDATER)
+                || passed == 0
             {
                 return Err(bad());
             }

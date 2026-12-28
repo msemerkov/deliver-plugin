@@ -19,7 +19,7 @@ fn rejects_filters_and_duplicate_options() {
         "--offline --offline",
         "--package engine-rs --package updater-rs",
         "-- --ignored",
-        "--features legacy-compat",
+        "--features unknown",
         "--skip a",
     ] {
         assert!(matches!(
@@ -32,7 +32,7 @@ fn rejects_filters_and_duplicate_options() {
 fn no_filtered_missing_or_unexpected_ignored_tests() {
     let good = engine();
     verify(&good, ENGINE).unwrap();
-    verify(EMPTY, UPDATER).unwrap();
+    assert!(verify(EMPTY, UPDATER).is_err());
     for bad in [
         String::new(),
         EMPTY.into(),
@@ -116,7 +116,7 @@ fn fake(opts: Options, tmp: &Path, fail_at: Option<usize>, calls: &mut Vec<Strin
                             return Ok(engine());
                         }
                         assert!(env.is_none());
-                        return Ok(if p == UPDATER { EMPTY } else { OK }.into());
+                        return Ok(OK.into());
                     }
                     _ => panic!("{cmd:?}"),
                 }
