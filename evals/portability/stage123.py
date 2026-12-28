@@ -311,6 +311,8 @@ def stage(binary, dest, prefix=None, *, sequence=1):
             out.write_text(rewrite(src, src.read_text()))
         (package / "docs/diagnostics.md").write_text(
             '# Diagnostics\n\nRun `"$D" doctor`. Check local_tools, client_ready and publication_ready separately. Verify hook trust in the client before using chat decisions.\n'
+            'Codex supports terminal decisions without the optional hook. In Claude use a plugin session. '
+            'For direct calls to the release binary use `doctor --host kimi-code` or `doctor --host antigravity` for those clients.\n'
         )
         (package / "docs/reliability.md").write_text(
             '# Local metrics\n\nRun `"$D" metrics` to read the shared Git metrics directory. See `"$D" metrics --help` for filters.\n'

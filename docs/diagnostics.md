@@ -7,6 +7,15 @@ engine, skill, Git, origin URLs and chat integration. For Codex it verifies
 the installed skill copy, engine link and prompt hook registration. In a
 Claude plugin environment it checks the hook manifest and session. A
 registered hook still needs to be trusted and dispatched by the client.
+Codex can run with terminal approvals when the optional hook is absent.
+A conflicting, malformed or untrusted registration requires attention.
+
+When invoking the release binary directly, use `doctor --host kimi-code`
+or `doctor --host antigravity` to check the selected adapter. Their usual
+installed paths select the host automatically. For Claude, run the check
+in a plugin session with `CLAUDE_PLUGIN_ROOT` and `DELIVER_SESSION_ID` set
+by the client. A cached copy must match the installed plugin and include
+an executable engine.
 
 On github.com and gitlab.com it runs the corresponding CLI's
 `auth status` with a 12 second timeout and discards stdout and stderr. This

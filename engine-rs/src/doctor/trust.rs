@@ -168,6 +168,9 @@ pub(super) fn no_delivery_hook() -> bool {
         };
         for group in groups.as_array()? {
             for hook in group["hooks"].as_array()? {
+                if hook["type"] == "command" && hook["command"].as_str()?.trim().is_empty() {
+                    return Some(false);
+                }
                 if hook["command"].as_str().is_some_and(chat::codex_gate) {
                     return Some(false);
                 }

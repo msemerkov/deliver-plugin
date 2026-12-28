@@ -182,6 +182,43 @@ fn same_contents(a: &Path, b: &Path) -> bool {
     workspace::read_regular(a).is_ok_and(|x| workspace::read_regular(b).is_ok_and(|y| x == y))
 }
 
+// Compare the entire cached plugin, including agent definitions. Never follow
+// links inside either tree or treat a non-executable engine as a usable copy.
+fn matching_cache(original: &Path, cache: &Path) -> Option<bool> {
+    if !executable(&cache.join("bin/deliver-engine")) {
+        return Some(false);
+    }
+    let mut pending = vec![(original.to_owned(), cache.to_owned())];
+    while let Some((source, dest)) = pending.pop() {
+        let expected = source.symlink_metadata().ok()?;
+        let actual = dest.symlink_metadata().ok()?;
+        if expected.is_dir() && actual.is_dir() {
+            let names = |path: &Path| {
+                std::fs::read_dir(path)
+                    .ok()?
+                    .map(|entry| Some(entry.ok()?.file_name()))
+                    .collect::<Option<std::collections::BTreeSet<_>>>()
+            };
+            let files = names(&source)?;
+            if names(&dest)? != files {
+                return Some(false);
+            }
+            pending.extend(
+                files
+                    .into_iter()
+                    .map(|name| (source.join(&name), dest.join(name))),
+            );
+        } else if !expected.is_file()
+            || !actual.is_file()
+            || expected.len() != actual.len()
+            || !same_contents(&source, &dest)
+        {
+            return Some(false);
+        }
+    }
+    Some(true)
+}
+
 // The registered Claude plugin is copied into the client cache. Its hook
 // commands stay bound to the installed release, including after rollback.
 fn claude_manifest(root: &Path, command: &str) -> Option<bool> {
@@ -220,16 +257,7 @@ fn claude_manifest(root: &Path, command: &str) -> Option<bool> {
     {
         return Some(false);
     }
-    Some(
-        [
-            "bin/deliver-engine",
-            "hooks/hooks.json",
-            "skills/deliver/SKILL.md",
-            ".claude-plugin/plugin.json",
-        ]
-        .iter()
-        .all(|p| same_contents(&host.join(p), &original.join(p))),
-    )
+    matching_cache(original, &host)
 }
 
 fn launch_host() -> &'static str {

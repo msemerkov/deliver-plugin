@@ -249,7 +249,12 @@ fn check(s: &Value, e: &Value, stamp: &str) -> Result<()> {
     }
     Ok(())
 }
-fn reconcile(s: &mut Value, e: &Value, stamp: &mut String) -> Result<(String, String)> {
+fn reconcile(
+    s: &mut Value,
+    e: &Value,
+    stamp: &mut String,
+    origin: &str,
+) -> Result<(String, String)> {
     local(s)?;
     let message = field(&s["config"], "message")?.to_owned();
     if message.trim().is_empty() {
@@ -262,7 +267,7 @@ fn reconcile(s: &mut Value, e: &Value, stamp: &mut String) -> Result<(String, St
         branch,
         s["base"],
         s["forge"],
-        gate::origin_hash()?
+        origin
     ]);
     if s.get("publication").is_none() {
         s["publication"] = json!({})
@@ -386,6 +391,9 @@ pub fn execute(
         if s["config"]["message"].as_str().is_none_or(str::is_empty) {
             return Err("publication_message_required".into());
         }
+        // The first terminal approval has no persisted publication binding yet.
+        // Keep the pre-prompt destination through the checkpoint and all writes.
+        let origin = gate::origin_hash()?;
         if chat::authorized(s)? {
             e["authorization"] = json!("chat_gate_b")
         } else if req["command"] == "ship" {
@@ -394,8 +402,11 @@ pub fn execute(
             event::confirm(s, "published")?
         }
         unchanged(stamp)?;
+        if gate::origin_hash()? != origin {
+            return Err("publication_origin_changed".into());
+        }
         context::checkpoint(s, Path::new(STATE), note, stamp)?;
-        reconcile(s, &e, stamp)?
+        reconcile(s, &e, stamp, &origin)?
     };
     let after = workspace::inspect(s)?;
     if after["head"] != head

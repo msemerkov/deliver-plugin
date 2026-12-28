@@ -171,6 +171,16 @@ class Install(unittest.TestCase):
                 self.invoke(UPDATE, "register", self.store, "codex", fail=True)
                 self.assertEqual(self.hooks.read_text(), json.dumps(data))
 
+    def test_invalid_codex_command_keeps_settings(self):
+        self.install()
+        for command in (None, 123, " ", ""):
+            with self.subTest(command=command):
+                group = {"hooks": [{"type": "command", "command": command}]}
+                original = json.dumps({"hooks": {"UserPromptSubmit": [group]}})
+                self.hooks.write_text(original)
+                self.invoke(UPDATE, "register", self.store, "codex", "--chat-approvals", fail=True)
+                self.assertEqual(self.hooks.read_text(), original)
+
     def test_signed_versions_across_updates(self):
         self.install()
         payload = pack(ENGINE, 2)

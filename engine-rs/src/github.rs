@@ -176,6 +176,16 @@ fn enforce(s: &Value, api: &mut Api, checks: &[&Value], out: &mut Value) -> Resu
                     {
                         row.push(c["targetUrl"].as_str().unwrap_or(""));
                         row.push(c["createdAt"].as_str().unwrap_or(""));
+                    } else if c.get("name").is_some()
+                        && ["workflowName", "startedAt", "completedAt"]
+                            .iter()
+                            .any(|k| c.get(k).is_some())
+                    {
+                        // External CheckRuns can reuse the same details URL.
+                        // A new execution starts a fresh quiet period.
+                        for field in ["workflowName", "startedAt", "completedAt"] {
+                            row.push(c[field].as_str().unwrap_or(""));
+                        }
                     }
                     row
                 })

@@ -134,6 +134,11 @@ exec /usr/bin/git "$@"
         self.assertEqual(doctor(link)["codex_hook"]["status"], "unknown")
         hooks.unlink()
         self.assertTrue(doctor(link)["client_ready"])
+        for value in (None, 42, "  "):
+            with self.subTest(command=value):
+                group = {"hooks": [{"type": "command", "command": value}]}
+                hooks.write_text(json.dumps({"hooks": {"UserPromptSubmit": [group]}}))
+                self.assertFalse(doctor(link)["client_ready"])
         hooks.write_text('{"hooks":{"UserPromptSubmit":[{"hooks":[{"type":"command",'
                          '"command":"/old/bin/deliver-engine chat-gate codex"}]}]}}')
         self.assertFalse(doctor(link)["client_ready"])
@@ -156,6 +161,23 @@ exec /usr/bin/git "$@"
         claude = dict(CLAUDE_PLUGIN_ROOT=str(cache), DELIVER_SESSION_ID="fixture")
         for root in (cache, release / "plugin"):
             self.assertTrue(doctor(root / "bin/deliver-engine", **claude)["client_ready"])
+        engine = cache / "bin/deliver-engine"
+        original = release / "plugin/bin/deliver-engine"
+        engine.chmod(0o600)
+        self.assertFalse(doctor(original, **claude)["client_ready"])
+        engine.chmod(0o500)
+        agents = cache / "agents"
+        agents.chmod(0o700)
+        agent = next(agents.glob("*.md"))
+        agent.unlink()
+        for entry in (engine, original):
+            self.assertFalse(doctor(entry, **claude)["client_ready"])
+        shutil.copy2(release / "plugin/agents" / agent.name, agent)
+        extra = agents / "foreign.md"
+        extra.write_text("extra")
+        self.assertFalse(doctor(engine, **claude)["client_ready"])
+        extra.unlink()
+        self.assertTrue(doctor(engine, **claude)["client_ready"])
         skill = cache / "skills/deliver/SKILL.md"
         skill.chmod(0o600)
         skill.write_text("changed")

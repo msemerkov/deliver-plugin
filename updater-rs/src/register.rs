@@ -267,6 +267,11 @@ fn codex(store: &Store, base: &Path, release: &Path, chat: bool) -> Result<()> {
         let mut conflict = false;
         for g in groups.iter_mut() {
             for h in g["hooks"].as_array_mut().ok_or("invalid hook group")? {
+                if h["type"] == "command"
+                    && h["command"].as_str().is_none_or(|s| s.trim().is_empty())
+                {
+                    return Err("invalid Codex hook command".into());
+                }
                 let Some(c) = h["command"].as_str() else {
                     continue;
                 };
