@@ -375,12 +375,24 @@ fn revoked_store_is_not_repaired_by_check() {
     let c = Case::new();
     c.install();
     c.run(&["revoke", c.store.to_str().unwrap(), &hash(&der(7))], true);
-    // Reproduce a crash between trust commit and quarantine.
-    fs::rename(
-        c.store.join("releases/.revoked-1"),
-        c.store.join("releases/1"),
-    )
-    .unwrap();
+    // Reproduce a crash between trust commit and quarantine. macOS 15
+    // requires write access to the moved directory itself. Reseal the same
+    // directory through its open descriptor even if the rename fails.
+    let hidden = c.store.join("releases/.revoked-1");
+    let original = c.store.join("releases/1");
+    let dir = fs::File::open(&hidden).unwrap();
+    let sealed = dir.metadata().unwrap();
+    assert!(sealed.is_dir());
+    assert_eq!(sealed.mode() & 0o7777, 0o500);
+    dir.set_permissions(fs::Permissions::from_mode(0o700))
+        .unwrap();
+    let moved = fs::rename(&hidden, &original);
+    dir.set_permissions(sealed.permissions()).unwrap();
+    moved.unwrap();
+    let restored = original.symlink_metadata().unwrap();
+    assert_eq!(restored.ino(), sealed.ino());
+    assert_eq!(restored.mode(), sealed.mode());
+    drop(dir);
     let before = c.snapshot();
     c.run(&["update", "--check", "--bundle", "second"], false);
     c.run(&["version"], false);
