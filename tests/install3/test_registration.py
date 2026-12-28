@@ -138,6 +138,36 @@ class Install(unittest.TestCase):
             self.assertEqual(shlex.split(new["hooks"][0]["command"]), [str(binary), "chat-gate", "codex"])
             self.assertEqual((self.store / "pins/active").resolve(), self.store / "releases/1")
 
+    def test_interrupted_switch_before_skill_mount(self):
+        self.install("all", chat=True)
+        first = {p: p.read_bytes() for p in (self.hooks, self.kimi)}
+        self.install("all", version=2)
+        second = {p: p.read_bytes() for p in first}
+        self.invoke(UPDATE, "select", self.store, "1")
+        self.invoke(UPDATE, "register", self.store, "all")
+        # Crash after settings were updated to 2, while skill markers still say 1.
+        for chat in ([], ["--chat-approvals"]):
+            with self.subTest(chat=chat):
+                self.hooks.write_bytes(second[self.hooks])
+                self.invoke(UPDATE, "register", self.store, "codex", *chat)
+                self.assertEqual(self.hooks.read_bytes(), first[self.hooks])
+        self.kimi.write_bytes(second[self.kimi])
+        self.invoke(UPDATE, "register", self.store, "kimi-code")
+        self.assertEqual(self.kimi.read_bytes(), first[self.kimi])
+
+        mixed = json.loads(first[self.hooks])
+        mixed["hooks"]["UserPromptSubmit"].extend(json.loads(second[self.hooks])["hooks"]["UserPromptSubmit"])
+        self.hooks.write_text(json.dumps(mixed))
+        self.invoke(UPDATE, "register", self.store, "codex", fail=True)
+        self.assertEqual(json.loads(self.hooks.read_bytes()), mixed)
+
+        binary = self.store / "releases/2/plugin/bin/deliver-engine"
+        binary.chmod(0o700)
+        binary.write_bytes(b"tampered")
+        self.hooks.write_bytes(second[self.hooks])
+        self.invoke(UPDATE, "register", self.store, "codex", fail=True)
+        self.assertEqual(self.hooks.read_bytes(), second[self.hooks])
+
     def test_replace_old(self):
         self.skill.mkdir(parents=True)
         old = self.root / "source tree"
@@ -205,7 +235,7 @@ class Install(unittest.TestCase):
     def test_foreign_codex_hook_is_not_an_opt_in(self):
         self.hooks.parent.mkdir()
         original = json.dumps({"hooks": {"UserPromptSubmit": [{"hooks": [
-            {"type": "command", "command": "/other/program chat-gate codex"}]}]}})
+            {"type": "command", "command": "/other/releases/2/plugin/bin/deliver-engine chat-gate codex"}]}]}})
         self.hooks.write_text(original)
         self.install()
         self.assertEqual(self.hooks.read_text(), original)

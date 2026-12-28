@@ -187,7 +187,30 @@ fn prior_codex(dest: &Path) -> Result<Option<String>> {
     Ok(None)
 }
 
-fn codex(base: &Path, release: &Path, chat: bool) -> Result<()> {
+// A crash can leave settings ahead of the skill marker. The sequence is
+// only a lookup hint: require the exact command and a verified local release.
+fn interrupted_hook(store: &Store, text: &str, kimi: bool) -> Result<bool> {
+    let Some(id) = text
+        .rsplit_once("/releases/")
+        .and_then(|(_, tail)| tail.split_once('/'))
+        .and_then(|(id, _)| id.parse::<u64>().ok())
+    else {
+        return Ok(false);
+    };
+    let binary = package::quote(&store.version(id).join(package::BINARY))?;
+    let expected = if kimi {
+        profile::guard_header(&format!("{binary} guard-main-checkout kimi || exit 2"))?
+    } else {
+        format!("{binary} chat-gate codex")
+    };
+    if expected.trim_end_matches('\n') != text {
+        return Ok(false);
+    }
+    store.checked(id)?;
+    Ok(true)
+}
+
+fn codex(store: &Store, base: &Path, release: &Path, chat: bool) -> Result<()> {
     dir(base)?;
     let skills = base.join("skills");
     dir(&skills)?;
@@ -228,7 +251,7 @@ fn codex(base: &Path, release: &Path, chat: bool) -> Result<()> {
                 let Some(c) = h["command"].as_str() else {
                     continue;
                 };
-                if c == cmd || Some(c) == old.as_deref() {
+                if c == cmd || Some(c) == old.as_deref() || interrupted_hook(store, c, false)? {
                     if found || h["type"] != "command" {
                         return Err("ambiguous Codex registration".into());
                     }
@@ -255,7 +278,7 @@ fn codex(base: &Path, release: &Path, chat: bool) -> Result<()> {
     )
 }
 
-fn kimi(home: &Path, release: &Path) -> Result<()> {
+fn kimi(store: &Store, home: &Path, release: &Path) -> Result<()> {
     let old_base = home.join(".kimi");
     let old = old_base.join("skills/deliver");
     if old_base.is_symlink() || old_base.join("skills").is_symlink() {
@@ -288,7 +311,10 @@ fn kimi(home: &Path, release: &Path) -> Result<()> {
             } else {
                 false
             };
-        if header.strip_suffix('\n') != Some(line) && !matches_previous {
+        if header.strip_suffix('\n') != Some(line)
+            && !matches_previous
+            && !interrupted_hook(store, line, true)?
+        {
             return Err("modified Kimi guard".into());
         }
         tail
@@ -445,10 +471,10 @@ impl Store {
                 .filter(|p| !p.is_empty())
                 .map(PathBuf::from)
                 .unwrap_or(home.join(".codex"));
-            codex(&base, &release, chat)?;
+            codex(self, &base, &release, chat)?;
         }
         if matches!(target, "all" | "kimi-code" | "kimi") {
-            kimi(&home, &release)?;
+            kimi(self, &home, &release)?;
         }
         if matches!(target, "all" | "antigravity") {
             let base = home.join(".gemini/config");
