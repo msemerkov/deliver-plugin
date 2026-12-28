@@ -1,0 +1,7 @@
+[{"args":["recommend-route","--route","light","--class","patch"],"code":0,"profile":null,"reply":{"advisory_only":true,"current":"patch/light","files":0,"insufficient_data":true,"lines":null,"matches":{},"reasons":["unknown_paths","unknown_size","unknown_risks","unknown_requirements","unknown_coverage"],"recommended":"patch/light"}},
+{"args":["recommend-route","--route","light","--class","patch","--paths","../escape"],"code":1,"profile":null,"reply":{"accepted":false,"reason":"invalid_scope_path"}},
+{"args":["recommend-route","--route","light","--class","patch","--paths","/abs"],"code":1,"profile":null,"reply":{"accepted":false,"reason":"invalid_scope_path"}},
+{"args":["recommend-route","--route","light","--class","patch","--paths","a/../b"],"code":1,"profile":null,"reply":{"accepted":false,"reason":"invalid_scope_path"}},
+{"args":["recommend-route","--route","light","--class","patch","--paths","./docs/a.md"],"code":1,"profile":null,"reply":{"accepted":false,"reason":"invalid_scope_path"}},
+{"args":["recommend-route","--route","light","--class","patch","--paths","x\\y"],"code":1,"profile":null,"reply":{"accepted":false,"reason":"invalid_scope_path"}},
+{"args":["recommend-route","--route","light","--class","major"],"code":1,"profile":null,"reply":{"accepted":false,"reason":"invalid_class"}}]

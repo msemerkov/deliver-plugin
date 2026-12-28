@@ -12,7 +12,7 @@ use std::{
 
 // An unlinked file cannot fill a pipe or leave us waiting for a grandchild
 // that inherited stdout. Never reuse an existing path, even after a crash.
-fn capture() -> File {
+pub(crate) fn capture() -> File {
     static SEQ: AtomicU64 = AtomicU64::new(0);
     let path = env::temp_dir().join(format!(
         "deliver-capture-{}-{}",

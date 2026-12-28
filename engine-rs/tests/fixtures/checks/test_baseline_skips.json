@@ -1,0 +1,684 @@
+{
+  "events": [
+    {
+      "args": [
+        "--compact",
+        "event",
+        "red",
+        "--flow",
+        "c57914239a87491da2b1a7e4e98bf176",
+        "--rev",
+        "0",
+        "--id",
+        "red0"
+      ],
+      "changes": {
+        "before": {
+          "branch": "feature/demo",
+          "files": {
+            ".gitignore": "420:c0a2deb26c4b142010e64847df9915128ac4a4ed5527bde09bbb608b8bcc5998",
+            "product": "420:ac1b5c0961a7269b6a053ee64276ed0e20a7f48aefb9f67519539d23aaf10149",
+            "test.py": "420:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+          },
+          "head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "index": "34174fa13c0398b0ea8a47daede0a2646f4311378a2f9cdd51e27a40f9d6c01b"
+        },
+        "journal": [
+          {
+            "at": "2026-12-28T14:32:27.133577Z",
+            "event_id": "red0",
+            "evidence": {
+              "base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+              "checks": {
+                "test": {
+                  "base_head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+                  "discovered": [
+                    "old",
+                    "target"
+                  ],
+                  "exit": 1,
+                  "log": ".agents/deliver/checks/c57914239a87491da2b1a7e4e98bf176/0/1/test.log",
+                  "phase": "red",
+                  "reason": "expected_failure",
+                  "report": ".agents/deliver/checks/c57914239a87491da2b1a7e4e98bf176/0/1/test.report",
+                  "report_sha256": "6197d66c2bdba3e788978cb7a46d875ae7b51673d8eee115dc73190f6887819e",
+                  "required": true,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "test_hash": "0739f3c4859fcc7cb1b7827caa8e09af4bb78667e01dea563ebf3aecfabf81f7",
+                  "test_id": "target",
+                  "test_path": "test.py",
+                  "test_sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+                }
+              },
+              "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+              "expected_failure": true,
+              "snapshot": "651d520960f3b06239194ad728682d0eaa91508c63ef25c4349acf476f890ddf",
+              "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e",
+              "type": "red"
+            },
+            "next_step": "implement",
+            "outcome": "accepted",
+            "reason": "ok",
+            "request": "1943b74b0d3390c891d9745c9735179b9bc763afc14cb660a5805cf0d536e739",
+            "revision": 1,
+            "source": "engine",
+            "step": "red",
+            "type": "red"
+          }
+        ],
+        "last_checks": {
+          "test": {
+            "base_head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+            "discovered": [
+              "old",
+              "target"
+            ],
+            "exit": 1,
+            "log": ".agents/deliver/checks/c57914239a87491da2b1a7e4e98bf176/0/1/test.log",
+            "phase": "red",
+            "reason": "expected_failure",
+            "report": ".agents/deliver/checks/c57914239a87491da2b1a7e4e98bf176/0/1/test.report",
+            "report_sha256": "6197d66c2bdba3e788978cb7a46d875ae7b51673d8eee115dc73190f6887819e",
+            "required": true,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "test_hash": "0739f3c4859fcc7cb1b7827caa8e09af4bb78667e01dea563ebf3aecfabf81f7",
+            "test_id": "target",
+            "test_path": "test.py",
+            "test_sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+          }
+        },
+        "red_evidence": {
+          "base_head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "discovered": [
+            "old",
+            "target"
+          ],
+          "exit": 1,
+          "flow_id": "c57914239a87491da2b1a7e4e98bf176",
+          "log": ".agents/deliver/checks/c57914239a87491da2b1a7e4e98bf176/0/1/test.log",
+          "phase": "red",
+          "reason": "expected_failure",
+          "report": ".agents/deliver/checks/c57914239a87491da2b1a7e4e98bf176/0/1/test.report",
+          "report_sha256": "6197d66c2bdba3e788978cb7a46d875ae7b51673d8eee115dc73190f6887819e",
+          "required": true,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "snapshot": "651d520960f3b06239194ad728682d0eaa91508c63ef25c4349acf476f890ddf",
+          "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e",
+          "test_hash": "0739f3c4859fcc7cb1b7827caa8e09af4bb78667e01dea563ebf3aecfabf81f7",
+          "test_id": "target",
+          "test_path": "test.py",
+          "test_sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+        },
+        "revision": 1,
+        "snapshot": "651d520960f3b06239194ad728682d0eaa91508c63ef25c4349acf476f890ddf",
+        "step": "implement"
+      },
+      "code": 0,
+      "edits": {
+        "product": "initial",
+        "test.py": "test"
+      },
+      "files": {
+        "1/test.json": {
+          "base_head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "discovered": [
+            "old",
+            "target"
+          ],
+          "exit": 1,
+          "log": ".agents/deliver/checks/c57914239a87491da2b1a7e4e98bf176/0/1/test.log",
+          "phase": "red",
+          "reason": "expected_failure",
+          "report": ".agents/deliver/checks/c57914239a87491da2b1a7e4e98bf176/0/1/test.report",
+          "report_sha256": "6197d66c2bdba3e788978cb7a46d875ae7b51673d8eee115dc73190f6887819e",
+          "required": true,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "test_hash": "0739f3c4859fcc7cb1b7827caa8e09af4bb78667e01dea563ebf3aecfabf81f7",
+          "test_id": "target",
+          "test_path": "test.py",
+          "test_sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+        },
+        "1/test.log": "",
+        "1/test.report": "<testsuite><discovery><test id=\"target\"/><test id=\"old\"/></discovery><testcase name=\"target\" file=\"test.py\"><failure type=\"AssertionError\" message=\"broken\"/></testcase></testsuite>"
+      },
+      "removed": [],
+      "view": {
+        "delivery_status": "in_progress",
+        "evidence": "deliver-engine evidence",
+        "expected": [
+          "implement",
+          "invalidate",
+          "abort"
+        ],
+        "flow_id": "c57914239a87491da2b1a7e4e98bf176",
+        "gates": {
+          "gate_a": "skipped",
+          "gate_b": "pending",
+          "gate_contract": "skipped",
+          "gate_spike": "skipped"
+        },
+        "instructions": {
+          "actions": [
+            "implement",
+            "invalidate",
+            "abort"
+          ],
+          "goal": "Implement the agreed behavior without editing tests.",
+          "path": "$PLUGIN/skills/deliver/references/work.md",
+          "required_evidence": [
+            "product_diff",
+            "snapshot"
+          ],
+          "required_roles": [
+            "orchestrator"
+          ],
+          "section": "Implementation"
+        },
+        "last_checks": {
+          "test": {
+            "base_head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+            "discovered": [
+              "old",
+              "target"
+            ],
+            "exit": 1,
+            "log": ".agents/deliver/checks/c57914239a87491da2b1a7e4e98bf176/0/1/test.log",
+            "phase": "red",
+            "reason": "expected_failure",
+            "report": ".agents/deliver/checks/c57914239a87491da2b1a7e4e98bf176/0/1/test.report",
+            "report_sha256": "6197d66c2bdba3e788978cb7a46d875ae7b51673d8eee115dc73190f6887819e",
+            "required": true,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "test_hash": "0739f3c4859fcc7cb1b7827caa8e09af4bb78667e01dea563ebf3aecfabf81f7",
+            "test_id": "target",
+            "test_path": "test.py",
+            "test_sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+          }
+        },
+        "mode": "enforce",
+        "reason": "ok",
+        "revision": 1,
+        "route": "light",
+        "step": "implement"
+      }
+    },
+    {
+      "args": [
+        "--compact",
+        "event",
+        "implement",
+        "--flow",
+        "c57914239a87491da2b1a7e4e98bf176",
+        "--rev",
+        "1",
+        "--id",
+        "implement1"
+      ],
+      "changes": {
+        "journal": [
+          {
+            "at": "2026-12-28T14:32:27.951066Z",
+            "event_id": "implement1",
+            "evidence": {
+              "base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+              "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+              "snapshot": "651d520960f3b06239194ad728682d0eaa91508c63ef25c4349acf476f890ddf",
+              "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e",
+              "type": "implement"
+            },
+            "next_step": "green",
+            "outcome": "accepted",
+            "reason": "ok",
+            "request": "f6d219edc4a9cf57e5fd93fbe2b67fd7f94a07db3a8cc83764917954b53f4c9d",
+            "revision": 2,
+            "source": "engine",
+            "step": "implement",
+            "type": "implement"
+          }
+        ],
+        "revision": 2,
+        "step": "green"
+      },
+      "code": 0,
+      "edits": {},
+      "files": {},
+      "removed": [],
+      "view": {
+        "delivery_status": "in_progress",
+        "evidence": "deliver-engine evidence",
+        "expected": [
+          "green",
+          "invalidate",
+          "abort"
+        ],
+        "flow_id": "c57914239a87491da2b1a7e4e98bf176",
+        "gates": {
+          "gate_a": "skipped",
+          "gate_b": "pending",
+          "gate_contract": "skipped",
+          "gate_spike": "skipped"
+        },
+        "instructions": {
+          "actions": [
+            "green",
+            "invalidate",
+            "abort"
+          ],
+          "goal": "Run all checks and verify required results.",
+          "path": "$PLUGIN/skills/deliver/references/work.md",
+          "required_evidence": [
+            "snapshot",
+            "required_checks_passed",
+            "regression_passed"
+          ],
+          "required_roles": [
+            "engine"
+          ],
+          "section": "GREEN"
+        },
+        "last_checks": {
+          "test": {
+            "base_head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+            "discovered": [
+              "old",
+              "target"
+            ],
+            "exit": 1,
+            "log": ".agents/deliver/checks/c57914239a87491da2b1a7e4e98bf176/0/1/test.log",
+            "phase": "red",
+            "reason": "expected_failure",
+            "report": ".agents/deliver/checks/c57914239a87491da2b1a7e4e98bf176/0/1/test.report",
+            "report_sha256": "6197d66c2bdba3e788978cb7a46d875ae7b51673d8eee115dc73190f6887819e",
+            "required": true,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "test_hash": "0739f3c4859fcc7cb1b7827caa8e09af4bb78667e01dea563ebf3aecfabf81f7",
+            "test_id": "target",
+            "test_path": "test.py",
+            "test_sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+          }
+        },
+        "mode": "enforce",
+        "reason": "ok",
+        "revision": 2,
+        "route": "light",
+        "step": "green"
+      }
+    },
+    {
+      "args": [
+        "--compact",
+        "event",
+        "green",
+        "--flow",
+        "c57914239a87491da2b1a7e4e98bf176",
+        "--rev",
+        "2",
+        "--id",
+        "green2"
+      ],
+      "changes": {},
+      "code": 1,
+      "edits": {
+        ".agents/deliver/new": ""
+      },
+      "files": {
+        "1/rejected.json": {
+          "reason": "target_not_passed",
+          "step": "green"
+        },
+        "1/test.json": {
+          "discovered": [
+            "new",
+            "old",
+            "target"
+          ],
+          "exit": 0,
+          "log": ".agents/deliver/checks/c57914239a87491da2b1a7e4e98bf176/2/1/test.log",
+          "phase": "green",
+          "reason": "target_not_passed",
+          "report": ".agents/deliver/checks/c57914239a87491da2b1a7e4e98bf176/2/1/test.report",
+          "report_sha256": "fa71657a526d5863550e8e18a9afc4a9651479deff2ab979ae76d70b5f184bf2",
+          "required": true,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "test_hash": "0739f3c4859fcc7cb1b7827caa8e09af4bb78667e01dea563ebf3aecfabf81f7",
+          "test_id": "target",
+          "test_path": "test.py",
+          "test_sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+        },
+        "1/test.log": "",
+        "1/test.report": "<testsuite><discovery><test id=\"target\"/><test id=\"old\"/><test id=\"new\"/></discovery><testcase name=\"target\" file=\"test.py\"></testcase><testcase name=\"old\"><skipped/></testcase><testcase name=\"new\"><skipped/></testcase></testsuite>"
+      },
+      "removed": [],
+      "view": {
+        "accepted": false,
+        "diagnostic": {
+          "attempt": 1,
+          "evidence": "deliver-engine evidence",
+          "hint": "Verify discovery and a passing target in the full test report before retrying GREEN.",
+          "next_action": "green",
+          "reason": "target_not_passed",
+          "revision": 2
+        },
+        "log": ".agents/deliver/checks/c57914239a87491da2b1a7e4e98bf176/2/1/test.log",
+        "reason": "target_not_passed:.agents/deliver/checks/c57914239a87491da2b1a7e4e98bf176/2/1/test.log"
+      }
+    },
+    {
+      "args": [
+        "--compact",
+        "event",
+        "green",
+        "--flow",
+        "c57914239a87491da2b1a7e4e98bf176",
+        "--rev",
+        "2",
+        "--id",
+        "green2"
+      ],
+      "changes": {
+        "cycles": {
+          "code_review": 0,
+          "green_loop": 1,
+          "spec_review": 0
+        },
+        "failures": {
+          "green_loop": 0
+        },
+        "journal": [
+          {
+            "at": "2026-12-28T14:32:29.239960Z",
+            "event_id": "green2",
+            "evidence": {
+              "base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+              "checks": {
+                "test": {
+                  "discovered": [
+                    "old",
+                    "target"
+                  ],
+                  "exit": 0,
+                  "log": ".agents/deliver/checks/c57914239a87491da2b1a7e4e98bf176/2/2/test.log",
+                  "phase": "green",
+                  "reason": "passed",
+                  "report": ".agents/deliver/checks/c57914239a87491da2b1a7e4e98bf176/2/2/test.report",
+                  "report_sha256": "5e4504172e82c5eb015725a0f3f36bb6eabd07de3238fe07c82b3de8b9245541",
+                  "required": true,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "test_hash": "0739f3c4859fcc7cb1b7827caa8e09af4bb78667e01dea563ebf3aecfabf81f7",
+                  "test_id": "target",
+                  "test_path": "test.py",
+                  "test_sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+                }
+              },
+              "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+              "passed": true,
+              "snapshot": "651d520960f3b06239194ad728682d0eaa91508c63ef25c4349acf476f890ddf",
+              "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e",
+              "type": "green"
+            },
+            "next_step": "review",
+            "outcome": "accepted",
+            "reason": "ok",
+            "request": "4be29fd97a5026d21e2fa8993d6b507a531364bf87b770086f1b1abb28ab2623",
+            "revision": 3,
+            "source": "engine",
+            "step": "green",
+            "type": "green"
+          }
+        ],
+        "last_checks": {
+          "test": {
+            "discovered": [
+              "old",
+              "target"
+            ],
+            "exit": 0,
+            "log": ".agents/deliver/checks/c57914239a87491da2b1a7e4e98bf176/2/2/test.log",
+            "phase": "green",
+            "reason": "passed",
+            "report": ".agents/deliver/checks/c57914239a87491da2b1a7e4e98bf176/2/2/test.report",
+            "report_sha256": "5e4504172e82c5eb015725a0f3f36bb6eabd07de3238fe07c82b3de8b9245541",
+            "required": true,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "test_hash": "0739f3c4859fcc7cb1b7827caa8e09af4bb78667e01dea563ebf3aecfabf81f7",
+            "test_id": "target",
+            "test_path": "test.py",
+            "test_sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+          }
+        },
+        "revision": 3,
+        "step": "review"
+      },
+      "code": 0,
+      "edits": {
+        ".agents/deliver/new": null
+      },
+      "files": {
+        "1/rejected.json": {
+          "reason": "target_not_passed",
+          "step": "green"
+        },
+        "1/test.json": {
+          "discovered": [
+            "new",
+            "old",
+            "target"
+          ],
+          "exit": 0,
+          "log": ".agents/deliver/checks/c57914239a87491da2b1a7e4e98bf176/2/1/test.log",
+          "phase": "green",
+          "reason": "target_not_passed",
+          "report": ".agents/deliver/checks/c57914239a87491da2b1a7e4e98bf176/2/1/test.report",
+          "report_sha256": "fa71657a526d5863550e8e18a9afc4a9651479deff2ab979ae76d70b5f184bf2",
+          "required": true,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "test_hash": "0739f3c4859fcc7cb1b7827caa8e09af4bb78667e01dea563ebf3aecfabf81f7",
+          "test_id": "target",
+          "test_path": "test.py",
+          "test_sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+        },
+        "1/test.log": "",
+        "1/test.report": "<testsuite><discovery><test id=\"target\"/><test id=\"old\"/><test id=\"new\"/></discovery><testcase name=\"target\" file=\"test.py\"></testcase><testcase name=\"old\"><skipped/></testcase><testcase name=\"new\"><skipped/></testcase></testsuite>",
+        "2/test.json": {
+          "discovered": [
+            "old",
+            "target"
+          ],
+          "exit": 0,
+          "log": ".agents/deliver/checks/c57914239a87491da2b1a7e4e98bf176/2/2/test.log",
+          "phase": "green",
+          "reason": "passed",
+          "report": ".agents/deliver/checks/c57914239a87491da2b1a7e4e98bf176/2/2/test.report",
+          "report_sha256": "5e4504172e82c5eb015725a0f3f36bb6eabd07de3238fe07c82b3de8b9245541",
+          "required": true,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "test_hash": "0739f3c4859fcc7cb1b7827caa8e09af4bb78667e01dea563ebf3aecfabf81f7",
+          "test_id": "target",
+          "test_path": "test.py",
+          "test_sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+        },
+        "2/test.log": "",
+        "2/test.report": "<testsuite><discovery><test id=\"target\"/><test id=\"old\"/></discovery><testcase name=\"target\" file=\"test.py\"></testcase><testcase name=\"old\"><skipped/></testcase></testsuite>"
+      },
+      "removed": [],
+      "view": {
+        "delivery_status": "in_progress",
+        "evidence": "deliver-engine evidence",
+        "expected": [
+          "review",
+          "invalidate",
+          "abort"
+        ],
+        "flow_id": "c57914239a87491da2b1a7e4e98bf176",
+        "gates": {
+          "gate_a": "skipped",
+          "gate_b": "pending",
+          "gate_contract": "skipped",
+          "gate_spike": "skipped"
+        },
+        "instructions": {
+          "actions": [
+            "review",
+            "invalidate",
+            "abort"
+          ],
+          "goal": "Review the checked snapshot independently, including untracked files.",
+          "path": "$PLUGIN/skills/deliver/references/review.md",
+          "required_evidence": [
+            "snapshot",
+            "reports",
+            "verdict"
+          ],
+          "required_roles": [
+            "deliver-correctness-reviewer"
+          ],
+          "section": "Independent review"
+        },
+        "last_checks": {
+          "test": {
+            "discovered": [
+              "old",
+              "target"
+            ],
+            "exit": 0,
+            "log": ".agents/deliver/checks/c57914239a87491da2b1a7e4e98bf176/2/2/test.log",
+            "phase": "green",
+            "reason": "passed",
+            "report": ".agents/deliver/checks/c57914239a87491da2b1a7e4e98bf176/2/2/test.report",
+            "report_sha256": "5e4504172e82c5eb015725a0f3f36bb6eabd07de3238fe07c82b3de8b9245541",
+            "required": true,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "test_hash": "0739f3c4859fcc7cb1b7827caa8e09af4bb78667e01dea563ebf3aecfabf81f7",
+            "test_id": "target",
+            "test_path": "test.py",
+            "test_sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+          }
+        },
+        "mode": "enforce",
+        "reason": "ok",
+        "report_fields": {
+          "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "flow_id": "c57914239a87491da2b1a7e4e98bf176",
+          "revision": 3,
+          "snapshot": "651d520960f3b06239194ad728682d0eaa91508c63ef25c4349acf476f890ddf",
+          "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e"
+        },
+        "reports": {
+          "deliver-correctness-reviewer": ".agents/deliver/reports/c57914239a87491da2b1a7e4e98bf176-3-deliver-correctness-reviewer.json"
+        },
+        "revision": 3,
+        "route": "light",
+        "step": "review"
+      }
+    }
+  ],
+  "initial": {
+    "approvals": {},
+    "base": "main",
+    "before": {
+      "branch": "feature/demo",
+      "files": {
+        ".gitignore": "420:c0a2deb26c4b142010e64847df9915128ac4a4ed5527bde09bbb608b8bcc5998",
+        "product": "420:ac1b5c0961a7269b6a053ee64276ed0e20a7f48aefb9f67519539d23aaf10149"
+      },
+      "head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+      "index": "34174fa13c0398b0ea8a47daede0a2646f4311378a2f9cdd51e27a40f9d6c01b"
+    },
+    "branch": "feature/demo",
+    "class": "patch",
+    "config": {
+      "expected_failure": "broken",
+      "notifications": false,
+      "product": [
+        "product"
+      ],
+      "regression": {
+        "baseline_skips": [
+          "old"
+        ],
+        "format": "junit",
+        "id": "target",
+        "path": "test.py",
+        "targeted": true
+      },
+      "specs": [
+        ".agents/deliver/plan.md"
+      ],
+      "test": [
+        "/bin/sh",
+        "-c",
+        "\nextra='<test id=\"old\"/>'\ncase='<testcase name=\"old\"><skipped/></testcase>'\nif [ \"$DELIVER_TEST_PHASE\" = red ]; then\n  failure='<failure type=\"AssertionError\" message=\"broken\"/>'\n  case=''\n  code=1\nelif [ -f .agents/deliver/new ]; then\n  extra=\"$extra\"'<test id=\"new\"/>'\n  case=\"$case\"'<testcase name=\"new\"><skipped/></testcase>'\nfi\nprintf '<testsuite><discovery><test id=\"target\"/>%s</discovery><testcase name=\"target\" file=\"test.py\">%s</testcase>%s</testsuite>' \"$extra\" \"$failure\" \"$case\" > \"$DELIVER_TEST_REPORT\"\nexit \"${code:-0}\"\n"
+      ],
+      "tests": [
+        "test.py"
+      ]
+    },
+    "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "cycles": {
+      "code_review": 0,
+      "green_loop": 0,
+      "spec_review": 0
+    },
+    "data_class": "live",
+    "delivery_status": "in_progress",
+    "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+    "fingerprint_cache": "5f8dfcf0806ec13464f76102f3e5ecd4168842b5bbe66708609c93a24c0c6fee",
+    "flow_id": "c57914239a87491da2b1a7e4e98bf176",
+    "forge": null,
+    "gates": {
+      "gate_a": "skipped",
+      "gate_b": "pending",
+      "gate_contract": "skipped",
+      "gate_spike": "skipped"
+    },
+    "host": "test",
+    "initial_files": {},
+    "journal": [
+      {
+        "at": "2026-12-28T14:32:26.741505Z",
+        "event_id": "init",
+        "next_step": "red",
+        "outcome": "accepted",
+        "reason": "ok",
+        "request": "3c7b92a7bed5cde1bfcab809a218d2a3a1fabad4ebf166b95924f617effcd032",
+        "revision": 0,
+        "source": "engine",
+        "step": "init",
+        "type": "init"
+      }
+    ],
+    "local_checks": [
+      {
+        "argv": [
+          "/bin/sh",
+          "-c",
+          "\nextra='<test id=\"old\"/>'\ncase='<testcase name=\"old\"><skipped/></testcase>'\nif [ \"$DELIVER_TEST_PHASE\" = red ]; then\n  failure='<failure type=\"AssertionError\" message=\"broken\"/>'\n  case=''\n  code=1\nelif [ -f .agents/deliver/new ]; then\n  extra=\"$extra\"'<test id=\"new\"/>'\n  case=\"$case\"'<testcase name=\"new\"><skipped/></testcase>'\nfi\nprintf '<testsuite><discovery><test id=\"target\"/>%s</discovery><testcase name=\"target\" file=\"test.py\">%s</testcase>%s</testsuite>' \"$extra\" \"$failure\" \"$case\" > \"$DELIVER_TEST_REPORT\"\nexit \"${code:-0}\"\n"
+        ],
+        "id": "test",
+        "required": true
+      }
+    ],
+    "main": "$ROOT/main",
+    "main_before": {
+      "branch": "main",
+      "files": {
+        ".gitignore": "420:c0a2deb26c4b142010e64847df9915128ac4a4ed5527bde09bbb608b8bcc5998",
+        "product": "420:cb8a3630353617f1c831bb25b908a0d4ee1205d7ed59946000f2cd564a13450a"
+      },
+      "head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+      "index": "34174fa13c0398b0ea8a47daede0a2646f4311378a2f9cdd51e27a40f9d6c01b"
+    },
+    "mode": "enforce",
+    "plugin_version": "2.8.0",
+    "revision": 0,
+    "route": "light",
+    "session_id": "primary",
+    "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+    "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e",
+    "spec_order": "tests-first",
+    "step": "red",
+    "version": 2,
+    "worktree": "$ROOT/worktree"
+  }
+}

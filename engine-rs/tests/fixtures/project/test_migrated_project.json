@@ -1,0 +1,956 @@
+{
+  "events": [
+    {
+      "args": [
+        "--compact",
+        "event",
+        "red",
+        "--flow",
+        "090dc0e01d754222a417ff84ee7b2bd9",
+        "--rev",
+        "0",
+        "--id",
+        "red0"
+      ],
+      "changes": {},
+      "code": 1,
+      "edits": {
+        "product": "initial",
+        "test.py": "raise RuntimeError(\"broken\")"
+      },
+      "files": {
+        "1/rejected.json": {
+          "reason": "expected_failure_missing",
+          "step": "red"
+        },
+        "1/test.json": {
+          "base_head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "exit": 1,
+          "log": ".agents/deliver/checks/090dc0e01d754222a417ff84ee7b2bd9/0/1/test.log",
+          "reason": "expected_failure_missing",
+          "required": true,
+          "sha256": "b1d4f9fb500c63022c16a9955ba878f47a43ba9ccfe37fbc191f8e89cf4e7a1b",
+          "test_hash": "cf58854db94ed403c101755fcc81b3f9e08fcfd651222236002c814d7059ffb4",
+          "test_id": "test.py",
+          "test_path": "test.py",
+          "test_sha256": "fece99d546c1cc945d5bfcd76f7c4afa070035ac5353531ae0c92253f184d8c1"
+        },
+        "1/test.log": "Traceback (most recent call last):\n  File \"$ADAPTER/junit_script.py\", line 42, in <module>\n    main()\n    ~~~~^^\n  File \"$ADAPTER/junit_script.py\", line 20, in main\n    raise ValueError(\"expected one final assertion\")\nValueError: expected one final assertion\n"
+      },
+      "removed": [],
+      "view": {
+        "accepted": false,
+        "diagnostic": {
+          "attempt": 1,
+          "evidence": "deliver-engine evidence",
+          "exit": 1,
+          "hint": "Exit 1 did not prove the target assertion. Check the target, marker and report for setup or import errors.",
+          "next_action": "red",
+          "reason": "expected_failure_missing",
+          "revision": 0
+        },
+        "log": ".agents/deliver/checks/090dc0e01d754222a417ff84ee7b2bd9/0/1/test.log",
+        "reason": "expected_failure_missing:.agents/deliver/checks/090dc0e01d754222a417ff84ee7b2bd9/0/1/test.log"
+      }
+    },
+    {
+      "args": [
+        "--compact",
+        "event",
+        "red",
+        "--flow",
+        "090dc0e01d754222a417ff84ee7b2bd9",
+        "--rev",
+        "0",
+        "--id",
+        "red0"
+      ],
+      "changes": {},
+      "code": 1,
+      "edits": {
+        "test.py": "assert False, \"wrong marker\""
+      },
+      "files": {
+        "1/rejected.json": {
+          "reason": "expected_failure_missing",
+          "step": "red"
+        },
+        "1/test.json": {
+          "base_head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "exit": 1,
+          "log": ".agents/deliver/checks/090dc0e01d754222a417ff84ee7b2bd9/0/1/test.log",
+          "reason": "expected_failure_missing",
+          "required": true,
+          "sha256": "b1d4f9fb500c63022c16a9955ba878f47a43ba9ccfe37fbc191f8e89cf4e7a1b",
+          "test_hash": "cf58854db94ed403c101755fcc81b3f9e08fcfd651222236002c814d7059ffb4",
+          "test_id": "test.py",
+          "test_path": "test.py",
+          "test_sha256": "fece99d546c1cc945d5bfcd76f7c4afa070035ac5353531ae0c92253f184d8c1"
+        },
+        "1/test.log": "Traceback (most recent call last):\n  File \"$ADAPTER/junit_script.py\", line 42, in <module>\n    main()\n    ~~~~^^\n  File \"$ADAPTER/junit_script.py\", line 20, in main\n    raise ValueError(\"expected one final assertion\")\nValueError: expected one final assertion\n",
+        "2/rejected.json": {
+          "reason": "expected_failure_missing",
+          "step": "red"
+        },
+        "2/test.json": {
+          "base_head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "exit": 1,
+          "log": ".agents/deliver/checks/090dc0e01d754222a417ff84ee7b2bd9/0/2/test.log",
+          "reason": "expected_failure_missing",
+          "report": ".agents/deliver/checks/090dc0e01d754222a417ff84ee7b2bd9/0/2/test.report",
+          "report_sha256": "cbb8ddc3f14c831f68ffd911a30b75bc832e1429676a0f607389320a1b428721",
+          "required": true,
+          "sha256": "3ef0f23d6327f1dbf30f5f0af3ddd9034d4ec691bb0c8bd97324f9707d759521",
+          "test_hash": "6c8d571be634daa55966b2f03eca1a200762f78d19bf11fd6b2e782729d59094",
+          "test_id": "test.py",
+          "test_path": "test.py",
+          "test_sha256": "2cd34298c4c4059c54dfa9f79d683ae7372f11ec8f13e12a4c86efcad18561d0"
+        },
+        "2/test.log": "Traceback (most recent call last):\n  File \"$ADAPTER/junit_script.py\", line 42, in <module>\n    main()\n    ~~~~^^\n  File \"$ADAPTER/junit_script.py\", line 28, in main\n    exec(code, {\"__name__\": \"__main__\", \"__file__\": str(path.resolve())})\n    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"test.py\", line 1, in <module>\n    assert False, \"wrong marker\"\n           ^^^^^\nAssertionError: wrong marker\n",
+        "2/test.report": "<testsuite tests=\"1\"><testcase name=\"test.py\" file=\"test.py\"><failure type=\"AssertionError\" message=\"wrong marker\" /></testcase></testsuite>"
+      },
+      "removed": [],
+      "view": {
+        "accepted": false,
+        "diagnostic": {
+          "attempt": 2,
+          "evidence": "deliver-engine evidence",
+          "exit": 1,
+          "hint": "Exit 1 did not prove the target assertion. Check the target, marker and report for setup or import errors.",
+          "next_action": "red",
+          "reason": "expected_failure_missing",
+          "revision": 0
+        },
+        "log": ".agents/deliver/checks/090dc0e01d754222a417ff84ee7b2bd9/0/2/test.log",
+        "reason": "expected_failure_missing:.agents/deliver/checks/090dc0e01d754222a417ff84ee7b2bd9/0/2/test.log"
+      }
+    },
+    {
+      "args": [
+        "--compact",
+        "event",
+        "red",
+        "--flow",
+        "090dc0e01d754222a417ff84ee7b2bd9",
+        "--rev",
+        "0",
+        "--id",
+        "red0"
+      ],
+      "changes": {},
+      "code": 1,
+      "edits": {
+        "test.py": "assert True, \"broken\""
+      },
+      "files": {
+        "1/rejected.json": {
+          "reason": "expected_failure_missing",
+          "step": "red"
+        },
+        "1/test.json": {
+          "base_head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "exit": 1,
+          "log": ".agents/deliver/checks/090dc0e01d754222a417ff84ee7b2bd9/0/1/test.log",
+          "reason": "expected_failure_missing",
+          "required": true,
+          "sha256": "b1d4f9fb500c63022c16a9955ba878f47a43ba9ccfe37fbc191f8e89cf4e7a1b",
+          "test_hash": "cf58854db94ed403c101755fcc81b3f9e08fcfd651222236002c814d7059ffb4",
+          "test_id": "test.py",
+          "test_path": "test.py",
+          "test_sha256": "fece99d546c1cc945d5bfcd76f7c4afa070035ac5353531ae0c92253f184d8c1"
+        },
+        "1/test.log": "Traceback (most recent call last):\n  File \"$ADAPTER/junit_script.py\", line 42, in <module>\n    main()\n    ~~~~^^\n  File \"$ADAPTER/junit_script.py\", line 20, in main\n    raise ValueError(\"expected one final assertion\")\nValueError: expected one final assertion\n",
+        "2/rejected.json": {
+          "reason": "expected_failure_missing",
+          "step": "red"
+        },
+        "2/test.json": {
+          "base_head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "exit": 1,
+          "log": ".agents/deliver/checks/090dc0e01d754222a417ff84ee7b2bd9/0/2/test.log",
+          "reason": "expected_failure_missing",
+          "report": ".agents/deliver/checks/090dc0e01d754222a417ff84ee7b2bd9/0/2/test.report",
+          "report_sha256": "cbb8ddc3f14c831f68ffd911a30b75bc832e1429676a0f607389320a1b428721",
+          "required": true,
+          "sha256": "3ef0f23d6327f1dbf30f5f0af3ddd9034d4ec691bb0c8bd97324f9707d759521",
+          "test_hash": "6c8d571be634daa55966b2f03eca1a200762f78d19bf11fd6b2e782729d59094",
+          "test_id": "test.py",
+          "test_path": "test.py",
+          "test_sha256": "2cd34298c4c4059c54dfa9f79d683ae7372f11ec8f13e12a4c86efcad18561d0"
+        },
+        "2/test.log": "Traceback (most recent call last):\n  File \"$ADAPTER/junit_script.py\", line 42, in <module>\n    main()\n    ~~~~^^\n  File \"$ADAPTER/junit_script.py\", line 28, in main\n    exec(code, {\"__name__\": \"__main__\", \"__file__\": str(path.resolve())})\n    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"test.py\", line 1, in <module>\n    assert False, \"wrong marker\"\n           ^^^^^\nAssertionError: wrong marker\n",
+        "2/test.report": "<testsuite tests=\"1\"><testcase name=\"test.py\" file=\"test.py\"><failure type=\"AssertionError\" message=\"wrong marker\" /></testcase></testsuite>",
+        "3/rejected.json": {
+          "reason": "expected_failure_missing",
+          "step": "red"
+        },
+        "3/test.json": {
+          "base_head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "exit": 0,
+          "log": ".agents/deliver/checks/090dc0e01d754222a417ff84ee7b2bd9/0/3/test.log",
+          "reason": "expected_failure_missing",
+          "report": ".agents/deliver/checks/090dc0e01d754222a417ff84ee7b2bd9/0/3/test.report",
+          "report_sha256": "b4ba96fe31e4e339f80a3ba8b163b0cfb3be45694c0eec29fe30ceadb92ec363",
+          "required": true,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "test_hash": "6aacec83be7f02f5e9c573e70b9a729aec28996bb2170faaca45a9ba637d5eec",
+          "test_id": "test.py",
+          "test_path": "test.py",
+          "test_sha256": "9480e7eccd2e7d00ec9dee60f3c50a25a86ba34183e4934d70abf23d21ee6e8e"
+        },
+        "3/test.log": "",
+        "3/test.report": "<testsuite tests=\"1\"><testcase name=\"test.py\" file=\"test.py\" /></testsuite>"
+      },
+      "removed": [],
+      "view": {
+        "accepted": false,
+        "diagnostic": {
+          "attempt": 3,
+          "evidence": "deliver-engine evidence",
+          "exit": 0,
+          "hint": "The runner exited successfully. Check discovery and reproduce the intended assertion failure on the original code.",
+          "next_action": "red",
+          "reason": "expected_failure_missing",
+          "revision": 0
+        },
+        "log": ".agents/deliver/checks/090dc0e01d754222a417ff84ee7b2bd9/0/3/test.log",
+        "reason": "expected_failure_missing:.agents/deliver/checks/090dc0e01d754222a417ff84ee7b2bd9/0/3/test.log"
+      }
+    },
+    {
+      "args": [
+        "--compact",
+        "event",
+        "red",
+        "--flow",
+        "090dc0e01d754222a417ff84ee7b2bd9",
+        "--rev",
+        "0",
+        "--id",
+        "red0"
+      ],
+      "changes": {},
+      "code": 1,
+      "edits": {
+        "test.py": "raise SystemExit(1)\nassert False, \"broken\""
+      },
+      "files": {
+        "1/rejected.json": {
+          "reason": "expected_failure_missing",
+          "step": "red"
+        },
+        "1/test.json": {
+          "base_head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "exit": 1,
+          "log": ".agents/deliver/checks/090dc0e01d754222a417ff84ee7b2bd9/0/1/test.log",
+          "reason": "expected_failure_missing",
+          "required": true,
+          "sha256": "b1d4f9fb500c63022c16a9955ba878f47a43ba9ccfe37fbc191f8e89cf4e7a1b",
+          "test_hash": "cf58854db94ed403c101755fcc81b3f9e08fcfd651222236002c814d7059ffb4",
+          "test_id": "test.py",
+          "test_path": "test.py",
+          "test_sha256": "fece99d546c1cc945d5bfcd76f7c4afa070035ac5353531ae0c92253f184d8c1"
+        },
+        "1/test.log": "Traceback (most recent call last):\n  File \"$ADAPTER/junit_script.py\", line 42, in <module>\n    main()\n    ~~~~^^\n  File \"$ADAPTER/junit_script.py\", line 20, in main\n    raise ValueError(\"expected one final assertion\")\nValueError: expected one final assertion\n",
+        "2/rejected.json": {
+          "reason": "expected_failure_missing",
+          "step": "red"
+        },
+        "2/test.json": {
+          "base_head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "exit": 1,
+          "log": ".agents/deliver/checks/090dc0e01d754222a417ff84ee7b2bd9/0/2/test.log",
+          "reason": "expected_failure_missing",
+          "report": ".agents/deliver/checks/090dc0e01d754222a417ff84ee7b2bd9/0/2/test.report",
+          "report_sha256": "cbb8ddc3f14c831f68ffd911a30b75bc832e1429676a0f607389320a1b428721",
+          "required": true,
+          "sha256": "3ef0f23d6327f1dbf30f5f0af3ddd9034d4ec691bb0c8bd97324f9707d759521",
+          "test_hash": "6c8d571be634daa55966b2f03eca1a200762f78d19bf11fd6b2e782729d59094",
+          "test_id": "test.py",
+          "test_path": "test.py",
+          "test_sha256": "2cd34298c4c4059c54dfa9f79d683ae7372f11ec8f13e12a4c86efcad18561d0"
+        },
+        "2/test.log": "Traceback (most recent call last):\n  File \"$ADAPTER/junit_script.py\", line 42, in <module>\n    main()\n    ~~~~^^\n  File \"$ADAPTER/junit_script.py\", line 28, in main\n    exec(code, {\"__name__\": \"__main__\", \"__file__\": str(path.resolve())})\n    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"test.py\", line 1, in <module>\n    assert False, \"wrong marker\"\n           ^^^^^\nAssertionError: wrong marker\n",
+        "2/test.report": "<testsuite tests=\"1\"><testcase name=\"test.py\" file=\"test.py\"><failure type=\"AssertionError\" message=\"wrong marker\" /></testcase></testsuite>",
+        "3/rejected.json": {
+          "reason": "expected_failure_missing",
+          "step": "red"
+        },
+        "3/test.json": {
+          "base_head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "exit": 0,
+          "log": ".agents/deliver/checks/090dc0e01d754222a417ff84ee7b2bd9/0/3/test.log",
+          "reason": "expected_failure_missing",
+          "report": ".agents/deliver/checks/090dc0e01d754222a417ff84ee7b2bd9/0/3/test.report",
+          "report_sha256": "b4ba96fe31e4e339f80a3ba8b163b0cfb3be45694c0eec29fe30ceadb92ec363",
+          "required": true,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "test_hash": "6aacec83be7f02f5e9c573e70b9a729aec28996bb2170faaca45a9ba637d5eec",
+          "test_id": "test.py",
+          "test_path": "test.py",
+          "test_sha256": "9480e7eccd2e7d00ec9dee60f3c50a25a86ba34183e4934d70abf23d21ee6e8e"
+        },
+        "3/test.log": "",
+        "3/test.report": "<testsuite tests=\"1\"><testcase name=\"test.py\" file=\"test.py\" /></testsuite>",
+        "4/rejected.json": {
+          "reason": "expected_failure_missing",
+          "step": "red"
+        },
+        "4/test.json": {
+          "base_head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "exit": 1,
+          "log": ".agents/deliver/checks/090dc0e01d754222a417ff84ee7b2bd9/0/4/test.log",
+          "reason": "expected_failure_missing",
+          "required": true,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "test_hash": "0b2f5ceb9f5574de1165c63b0360a685c9b5a86265e3811da219eceee65cf0a2",
+          "test_id": "test.py",
+          "test_path": "test.py",
+          "test_sha256": "afb82f66360c07f5b1c00d91c65b4d55b1d3dce9663c3290343c7c3b6b04e20d"
+        },
+        "4/test.log": ""
+      },
+      "removed": [],
+      "view": {
+        "accepted": false,
+        "diagnostic": {
+          "attempt": 4,
+          "evidence": "deliver-engine evidence",
+          "exit": 1,
+          "hint": "Exit 1 did not prove the target assertion. Check the target, marker and report for setup or import errors.",
+          "next_action": "red",
+          "reason": "expected_failure_missing",
+          "revision": 0
+        },
+        "log": ".agents/deliver/checks/090dc0e01d754222a417ff84ee7b2bd9/0/4/test.log",
+        "reason": "expected_failure_missing:.agents/deliver/checks/090dc0e01d754222a417ff84ee7b2bd9/0/4/test.log"
+      }
+    },
+    {
+      "args": [
+        "--compact",
+        "event",
+        "red",
+        "--flow",
+        "090dc0e01d754222a417ff84ee7b2bd9",
+        "--rev",
+        "0",
+        "--id",
+        "red0"
+      ],
+      "changes": {
+        "before": {
+          "branch": "feature/demo",
+          "files": {
+            ".gitignore": "420:c0a2deb26c4b142010e64847df9915128ac4a4ed5527bde09bbb608b8bcc5998",
+            "product": "420:ac1b5c0961a7269b6a053ee64276ed0e20a7f48aefb9f67519539d23aaf10149",
+            "test.py": "420:c294d6325e9c60d63290352a77ea07610b79ad8887d2995b5a0cd009c723e9d4"
+          },
+          "head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "index": "34174fa13c0398b0ea8a47daede0a2646f4311378a2f9cdd51e27a40f9d6c01b"
+        },
+        "journal": [
+          {
+            "at": "2026-12-28T14:41:35.487028Z",
+            "event_id": "red0",
+            "evidence": {
+              "base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+              "checks": {
+                "test": {
+                  "base_head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+                  "exit": 1,
+                  "log": ".agents/deliver/checks/090dc0e01d754222a417ff84ee7b2bd9/0/5/test.log",
+                  "reason": "expected_failure",
+                  "report": ".agents/deliver/checks/090dc0e01d754222a417ff84ee7b2bd9/0/5/test.report",
+                  "report_sha256": "ddf1f486094d6419807d006a7d3a75fc61715d547a0ef8b8ecc0b724ca7bc24b",
+                  "required": true,
+                  "sha256": "34c0fd1e52020eebcedcf1c23fed49f72d87922c9b0c490f39ea5e3f69227636",
+                  "test_hash": "e151417410c2d6cd5c10260d45b1778cdb3aef7059a33c55b88923b246a7f355",
+                  "test_id": "test.py",
+                  "test_path": "test.py",
+                  "test_sha256": "c294d6325e9c60d63290352a77ea07610b79ad8887d2995b5a0cd009c723e9d4"
+                }
+              },
+              "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+              "expected_failure": true,
+              "snapshot": "143c5172fd6639ba200bf68952a85af69c0b4967c603cc2be869d3c5cfd10d4b",
+              "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e",
+              "type": "red"
+            },
+            "next_step": "implement",
+            "outcome": "accepted",
+            "reason": "ok",
+            "request": "83a7afe601a819a508ff37d576bae8e070febecfcd6238d7a357f4510b3f5093",
+            "revision": 1,
+            "source": "engine",
+            "step": "red",
+            "type": "red"
+          }
+        ],
+        "last_checks": {
+          "test": {
+            "base_head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+            "exit": 1,
+            "log": ".agents/deliver/checks/090dc0e01d754222a417ff84ee7b2bd9/0/5/test.log",
+            "reason": "expected_failure",
+            "report": ".agents/deliver/checks/090dc0e01d754222a417ff84ee7b2bd9/0/5/test.report",
+            "report_sha256": "ddf1f486094d6419807d006a7d3a75fc61715d547a0ef8b8ecc0b724ca7bc24b",
+            "required": true,
+            "sha256": "34c0fd1e52020eebcedcf1c23fed49f72d87922c9b0c490f39ea5e3f69227636",
+            "test_hash": "e151417410c2d6cd5c10260d45b1778cdb3aef7059a33c55b88923b246a7f355",
+            "test_id": "test.py",
+            "test_path": "test.py",
+            "test_sha256": "c294d6325e9c60d63290352a77ea07610b79ad8887d2995b5a0cd009c723e9d4"
+          }
+        },
+        "red_evidence": {
+          "base_head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "exit": 1,
+          "flow_id": "090dc0e01d754222a417ff84ee7b2bd9",
+          "log": ".agents/deliver/checks/090dc0e01d754222a417ff84ee7b2bd9/0/5/test.log",
+          "reason": "expected_failure",
+          "report": ".agents/deliver/checks/090dc0e01d754222a417ff84ee7b2bd9/0/5/test.report",
+          "report_sha256": "ddf1f486094d6419807d006a7d3a75fc61715d547a0ef8b8ecc0b724ca7bc24b",
+          "required": true,
+          "sha256": "34c0fd1e52020eebcedcf1c23fed49f72d87922c9b0c490f39ea5e3f69227636",
+          "snapshot": "143c5172fd6639ba200bf68952a85af69c0b4967c603cc2be869d3c5cfd10d4b",
+          "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e",
+          "test_hash": "e151417410c2d6cd5c10260d45b1778cdb3aef7059a33c55b88923b246a7f355",
+          "test_id": "test.py",
+          "test_path": "test.py",
+          "test_sha256": "c294d6325e9c60d63290352a77ea07610b79ad8887d2995b5a0cd009c723e9d4"
+        },
+        "revision": 1,
+        "snapshot": "143c5172fd6639ba200bf68952a85af69c0b4967c603cc2be869d3c5cfd10d4b",
+        "step": "implement"
+      },
+      "code": 0,
+      "edits": {
+        "test.py": "from pathlib import Path\nassert Path(\"product\").read_text()==\"fixed\", \"broken\""
+      },
+      "files": {
+        "1/rejected.json": {
+          "reason": "expected_failure_missing",
+          "step": "red"
+        },
+        "1/test.json": {
+          "base_head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "exit": 1,
+          "log": ".agents/deliver/checks/090dc0e01d754222a417ff84ee7b2bd9/0/1/test.log",
+          "reason": "expected_failure_missing",
+          "required": true,
+          "sha256": "b1d4f9fb500c63022c16a9955ba878f47a43ba9ccfe37fbc191f8e89cf4e7a1b",
+          "test_hash": "cf58854db94ed403c101755fcc81b3f9e08fcfd651222236002c814d7059ffb4",
+          "test_id": "test.py",
+          "test_path": "test.py",
+          "test_sha256": "fece99d546c1cc945d5bfcd76f7c4afa070035ac5353531ae0c92253f184d8c1"
+        },
+        "1/test.log": "Traceback (most recent call last):\n  File \"$ADAPTER/junit_script.py\", line 42, in <module>\n    main()\n    ~~~~^^\n  File \"$ADAPTER/junit_script.py\", line 20, in main\n    raise ValueError(\"expected one final assertion\")\nValueError: expected one final assertion\n",
+        "2/rejected.json": {
+          "reason": "expected_failure_missing",
+          "step": "red"
+        },
+        "2/test.json": {
+          "base_head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "exit": 1,
+          "log": ".agents/deliver/checks/090dc0e01d754222a417ff84ee7b2bd9/0/2/test.log",
+          "reason": "expected_failure_missing",
+          "report": ".agents/deliver/checks/090dc0e01d754222a417ff84ee7b2bd9/0/2/test.report",
+          "report_sha256": "cbb8ddc3f14c831f68ffd911a30b75bc832e1429676a0f607389320a1b428721",
+          "required": true,
+          "sha256": "3ef0f23d6327f1dbf30f5f0af3ddd9034d4ec691bb0c8bd97324f9707d759521",
+          "test_hash": "6c8d571be634daa55966b2f03eca1a200762f78d19bf11fd6b2e782729d59094",
+          "test_id": "test.py",
+          "test_path": "test.py",
+          "test_sha256": "2cd34298c4c4059c54dfa9f79d683ae7372f11ec8f13e12a4c86efcad18561d0"
+        },
+        "2/test.log": "Traceback (most recent call last):\n  File \"$ADAPTER/junit_script.py\", line 42, in <module>\n    main()\n    ~~~~^^\n  File \"$ADAPTER/junit_script.py\", line 28, in main\n    exec(code, {\"__name__\": \"__main__\", \"__file__\": str(path.resolve())})\n    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"test.py\", line 1, in <module>\n    assert False, \"wrong marker\"\n           ^^^^^\nAssertionError: wrong marker\n",
+        "2/test.report": "<testsuite tests=\"1\"><testcase name=\"test.py\" file=\"test.py\"><failure type=\"AssertionError\" message=\"wrong marker\" /></testcase></testsuite>",
+        "3/rejected.json": {
+          "reason": "expected_failure_missing",
+          "step": "red"
+        },
+        "3/test.json": {
+          "base_head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "exit": 0,
+          "log": ".agents/deliver/checks/090dc0e01d754222a417ff84ee7b2bd9/0/3/test.log",
+          "reason": "expected_failure_missing",
+          "report": ".agents/deliver/checks/090dc0e01d754222a417ff84ee7b2bd9/0/3/test.report",
+          "report_sha256": "b4ba96fe31e4e339f80a3ba8b163b0cfb3be45694c0eec29fe30ceadb92ec363",
+          "required": true,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "test_hash": "6aacec83be7f02f5e9c573e70b9a729aec28996bb2170faaca45a9ba637d5eec",
+          "test_id": "test.py",
+          "test_path": "test.py",
+          "test_sha256": "9480e7eccd2e7d00ec9dee60f3c50a25a86ba34183e4934d70abf23d21ee6e8e"
+        },
+        "3/test.log": "",
+        "3/test.report": "<testsuite tests=\"1\"><testcase name=\"test.py\" file=\"test.py\" /></testsuite>",
+        "4/rejected.json": {
+          "reason": "expected_failure_missing",
+          "step": "red"
+        },
+        "4/test.json": {
+          "base_head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "exit": 1,
+          "log": ".agents/deliver/checks/090dc0e01d754222a417ff84ee7b2bd9/0/4/test.log",
+          "reason": "expected_failure_missing",
+          "required": true,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "test_hash": "0b2f5ceb9f5574de1165c63b0360a685c9b5a86265e3811da219eceee65cf0a2",
+          "test_id": "test.py",
+          "test_path": "test.py",
+          "test_sha256": "afb82f66360c07f5b1c00d91c65b4d55b1d3dce9663c3290343c7c3b6b04e20d"
+        },
+        "4/test.log": "",
+        "5/test.json": {
+          "base_head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "exit": 1,
+          "log": ".agents/deliver/checks/090dc0e01d754222a417ff84ee7b2bd9/0/5/test.log",
+          "reason": "expected_failure",
+          "report": ".agents/deliver/checks/090dc0e01d754222a417ff84ee7b2bd9/0/5/test.report",
+          "report_sha256": "ddf1f486094d6419807d006a7d3a75fc61715d547a0ef8b8ecc0b724ca7bc24b",
+          "required": true,
+          "sha256": "34c0fd1e52020eebcedcf1c23fed49f72d87922c9b0c490f39ea5e3f69227636",
+          "test_hash": "e151417410c2d6cd5c10260d45b1778cdb3aef7059a33c55b88923b246a7f355",
+          "test_id": "test.py",
+          "test_path": "test.py",
+          "test_sha256": "c294d6325e9c60d63290352a77ea07610b79ad8887d2995b5a0cd009c723e9d4"
+        },
+        "5/test.log": "Traceback (most recent call last):\n  File \"$ADAPTER/junit_script.py\", line 42, in <module>\n    main()\n    ~~~~^^\n  File \"$ADAPTER/junit_script.py\", line 28, in main\n    exec(code, {\"__name__\": \"__main__\", \"__file__\": str(path.resolve())})\n    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"test.py\", line 2, in <module>\n    assert Path(\"product\").read_text()==\"fixed\", \"broken\"\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: broken\n",
+        "5/test.report": "<testsuite tests=\"1\"><testcase name=\"test.py\" file=\"test.py\"><failure type=\"AssertionError\" message=\"broken\" /></testcase></testsuite>"
+      },
+      "removed": [],
+      "view": {
+        "delivery_status": "in_progress",
+        "evidence": "deliver-engine evidence",
+        "expected": [
+          "implement",
+          "invalidate",
+          "abort"
+        ],
+        "flow_id": "090dc0e01d754222a417ff84ee7b2bd9",
+        "gates": {
+          "gate_a": "skipped",
+          "gate_b": "pending",
+          "gate_contract": "skipped",
+          "gate_spike": "skipped"
+        },
+        "instructions": {
+          "actions": [
+            "implement",
+            "invalidate",
+            "abort"
+          ],
+          "goal": "Implement the agreed behavior without editing tests.",
+          "path": "$PLUGIN/skills/deliver/references/work.md",
+          "required_evidence": [
+            "product_diff",
+            "snapshot"
+          ],
+          "required_roles": [
+            "orchestrator"
+          ],
+          "section": "Implementation"
+        },
+        "last_checks": {
+          "test": {
+            "base_head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+            "exit": 1,
+            "log": ".agents/deliver/checks/090dc0e01d754222a417ff84ee7b2bd9/0/5/test.log",
+            "reason": "expected_failure",
+            "report": ".agents/deliver/checks/090dc0e01d754222a417ff84ee7b2bd9/0/5/test.report",
+            "report_sha256": "ddf1f486094d6419807d006a7d3a75fc61715d547a0ef8b8ecc0b724ca7bc24b",
+            "required": true,
+            "sha256": "34c0fd1e52020eebcedcf1c23fed49f72d87922c9b0c490f39ea5e3f69227636",
+            "test_hash": "e151417410c2d6cd5c10260d45b1778cdb3aef7059a33c55b88923b246a7f355",
+            "test_id": "test.py",
+            "test_path": "test.py",
+            "test_sha256": "c294d6325e9c60d63290352a77ea07610b79ad8887d2995b5a0cd009c723e9d4"
+          }
+        },
+        "mode": "enforce",
+        "reason": "ok",
+        "revision": 1,
+        "route": "light",
+        "step": "implement"
+      }
+    },
+    {
+      "args": [
+        "--compact",
+        "event",
+        "implement",
+        "--flow",
+        "090dc0e01d754222a417ff84ee7b2bd9",
+        "--rev",
+        "1",
+        "--id",
+        "implement1"
+      ],
+      "changes": {
+        "before": {
+          "branch": "feature/demo",
+          "files": {
+            ".gitignore": "420:c0a2deb26c4b142010e64847df9915128ac4a4ed5527bde09bbb608b8bcc5998",
+            "product": "420:992a93455c71fedd36ac9bbc439952c041cf61445958472af479269b8d873513",
+            "test.py": "420:c294d6325e9c60d63290352a77ea07610b79ad8887d2995b5a0cd009c723e9d4"
+          },
+          "head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "index": "34174fa13c0398b0ea8a47daede0a2646f4311378a2f9cdd51e27a40f9d6c01b"
+        },
+        "journal": [
+          {
+            "at": "2026-12-28T14:41:36.779893Z",
+            "event_id": "implement1",
+            "evidence": {
+              "base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+              "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+              "snapshot": "f48ddfc037fe5eda7056672df186cdcd61942137f4e59e73bbe170b826f85048",
+              "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e",
+              "type": "implement"
+            },
+            "next_step": "green",
+            "outcome": "accepted",
+            "reason": "ok",
+            "request": "81624cb15c97ba94b7c1b55c963e1813f29ea4f42389b654488966c0a3e3f7d8",
+            "revision": 2,
+            "source": "engine",
+            "step": "implement",
+            "type": "implement"
+          }
+        ],
+        "revision": 2,
+        "snapshot": "f48ddfc037fe5eda7056672df186cdcd61942137f4e59e73bbe170b826f85048",
+        "step": "green"
+      },
+      "code": 0,
+      "edits": {
+        "product": "fixed"
+      },
+      "files": {},
+      "removed": [],
+      "view": {
+        "delivery_status": "in_progress",
+        "evidence": "deliver-engine evidence",
+        "expected": [
+          "green",
+          "invalidate",
+          "abort"
+        ],
+        "flow_id": "090dc0e01d754222a417ff84ee7b2bd9",
+        "gates": {
+          "gate_a": "skipped",
+          "gate_b": "pending",
+          "gate_contract": "skipped",
+          "gate_spike": "skipped"
+        },
+        "instructions": {
+          "actions": [
+            "green",
+            "invalidate",
+            "abort"
+          ],
+          "goal": "Run all checks and verify required results.",
+          "path": "$PLUGIN/skills/deliver/references/work.md",
+          "required_evidence": [
+            "snapshot",
+            "required_checks_passed",
+            "regression_passed"
+          ],
+          "required_roles": [
+            "engine"
+          ],
+          "section": "GREEN"
+        },
+        "last_checks": {
+          "test": {
+            "base_head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+            "exit": 1,
+            "log": ".agents/deliver/checks/090dc0e01d754222a417ff84ee7b2bd9/0/5/test.log",
+            "reason": "expected_failure",
+            "report": ".agents/deliver/checks/090dc0e01d754222a417ff84ee7b2bd9/0/5/test.report",
+            "report_sha256": "ddf1f486094d6419807d006a7d3a75fc61715d547a0ef8b8ecc0b724ca7bc24b",
+            "required": true,
+            "sha256": "34c0fd1e52020eebcedcf1c23fed49f72d87922c9b0c490f39ea5e3f69227636",
+            "test_hash": "e151417410c2d6cd5c10260d45b1778cdb3aef7059a33c55b88923b246a7f355",
+            "test_id": "test.py",
+            "test_path": "test.py",
+            "test_sha256": "c294d6325e9c60d63290352a77ea07610b79ad8887d2995b5a0cd009c723e9d4"
+          }
+        },
+        "mode": "enforce",
+        "reason": "ok",
+        "revision": 2,
+        "route": "light",
+        "step": "green"
+      }
+    },
+    {
+      "args": [
+        "--compact",
+        "event",
+        "green",
+        "--flow",
+        "090dc0e01d754222a417ff84ee7b2bd9",
+        "--rev",
+        "2",
+        "--id",
+        "green2"
+      ],
+      "changes": {
+        "cycles": {
+          "code_review": 0,
+          "green_loop": 1,
+          "spec_review": 0
+        },
+        "failures": {
+          "green_loop": 0
+        },
+        "journal": [
+          {
+            "at": "2026-12-28T14:41:37.811038Z",
+            "event_id": "green2",
+            "evidence": {
+              "base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+              "checks": {
+                "test": {
+                  "exit": 0,
+                  "log": ".agents/deliver/checks/090dc0e01d754222a417ff84ee7b2bd9/2/1/test.log",
+                  "reason": "passed",
+                  "report": ".agents/deliver/checks/090dc0e01d754222a417ff84ee7b2bd9/2/1/test.report",
+                  "report_sha256": "b4ba96fe31e4e339f80a3ba8b163b0cfb3be45694c0eec29fe30ceadb92ec363",
+                  "required": true,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "test_hash": "e151417410c2d6cd5c10260d45b1778cdb3aef7059a33c55b88923b246a7f355",
+                  "test_id": "test.py",
+                  "test_path": "test.py",
+                  "test_sha256": "c294d6325e9c60d63290352a77ea07610b79ad8887d2995b5a0cd009c723e9d4"
+                }
+              },
+              "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+              "passed": true,
+              "snapshot": "f48ddfc037fe5eda7056672df186cdcd61942137f4e59e73bbe170b826f85048",
+              "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e",
+              "type": "green"
+            },
+            "next_step": "review",
+            "outcome": "accepted",
+            "reason": "ok",
+            "request": "1776f3c39eb8da086a73a7f732632628122d8d534eeff4344dfa6fd4b1232c2d",
+            "revision": 3,
+            "source": "engine",
+            "step": "green",
+            "type": "green"
+          }
+        ],
+        "last_checks": {
+          "test": {
+            "exit": 0,
+            "log": ".agents/deliver/checks/090dc0e01d754222a417ff84ee7b2bd9/2/1/test.log",
+            "reason": "passed",
+            "report": ".agents/deliver/checks/090dc0e01d754222a417ff84ee7b2bd9/2/1/test.report",
+            "report_sha256": "b4ba96fe31e4e339f80a3ba8b163b0cfb3be45694c0eec29fe30ceadb92ec363",
+            "required": true,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "test_hash": "e151417410c2d6cd5c10260d45b1778cdb3aef7059a33c55b88923b246a7f355",
+            "test_id": "test.py",
+            "test_path": "test.py",
+            "test_sha256": "c294d6325e9c60d63290352a77ea07610b79ad8887d2995b5a0cd009c723e9d4"
+          }
+        },
+        "revision": 3,
+        "step": "review"
+      },
+      "code": 0,
+      "edits": {},
+      "files": {
+        "1/test.json": {
+          "exit": 0,
+          "log": ".agents/deliver/checks/090dc0e01d754222a417ff84ee7b2bd9/2/1/test.log",
+          "reason": "passed",
+          "report": ".agents/deliver/checks/090dc0e01d754222a417ff84ee7b2bd9/2/1/test.report",
+          "report_sha256": "b4ba96fe31e4e339f80a3ba8b163b0cfb3be45694c0eec29fe30ceadb92ec363",
+          "required": true,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "test_hash": "e151417410c2d6cd5c10260d45b1778cdb3aef7059a33c55b88923b246a7f355",
+          "test_id": "test.py",
+          "test_path": "test.py",
+          "test_sha256": "c294d6325e9c60d63290352a77ea07610b79ad8887d2995b5a0cd009c723e9d4"
+        },
+        "1/test.log": "",
+        "1/test.report": "<testsuite tests=\"1\"><testcase name=\"test.py\" file=\"test.py\" /></testsuite>"
+      },
+      "removed": [],
+      "view": {
+        "delivery_status": "in_progress",
+        "evidence": "deliver-engine evidence",
+        "expected": [
+          "review",
+          "invalidate",
+          "abort"
+        ],
+        "flow_id": "090dc0e01d754222a417ff84ee7b2bd9",
+        "gates": {
+          "gate_a": "skipped",
+          "gate_b": "pending",
+          "gate_contract": "skipped",
+          "gate_spike": "skipped"
+        },
+        "instructions": {
+          "actions": [
+            "review",
+            "invalidate",
+            "abort"
+          ],
+          "goal": "Review the checked snapshot independently, including untracked files.",
+          "path": "$PLUGIN/skills/deliver/references/review.md",
+          "required_evidence": [
+            "snapshot",
+            "reports",
+            "verdict"
+          ],
+          "required_roles": [
+            "deliver-correctness-reviewer"
+          ],
+          "section": "Independent review"
+        },
+        "last_checks": {
+          "test": {
+            "exit": 0,
+            "log": ".agents/deliver/checks/090dc0e01d754222a417ff84ee7b2bd9/2/1/test.log",
+            "reason": "passed",
+            "report": ".agents/deliver/checks/090dc0e01d754222a417ff84ee7b2bd9/2/1/test.report",
+            "report_sha256": "b4ba96fe31e4e339f80a3ba8b163b0cfb3be45694c0eec29fe30ceadb92ec363",
+            "required": true,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "test_hash": "e151417410c2d6cd5c10260d45b1778cdb3aef7059a33c55b88923b246a7f355",
+            "test_id": "test.py",
+            "test_path": "test.py",
+            "test_sha256": "c294d6325e9c60d63290352a77ea07610b79ad8887d2995b5a0cd009c723e9d4"
+          }
+        },
+        "mode": "enforce",
+        "reason": "ok",
+        "report_fields": {
+          "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "flow_id": "090dc0e01d754222a417ff84ee7b2bd9",
+          "revision": 3,
+          "snapshot": "f48ddfc037fe5eda7056672df186cdcd61942137f4e59e73bbe170b826f85048",
+          "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e"
+        },
+        "reports": {
+          "deliver-correctness-reviewer": ".agents/deliver/reports/090dc0e01d754222a417ff84ee7b2bd9-3-deliver-correctness-reviewer.json"
+        },
+        "revision": 3,
+        "route": "light",
+        "step": "review"
+      }
+    }
+  ],
+  "initial": {
+    "approvals": {},
+    "base": "main",
+    "before": {
+      "branch": "feature/demo",
+      "files": {
+        ".gitignore": "420:c0a2deb26c4b142010e64847df9915128ac4a4ed5527bde09bbb608b8bcc5998",
+        "product": "420:ac1b5c0961a7269b6a053ee64276ed0e20a7f48aefb9f67519539d23aaf10149"
+      },
+      "head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+      "index": "34174fa13c0398b0ea8a47daede0a2646f4311378a2f9cdd51e27a40f9d6c01b"
+    },
+    "branch": "feature/demo",
+    "class": "patch",
+    "config": {
+      "expected_failure": "broken",
+      "notifications": false,
+      "product": [
+        "product"
+      ],
+      "regression": {
+        "format": "junit",
+        "id": "test.py",
+        "path": "test.py"
+      },
+      "specs": [
+        ".agents/deliver/plan.md"
+      ],
+      "test": [
+        "/bin/sh",
+        "-c",
+        "IFS= read -r line < test.py\nIFS= read -r product < product\ncase \"$line:$product\" in\n'raise RuntimeError(\"broken\"):initial')\n  printf \"%s\" 'Traceback (most recent call last):\n  File \"$ADAPTER/junit_script.py\", line 42, in <module>\n    main()\n    ~~~~^^\n  File \"$ADAPTER/junit_script.py\", line 20, in main\n    raise ValueError(\"expected one final assertion\")\nValueError: expected one final assertion\n' >&2\n  exit 1 ;;\n'assert False, \"wrong marker\":initial')\n  printf \"%s\" '<testsuite tests=\"1\"><testcase name=\"test.py\" file=\"test.py\"><failure type=\"AssertionError\" message=\"wrong marker\" /></testcase></testsuite>' > \"$DELIVER_TEST_REPORT\"\n  printf \"%s\" 'Traceback (most recent call last):\n  File \"$ADAPTER/junit_script.py\", line 42, in <module>\n    main()\n    ~~~~^^\n  File \"$ADAPTER/junit_script.py\", line 28, in main\n    exec(code, {\"__name__\": \"__main__\", \"__file__\": str(path.resolve())})\n    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"test.py\", line 1, in <module>\n    assert False, \"wrong marker\"\n           ^^^^^\nAssertionError: wrong marker\n' >&2\n  exit 1 ;;\n'assert True, \"broken\":initial')\n  printf \"%s\" '<testsuite tests=\"1\"><testcase name=\"test.py\" file=\"test.py\" /></testsuite>' > \"$DELIVER_TEST_REPORT\"\n  exit 0 ;;\n'raise SystemExit(1):initial')\n  exit 1 ;;\n'from pathlib import Path:initial')\n  printf \"%s\" '<testsuite tests=\"1\"><testcase name=\"test.py\" file=\"test.py\"><failure type=\"AssertionError\" message=\"broken\" /></testcase></testsuite>' > \"$DELIVER_TEST_REPORT\"\n  printf \"%s\" 'Traceback (most recent call last):\n  File \"$ADAPTER/junit_script.py\", line 42, in <module>\n    main()\n    ~~~~^^\n  File \"$ADAPTER/junit_script.py\", line 28, in main\n    exec(code, {\"__name__\": \"__main__\", \"__file__\": str(path.resolve())})\n    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"test.py\", line 2, in <module>\n    assert Path(\"product\").read_text()==\"fixed\", \"broken\"\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: broken\n' >&2\n  exit 1 ;;\n'from pathlib import Path:fixed')\n  printf \"%s\" '<testsuite tests=\"1\"><testcase name=\"test.py\" file=\"test.py\" /></testsuite>' > \"$DELIVER_TEST_REPORT\"\n  exit 0 ;;\n*) exit 92 ;;\nesac\n"
+      ],
+      "tests": [
+        "test.py"
+      ]
+    },
+    "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "cycles": {
+      "code_review": 0,
+      "green_loop": 0,
+      "spec_review": 0
+    },
+    "data_class": "live",
+    "delivery_status": "in_progress",
+    "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+    "fingerprint_cache": "31ba716b9ef13af84732c66b3f341c44c3c506b148183b615a8340891ec3005b",
+    "flow_id": "090dc0e01d754222a417ff84ee7b2bd9",
+    "forge": null,
+    "gates": {
+      "gate_a": "skipped",
+      "gate_b": "pending",
+      "gate_contract": "skipped",
+      "gate_spike": "skipped"
+    },
+    "host": "test",
+    "initial_files": {},
+    "journal": [
+      {
+        "at": "2026-12-28T14:41:31.177561Z",
+        "event_id": "init",
+        "next_step": "red",
+        "outcome": "accepted",
+        "reason": "ok",
+        "request": "3c7b92a7bed5cde1bfcab809a218d2a3a1fabad4ebf166b95924f617effcd032",
+        "revision": 0,
+        "source": "engine",
+        "step": "init",
+        "type": "init"
+      }
+    ],
+    "local_checks": [
+      {
+        "argv": [
+          "/bin/sh",
+          "-c",
+          "IFS= read -r line < test.py\nIFS= read -r product < product\ncase \"$line:$product\" in\n'raise RuntimeError(\"broken\"):initial')\n  printf \"%s\" 'Traceback (most recent call last):\n  File \"$ADAPTER/junit_script.py\", line 42, in <module>\n    main()\n    ~~~~^^\n  File \"$ADAPTER/junit_script.py\", line 20, in main\n    raise ValueError(\"expected one final assertion\")\nValueError: expected one final assertion\n' >&2\n  exit 1 ;;\n'assert False, \"wrong marker\":initial')\n  printf \"%s\" '<testsuite tests=\"1\"><testcase name=\"test.py\" file=\"test.py\"><failure type=\"AssertionError\" message=\"wrong marker\" /></testcase></testsuite>' > \"$DELIVER_TEST_REPORT\"\n  printf \"%s\" 'Traceback (most recent call last):\n  File \"$ADAPTER/junit_script.py\", line 42, in <module>\n    main()\n    ~~~~^^\n  File \"$ADAPTER/junit_script.py\", line 28, in main\n    exec(code, {\"__name__\": \"__main__\", \"__file__\": str(path.resolve())})\n    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"test.py\", line 1, in <module>\n    assert False, \"wrong marker\"\n           ^^^^^\nAssertionError: wrong marker\n' >&2\n  exit 1 ;;\n'assert True, \"broken\":initial')\n  printf \"%s\" '<testsuite tests=\"1\"><testcase name=\"test.py\" file=\"test.py\" /></testsuite>' > \"$DELIVER_TEST_REPORT\"\n  exit 0 ;;\n'raise SystemExit(1):initial')\n  exit 1 ;;\n'from pathlib import Path:initial')\n  printf \"%s\" '<testsuite tests=\"1\"><testcase name=\"test.py\" file=\"test.py\"><failure type=\"AssertionError\" message=\"broken\" /></testcase></testsuite>' > \"$DELIVER_TEST_REPORT\"\n  printf \"%s\" 'Traceback (most recent call last):\n  File \"$ADAPTER/junit_script.py\", line 42, in <module>\n    main()\n    ~~~~^^\n  File \"$ADAPTER/junit_script.py\", line 28, in main\n    exec(code, {\"__name__\": \"__main__\", \"__file__\": str(path.resolve())})\n    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"test.py\", line 2, in <module>\n    assert Path(\"product\").read_text()==\"fixed\", \"broken\"\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: broken\n' >&2\n  exit 1 ;;\n'from pathlib import Path:fixed')\n  printf \"%s\" '<testsuite tests=\"1\"><testcase name=\"test.py\" file=\"test.py\" /></testsuite>' > \"$DELIVER_TEST_REPORT\"\n  exit 0 ;;\n*) exit 92 ;;\nesac\n"
+        ],
+        "id": "test",
+        "required": true
+      }
+    ],
+    "main": "$ROOT/main",
+    "main_before": {
+      "branch": "main",
+      "files": {
+        ".gitignore": "420:c0a2deb26c4b142010e64847df9915128ac4a4ed5527bde09bbb608b8bcc5998",
+        "product": "420:cb8a3630353617f1c831bb25b908a0d4ee1205d7ed59946000f2cd564a13450a"
+      },
+      "head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+      "index": "34174fa13c0398b0ea8a47daede0a2646f4311378a2f9cdd51e27a40f9d6c01b"
+    },
+    "mode": "enforce",
+    "plugin_version": "2.8.0",
+    "revision": 0,
+    "route": "light",
+    "session_id": "primary",
+    "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+    "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e",
+    "spec_order": "tests-first",
+    "step": "red",
+    "version": 2,
+    "worktree": "$ROOT/worktree"
+  }
+}

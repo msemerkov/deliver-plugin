@@ -1,0 +1,102 @@
+{
+  "change": {
+    "journal": {
+      "at": "2026-12-28T14:36:01.191147Z",
+      "event_id": "c7fb8e8f99754c2c88dc283ffd82ceae",
+      "evidence": {
+        "after": "782363201deeeac620e036da17cdaaa6d3e88d4740f960d9f1cee5c21999c6fc",
+        "agent": "32fe3302007655f3fe09897f58dfce75cc64d4b14ae93e14520765ba14aab916",
+        "before": "c38380d976e6a4a668fb75d92859384ad932696cdbdf4da58f6feeb24691f711",
+        "decision": "approve",
+        "intervention": true
+      },
+      "next_step": "publish",
+      "outcome": "accepted",
+      "reason": "ok",
+      "request": "7d828185f2c5bee30619a8c38a85614da511ee8b89e2c120e516a523496fe517",
+      "revision": 6,
+      "source": "operator",
+      "step": "publish",
+      "type": "main_baseline"
+    },
+    "main_before": {
+      "branch": "main",
+      "files": {
+        ".gitignore": "420:c0a2deb26c4b142010e64847df9915128ac4a4ed5527bde09bbb608b8bcc5998",
+        "product": "420:f855053382903364799835f944a31ad413ec9710108fc0d2884c02f0f7bcdb15"
+      },
+      "head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+      "index": "34174fa13c0398b0ea8a47daede0a2646f4311378a2f9cdd51e27a40f9d6c01b"
+    },
+    "revision": 6
+  },
+  "metrics": {
+    "ci_status": "unknown",
+    "data_class": "live",
+    "delivery_status": "in_progress",
+    "failures": {},
+    "host": "test",
+    "mode": "enforce",
+    "plugin_version": "2.8.0",
+    "pr_status": "unknown",
+    "recorded_interventions": 1,
+    "revision": 6,
+    "route": "light",
+    "seconds": 1.72676,
+    "session_hash": null,
+    "stage_seconds": {
+      "gate_b": 0.480357,
+      "green": 0.351368,
+      "implement": 0.24146,
+      "publish": 0.541243,
+      "review": 0.359225,
+      "tests": 0.233464
+    },
+    "started": "2026-12-28T14:35:58.984030+00:00",
+    "status": "open",
+    "updated": "2026-12-28T14:36:01.191147+00:00",
+    "version": 2
+  },
+  "preview": {
+    "after": "782363201deeeac620e036da17cdaaa6d3e88d4740f960d9f1cee5c21999c6fc",
+    "agent": "32fe3302007655f3fe09897f58dfce75cc64d4b14ae93e14520765ba14aab916",
+    "before": "c38380d976e6a4a668fb75d92859384ad932696cdbdf4da58f6feeb24691f711",
+    "files": {
+      "added": [],
+      "deleted": [],
+      "modified": [
+        "product"
+      ]
+    },
+    "flow_id": "3bc2d741e432401792a78deb25495541",
+    "main": "$ROOT/main",
+    "revision": 5
+  },
+  "progress": {
+    "ci_status": null,
+    "current": 8,
+    "delivery_status": "in_progress",
+    "done": false,
+    "flow": "deliver feature/demo",
+    "note": "publish",
+    "pr_status": null,
+    "session_id": "",
+    "steps": [
+      "intake+plan",
+      "worktree",
+      "implement",
+      "tests",
+      "green loop",
+      "code review",
+      "your review",
+      "mr"
+    ]
+  },
+  "reply": {
+    "decision": "approve",
+    "flow_id": "3bc2d741e432401792a78deb25495541",
+    "paused": false,
+    "revision": 6,
+    "step": "publish"
+  }
+}

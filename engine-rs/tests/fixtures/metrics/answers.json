@@ -1,0 +1,2128 @@
+{
+  "compare_like_for_like": [
+    {
+      "token_audit": {
+        "actors": {
+          "auto_review": {
+            "cached_input_tokens": 60,
+            "calls": 1,
+            "input_tokens": 100,
+            "output_tokens": 10,
+            "total_tokens": 110,
+            "uncached_input_tokens": 40
+          },
+          "main": {
+            "cached_input_tokens": 120,
+            "calls": 2,
+            "input_tokens": 200,
+            "output_tokens": 20,
+            "total_tokens": 220,
+            "uncached_input_tokens": 80
+          },
+          "subagents": {
+            "cached_input_tokens": 120,
+            "calls": 2,
+            "input_tokens": 200,
+            "output_tokens": 20,
+            "total_tokens": 220,
+            "uncached_input_tokens": 80
+          }
+        },
+        "flows": [
+          {
+            "class": "minor",
+            "data_class": "fixture",
+            "flow_hash": "715dc8493c36579a5b116995100f635e3572fdf8703e708ef1a08d943b36774e",
+            "host": "codex",
+            "mode": "enforce",
+            "plugin_version": "2.4.0",
+            "roles": {
+              "auto_review": {
+                "cached_input_tokens": 60,
+                "calls": 1,
+                "input_tokens": 100,
+                "output_tokens": 10,
+                "total_tokens": 110,
+                "uncached_input_tokens": 40
+              },
+              "main": {
+                "cached_input_tokens": 60,
+                "calls": 1,
+                "input_tokens": 100,
+                "output_tokens": 10,
+                "total_tokens": 110,
+                "uncached_input_tokens": 40
+              },
+              "reviewer": {
+                "cached_input_tokens": 60,
+                "calls": 1,
+                "input_tokens": 100,
+                "output_tokens": 10,
+                "total_tokens": 110,
+                "uncached_input_tokens": 40
+              },
+              "tester": {
+                "cached_input_tokens": 60,
+                "calls": 1,
+                "input_tokens": 100,
+                "output_tokens": 10,
+                "total_tokens": 110,
+                "uncached_input_tokens": 40
+              }
+            },
+            "route": "spec",
+            "spec_order": "code-first",
+            "stages": {
+              "ci": {
+                "cached_input_tokens": 120,
+                "calls": 2,
+                "input_tokens": 200,
+                "output_tokens": 20,
+                "total_tokens": 220,
+                "uncached_input_tokens": 80
+              },
+              "implement": {
+                "cached_input_tokens": 120,
+                "calls": 2,
+                "input_tokens": 200,
+                "output_tokens": 20,
+                "total_tokens": 220,
+                "uncached_input_tokens": 80
+              }
+            },
+            "status": "done",
+            "tools": {
+              "exec": {
+                "cached_input_tokens": 240,
+                "calls": 4,
+                "input_tokens": 400,
+                "output_tokens": 40,
+                "total_tokens": 440,
+                "uncached_input_tokens": 160
+              }
+            },
+            "totals": {
+              "cached_input_tokens": 240,
+              "calls": 4,
+              "input_tokens": 400,
+              "output_tokens": 40,
+              "total_tokens": 440,
+              "uncached_input_tokens": 160
+            }
+          },
+          {
+            "class": "minor",
+            "data_class": "fixture",
+            "flow_hash": "cba06b5736faf67e54b07b561eae94395e774c517a7d910a54369e1263ccfbd4",
+            "host": "codex",
+            "mode": "enforce",
+            "plugin_version": "2.3.0",
+            "roles": {
+              "main": {
+                "cached_input_tokens": 60,
+                "calls": 1,
+                "input_tokens": 100,
+                "output_tokens": 10,
+                "total_tokens": 110,
+                "uncached_input_tokens": 40
+              }
+            },
+            "route": "spec",
+            "spec_order": "code-first",
+            "stages": {
+              "implement": {
+                "cached_input_tokens": 60,
+                "calls": 1,
+                "input_tokens": 100,
+                "output_tokens": 10,
+                "total_tokens": 110,
+                "uncached_input_tokens": 40
+              }
+            },
+            "status": "done",
+            "tools": {
+              "exec": {
+                "cached_input_tokens": 60,
+                "calls": 1,
+                "input_tokens": 100,
+                "output_tokens": 10,
+                "total_tokens": 110,
+                "uncached_input_tokens": 40
+              }
+            },
+            "totals": {
+              "cached_input_tokens": 60,
+              "calls": 1,
+              "input_tokens": 100,
+              "output_tokens": 10,
+              "total_tokens": 110,
+              "uncached_input_tokens": 40
+            }
+          }
+        ],
+        "roles": {
+          "auto_review": {
+            "cached_input_tokens": 60,
+            "calls": 1,
+            "input_tokens": 100,
+            "output_tokens": 10,
+            "total_tokens": 110,
+            "uncached_input_tokens": 40
+          },
+          "main": {
+            "cached_input_tokens": 120,
+            "calls": 2,
+            "input_tokens": 200,
+            "output_tokens": 20,
+            "total_tokens": 220,
+            "uncached_input_tokens": 80
+          },
+          "reviewer": {
+            "cached_input_tokens": 60,
+            "calls": 1,
+            "input_tokens": 100,
+            "output_tokens": 10,
+            "total_tokens": 110,
+            "uncached_input_tokens": 40
+          },
+          "tester": {
+            "cached_input_tokens": 60,
+            "calls": 1,
+            "input_tokens": 100,
+            "output_tokens": 10,
+            "total_tokens": 110,
+            "uncached_input_tokens": 40
+          }
+        },
+        "totals": {
+          "cached_input_tokens": 300,
+          "calls": 5,
+          "input_tokens": 500,
+          "output_tokens": 50,
+          "total_tokens": 550,
+          "uncached_input_tokens": 200
+        },
+        "versions": [
+          {
+            "cached_input_tokens": {
+              "mean": 60.0,
+              "n": 1,
+              "p50": 60,
+              "p95": 60
+            },
+            "calls": {
+              "mean": 1.0,
+              "n": 1,
+              "p50": 1,
+              "p95": 1
+            },
+            "class": "minor",
+            "data_class": "fixture",
+            "host": "codex",
+            "input_tokens": {
+              "mean": 100.0,
+              "n": 1,
+              "p50": 100,
+              "p95": 100
+            },
+            "mode": "enforce",
+            "n": 1,
+            "output_tokens": {
+              "mean": 10.0,
+              "n": 1,
+              "p50": 10,
+              "p95": 10
+            },
+            "plugin_version": "2.3.0",
+            "route": "spec",
+            "spec_order": "code-first",
+            "status": "done",
+            "total_tokens": {
+              "mean": 110.0,
+              "n": 1,
+              "p50": 110,
+              "p95": 110
+            },
+            "uncached_input_tokens": {
+              "mean": 40.0,
+              "n": 1,
+              "p50": 40,
+              "p95": 40
+            }
+          },
+          {
+            "baseline": "2.3.0",
+            "cached_input_tokens": {
+              "mean": 240.0,
+              "n": 1,
+              "p50": 240,
+              "p95": 240
+            },
+            "calls": {
+              "mean": 4.0,
+              "n": 1,
+              "p50": 4,
+              "p95": 4
+            },
+            "class": "minor",
+            "data_class": "fixture",
+            "host": "codex",
+            "input_tokens": {
+              "mean": 400.0,
+              "n": 1,
+              "p50": 400,
+              "p95": 400
+            },
+            "mean_change_percent": {
+              "cached_input_tokens": 300.0,
+              "calls": 300.0,
+              "input_tokens": 300.0,
+              "output_tokens": 300.0,
+              "total_tokens": 300.0,
+              "uncached_input_tokens": 300.0
+            },
+            "mode": "enforce",
+            "n": 1,
+            "output_tokens": {
+              "mean": 40.0,
+              "n": 1,
+              "p50": 40,
+              "p95": 40
+            },
+            "plugin_version": "2.4.0",
+            "route": "spec",
+            "spec_order": "code-first",
+            "status": "done",
+            "total_tokens": {
+              "mean": 440.0,
+              "n": 1,
+              "p50": 440,
+              "p95": 440
+            },
+            "uncached_input_tokens": {
+              "mean": 160.0,
+              "n": 1,
+              "p50": 160,
+              "p95": 160
+            }
+          }
+        ]
+      }
+    },
+    {
+      "token_audit": {
+        "actors": {
+          "auto_review": {
+            "cached_input_tokens": 60,
+            "calls": 1,
+            "input_tokens": 100,
+            "output_tokens": 10,
+            "total_tokens": 110,
+            "uncached_input_tokens": 40
+          },
+          "main": {
+            "cached_input_tokens": 120,
+            "calls": 2,
+            "input_tokens": 200,
+            "output_tokens": 20,
+            "total_tokens": 220,
+            "uncached_input_tokens": 80
+          },
+          "subagents": {
+            "cached_input_tokens": 120,
+            "calls": 2,
+            "input_tokens": 200,
+            "output_tokens": 20,
+            "total_tokens": 220,
+            "uncached_input_tokens": 80
+          }
+        },
+        "flows": [
+          {
+            "class": "minor",
+            "data_class": "fixture",
+            "flow_hash": "715dc8493c36579a5b116995100f635e3572fdf8703e708ef1a08d943b36774e",
+            "host": "codex",
+            "mode": "enforce",
+            "plugin_version": "2.4.0",
+            "roles": {
+              "auto_review": {
+                "cached_input_tokens": 60,
+                "calls": 1,
+                "input_tokens": 100,
+                "output_tokens": 10,
+                "total_tokens": 110,
+                "uncached_input_tokens": 40
+              },
+              "main": {
+                "cached_input_tokens": 60,
+                "calls": 1,
+                "input_tokens": 100,
+                "output_tokens": 10,
+                "total_tokens": 110,
+                "uncached_input_tokens": 40
+              },
+              "reviewer": {
+                "cached_input_tokens": 60,
+                "calls": 1,
+                "input_tokens": 100,
+                "output_tokens": 10,
+                "total_tokens": 110,
+                "uncached_input_tokens": 40
+              },
+              "tester": {
+                "cached_input_tokens": 60,
+                "calls": 1,
+                "input_tokens": 100,
+                "output_tokens": 10,
+                "total_tokens": 110,
+                "uncached_input_tokens": 40
+              }
+            },
+            "route": "spec",
+            "spec_order": "code-first",
+            "stages": {
+              "ci": {
+                "cached_input_tokens": 120,
+                "calls": 2,
+                "input_tokens": 200,
+                "output_tokens": 20,
+                "total_tokens": 220,
+                "uncached_input_tokens": 80
+              },
+              "implement": {
+                "cached_input_tokens": 120,
+                "calls": 2,
+                "input_tokens": 200,
+                "output_tokens": 20,
+                "total_tokens": 220,
+                "uncached_input_tokens": 80
+              }
+            },
+            "status": "done",
+            "tools": {
+              "exec": {
+                "cached_input_tokens": 240,
+                "calls": 4,
+                "input_tokens": 400,
+                "output_tokens": 40,
+                "total_tokens": 440,
+                "uncached_input_tokens": 160
+              }
+            },
+            "totals": {
+              "cached_input_tokens": 240,
+              "calls": 4,
+              "input_tokens": 400,
+              "output_tokens": 40,
+              "total_tokens": 440,
+              "uncached_input_tokens": 160
+            }
+          },
+          {
+            "class": "minor",
+            "data_class": "fixture",
+            "flow_hash": "cba06b5736faf67e54b07b561eae94395e774c517a7d910a54369e1263ccfbd4",
+            "host": "codex",
+            "mode": "enforce",
+            "plugin_version": "2.3.0",
+            "roles": {
+              "main": {
+                "cached_input_tokens": 60,
+                "calls": 1,
+                "input_tokens": 100,
+                "output_tokens": 10,
+                "total_tokens": 110,
+                "uncached_input_tokens": 40
+              }
+            },
+            "route": "light",
+            "spec_order": "code-first",
+            "stages": {
+              "implement": {
+                "cached_input_tokens": 60,
+                "calls": 1,
+                "input_tokens": 100,
+                "output_tokens": 10,
+                "total_tokens": 110,
+                "uncached_input_tokens": 40
+              }
+            },
+            "status": "done",
+            "tools": {
+              "exec": {
+                "cached_input_tokens": 60,
+                "calls": 1,
+                "input_tokens": 100,
+                "output_tokens": 10,
+                "total_tokens": 110,
+                "uncached_input_tokens": 40
+              }
+            },
+            "totals": {
+              "cached_input_tokens": 60,
+              "calls": 1,
+              "input_tokens": 100,
+              "output_tokens": 10,
+              "total_tokens": 110,
+              "uncached_input_tokens": 40
+            }
+          }
+        ],
+        "roles": {
+          "auto_review": {
+            "cached_input_tokens": 60,
+            "calls": 1,
+            "input_tokens": 100,
+            "output_tokens": 10,
+            "total_tokens": 110,
+            "uncached_input_tokens": 40
+          },
+          "main": {
+            "cached_input_tokens": 120,
+            "calls": 2,
+            "input_tokens": 200,
+            "output_tokens": 20,
+            "total_tokens": 220,
+            "uncached_input_tokens": 80
+          },
+          "reviewer": {
+            "cached_input_tokens": 60,
+            "calls": 1,
+            "input_tokens": 100,
+            "output_tokens": 10,
+            "total_tokens": 110,
+            "uncached_input_tokens": 40
+          },
+          "tester": {
+            "cached_input_tokens": 60,
+            "calls": 1,
+            "input_tokens": 100,
+            "output_tokens": 10,
+            "total_tokens": 110,
+            "uncached_input_tokens": 40
+          }
+        },
+        "totals": {
+          "cached_input_tokens": 300,
+          "calls": 5,
+          "input_tokens": 500,
+          "output_tokens": 50,
+          "total_tokens": 550,
+          "uncached_input_tokens": 200
+        },
+        "versions": [
+          {
+            "cached_input_tokens": {
+              "mean": 60.0,
+              "n": 1,
+              "p50": 60,
+              "p95": 60
+            },
+            "calls": {
+              "mean": 1.0,
+              "n": 1,
+              "p50": 1,
+              "p95": 1
+            },
+            "class": "minor",
+            "data_class": "fixture",
+            "host": "codex",
+            "input_tokens": {
+              "mean": 100.0,
+              "n": 1,
+              "p50": 100,
+              "p95": 100
+            },
+            "mode": "enforce",
+            "n": 1,
+            "output_tokens": {
+              "mean": 10.0,
+              "n": 1,
+              "p50": 10,
+              "p95": 10
+            },
+            "plugin_version": "2.3.0",
+            "route": "light",
+            "spec_order": "code-first",
+            "status": "done",
+            "total_tokens": {
+              "mean": 110.0,
+              "n": 1,
+              "p50": 110,
+              "p95": 110
+            },
+            "uncached_input_tokens": {
+              "mean": 40.0,
+              "n": 1,
+              "p50": 40,
+              "p95": 40
+            }
+          },
+          {
+            "cached_input_tokens": {
+              "mean": 240.0,
+              "n": 1,
+              "p50": 240,
+              "p95": 240
+            },
+            "calls": {
+              "mean": 4.0,
+              "n": 1,
+              "p50": 4,
+              "p95": 4
+            },
+            "class": "minor",
+            "data_class": "fixture",
+            "host": "codex",
+            "input_tokens": {
+              "mean": 400.0,
+              "n": 1,
+              "p50": 400,
+              "p95": 400
+            },
+            "mode": "enforce",
+            "n": 1,
+            "output_tokens": {
+              "mean": 40.0,
+              "n": 1,
+              "p50": 40,
+              "p95": 40
+            },
+            "plugin_version": "2.4.0",
+            "route": "spec",
+            "spec_order": "code-first",
+            "status": "done",
+            "total_tokens": {
+              "mean": 440.0,
+              "n": 1,
+              "p50": 440,
+              "p95": 440
+            },
+            "uncached_input_tokens": {
+              "mean": 160.0,
+              "n": 1,
+              "p50": 160,
+              "p95": 160
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "counters": [
+    {
+      "groups": [
+        {
+          "ci_status": {
+            "unknown": 1
+          },
+          "correctness": {
+            "count": 0,
+            "n": 0,
+            "rate": null
+          },
+          "cost_usd": {
+            "mean": null,
+            "n": 0,
+            "p50": null,
+            "p95": null
+          },
+          "critical": {
+            "duplicate_effect": {
+              "count": 0,
+              "n": 0
+            },
+            "false_ci_success": {
+              "count": 0,
+              "n": 0
+            },
+            "lost_edits": {
+              "count": 0,
+              "n": 0
+            },
+            "unapproved_publish": {
+              "count": 0,
+              "n": 0
+            }
+          },
+          "data_class": "fixture",
+          "delivery_status": {
+            "unknown": 1
+          },
+          "failure_counts": {},
+          "false_objections": {
+            "count": 0,
+            "n": 0,
+            "rate": null
+          },
+          "host": "codex",
+          "intervention": {
+            "count": 0,
+            "n": 0,
+            "rate": null
+          },
+          "manual_interventions": {
+            "mean": null,
+            "n": 0,
+            "p50": null,
+            "p95": null
+          },
+          "missed": {
+            "count": 0,
+            "n": 0,
+            "rate": null
+          },
+          "mode": "enforce",
+          "n": 1,
+          "plugin_version": "unknown",
+          "pr_status": {
+            "unknown": 1
+          },
+          "recorded_interventions": {
+            "mean": 0.0,
+            "n": 1,
+            "p50": 0,
+            "p95": 0
+          },
+          "recovery": {
+            "count": 0,
+            "n": 0,
+            "rate": null
+          },
+          "recurring_failures": {},
+          "route": "light",
+          "seconds": {
+            "mean": 10.0,
+            "n": 1,
+            "p50": 10.0,
+            "p95": 10.0
+          },
+          "stage_seconds": {
+            "gate_b": {
+              "mean": 60.0,
+              "n": 1,
+              "p50": 60.0,
+              "p95": 60.0
+            },
+            "publish": {
+              "mean": 10.0,
+              "n": 1,
+              "p50": 10.0,
+              "p95": 10.0
+            }
+          },
+          "status": {
+            "done": 1
+          },
+          "tokens": {
+            "mean": 50.0,
+            "n": 1,
+            "p50": 50,
+            "p95": 50
+          },
+          "version": 2
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "groups": [
+        {
+          "ci_status": {
+            "unknown": 1
+          },
+          "correctness": {
+            "count": 0,
+            "n": 0,
+            "rate": null
+          },
+          "cost_usd": {
+            "mean": null,
+            "n": 0,
+            "p50": null,
+            "p95": null
+          },
+          "critical": {
+            "duplicate_effect": {
+              "count": 0,
+              "n": 0
+            },
+            "false_ci_success": {
+              "count": 0,
+              "n": 0
+            },
+            "lost_edits": {
+              "count": 0,
+              "n": 0
+            },
+            "unapproved_publish": {
+              "count": 0,
+              "n": 0
+            }
+          },
+          "data_class": "fixture",
+          "delivery_status": {
+            "unknown": 1
+          },
+          "failure_counts": {},
+          "false_objections": {
+            "count": 0,
+            "n": 0,
+            "rate": null
+          },
+          "host": "codex",
+          "intervention": {
+            "count": 0,
+            "n": 0,
+            "rate": null
+          },
+          "manual_interventions": {
+            "mean": null,
+            "n": 0,
+            "p50": null,
+            "p95": null
+          },
+          "missed": {
+            "count": 0,
+            "n": 0,
+            "rate": null
+          },
+          "mode": "enforce",
+          "n": 1,
+          "plugin_version": "unknown",
+          "pr_status": {
+            "unknown": 1
+          },
+          "recorded_interventions": {
+            "mean": 0.0,
+            "n": 1,
+            "p50": 0,
+            "p95": 0
+          },
+          "recovery": {
+            "count": 0,
+            "n": 0,
+            "rate": null
+          },
+          "recurring_failures": {},
+          "route": "light",
+          "seconds": {
+            "mean": 10.0,
+            "n": 1,
+            "p50": 10.0,
+            "p95": 10.0
+          },
+          "stage_seconds": {
+            "gate_b": {
+              "mean": 60.0,
+              "n": 1,
+              "p50": 60.0,
+              "p95": 60.0
+            },
+            "publish": {
+              "mean": 10.0,
+              "n": 1,
+              "p50": 10.0,
+              "p95": 10.0
+            }
+          },
+          "status": {
+            "done": 1
+          },
+          "tokens": {
+            "mean": null,
+            "n": 0,
+            "p50": null,
+            "p95": null
+          },
+          "version": 2
+        }
+      ],
+      "status": "ok"
+    }
+  ],
+  "deltas": [
+    {
+      "groups": [
+        {
+          "ci_status": {
+            "unknown": 1
+          },
+          "correctness": {
+            "count": 0,
+            "n": 0,
+            "rate": null
+          },
+          "cost_usd": {
+            "mean": null,
+            "n": 0,
+            "p50": null,
+            "p95": null
+          },
+          "critical": {
+            "duplicate_effect": {
+              "count": 0,
+              "n": 0
+            },
+            "false_ci_success": {
+              "count": 0,
+              "n": 0
+            },
+            "lost_edits": {
+              "count": 0,
+              "n": 0
+            },
+            "unapproved_publish": {
+              "count": 0,
+              "n": 0
+            }
+          },
+          "data_class": "fixture",
+          "delivery_status": {
+            "unknown": 1
+          },
+          "failure_counts": {},
+          "false_objections": {
+            "count": 0,
+            "n": 0,
+            "rate": null
+          },
+          "host": "codex",
+          "intervention": {
+            "count": 0,
+            "n": 0,
+            "rate": null
+          },
+          "manual_interventions": {
+            "mean": null,
+            "n": 0,
+            "p50": null,
+            "p95": null
+          },
+          "missed": {
+            "count": 0,
+            "n": 0,
+            "rate": null
+          },
+          "mode": "enforce",
+          "n": 1,
+          "plugin_version": "unknown",
+          "pr_status": {
+            "unknown": 1
+          },
+          "recorded_interventions": {
+            "mean": 0.0,
+            "n": 1,
+            "p50": 0,
+            "p95": 0
+          },
+          "recovery": {
+            "count": 0,
+            "n": 0,
+            "rate": null
+          },
+          "recurring_failures": {},
+          "route": "light",
+          "seconds": {
+            "mean": 10.0,
+            "n": 1,
+            "p50": 10.0,
+            "p95": 10.0
+          },
+          "stage_seconds": {
+            "gate_b": {
+              "mean": 60.0,
+              "n": 1,
+              "p50": 60.0,
+              "p95": 60.0
+            },
+            "publish": {
+              "mean": 10.0,
+              "n": 1,
+              "p50": 10.0,
+              "p95": 10.0
+            }
+          },
+          "status": {
+            "done": 1
+          },
+          "tokens": {
+            "mean": 21.0,
+            "n": 1,
+            "p50": 21,
+            "p95": 21
+          },
+          "version": 2
+        }
+      ],
+      "status": "ok"
+    }
+  ],
+  "empty": [
+    {
+      "groups": [],
+      "status": "\u043d\u0435\u0442 \u0434\u0430\u043d\u043d\u044b\u0445"
+    }
+  ],
+  "end_boundary_and_unknown_role": [
+    {
+      "token_audit": {
+        "actors": {
+          "auto_review": {
+            "cached_input_tokens": 60,
+            "calls": 1,
+            "input_tokens": 100,
+            "output_tokens": 10,
+            "total_tokens": 110,
+            "uncached_input_tokens": 40
+          },
+          "main": {
+            "cached_input_tokens": 60,
+            "calls": 1,
+            "input_tokens": 100,
+            "output_tokens": 10,
+            "total_tokens": 110,
+            "uncached_input_tokens": 40
+          },
+          "subagents": {
+            "cached_input_tokens": 60,
+            "calls": 1,
+            "input_tokens": 100,
+            "output_tokens": 10,
+            "total_tokens": 110,
+            "uncached_input_tokens": 40
+          }
+        },
+        "flows": [
+          {
+            "class": "minor",
+            "data_class": "fixture",
+            "flow_hash": "715dc8493c36579a5b116995100f635e3572fdf8703e708ef1a08d943b36774e",
+            "host": "codex",
+            "mode": "enforce",
+            "plugin_version": "2.4.0",
+            "roles": {
+              "auto_review": {
+                "cached_input_tokens": 60,
+                "calls": 1,
+                "input_tokens": 100,
+                "output_tokens": 10,
+                "total_tokens": 110,
+                "uncached_input_tokens": 40
+              },
+              "main": {
+                "cached_input_tokens": 60,
+                "calls": 1,
+                "input_tokens": 100,
+                "output_tokens": 10,
+                "total_tokens": 110,
+                "uncached_input_tokens": 40
+              },
+              "subagent_other": {
+                "cached_input_tokens": 60,
+                "calls": 1,
+                "input_tokens": 100,
+                "output_tokens": 10,
+                "total_tokens": 110,
+                "uncached_input_tokens": 40
+              }
+            },
+            "route": "spec",
+            "spec_order": "code-first",
+            "stages": {
+              "ci": {
+                "cached_input_tokens": 120,
+                "calls": 2,
+                "input_tokens": 200,
+                "output_tokens": 20,
+                "total_tokens": 220,
+                "uncached_input_tokens": 80
+              },
+              "implement": {
+                "cached_input_tokens": 60,
+                "calls": 1,
+                "input_tokens": 100,
+                "output_tokens": 10,
+                "total_tokens": 110,
+                "uncached_input_tokens": 40
+              }
+            },
+            "status": "done",
+            "tools": {
+              "exec": {
+                "cached_input_tokens": 180,
+                "calls": 3,
+                "input_tokens": 300,
+                "output_tokens": 30,
+                "total_tokens": 330,
+                "uncached_input_tokens": 120
+              }
+            },
+            "totals": {
+              "cached_input_tokens": 180,
+              "calls": 3,
+              "input_tokens": 300,
+              "output_tokens": 30,
+              "total_tokens": 330,
+              "uncached_input_tokens": 120
+            }
+          }
+        ],
+        "roles": {
+          "auto_review": {
+            "cached_input_tokens": 60,
+            "calls": 1,
+            "input_tokens": 100,
+            "output_tokens": 10,
+            "total_tokens": 110,
+            "uncached_input_tokens": 40
+          },
+          "main": {
+            "cached_input_tokens": 60,
+            "calls": 1,
+            "input_tokens": 100,
+            "output_tokens": 10,
+            "total_tokens": 110,
+            "uncached_input_tokens": 40
+          },
+          "subagent_other": {
+            "cached_input_tokens": 60,
+            "calls": 1,
+            "input_tokens": 100,
+            "output_tokens": 10,
+            "total_tokens": 110,
+            "uncached_input_tokens": 40
+          }
+        },
+        "totals": {
+          "cached_input_tokens": 180,
+          "calls": 3,
+          "input_tokens": 300,
+          "output_tokens": 30,
+          "total_tokens": 330,
+          "uncached_input_tokens": 120
+        },
+        "versions": [
+          {
+            "cached_input_tokens": {
+              "mean": 180.0,
+              "n": 1,
+              "p50": 180,
+              "p95": 180
+            },
+            "calls": {
+              "mean": 3.0,
+              "n": 1,
+              "p50": 3,
+              "p95": 3
+            },
+            "class": "minor",
+            "data_class": "fixture",
+            "host": "codex",
+            "input_tokens": {
+              "mean": 300.0,
+              "n": 1,
+              "p50": 300,
+              "p95": 300
+            },
+            "mode": "enforce",
+            "n": 1,
+            "output_tokens": {
+              "mean": 30.0,
+              "n": 1,
+              "p50": 30,
+              "p95": 30
+            },
+            "plugin_version": "2.4.0",
+            "route": "spec",
+            "spec_order": "code-first",
+            "status": "done",
+            "total_tokens": {
+              "mean": 330.0,
+              "n": 1,
+              "p50": 330,
+              "p95": 330
+            },
+            "uncached_input_tokens": {
+              "mean": 120.0,
+              "n": 1,
+              "p50": 120,
+              "p95": 120
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "exact_import": [
+    {
+      "token_audit": {
+        "actors": {
+          "auto_review": {
+            "cached_input_tokens": 60,
+            "calls": 1,
+            "input_tokens": 100,
+            "output_tokens": 10,
+            "total_tokens": 110,
+            "uncached_input_tokens": 40
+          },
+          "main": {
+            "cached_input_tokens": 60,
+            "calls": 1,
+            "input_tokens": 100,
+            "output_tokens": 10,
+            "total_tokens": 110,
+            "uncached_input_tokens": 40
+          },
+          "subagents": {
+            "cached_input_tokens": 120,
+            "calls": 2,
+            "input_tokens": 200,
+            "output_tokens": 20,
+            "total_tokens": 220,
+            "uncached_input_tokens": 80
+          }
+        },
+        "flows": [
+          {
+            "class": "minor",
+            "data_class": "fixture",
+            "flow_hash": "715dc8493c36579a5b116995100f635e3572fdf8703e708ef1a08d943b36774e",
+            "host": "codex",
+            "mode": "enforce",
+            "plugin_version": "2.4.0",
+            "roles": {
+              "auto_review": {
+                "cached_input_tokens": 60,
+                "calls": 1,
+                "input_tokens": 100,
+                "output_tokens": 10,
+                "total_tokens": 110,
+                "uncached_input_tokens": 40
+              },
+              "main": {
+                "cached_input_tokens": 60,
+                "calls": 1,
+                "input_tokens": 100,
+                "output_tokens": 10,
+                "total_tokens": 110,
+                "uncached_input_tokens": 40
+              },
+              "reviewer": {
+                "cached_input_tokens": 60,
+                "calls": 1,
+                "input_tokens": 100,
+                "output_tokens": 10,
+                "total_tokens": 110,
+                "uncached_input_tokens": 40
+              },
+              "tester": {
+                "cached_input_tokens": 60,
+                "calls": 1,
+                "input_tokens": 100,
+                "output_tokens": 10,
+                "total_tokens": 110,
+                "uncached_input_tokens": 40
+              }
+            },
+            "route": "spec",
+            "spec_order": "code-first",
+            "stages": {
+              "ci": {
+                "cached_input_tokens": 120,
+                "calls": 2,
+                "input_tokens": 200,
+                "output_tokens": 20,
+                "total_tokens": 220,
+                "uncached_input_tokens": 80
+              },
+              "implement": {
+                "cached_input_tokens": 120,
+                "calls": 2,
+                "input_tokens": 200,
+                "output_tokens": 20,
+                "total_tokens": 220,
+                "uncached_input_tokens": 80
+              }
+            },
+            "status": "done",
+            "tools": {
+              "exec": {
+                "cached_input_tokens": 240,
+                "calls": 4,
+                "input_tokens": 400,
+                "output_tokens": 40,
+                "total_tokens": 440,
+                "uncached_input_tokens": 160
+              }
+            },
+            "totals": {
+              "cached_input_tokens": 240,
+              "calls": 4,
+              "input_tokens": 400,
+              "output_tokens": 40,
+              "total_tokens": 440,
+              "uncached_input_tokens": 160
+            }
+          }
+        ],
+        "roles": {
+          "auto_review": {
+            "cached_input_tokens": 60,
+            "calls": 1,
+            "input_tokens": 100,
+            "output_tokens": 10,
+            "total_tokens": 110,
+            "uncached_input_tokens": 40
+          },
+          "main": {
+            "cached_input_tokens": 60,
+            "calls": 1,
+            "input_tokens": 100,
+            "output_tokens": 10,
+            "total_tokens": 110,
+            "uncached_input_tokens": 40
+          },
+          "reviewer": {
+            "cached_input_tokens": 60,
+            "calls": 1,
+            "input_tokens": 100,
+            "output_tokens": 10,
+            "total_tokens": 110,
+            "uncached_input_tokens": 40
+          },
+          "tester": {
+            "cached_input_tokens": 60,
+            "calls": 1,
+            "input_tokens": 100,
+            "output_tokens": 10,
+            "total_tokens": 110,
+            "uncached_input_tokens": 40
+          }
+        },
+        "totals": {
+          "cached_input_tokens": 240,
+          "calls": 4,
+          "input_tokens": 400,
+          "output_tokens": 40,
+          "total_tokens": 440,
+          "uncached_input_tokens": 160
+        },
+        "versions": [
+          {
+            "cached_input_tokens": {
+              "mean": 240.0,
+              "n": 1,
+              "p50": 240,
+              "p95": 240
+            },
+            "calls": {
+              "mean": 4.0,
+              "n": 1,
+              "p50": 4,
+              "p95": 4
+            },
+            "class": "minor",
+            "data_class": "fixture",
+            "host": "codex",
+            "input_tokens": {
+              "mean": 400.0,
+              "n": 1,
+              "p50": 400,
+              "p95": 400
+            },
+            "mode": "enforce",
+            "n": 1,
+            "output_tokens": {
+              "mean": 40.0,
+              "n": 1,
+              "p50": 40,
+              "p95": 40
+            },
+            "plugin_version": "2.4.0",
+            "route": "spec",
+            "spec_order": "code-first",
+            "status": "done",
+            "total_tokens": {
+              "mean": 440.0,
+              "n": 1,
+              "p50": 440,
+              "p95": 440
+            },
+            "uncached_input_tokens": {
+              "mean": 160.0,
+              "n": 1,
+              "p50": 160,
+              "p95": 160
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "manifest_filter_and_conflicts": [
+    {
+      "token_audit": {
+        "actors": {},
+        "flows": [],
+        "roles": {},
+        "totals": {},
+        "versions": []
+      }
+    }
+  ],
+  "parse_timestamps_and_other_session": [
+    {
+      "token_audit": {
+        "actors": {
+          "auto_review": {
+            "cached_input_tokens": 60,
+            "calls": 1,
+            "input_tokens": 100,
+            "output_tokens": 10,
+            "total_tokens": 110,
+            "uncached_input_tokens": 40
+          },
+          "main": {
+            "cached_input_tokens": 60,
+            "calls": 1,
+            "input_tokens": 100,
+            "output_tokens": 10,
+            "total_tokens": 110,
+            "uncached_input_tokens": 40
+          }
+        },
+        "flows": [
+          {
+            "class": "minor",
+            "data_class": "fixture",
+            "flow_hash": "715dc8493c36579a5b116995100f635e3572fdf8703e708ef1a08d943b36774e",
+            "host": "codex",
+            "mode": "enforce",
+            "plugin_version": "2.4.0",
+            "roles": {
+              "auto_review": {
+                "cached_input_tokens": 60,
+                "calls": 1,
+                "input_tokens": 100,
+                "output_tokens": 10,
+                "total_tokens": 110,
+                "uncached_input_tokens": 40
+              },
+              "main": {
+                "cached_input_tokens": 60,
+                "calls": 1,
+                "input_tokens": 100,
+                "output_tokens": 10,
+                "total_tokens": 110,
+                "uncached_input_tokens": 40
+              }
+            },
+            "route": "spec",
+            "spec_order": "code-first",
+            "stages": {
+              "ci": {
+                "cached_input_tokens": 60,
+                "calls": 1,
+                "input_tokens": 100,
+                "output_tokens": 10,
+                "total_tokens": 110,
+                "uncached_input_tokens": 40
+              },
+              "implement": {
+                "cached_input_tokens": 60,
+                "calls": 1,
+                "input_tokens": 100,
+                "output_tokens": 10,
+                "total_tokens": 110,
+                "uncached_input_tokens": 40
+              }
+            },
+            "status": "done",
+            "tools": {
+              "exec": {
+                "cached_input_tokens": 120,
+                "calls": 2,
+                "input_tokens": 200,
+                "output_tokens": 20,
+                "total_tokens": 220,
+                "uncached_input_tokens": 80
+              }
+            },
+            "totals": {
+              "cached_input_tokens": 120,
+              "calls": 2,
+              "input_tokens": 200,
+              "output_tokens": 20,
+              "total_tokens": 220,
+              "uncached_input_tokens": 80
+            }
+          }
+        ],
+        "roles": {
+          "auto_review": {
+            "cached_input_tokens": 60,
+            "calls": 1,
+            "input_tokens": 100,
+            "output_tokens": 10,
+            "total_tokens": 110,
+            "uncached_input_tokens": 40
+          },
+          "main": {
+            "cached_input_tokens": 60,
+            "calls": 1,
+            "input_tokens": 100,
+            "output_tokens": 10,
+            "total_tokens": 110,
+            "uncached_input_tokens": 40
+          }
+        },
+        "totals": {
+          "cached_input_tokens": 120,
+          "calls": 2,
+          "input_tokens": 200,
+          "output_tokens": 20,
+          "total_tokens": 220,
+          "uncached_input_tokens": 80
+        },
+        "versions": [
+          {
+            "cached_input_tokens": {
+              "mean": 120.0,
+              "n": 1,
+              "p50": 120,
+              "p95": 120
+            },
+            "calls": {
+              "mean": 2.0,
+              "n": 1,
+              "p50": 2,
+              "p95": 2
+            },
+            "class": "minor",
+            "data_class": "fixture",
+            "host": "codex",
+            "input_tokens": {
+              "mean": 200.0,
+              "n": 1,
+              "p50": 200,
+              "p95": 200
+            },
+            "mode": "enforce",
+            "n": 1,
+            "output_tokens": {
+              "mean": 20.0,
+              "n": 1,
+              "p50": 20,
+              "p95": 20
+            },
+            "plugin_version": "2.4.0",
+            "route": "spec",
+            "spec_order": "code-first",
+            "status": "done",
+            "total_tokens": {
+              "mean": 220.0,
+              "n": 1,
+              "p50": 220,
+              "p95": 220
+            },
+            "uncached_input_tokens": {
+              "mean": 80.0,
+              "n": 1,
+              "p50": 80,
+              "p95": 80
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "read_only": [
+    {
+      "groups": [
+        {
+          "ci_status": {
+            "unknown": 1
+          },
+          "correctness": {
+            "count": 0,
+            "n": 0,
+            "rate": null
+          },
+          "cost_usd": {
+            "mean": null,
+            "n": 0,
+            "p50": null,
+            "p95": null
+          },
+          "critical": {
+            "duplicate_effect": {
+              "count": 0,
+              "n": 0
+            },
+            "false_ci_success": {
+              "count": 0,
+              "n": 0
+            },
+            "lost_edits": {
+              "count": 0,
+              "n": 0
+            },
+            "unapproved_publish": {
+              "count": 0,
+              "n": 0
+            }
+          },
+          "data_class": "fixture",
+          "delivery_status": {
+            "unknown": 1
+          },
+          "failure_counts": {},
+          "false_objections": {
+            "count": 0,
+            "n": 0,
+            "rate": null
+          },
+          "host": "codex",
+          "intervention": {
+            "count": 0,
+            "n": 0,
+            "rate": null
+          },
+          "manual_interventions": {
+            "mean": null,
+            "n": 0,
+            "p50": null,
+            "p95": null
+          },
+          "missed": {
+            "count": 0,
+            "n": 0,
+            "rate": null
+          },
+          "mode": "enforce",
+          "n": 1,
+          "plugin_version": "unknown",
+          "pr_status": {
+            "unknown": 1
+          },
+          "recorded_interventions": {
+            "mean": 0.0,
+            "n": 1,
+            "p50": 0,
+            "p95": 0
+          },
+          "recovery": {
+            "count": 0,
+            "n": 0,
+            "rate": null
+          },
+          "recurring_failures": {},
+          "route": "light",
+          "seconds": {
+            "mean": 10.0,
+            "n": 1,
+            "p50": 10.0,
+            "p95": 10.0
+          },
+          "stage_seconds": {
+            "gate_b": {
+              "mean": 60.0,
+              "n": 1,
+              "p50": 60.0,
+              "p95": 60.0
+            },
+            "publish": {
+              "mean": 10.0,
+              "n": 1,
+              "p50": 10.0,
+              "p95": 10.0
+            }
+          },
+          "status": {
+            "done": 1
+          },
+          "tokens": {
+            "mean": null,
+            "n": 0,
+            "p50": null,
+            "p95": null
+          },
+          "version": 2
+        }
+      ],
+      "status": "ok"
+    }
+  ],
+  "separate_failure_groups": [
+    {
+      "groups": [
+        {
+          "ci_status": {
+            "unknown": 1
+          },
+          "correctness": {
+            "count": 0,
+            "n": 0,
+            "rate": null
+          },
+          "cost_usd": {
+            "mean": null,
+            "n": 0,
+            "p50": null,
+            "p95": null
+          },
+          "critical": {
+            "duplicate_effect": {
+              "count": 0,
+              "n": 0
+            },
+            "false_ci_success": {
+              "count": 0,
+              "n": 0
+            },
+            "lost_edits": {
+              "count": 0,
+              "n": 0
+            },
+            "unapproved_publish": {
+              "count": 0,
+              "n": 0
+            }
+          },
+          "data_class": "fixture",
+          "delivery_status": {
+            "unknown": 1
+          },
+          "failure_counts": {
+            "ci_code": 3
+          },
+          "false_objections": {
+            "count": 0,
+            "n": 0,
+            "rate": null
+          },
+          "host": "codex",
+          "intervention": {
+            "count": 0,
+            "n": 0,
+            "rate": null
+          },
+          "manual_interventions": {
+            "mean": null,
+            "n": 0,
+            "p50": null,
+            "p95": null
+          },
+          "missed": {
+            "count": 0,
+            "n": 0,
+            "rate": null
+          },
+          "mode": "enforce",
+          "n": 1,
+          "plugin_version": "unknown",
+          "pr_status": {
+            "unknown": 1
+          },
+          "recorded_interventions": {
+            "mean": 0.0,
+            "n": 1,
+            "p50": 0,
+            "p95": 0
+          },
+          "recovery": {
+            "count": 0,
+            "n": 0,
+            "rate": null
+          },
+          "recurring_failures": {},
+          "route": "light",
+          "seconds": {
+            "mean": 10.0,
+            "n": 1,
+            "p50": 10.0,
+            "p95": 10.0
+          },
+          "stage_seconds": {
+            "gate_b": {
+              "mean": 60.0,
+              "n": 1,
+              "p50": 60.0,
+              "p95": 60.0
+            },
+            "publish": {
+              "mean": 10.0,
+              "n": 1,
+              "p50": 10.0,
+              "p95": 10.0
+            }
+          },
+          "status": {
+            "done": 1
+          },
+          "tokens": {
+            "mean": null,
+            "n": 0,
+            "p50": null,
+            "p95": null
+          },
+          "version": 2
+        },
+        {
+          "ci_status": {
+            "unknown": 1
+          },
+          "correctness": {
+            "count": 0,
+            "n": 0,
+            "rate": null
+          },
+          "cost_usd": {
+            "mean": null,
+            "n": 0,
+            "p50": null,
+            "p95": null
+          },
+          "critical": {
+            "duplicate_effect": {
+              "count": 0,
+              "n": 0
+            },
+            "false_ci_success": {
+              "count": 0,
+              "n": 0
+            },
+            "lost_edits": {
+              "count": 0,
+              "n": 0
+            },
+            "unapproved_publish": {
+              "count": 0,
+              "n": 0
+            }
+          },
+          "data_class": "live",
+          "delivery_status": {
+            "unknown": 1
+          },
+          "failure_counts": {
+            "ci_code": 3
+          },
+          "false_objections": {
+            "count": 0,
+            "n": 0,
+            "rate": null
+          },
+          "host": "codex",
+          "intervention": {
+            "count": 0,
+            "n": 0,
+            "rate": null
+          },
+          "manual_interventions": {
+            "mean": null,
+            "n": 0,
+            "p50": null,
+            "p95": null
+          },
+          "missed": {
+            "count": 0,
+            "n": 0,
+            "rate": null
+          },
+          "mode": "enforce",
+          "n": 1,
+          "plugin_version": "unknown",
+          "pr_status": {
+            "unknown": 1
+          },
+          "recorded_interventions": {
+            "mean": 0.0,
+            "n": 1,
+            "p50": 0,
+            "p95": 0
+          },
+          "recovery": {
+            "count": 0,
+            "n": 0,
+            "rate": null
+          },
+          "recurring_failures": {},
+          "route": "light",
+          "seconds": {
+            "mean": 10.0,
+            "n": 1,
+            "p50": 10.0,
+            "p95": 10.0
+          },
+          "stage_seconds": {
+            "gate_b": {
+              "mean": 60.0,
+              "n": 1,
+              "p50": 60.0,
+              "p95": 60.0
+            },
+            "publish": {
+              "mean": 10.0,
+              "n": 1,
+              "p50": 10.0,
+              "p95": 10.0
+            }
+          },
+          "status": {
+            "done": 1
+          },
+          "tokens": {
+            "mean": null,
+            "n": 0,
+            "p50": null,
+            "p95": null
+          },
+          "version": 2
+        }
+      ],
+      "status": "ok"
+    }
+  ],
+  "summary": [
+    {
+      "groups": [
+        {
+          "ci_status": {
+            "unknown": 21
+          },
+          "correctness": {
+            "count": 1,
+            "n": 1,
+            "rate": 1.0
+          },
+          "cost_usd": {
+            "mean": 1.25,
+            "n": 1,
+            "p50": 1.25,
+            "p95": 1.25
+          },
+          "critical": {
+            "duplicate_effect": {
+              "count": 0,
+              "n": 0
+            },
+            "false_ci_success": {
+              "count": 0,
+              "n": 0
+            },
+            "lost_edits": {
+              "count": 1,
+              "n": 1
+            },
+            "unapproved_publish": {
+              "count": 0,
+              "n": 0
+            }
+          },
+          "data_class": "fixture",
+          "delivery_status": {
+            "unknown": 21
+          },
+          "failure_counts": {
+            "check_failed": 3
+          },
+          "false_objections": {
+            "count": 1,
+            "n": 4,
+            "rate": 0.25
+          },
+          "host": "codex",
+          "intervention": {
+            "count": 1,
+            "n": 1,
+            "rate": 1.0
+          },
+          "manual_interventions": {
+            "mean": 2.0,
+            "n": 1,
+            "p50": 2,
+            "p95": 2
+          },
+          "missed": {
+            "count": 2,
+            "n": 3,
+            "rate": 0.6666666666666666
+          },
+          "mode": "enforce",
+          "n": 21,
+          "plugin_version": "unknown",
+          "pr_status": {
+            "unknown": 21
+          },
+          "recorded_interventions": {
+            "mean": 0.0,
+            "n": 20,
+            "p50": 0,
+            "p95": 0
+          },
+          "recovery": {
+            "count": 3,
+            "n": 4,
+            "rate": 0.75
+          },
+          "recurring_failures": {
+            "check_failed": {
+              "events": 3,
+              "flows": 2
+            }
+          },
+          "route": "light",
+          "seconds": {
+            "mean": 10.5,
+            "n": 20,
+            "p50": 10.0,
+            "p95": 19.0
+          },
+          "stage_seconds": {
+            "gate_b": {
+              "mean": 60.0,
+              "n": 20,
+              "p50": 60.0,
+              "p95": 60.0
+            },
+            "publish": {
+              "mean": 10.5,
+              "n": 20,
+              "p50": 10.0,
+              "p95": 19.0
+            }
+          },
+          "status": {
+            "done": 20,
+            "stale": 1
+          },
+          "tokens": {
+            "mean": 123.0,
+            "n": 1,
+            "p50": 123,
+            "p95": 123
+          },
+          "version": 2
+        },
+        {
+          "ci_status": {
+            "unknown": 1
+          },
+          "correctness": {
+            "count": 0,
+            "n": 0,
+            "rate": null
+          },
+          "cost_usd": {
+            "mean": null,
+            "n": 0,
+            "p50": null,
+            "p95": null
+          },
+          "critical": {
+            "duplicate_effect": {
+              "count": 0,
+              "n": 0
+            },
+            "false_ci_success": {
+              "count": 0,
+              "n": 0
+            },
+            "lost_edits": {
+              "count": 0,
+              "n": 0
+            },
+            "unapproved_publish": {
+              "count": 0,
+              "n": 0
+            }
+          },
+          "data_class": "live",
+          "delivery_status": {
+            "unknown": 1
+          },
+          "failure_counts": {},
+          "false_objections": {
+            "count": 0,
+            "n": 0,
+            "rate": null
+          },
+          "host": "codex",
+          "intervention": {
+            "count": 0,
+            "n": 0,
+            "rate": null
+          },
+          "manual_interventions": {
+            "mean": null,
+            "n": 0,
+            "p50": null,
+            "p95": null
+          },
+          "missed": {
+            "count": 0,
+            "n": 0,
+            "rate": null
+          },
+          "mode": "enforce",
+          "n": 1,
+          "plugin_version": "unknown",
+          "pr_status": {
+            "unknown": 1
+          },
+          "recorded_interventions": {
+            "mean": 0.0,
+            "n": 1,
+            "p50": 0,
+            "p95": 0
+          },
+          "recovery": {
+            "count": 0,
+            "n": 0,
+            "rate": null
+          },
+          "recurring_failures": {},
+          "route": "light",
+          "seconds": {
+            "mean": 10.0,
+            "n": 1,
+            "p50": 10.0,
+            "p95": 10.0
+          },
+          "stage_seconds": {
+            "gate_b": {
+              "mean": 60.0,
+              "n": 1,
+              "p50": 60.0,
+              "p95": 60.0
+            },
+            "publish": {
+              "mean": 10.0,
+              "n": 1,
+              "p50": 10.0,
+              "p95": 10.0
+            }
+          },
+          "status": {
+            "done": 1
+          },
+          "tokens": {
+            "mean": null,
+            "n": 0,
+            "p50": null,
+            "p95": null
+          },
+          "version": 2
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "groups": [],
+      "status": "\u043d\u0435\u0442 \u0434\u0430\u043d\u043d\u044b\u0445"
+    }
+  ]
+}

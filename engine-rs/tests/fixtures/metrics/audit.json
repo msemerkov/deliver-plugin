@@ -1,0 +1,38 @@
+{
+  "class": "minor",
+  "data_class": "fixture",
+  "flow_id": "private",
+  "host": "codex",
+  "journal": [
+    {
+      "at": "2026-01-01T10:00:00Z",
+      "event_id": "0",
+      "next_step": "implement"
+    },
+    {
+      "at": "2026-01-01T10:00:10Z",
+      "event_id": "1",
+      "next_step": "ci",
+      "type": "published"
+    },
+    {
+      "at": "2026-01-01T10:00:40Z",
+      "event_id": "2",
+      "evidence": {
+        "completed_at": "2026-01-01T10:00:20Z",
+        "sha": "sha",
+        "status": "success"
+      },
+      "next_step": "done",
+      "type": "sync_ci"
+    }
+  ],
+  "mode": "enforce",
+  "plugin_version": "2.4.0",
+  "pushed_sha": "sha",
+  "revision": 2,
+  "route": "spec",
+  "session_id": "secret",
+  "spec_order": "code-first",
+  "step": "done"
+}

@@ -1,6 +1,10 @@
 //! Native matrix and Gate B evidence scenarios from read_contract.py.
 #![cfg(not(feature = "legacy-compat"))]
+#[path = "common/bounded.rs"]
+mod bounded;
 mod common;
+#[path = "common/schema.rs"]
+mod schema;
 #[path = "common/inventory.rs"]
 mod snapshot;
 use common::Sandbox;

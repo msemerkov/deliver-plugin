@@ -1,0 +1,97 @@
+{
+  "change": {
+    "journal": {
+      "at": "2026-12-28T14:39:47.774771Z",
+      "event_id": "01f40477b6bd478cbe872f4b73a54c9c",
+      "evidence": {
+        "after": "cf131e35371d21b642768719f4d4ad34e2b52b55fb904155dabcfb258f26e696",
+        "agent": "bca08bbebc3a561327f60087e7f08039349e9596591e06b3f691670b7861b39f",
+        "before": "c38380d976e6a4a668fb75d92859384ad932696cdbdf4da58f6feeb24691f711",
+        "decision": "approve",
+        "intervention": true
+      },
+      "next_step": "implement",
+      "outcome": "accepted",
+      "reason": "ok",
+      "request": "28b1b1f7fafb3b7b8638d3095e2ec988b6bd05b72871d8d7cadbd7217852d8b1",
+      "revision": 2,
+      "source": "operator",
+      "step": "implement",
+      "type": "main_baseline"
+    },
+    "main_before": {
+      "branch": "main",
+      "files": {
+        ".gitignore": "420:c0a2deb26c4b142010e64847df9915128ac4a4ed5527bde09bbb608b8bcc5998",
+        "product": "420:436c78a5866fdebf4efcb87ed5c3e1c91298a86821ec287e9f9f16ee02f237a9"
+      },
+      "head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+      "index": "34174fa13c0398b0ea8a47daede0a2646f4311378a2f9cdd51e27a40f9d6c01b"
+    },
+    "revision": 2
+  },
+  "metrics": {
+    "ci_status": "unknown",
+    "data_class": "live",
+    "delivery_status": "in_progress",
+    "failures": {},
+    "host": "test",
+    "mode": "enforce",
+    "plugin_version": "2.8.0",
+    "pr_status": "unknown",
+    "recorded_interventions": 2,
+    "revision": 2,
+    "route": "light",
+    "seconds": 5.778855999999999,
+    "session_hash": null,
+    "stage_seconds": {
+      "implement": 5.778855999999999
+    },
+    "started": "2026-12-28T14:39:41.995915+00:00",
+    "status": "open",
+    "updated": "2026-12-28T14:39:47.774771+00:00",
+    "version": 2
+  },
+  "preview": {
+    "after": "cf131e35371d21b642768719f4d4ad34e2b52b55fb904155dabcfb258f26e696",
+    "agent": "bca08bbebc3a561327f60087e7f08039349e9596591e06b3f691670b7861b39f",
+    "before": "c38380d976e6a4a668fb75d92859384ad932696cdbdf4da58f6feeb24691f711",
+    "files": {
+      "added": [],
+      "deleted": [],
+      "modified": [
+        "product"
+      ]
+    },
+    "flow_id": "aab0d17ae3fd4ec79fc8410ad16afa89",
+    "main": "$ROOT/main",
+    "revision": 1
+  },
+  "progress": {
+    "ci_status": null,
+    "current": 3,
+    "delivery_status": "in_progress",
+    "done": false,
+    "flow": "deliver feature/demo",
+    "note": "implement",
+    "pr_status": null,
+    "session_id": "",
+    "steps": [
+      "intake+plan",
+      "worktree",
+      "implement",
+      "tests",
+      "green loop",
+      "code review",
+      "your review",
+      "mr"
+    ]
+  },
+  "reply": {
+    "decision": "approve",
+    "flow_id": "aab0d17ae3fd4ec79fc8410ad16afa89",
+    "paused": false,
+    "revision": 2,
+    "step": "implement"
+  }
+}

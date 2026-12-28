@@ -1,0 +1,10 @@
+[{"args":["read","--consumer","test","link"],"code":1,"reply":{"accepted":false,"reason":"symlink_path:link"}},
+{"args":["read","--consumer","test","binary"],"code":1,"reply":{"accepted":false,"reason":"use_targeted_read_for_large_or_binary_file"}},
+{"args":["read","--consumer","test","large"],"code":1,"reply":{"accepted":false,"reason":"use_targeted_read_for_large_or_binary_file"}},
+{"args":["read","--consumer","test","copy"],"code":1,"reply":{"accepted":false,"reason":"unsafe_context_file"}},
+{"args":["read","--consumer","test",".env.local"],"code":1,"reply":{"accepted":false,"reason":"unsafe_context_file"}},
+{"args":["read","--consumer","test",".git"],"code":1,"reply":{"accepted":false,"reason":"unsafe_path"}},
+{"args":["read","--consumer","test",".agents/deliver/state.json"],"code":1,"reply":{"accepted":false,"reason":"private_or_ignored_file"}},
+{"args":["read","--consumer","test","../outside"],"code":1,"reply":{"accepted":false,"reason":"unsafe_path"}},
+{"args":["read","--consumer","test","/absolute"],"code":1,"reply":{"accepted":false,"reason":"unsafe_path"}},
+{"args":["read","--consumer","test","missing"],"code":1,"reply":{"accepted":false,"reason":"private_or_ignored_file"}}]

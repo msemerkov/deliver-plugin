@@ -1,0 +1,81 @@
+{
+  "change": {
+    "budget_extensions": {
+      "at": "2026-12-28T14:36:02.780415+00:00",
+      "increase_to": {
+        "tokens": 160
+      },
+      "revision": 0
+    }
+  },
+  "preview": {
+    "tokens": 160
+  },
+  "reply": {
+    "decision": "refresh usage, extend-budget or abort",
+    "delivery_status": "in_progress",
+    "diagnostic": {
+      "evidence": "deliver-engine next",
+      "hint": "Refresh the usage sample for all bound sessions and check next again.",
+      "next_action": "refresh_usage",
+      "reached": [],
+      "reason": "usage_unavailable",
+      "unavailable": [
+        "cost_usd",
+        "tokens"
+      ]
+    },
+    "evidence": "deliver-engine evidence",
+    "expected": [
+      "abort"
+    ],
+    "flow_id": "351dae052d464724807bba202b37b5cd",
+    "gates": {
+      "gate_a": "skipped",
+      "gate_b": "pending",
+      "gate_contract": "skipped",
+      "gate_spike": "skipped"
+    },
+    "instructions": {
+      "actions": [
+        "abort"
+      ],
+      "goal": "Stop and resolve the budget pause with the operator.",
+      "path": "$PLUGIN/skills/deliver/references/recovery.md",
+      "required_evidence": [
+        "task_budget"
+      ],
+      "required_roles": [
+        "operator"
+      ],
+      "section": "Task budget"
+    },
+    "mode": "enforce",
+    "reason": "task_budget_paused",
+    "revision": 0,
+    "route": "light",
+    "step": "implement",
+    "task_budget": {
+      "actors": {},
+      "limits": {
+        "cost_usd": 0.25,
+        "seconds": 100,
+        "tokens": 160
+      },
+      "measured_at": null,
+      "paused": true,
+      "reached": [],
+      "unavailable": [
+        "cost_usd",
+        "tokens"
+      ],
+      "usage_issue": "usage_unavailable",
+      "used": {
+        "cost_usd": null,
+        "review_cycles": 0,
+        "seconds": 0,
+        "tokens": null
+      }
+    }
+  }
+}

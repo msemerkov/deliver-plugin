@@ -1,0 +1,23 @@
+{
+  "ci_status": "unknown",
+  "data_class": "fixture",
+  "delivery_status": "unknown",
+  "failures": {},
+  "host": "codex",
+  "mode": "enforce",
+  "plugin_version": "unknown",
+  "pr_status": "unknown",
+  "recorded_interventions": 0,
+  "revision": 3,
+  "route": "light",
+  "seconds": 10.0,
+  "session_hash": "715dc8493c36579a5b116995100f635e3572fdf8703e708ef1a08d943b36774e",
+  "stage_seconds": {
+    "gate_b": 60.0,
+    "publish": 10.0
+  },
+  "started": "2026-01-01T10:00:00+00:00",
+  "status": "done",
+  "updated": "2026-01-01T10:01:10+00:00",
+  "version": 2
+}

@@ -1,0 +1,125 @@
+{
+  "duplicate": {
+    "ci_status": "unknown",
+    "data_class": "fixture",
+    "delivery_status": "unknown",
+    "failures": {},
+    "host": "codex",
+    "mode": "enforce",
+    "plugin_version": "unknown",
+    "pr_status": "unknown",
+    "recorded_interventions": 1,
+    "revision": 3,
+    "route": "light",
+    "seconds": 10.0,
+    "session_hash": null,
+    "stage_seconds": {
+      "gate_b": 60.0,
+      "publish": 10.0
+    },
+    "started": "2026-01-01T10:00:00+00:00",
+    "status": "done",
+    "updated": "2026-01-01T10:01:10+00:00",
+    "version": 2
+  },
+  "engine": {
+    "ci_status": "unknown",
+    "data_class": "fixture",
+    "delivery_status": "unknown",
+    "failures": {
+      "check_failed": 1,
+      "ci_code": 1
+    },
+    "host": "codex",
+    "mode": "enforce",
+    "plugin_version": "unknown",
+    "pr_status": "unknown",
+    "recorded_interventions": 1,
+    "revision": 3,
+    "route": "light",
+    "seconds": 10.0,
+    "session_hash": null,
+    "stage_seconds": {
+      "gate_b": 60.0,
+      "publish": 10.0
+    },
+    "started": "2026-01-01T10:00:00+00:00",
+    "status": "done",
+    "updated": "2026-01-01T10:01:10+00:00",
+    "version": 2
+  },
+  "observed": {
+    "ci_status": "unknown",
+    "data_class": "fixture",
+    "delivery_status": "unknown",
+    "failures": {},
+    "host": "codex",
+    "mode": "enforce",
+    "plugin_version": "unknown",
+    "pr_status": "unknown",
+    "recorded_interventions": 0,
+    "revision": 4,
+    "route": "light",
+    "seconds": 86430.0,
+    "session_hash": null,
+    "stage_seconds": {
+      "ci": 86425.0,
+      "gate_b": 60.0,
+      "publish": 5.0
+    },
+    "started": "2026-01-01T10:00:00+00:00",
+    "status": "done",
+    "updated": "2026-01-02T10:01:30+00:00",
+    "version": 2
+  },
+  "offset": {
+    "ci_status": "unknown",
+    "data_class": "fixture",
+    "delivery_status": "unknown",
+    "failures": {},
+    "host": "codex",
+    "mode": "enforce",
+    "plugin_version": "unknown",
+    "pr_status": "unknown",
+    "recorded_interventions": 0,
+    "revision": 4,
+    "route": "light",
+    "seconds": 20.5,
+    "session_hash": null,
+    "stage_seconds": {
+      "ci": 15.5,
+      "gate_b": 60.0,
+      "publish": 5.0
+    },
+    "started": "2026-01-01T10:00:00+00:00",
+    "status": "done",
+    "updated": "2026-01-01T10:01:20.500000+00:00",
+    "version": 2
+  },
+  "operator": {
+    "ci_status": "unknown",
+    "data_class": "fixture",
+    "delivery_status": "unknown",
+    "failures": {
+      "check_failed": 1,
+      "ci_code": 1
+    },
+    "host": "codex",
+    "mode": "enforce",
+    "plugin_version": "unknown",
+    "pr_status": "unknown",
+    "recorded_interventions": 2,
+    "revision": 3,
+    "route": "light",
+    "seconds": 10.0,
+    "session_hash": null,
+    "stage_seconds": {
+      "gate_b": 60.0,
+      "publish": 10.0
+    },
+    "started": "2026-01-01T10:00:00+00:00",
+    "status": "done",
+    "updated": "2026-01-01T10:01:10+00:00",
+    "version": 2
+  }
+}

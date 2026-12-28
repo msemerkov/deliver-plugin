@@ -1,0 +1,4 @@
+read_contract.py	Evidence	test_resume_and_read_only	evidence::test_resume_and_read_only
+read_contract.py	Matrix	test_light_gate_resume_and_replay	matrix::test_light_gate_resume_and_replay
+checks_contract.py	Local	test_named_test_only_red	local::test_named_test_only_red
+checks_contract.py	Matrix	test_light_gate_resume_and_replay	checks_matrix::execution::test_light_gate_resume_and_replay

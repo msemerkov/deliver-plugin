@@ -1,0 +1,746 @@
+{
+  "events": [
+    {
+      "args": [
+        "--compact",
+        "event",
+        "red",
+        "--flow",
+        "a520fc6230e6417caa22f27b53a0ca6a",
+        "--rev",
+        "0",
+        "--id",
+        "red0"
+      ],
+      "changes": {
+        "before": {
+          "branch": "feature/demo",
+          "files": {
+            ".gitignore": "420:c0a2deb26c4b142010e64847df9915128ac4a4ed5527bde09bbb608b8bcc5998",
+            "product": "420:ac1b5c0961a7269b6a053ee64276ed0e20a7f48aefb9f67519539d23aaf10149",
+            "test.py": "420:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+          },
+          "head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "index": "34174fa13c0398b0ea8a47daede0a2646f4311378a2f9cdd51e27a40f9d6c01b"
+        },
+        "journal": [
+          {
+            "at": "2026-12-28T14:32:50.157878Z",
+            "event_id": "red0",
+            "evidence": {
+              "base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+              "checks": {
+                "test": {
+                  "base_head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+                  "exit": 1,
+                  "log": ".agents/deliver/checks/a520fc6230e6417caa22f27b53a0ca6a/0/1/test.log",
+                  "reason": "expected_failure",
+                  "report": ".agents/deliver/checks/a520fc6230e6417caa22f27b53a0ca6a/0/1/test.report",
+                  "report_sha256": "009d92577d6fdbe6aacd52bef923c647e402c490351c898937bbd92f56e543a4",
+                  "required": true,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "test_hash": "0739f3c4859fcc7cb1b7827caa8e09af4bb78667e01dea563ebf3aecfabf81f7",
+                  "test_id": "x",
+                  "test_path": "test.py",
+                  "test_sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+                }
+              },
+              "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+              "expected_failure": true,
+              "snapshot": "651d520960f3b06239194ad728682d0eaa91508c63ef25c4349acf476f890ddf",
+              "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e",
+              "type": "red"
+            },
+            "next_step": "implement",
+            "outcome": "accepted",
+            "reason": "ok",
+            "request": "792e8622880f53532029758030cb1399f0b891dde0b1d14d0c35eb7e0db1f676",
+            "revision": 1,
+            "source": "engine",
+            "step": "red",
+            "type": "red"
+          }
+        ],
+        "last_checks": {
+          "test": {
+            "base_head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+            "exit": 1,
+            "log": ".agents/deliver/checks/a520fc6230e6417caa22f27b53a0ca6a/0/1/test.log",
+            "reason": "expected_failure",
+            "report": ".agents/deliver/checks/a520fc6230e6417caa22f27b53a0ca6a/0/1/test.report",
+            "report_sha256": "009d92577d6fdbe6aacd52bef923c647e402c490351c898937bbd92f56e543a4",
+            "required": true,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "test_hash": "0739f3c4859fcc7cb1b7827caa8e09af4bb78667e01dea563ebf3aecfabf81f7",
+            "test_id": "x",
+            "test_path": "test.py",
+            "test_sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+          }
+        },
+        "red_evidence": {
+          "base_head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "exit": 1,
+          "flow_id": "a520fc6230e6417caa22f27b53a0ca6a",
+          "log": ".agents/deliver/checks/a520fc6230e6417caa22f27b53a0ca6a/0/1/test.log",
+          "reason": "expected_failure",
+          "report": ".agents/deliver/checks/a520fc6230e6417caa22f27b53a0ca6a/0/1/test.report",
+          "report_sha256": "009d92577d6fdbe6aacd52bef923c647e402c490351c898937bbd92f56e543a4",
+          "required": true,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "snapshot": "651d520960f3b06239194ad728682d0eaa91508c63ef25c4349acf476f890ddf",
+          "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e",
+          "test_hash": "0739f3c4859fcc7cb1b7827caa8e09af4bb78667e01dea563ebf3aecfabf81f7",
+          "test_id": "x",
+          "test_path": "test.py",
+          "test_sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+        },
+        "revision": 1,
+        "snapshot": "651d520960f3b06239194ad728682d0eaa91508c63ef25c4349acf476f890ddf",
+        "step": "implement"
+      },
+      "code": 0,
+      "edits": {
+        "product": "initial",
+        "test.py": "test"
+      },
+      "files": {
+        "1/test.json": {
+          "base_head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "exit": 1,
+          "log": ".agents/deliver/checks/a520fc6230e6417caa22f27b53a0ca6a/0/1/test.log",
+          "reason": "expected_failure",
+          "report": ".agents/deliver/checks/a520fc6230e6417caa22f27b53a0ca6a/0/1/test.report",
+          "report_sha256": "009d92577d6fdbe6aacd52bef923c647e402c490351c898937bbd92f56e543a4",
+          "required": true,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "test_hash": "0739f3c4859fcc7cb1b7827caa8e09af4bb78667e01dea563ebf3aecfabf81f7",
+          "test_id": "x",
+          "test_path": "test.py",
+          "test_sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+        },
+        "1/test.log": "",
+        "1/test.report": "<testsuite><testcase name=\"x\"><failure type=\"AssertionError\" message=\"broken\"/></testcase></testsuite>"
+      },
+      "removed": [],
+      "view": {
+        "delivery_status": "in_progress",
+        "evidence": "deliver-engine evidence",
+        "expected": [
+          "implement",
+          "invalidate",
+          "abort"
+        ],
+        "flow_id": "a520fc6230e6417caa22f27b53a0ca6a",
+        "gates": {
+          "gate_a": "skipped",
+          "gate_b": "pending",
+          "gate_contract": "skipped",
+          "gate_spike": "skipped"
+        },
+        "instructions": {
+          "actions": [
+            "implement",
+            "invalidate",
+            "abort"
+          ],
+          "goal": "Implement the agreed behavior without editing tests.",
+          "path": "$PLUGIN/skills/deliver/references/work.md",
+          "required_evidence": [
+            "product_diff",
+            "snapshot"
+          ],
+          "required_roles": [
+            "orchestrator"
+          ],
+          "section": "Implementation"
+        },
+        "last_checks": {
+          "test": {
+            "base_head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+            "exit": 1,
+            "log": ".agents/deliver/checks/a520fc6230e6417caa22f27b53a0ca6a/0/1/test.log",
+            "reason": "expected_failure",
+            "report": ".agents/deliver/checks/a520fc6230e6417caa22f27b53a0ca6a/0/1/test.report",
+            "report_sha256": "009d92577d6fdbe6aacd52bef923c647e402c490351c898937bbd92f56e543a4",
+            "required": true,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "test_hash": "0739f3c4859fcc7cb1b7827caa8e09af4bb78667e01dea563ebf3aecfabf81f7",
+            "test_id": "x",
+            "test_path": "test.py",
+            "test_sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+          }
+        },
+        "mode": "enforce",
+        "reason": "ok",
+        "revision": 1,
+        "route": "light",
+        "step": "implement"
+      }
+    },
+    {
+      "args": [
+        "--compact",
+        "event",
+        "implement",
+        "--flow",
+        "a520fc6230e6417caa22f27b53a0ca6a",
+        "--rev",
+        "1",
+        "--id",
+        "implement1"
+      ],
+      "changes": {
+        "before": {
+          "branch": "feature/demo",
+          "files": {
+            ".gitignore": "420:c0a2deb26c4b142010e64847df9915128ac4a4ed5527bde09bbb608b8bcc5998",
+            "product": "420:992a93455c71fedd36ac9bbc439952c041cf61445958472af479269b8d873513",
+            "test.py": "420:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+          },
+          "head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "index": "34174fa13c0398b0ea8a47daede0a2646f4311378a2f9cdd51e27a40f9d6c01b"
+        },
+        "journal": [
+          {
+            "at": "2026-12-28T14:32:51.361339Z",
+            "event_id": "implement1",
+            "evidence": {
+              "base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+              "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+              "snapshot": "796181671e0d74c606a69c629b44d2e2d23e33c05b3a4090c5df3434cc988e0d",
+              "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e",
+              "type": "implement"
+            },
+            "next_step": "green",
+            "outcome": "accepted",
+            "reason": "ok",
+            "request": "2a2c98bc95a6ada13e0cfea42ca6d1263931df4f97465bea6b3b2901ea40af51",
+            "revision": 2,
+            "source": "engine",
+            "step": "implement",
+            "type": "implement"
+          }
+        ],
+        "revision": 2,
+        "snapshot": "796181671e0d74c606a69c629b44d2e2d23e33c05b3a4090c5df3434cc988e0d",
+        "step": "green"
+      },
+      "code": 0,
+      "edits": {
+        "product": "fixed"
+      },
+      "files": {},
+      "removed": [],
+      "view": {
+        "delivery_status": "in_progress",
+        "evidence": "deliver-engine evidence",
+        "expected": [
+          "green",
+          "invalidate",
+          "abort"
+        ],
+        "flow_id": "a520fc6230e6417caa22f27b53a0ca6a",
+        "gates": {
+          "gate_a": "skipped",
+          "gate_b": "pending",
+          "gate_contract": "skipped",
+          "gate_spike": "skipped"
+        },
+        "instructions": {
+          "actions": [
+            "green",
+            "invalidate",
+            "abort"
+          ],
+          "goal": "Run all checks and verify required results.",
+          "path": "$PLUGIN/skills/deliver/references/work.md",
+          "required_evidence": [
+            "snapshot",
+            "required_checks_passed",
+            "regression_passed"
+          ],
+          "required_roles": [
+            "engine"
+          ],
+          "section": "GREEN"
+        },
+        "last_checks": {
+          "test": {
+            "base_head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+            "exit": 1,
+            "log": ".agents/deliver/checks/a520fc6230e6417caa22f27b53a0ca6a/0/1/test.log",
+            "reason": "expected_failure",
+            "report": ".agents/deliver/checks/a520fc6230e6417caa22f27b53a0ca6a/0/1/test.report",
+            "report_sha256": "009d92577d6fdbe6aacd52bef923c647e402c490351c898937bbd92f56e543a4",
+            "required": true,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "test_hash": "0739f3c4859fcc7cb1b7827caa8e09af4bb78667e01dea563ebf3aecfabf81f7",
+            "test_id": "x",
+            "test_path": "test.py",
+            "test_sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+          }
+        },
+        "mode": "enforce",
+        "reason": "ok",
+        "revision": 2,
+        "route": "light",
+        "step": "green"
+      }
+    },
+    {
+      "args": [
+        "--compact",
+        "event",
+        "invalidate",
+        "--flow",
+        "a520fc6230e6417caa22f27b53a0ca6a",
+        "--rev",
+        "2",
+        "--id",
+        "invalidate2"
+      ],
+      "changes": {
+        "before": {
+          "branch": "feature/demo",
+          "files": {
+            ".gitignore": "420:c0a2deb26c4b142010e64847df9915128ac4a4ed5527bde09bbb608b8bcc5998",
+            "product": "420:992a93455c71fedd36ac9bbc439952c041cf61445958472af479269b8d873513",
+            "test.py": "420:d67e2e944994496c8d8ec76eed0cf9f09679448d584b532bebf941852a37f5ed"
+          },
+          "head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "index": "34174fa13c0398b0ea8a47daede0a2646f4311378a2f9cdd51e27a40f9d6c01b"
+        },
+        "journal": [
+          {
+            "at": "2026-12-28T14:32:52.065262Z",
+            "event_id": "invalidate2",
+            "evidence": {
+              "base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+              "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+              "snapshot": "d8787e62ad7e244bbc82c1966ab0278943ed013ee537b225db5a07a5d94254c8",
+              "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e",
+              "type": "invalidate"
+            },
+            "next_step": "green",
+            "outcome": "accepted",
+            "reason": "ok",
+            "request": "4249473a6ea8193ccde9a3f49d44cabbe31afb3dbf5557d57f341233a5ce8c27",
+            "revision": 3,
+            "source": "engine",
+            "step": "green",
+            "type": "invalidate"
+          }
+        ],
+        "revision": 3,
+        "snapshot": "d8787e62ad7e244bbc82c1966ab0278943ed013ee537b225db5a07a5d94254c8"
+      },
+      "code": 0,
+      "edits": {
+        "test.py": "changed"
+      },
+      "files": {},
+      "removed": [],
+      "view": {
+        "delivery_status": "in_progress",
+        "evidence": "deliver-engine evidence",
+        "expected": [
+          "green",
+          "invalidate",
+          "abort"
+        ],
+        "flow_id": "a520fc6230e6417caa22f27b53a0ca6a",
+        "gates": {
+          "gate_a": "skipped",
+          "gate_b": "pending",
+          "gate_contract": "skipped",
+          "gate_spike": "skipped"
+        },
+        "instructions": {
+          "actions": [
+            "green",
+            "invalidate",
+            "abort"
+          ],
+          "goal": "Run all checks and verify required results.",
+          "path": "$PLUGIN/skills/deliver/references/work.md",
+          "required_evidence": [
+            "snapshot",
+            "required_checks_passed",
+            "regression_passed"
+          ],
+          "required_roles": [
+            "engine"
+          ],
+          "section": "GREEN"
+        },
+        "last_checks": {
+          "test": {
+            "base_head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+            "exit": 1,
+            "log": ".agents/deliver/checks/a520fc6230e6417caa22f27b53a0ca6a/0/1/test.log",
+            "reason": "expected_failure",
+            "report": ".agents/deliver/checks/a520fc6230e6417caa22f27b53a0ca6a/0/1/test.report",
+            "report_sha256": "009d92577d6fdbe6aacd52bef923c647e402c490351c898937bbd92f56e543a4",
+            "required": true,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "test_hash": "0739f3c4859fcc7cb1b7827caa8e09af4bb78667e01dea563ebf3aecfabf81f7",
+            "test_id": "x",
+            "test_path": "test.py",
+            "test_sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+          }
+        },
+        "mode": "enforce",
+        "reason": "ok",
+        "revision": 3,
+        "route": "light",
+        "step": "green"
+      }
+    },
+    {
+      "args": [
+        "--compact",
+        "event",
+        "green",
+        "--flow",
+        "a520fc6230e6417caa22f27b53a0ca6a",
+        "--rev",
+        "3",
+        "--id",
+        "green3"
+      ],
+      "changes": {
+        "cycles": {
+          "code_review": 0,
+          "green_loop": 1,
+          "spec_review": 0
+        },
+        "failures": {
+          "green_loop": 0
+        },
+        "journal": [
+          {
+            "at": "2026-12-28T14:32:52.993838Z",
+            "event_id": "green3",
+            "evidence": {
+              "base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+              "checks": {
+                "recheck": {
+                  "base_head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+                  "exit": 1,
+                  "log": ".agents/deliver/checks/a520fc6230e6417caa22f27b53a0ca6a/3/1/recheck.log",
+                  "reason": "expected_failure",
+                  "report": ".agents/deliver/checks/a520fc6230e6417caa22f27b53a0ca6a/3/1/recheck.report",
+                  "report_sha256": "009d92577d6fdbe6aacd52bef923c647e402c490351c898937bbd92f56e543a4",
+                  "required": true,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "snapshot": "113746cb1a47629ea06e53f3a9287c9b502b0fa626924710346a749335ffc662",
+                  "test_hash": "3ae4fe471b48e6e9003d4280d7c1faa9dbf082e82ad719d933b016b69f602414",
+                  "test_id": "x",
+                  "test_path": "test.py",
+                  "test_sha256": "d67e2e944994496c8d8ec76eed0cf9f09679448d584b532bebf941852a37f5ed"
+                },
+                "test": {
+                  "exit": 0,
+                  "log": ".agents/deliver/checks/a520fc6230e6417caa22f27b53a0ca6a/3/1/test.log",
+                  "reason": "passed",
+                  "report": ".agents/deliver/checks/a520fc6230e6417caa22f27b53a0ca6a/3/1/test.report",
+                  "report_sha256": "e0286523ea05aac70d62089155f1e28a818cab67ce8e4e1c32c4a28bc5af230d",
+                  "required": true,
+                  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "test_hash": "3ae4fe471b48e6e9003d4280d7c1faa9dbf082e82ad719d933b016b69f602414",
+                  "test_id": "x",
+                  "test_path": "test.py",
+                  "test_sha256": "d67e2e944994496c8d8ec76eed0cf9f09679448d584b532bebf941852a37f5ed"
+                }
+              },
+              "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+              "passed": true,
+              "snapshot": "d8787e62ad7e244bbc82c1966ab0278943ed013ee537b225db5a07a5d94254c8",
+              "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e",
+              "type": "green"
+            },
+            "next_step": "review",
+            "outcome": "accepted",
+            "reason": "ok",
+            "request": "653499f1729d503442ff07e84210cd6fb4313baeee7fb84837b9ebc91fe8c271",
+            "revision": 4,
+            "source": "engine",
+            "step": "green",
+            "type": "green"
+          }
+        ],
+        "last_checks": {
+          "recheck": {
+            "base_head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+            "exit": 1,
+            "log": ".agents/deliver/checks/a520fc6230e6417caa22f27b53a0ca6a/3/1/recheck.log",
+            "reason": "expected_failure",
+            "report": ".agents/deliver/checks/a520fc6230e6417caa22f27b53a0ca6a/3/1/recheck.report",
+            "report_sha256": "009d92577d6fdbe6aacd52bef923c647e402c490351c898937bbd92f56e543a4",
+            "required": true,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "snapshot": "113746cb1a47629ea06e53f3a9287c9b502b0fa626924710346a749335ffc662",
+            "test_hash": "3ae4fe471b48e6e9003d4280d7c1faa9dbf082e82ad719d933b016b69f602414",
+            "test_id": "x",
+            "test_path": "test.py",
+            "test_sha256": "d67e2e944994496c8d8ec76eed0cf9f09679448d584b532bebf941852a37f5ed"
+          },
+          "test": {
+            "exit": 0,
+            "log": ".agents/deliver/checks/a520fc6230e6417caa22f27b53a0ca6a/3/1/test.log",
+            "reason": "passed",
+            "report": ".agents/deliver/checks/a520fc6230e6417caa22f27b53a0ca6a/3/1/test.report",
+            "report_sha256": "e0286523ea05aac70d62089155f1e28a818cab67ce8e4e1c32c4a28bc5af230d",
+            "required": true,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "test_hash": "3ae4fe471b48e6e9003d4280d7c1faa9dbf082e82ad719d933b016b69f602414",
+            "test_id": "x",
+            "test_path": "test.py",
+            "test_sha256": "d67e2e944994496c8d8ec76eed0cf9f09679448d584b532bebf941852a37f5ed"
+          }
+        },
+        "red_evidence": {
+          "base_head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "exit": 1,
+          "flow_id": "a520fc6230e6417caa22f27b53a0ca6a",
+          "log": ".agents/deliver/checks/a520fc6230e6417caa22f27b53a0ca6a/3/1/recheck.log",
+          "reason": "expected_failure",
+          "report": ".agents/deliver/checks/a520fc6230e6417caa22f27b53a0ca6a/3/1/recheck.report",
+          "report_sha256": "009d92577d6fdbe6aacd52bef923c647e402c490351c898937bbd92f56e543a4",
+          "required": true,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "snapshot": "113746cb1a47629ea06e53f3a9287c9b502b0fa626924710346a749335ffc662",
+          "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e",
+          "test_hash": "3ae4fe471b48e6e9003d4280d7c1faa9dbf082e82ad719d933b016b69f602414",
+          "test_id": "x",
+          "test_path": "test.py",
+          "test_sha256": "d67e2e944994496c8d8ec76eed0cf9f09679448d584b532bebf941852a37f5ed"
+        },
+        "revision": 4,
+        "step": "review"
+      },
+      "code": 0,
+      "edits": {},
+      "files": {
+        "1/recheck.json": {
+          "base_head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "exit": 1,
+          "log": ".agents/deliver/checks/a520fc6230e6417caa22f27b53a0ca6a/3/1/recheck.log",
+          "reason": "expected_failure",
+          "report": ".agents/deliver/checks/a520fc6230e6417caa22f27b53a0ca6a/3/1/recheck.report",
+          "report_sha256": "009d92577d6fdbe6aacd52bef923c647e402c490351c898937bbd92f56e543a4",
+          "required": true,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "snapshot": "113746cb1a47629ea06e53f3a9287c9b502b0fa626924710346a749335ffc662",
+          "test_hash": "3ae4fe471b48e6e9003d4280d7c1faa9dbf082e82ad719d933b016b69f602414",
+          "test_id": "x",
+          "test_path": "test.py",
+          "test_sha256": "d67e2e944994496c8d8ec76eed0cf9f09679448d584b532bebf941852a37f5ed"
+        },
+        "1/recheck.log": "",
+        "1/recheck.report": "<testsuite><testcase name=\"x\"><failure type=\"AssertionError\" message=\"broken\"/></testcase></testsuite>",
+        "1/test.json": {
+          "exit": 0,
+          "log": ".agents/deliver/checks/a520fc6230e6417caa22f27b53a0ca6a/3/1/test.log",
+          "reason": "passed",
+          "report": ".agents/deliver/checks/a520fc6230e6417caa22f27b53a0ca6a/3/1/test.report",
+          "report_sha256": "e0286523ea05aac70d62089155f1e28a818cab67ce8e4e1c32c4a28bc5af230d",
+          "required": true,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "test_hash": "3ae4fe471b48e6e9003d4280d7c1faa9dbf082e82ad719d933b016b69f602414",
+          "test_id": "x",
+          "test_path": "test.py",
+          "test_sha256": "d67e2e944994496c8d8ec76eed0cf9f09679448d584b532bebf941852a37f5ed"
+        },
+        "1/test.log": "",
+        "1/test.report": "<testsuite><testcase name=\"x\"/></testsuite>"
+      },
+      "removed": [],
+      "view": {
+        "delivery_status": "in_progress",
+        "evidence": "deliver-engine evidence",
+        "expected": [
+          "review",
+          "invalidate",
+          "abort"
+        ],
+        "flow_id": "a520fc6230e6417caa22f27b53a0ca6a",
+        "gates": {
+          "gate_a": "skipped",
+          "gate_b": "pending",
+          "gate_contract": "skipped",
+          "gate_spike": "skipped"
+        },
+        "instructions": {
+          "actions": [
+            "review",
+            "invalidate",
+            "abort"
+          ],
+          "goal": "Review the checked snapshot independently, including untracked files.",
+          "path": "$PLUGIN/skills/deliver/references/review.md",
+          "required_evidence": [
+            "snapshot",
+            "reports",
+            "verdict"
+          ],
+          "required_roles": [
+            "deliver-correctness-reviewer"
+          ],
+          "section": "Independent review"
+        },
+        "last_checks": {
+          "recheck": {
+            "base_head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+            "exit": 1,
+            "log": ".agents/deliver/checks/a520fc6230e6417caa22f27b53a0ca6a/3/1/recheck.log",
+            "reason": "expected_failure",
+            "report": ".agents/deliver/checks/a520fc6230e6417caa22f27b53a0ca6a/3/1/recheck.report",
+            "report_sha256": "009d92577d6fdbe6aacd52bef923c647e402c490351c898937bbd92f56e543a4",
+            "required": true,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "snapshot": "113746cb1a47629ea06e53f3a9287c9b502b0fa626924710346a749335ffc662",
+            "test_hash": "3ae4fe471b48e6e9003d4280d7c1faa9dbf082e82ad719d933b016b69f602414",
+            "test_id": "x",
+            "test_path": "test.py",
+            "test_sha256": "d67e2e944994496c8d8ec76eed0cf9f09679448d584b532bebf941852a37f5ed"
+          },
+          "test": {
+            "exit": 0,
+            "log": ".agents/deliver/checks/a520fc6230e6417caa22f27b53a0ca6a/3/1/test.log",
+            "reason": "passed",
+            "report": ".agents/deliver/checks/a520fc6230e6417caa22f27b53a0ca6a/3/1/test.report",
+            "report_sha256": "e0286523ea05aac70d62089155f1e28a818cab67ce8e4e1c32c4a28bc5af230d",
+            "required": true,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "test_hash": "3ae4fe471b48e6e9003d4280d7c1faa9dbf082e82ad719d933b016b69f602414",
+            "test_id": "x",
+            "test_path": "test.py",
+            "test_sha256": "d67e2e944994496c8d8ec76eed0cf9f09679448d584b532bebf941852a37f5ed"
+          }
+        },
+        "mode": "enforce",
+        "reason": "ok",
+        "report_fields": {
+          "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "flow_id": "a520fc6230e6417caa22f27b53a0ca6a",
+          "revision": 4,
+          "snapshot": "d8787e62ad7e244bbc82c1966ab0278943ed013ee537b225db5a07a5d94254c8",
+          "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e"
+        },
+        "reports": {
+          "deliver-correctness-reviewer": ".agents/deliver/reports/a520fc6230e6417caa22f27b53a0ca6a-4-deliver-correctness-reviewer.json"
+        },
+        "revision": 4,
+        "route": "light",
+        "step": "review"
+      }
+    }
+  ],
+  "initial": {
+    "approvals": {},
+    "base": "main",
+    "before": {
+      "branch": "feature/demo",
+      "files": {
+        ".gitignore": "420:c0a2deb26c4b142010e64847df9915128ac4a4ed5527bde09bbb608b8bcc5998",
+        "product": "420:ac1b5c0961a7269b6a053ee64276ed0e20a7f48aefb9f67519539d23aaf10149"
+      },
+      "head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+      "index": "34174fa13c0398b0ea8a47daede0a2646f4311378a2f9cdd51e27a40f9d6c01b"
+    },
+    "branch": "feature/demo",
+    "class": "patch",
+    "config": {
+      "expected_failure": "broken",
+      "notifications": false,
+      "product": [
+        "product"
+      ],
+      "regression": {
+        "format": "junit",
+        "id": "x",
+        "path": "test.py"
+      },
+      "specs": [
+        ".agents/deliver/plan.md"
+      ],
+      "test": [
+        "/bin/sh",
+        "-c",
+        "\nread -r value < product\nif [ \"$value\" = initial ]; then\n  printf '%s' '<testsuite><testcase name=\"x\"><failure type=\"AssertionError\" message=\"broken\"/></testcase></testsuite>' > \"$DELIVER_TEST_REPORT\"\n  exit 1\nfi\nprintf '%s' '<testsuite><testcase name=\"x\"/></testsuite>' > \"$DELIVER_TEST_REPORT\"\n"
+      ],
+      "tests": [
+        "test.py"
+      ]
+    },
+    "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "cycles": {
+      "code_review": 0,
+      "green_loop": 0,
+      "spec_review": 0
+    },
+    "data_class": "live",
+    "delivery_status": "in_progress",
+    "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+    "fingerprint_cache": "b2510b5d7e5cde3c2255dbb692217b73da161c46f7c7d3035d0dd47d7e8ac080",
+    "flow_id": "a520fc6230e6417caa22f27b53a0ca6a",
+    "forge": null,
+    "gates": {
+      "gate_a": "skipped",
+      "gate_b": "pending",
+      "gate_contract": "skipped",
+      "gate_spike": "skipped"
+    },
+    "host": "test",
+    "initial_files": {},
+    "journal": [
+      {
+        "at": "2026-12-28T14:32:49.746670Z",
+        "event_id": "init",
+        "next_step": "red",
+        "outcome": "accepted",
+        "reason": "ok",
+        "request": "3c7b92a7bed5cde1bfcab809a218d2a3a1fabad4ebf166b95924f617effcd032",
+        "revision": 0,
+        "source": "engine",
+        "step": "init",
+        "type": "init"
+      }
+    ],
+    "local_checks": [
+      {
+        "argv": [
+          "/bin/sh",
+          "-c",
+          "\nread -r value < product\nif [ \"$value\" = initial ]; then\n  printf '%s' '<testsuite><testcase name=\"x\"><failure type=\"AssertionError\" message=\"broken\"/></testcase></testsuite>' > \"$DELIVER_TEST_REPORT\"\n  exit 1\nfi\nprintf '%s' '<testsuite><testcase name=\"x\"/></testsuite>' > \"$DELIVER_TEST_REPORT\"\n"
+        ],
+        "id": "test",
+        "required": true
+      }
+    ],
+    "main": "$ROOT/main",
+    "main_before": {
+      "branch": "main",
+      "files": {
+        ".gitignore": "420:c0a2deb26c4b142010e64847df9915128ac4a4ed5527bde09bbb608b8bcc5998",
+        "product": "420:cb8a3630353617f1c831bb25b908a0d4ee1205d7ed59946000f2cd564a13450a"
+      },
+      "head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+      "index": "34174fa13c0398b0ea8a47daede0a2646f4311378a2f9cdd51e27a40f9d6c01b"
+    },
+    "mode": "enforce",
+    "plugin_version": "2.8.0",
+    "revision": 0,
+    "route": "light",
+    "session_id": "primary",
+    "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+    "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e",
+    "spec_order": "tests-first",
+    "step": "red",
+    "version": 2,
+    "worktree": "$ROOT/worktree"
+  }
+}

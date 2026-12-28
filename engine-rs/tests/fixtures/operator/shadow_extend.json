@@ -1,0 +1,90 @@
+{
+  "change": {
+    "budget_extensions": {
+      "at": "2026-12-28T14:36:01.918891+00:00",
+      "increase_to": {
+        "seconds": 30
+      },
+      "revision": 0
+    }
+  },
+  "preview": {
+    "seconds": 30
+  },
+  "reply": {
+    "class": "patch",
+    "cycles": {
+      "code_review": 0,
+      "green_loop": 0,
+      "spec_review": 0
+    },
+    "delivery_status": "in_progress",
+    "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+    "expected": [
+      "implement",
+      "invalidate",
+      "abort"
+    ],
+    "flow_id": "a77aa26fe06c45ee809b7a52ed5ad685",
+    "gates": {
+      "gate_a": "skipped",
+      "gate_b": "pending",
+      "gate_contract": "skipped",
+      "gate_spike": "skipped"
+    },
+    "host": "test",
+    "instructions": {
+      "actions": [
+        "implement",
+        "invalidate",
+        "abort"
+      ],
+      "goal": "Simulate this transition without executing work.",
+      "path": "$PLUGIN/skills/deliver/references/work.md",
+      "required_evidence": [
+        "observation"
+      ],
+      "required_roles": [],
+      "section": "Implementation"
+    },
+    "local_checks": [
+      {
+        "argv": [
+          "true"
+        ],
+        "id": "test",
+        "required": true
+      }
+    ],
+    "mode": "shadow",
+    "plugin_version": "2.8.0",
+    "reason": "ok",
+    "reports": {},
+    "revision": 0,
+    "route": "light",
+    "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+    "spec_hash": "49ac1e2d108f46a6179fcd30f9319ba26a51b7157243747bfeb8b324b1d0b5c8",
+    "spec_order": "code-first",
+    "step": "implement",
+    "task_budget": {
+      "actors": {},
+      "limits": {
+        "seconds": 30
+      },
+      "measured_at": null,
+      "paused": false,
+      "reached": [],
+      "unavailable": [
+        "cost_usd",
+        "tokens"
+      ],
+      "usage_issue": null,
+      "used": {
+        "cost_usd": null,
+        "review_cycles": 0,
+        "seconds": 0,
+        "tokens": null
+      }
+    }
+  }
+}

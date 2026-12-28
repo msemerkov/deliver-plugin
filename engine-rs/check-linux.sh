@@ -18,7 +18,8 @@ run=(docker run --rm --pull=never --network none --platform "linux/$arch"
      --env "RELEASE_CONTRACT=$replay" --env "NATIVE_DIFF=$native" --cap-drop ALL --security-opt no-new-privileges -i)
 tar --no-xattrs -cf - engine-rs/src engine-rs/Cargo.toml engine-rs/Cargo.lock \
     engine-rs/tests/{common,reviews,events,fixtures/ci,fixtures/reviews,fixtures/events} \
-    engine-rs/tests/{intake,migration,fixtures/intake,fixtures/migration} \
+    engine-rs/tests/{chat,fixtures/chat,publish,fixtures/publish} \
+    engine-rs/tests/{intake,migration,metrics,fixtures/metrics,fixtures/intake,fixtures/migration} \
     evals/fixtures/specs/clean-small-feature.md -C "$tmp" vendor |
   "${run[@]}" "$builder" sh -ec '
     cd /tmp

@@ -1,0 +1,451 @@
+{
+  "events": [
+    {
+      "args": [
+        "--compact",
+        "event",
+        "red",
+        "--flow",
+        "69338634f79f4aa382b3885b782ba198",
+        "--rev",
+        "0",
+        "--id",
+        "red0"
+      ],
+      "changes": {},
+      "code": 1,
+      "edits": {
+        ".agents/deliver/code": "1",
+        ".agents/deliver/fixture": "<testsuite>",
+        "product": "initial",
+        "test.py": "test"
+      },
+      "files": {
+        "1/rejected.json": {
+          "reason": "expected_failure_missing",
+          "step": "red"
+        },
+        "1/test.json": {
+          "base_head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "exit": 1,
+          "log": ".agents/deliver/checks/69338634f79f4aa382b3885b782ba198/0/1/test.log",
+          "reason": "expected_failure_missing",
+          "report": ".agents/deliver/checks/69338634f79f4aa382b3885b782ba198/0/1/test.report",
+          "report_sha256": "d5d857dec0ad59dcc943a72c142ed6d4e2ad707e03786fa79458617d9b0ffad6",
+          "required": true,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "test_hash": "0739f3c4859fcc7cb1b7827caa8e09af4bb78667e01dea563ebf3aecfabf81f7",
+          "test_id": "x",
+          "test_path": "test.py",
+          "test_sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+        },
+        "1/test.log": "",
+        "1/test.report": "<testsuite>"
+      },
+      "removed": [],
+      "view": {
+        "accepted": false,
+        "diagnostic": {
+          "attempt": 1,
+          "evidence": "deliver-engine evidence",
+          "exit": 1,
+          "hint": "Exit 1 did not prove the target assertion. Check the target, marker and report for setup or import errors.",
+          "next_action": "red",
+          "reason": "expected_failure_missing",
+          "revision": 0
+        },
+        "log": ".agents/deliver/checks/69338634f79f4aa382b3885b782ba198/0/1/test.log",
+        "reason": "expected_failure_missing:.agents/deliver/checks/69338634f79f4aa382b3885b782ba198/0/1/test.log"
+      }
+    },
+    {
+      "args": [
+        "--compact",
+        "event",
+        "red",
+        "--flow",
+        "69338634f79f4aa382b3885b782ba198",
+        "--rev",
+        "0",
+        "--id",
+        "red0"
+      ],
+      "changes": {},
+      "code": 1,
+      "edits": {
+        ".agents/deliver/fixture": "<testsuite xmlns=\"urn:other\"><testcase name=\"x\"><failure type=\"AssertionError\" message=\"broken\"/></testcase></testsuite>"
+      },
+      "files": {
+        "1/rejected.json": {
+          "reason": "expected_failure_missing",
+          "step": "red"
+        },
+        "1/test.json": {
+          "base_head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "exit": 1,
+          "log": ".agents/deliver/checks/69338634f79f4aa382b3885b782ba198/0/1/test.log",
+          "reason": "expected_failure_missing",
+          "report": ".agents/deliver/checks/69338634f79f4aa382b3885b782ba198/0/1/test.report",
+          "report_sha256": "d5d857dec0ad59dcc943a72c142ed6d4e2ad707e03786fa79458617d9b0ffad6",
+          "required": true,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "test_hash": "0739f3c4859fcc7cb1b7827caa8e09af4bb78667e01dea563ebf3aecfabf81f7",
+          "test_id": "x",
+          "test_path": "test.py",
+          "test_sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+        },
+        "1/test.log": "",
+        "1/test.report": "<testsuite>",
+        "2/rejected.json": {
+          "reason": "expected_failure_missing",
+          "step": "red"
+        },
+        "2/test.json": {
+          "base_head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "exit": 1,
+          "log": ".agents/deliver/checks/69338634f79f4aa382b3885b782ba198/0/2/test.log",
+          "reason": "expected_failure_missing",
+          "report": ".agents/deliver/checks/69338634f79f4aa382b3885b782ba198/0/2/test.report",
+          "report_sha256": "13206744522cbae23dae0e842c8051b3d2da6584124fccc65d5485bce3f401df",
+          "required": true,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "test_hash": "0739f3c4859fcc7cb1b7827caa8e09af4bb78667e01dea563ebf3aecfabf81f7",
+          "test_id": "x",
+          "test_path": "test.py",
+          "test_sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+        },
+        "2/test.log": "",
+        "2/test.report": "<testsuite xmlns=\"urn:other\"><testcase name=\"x\"><failure type=\"AssertionError\" message=\"broken\"/></testcase></testsuite>"
+      },
+      "removed": [],
+      "view": {
+        "accepted": false,
+        "diagnostic": {
+          "attempt": 2,
+          "evidence": "deliver-engine evidence",
+          "exit": 1,
+          "hint": "Exit 1 did not prove the target assertion. Check the target, marker and report for setup or import errors.",
+          "next_action": "red",
+          "reason": "expected_failure_missing",
+          "revision": 0
+        },
+        "log": ".agents/deliver/checks/69338634f79f4aa382b3885b782ba198/0/2/test.log",
+        "reason": "expected_failure_missing:.agents/deliver/checks/69338634f79f4aa382b3885b782ba198/0/2/test.log"
+      }
+    },
+    {
+      "args": [
+        "--compact",
+        "event",
+        "red",
+        "--flow",
+        "69338634f79f4aa382b3885b782ba198",
+        "--rev",
+        "0",
+        "--id",
+        "red0"
+      ],
+      "changes": {},
+      "code": 1,
+      "edits": {
+        ".agents/deliver/fixture": "<testsuites failures=\"0\"><testsuite><testcase name=\"x\"><failure type=\"AssertionError\" message=\"broken\"/></testcase></testsuite></testsuites>"
+      },
+      "files": {
+        "1/rejected.json": {
+          "reason": "expected_failure_missing",
+          "step": "red"
+        },
+        "1/test.json": {
+          "base_head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "exit": 1,
+          "log": ".agents/deliver/checks/69338634f79f4aa382b3885b782ba198/0/1/test.log",
+          "reason": "expected_failure_missing",
+          "report": ".agents/deliver/checks/69338634f79f4aa382b3885b782ba198/0/1/test.report",
+          "report_sha256": "d5d857dec0ad59dcc943a72c142ed6d4e2ad707e03786fa79458617d9b0ffad6",
+          "required": true,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "test_hash": "0739f3c4859fcc7cb1b7827caa8e09af4bb78667e01dea563ebf3aecfabf81f7",
+          "test_id": "x",
+          "test_path": "test.py",
+          "test_sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+        },
+        "1/test.log": "",
+        "1/test.report": "<testsuite>",
+        "2/rejected.json": {
+          "reason": "expected_failure_missing",
+          "step": "red"
+        },
+        "2/test.json": {
+          "base_head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "exit": 1,
+          "log": ".agents/deliver/checks/69338634f79f4aa382b3885b782ba198/0/2/test.log",
+          "reason": "expected_failure_missing",
+          "report": ".agents/deliver/checks/69338634f79f4aa382b3885b782ba198/0/2/test.report",
+          "report_sha256": "13206744522cbae23dae0e842c8051b3d2da6584124fccc65d5485bce3f401df",
+          "required": true,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "test_hash": "0739f3c4859fcc7cb1b7827caa8e09af4bb78667e01dea563ebf3aecfabf81f7",
+          "test_id": "x",
+          "test_path": "test.py",
+          "test_sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+        },
+        "2/test.log": "",
+        "2/test.report": "<testsuite xmlns=\"urn:other\"><testcase name=\"x\"><failure type=\"AssertionError\" message=\"broken\"/></testcase></testsuite>",
+        "3/rejected.json": {
+          "reason": "expected_failure_missing",
+          "step": "red"
+        },
+        "3/test.json": {
+          "base_head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "exit": 1,
+          "log": ".agents/deliver/checks/69338634f79f4aa382b3885b782ba198/0/3/test.log",
+          "reason": "expected_failure_missing",
+          "report": ".agents/deliver/checks/69338634f79f4aa382b3885b782ba198/0/3/test.report",
+          "report_sha256": "720926a9082a24e65e97d87b1b062f50d20b7fe664deafacfe9d669f507dd02f",
+          "required": true,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "test_hash": "0739f3c4859fcc7cb1b7827caa8e09af4bb78667e01dea563ebf3aecfabf81f7",
+          "test_id": "x",
+          "test_path": "test.py",
+          "test_sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+        },
+        "3/test.log": "",
+        "3/test.report": "<testsuites failures=\"0\"><testsuite><testcase name=\"x\"><failure type=\"AssertionError\" message=\"broken\"/></testcase></testsuite></testsuites>"
+      },
+      "removed": [],
+      "view": {
+        "accepted": false,
+        "diagnostic": {
+          "attempt": 3,
+          "evidence": "deliver-engine evidence",
+          "exit": 1,
+          "hint": "Exit 1 did not prove the target assertion. Check the target, marker and report for setup or import errors.",
+          "next_action": "red",
+          "reason": "expected_failure_missing",
+          "revision": 0
+        },
+        "log": ".agents/deliver/checks/69338634f79f4aa382b3885b782ba198/0/3/test.log",
+        "reason": "expected_failure_missing:.agents/deliver/checks/69338634f79f4aa382b3885b782ba198/0/3/test.log"
+      }
+    },
+    {
+      "args": [
+        "--compact",
+        "event",
+        "red",
+        "--flow",
+        "69338634f79f4aa382b3885b782ba198",
+        "--rev",
+        "0",
+        "--id",
+        "red0"
+      ],
+      "changes": {},
+      "code": 1,
+      "edits": {
+        ".agents/deliver/fixture": "<testsuite><testcase name=\"x\"><failure type=\"ImportError\">AssertionError: broken</failure></testcase></testsuite>"
+      },
+      "files": {
+        "1/rejected.json": {
+          "reason": "expected_failure_missing",
+          "step": "red"
+        },
+        "1/test.json": {
+          "base_head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "exit": 1,
+          "log": ".agents/deliver/checks/69338634f79f4aa382b3885b782ba198/0/1/test.log",
+          "reason": "expected_failure_missing",
+          "report": ".agents/deliver/checks/69338634f79f4aa382b3885b782ba198/0/1/test.report",
+          "report_sha256": "d5d857dec0ad59dcc943a72c142ed6d4e2ad707e03786fa79458617d9b0ffad6",
+          "required": true,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "test_hash": "0739f3c4859fcc7cb1b7827caa8e09af4bb78667e01dea563ebf3aecfabf81f7",
+          "test_id": "x",
+          "test_path": "test.py",
+          "test_sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+        },
+        "1/test.log": "",
+        "1/test.report": "<testsuite>",
+        "2/rejected.json": {
+          "reason": "expected_failure_missing",
+          "step": "red"
+        },
+        "2/test.json": {
+          "base_head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "exit": 1,
+          "log": ".agents/deliver/checks/69338634f79f4aa382b3885b782ba198/0/2/test.log",
+          "reason": "expected_failure_missing",
+          "report": ".agents/deliver/checks/69338634f79f4aa382b3885b782ba198/0/2/test.report",
+          "report_sha256": "13206744522cbae23dae0e842c8051b3d2da6584124fccc65d5485bce3f401df",
+          "required": true,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "test_hash": "0739f3c4859fcc7cb1b7827caa8e09af4bb78667e01dea563ebf3aecfabf81f7",
+          "test_id": "x",
+          "test_path": "test.py",
+          "test_sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+        },
+        "2/test.log": "",
+        "2/test.report": "<testsuite xmlns=\"urn:other\"><testcase name=\"x\"><failure type=\"AssertionError\" message=\"broken\"/></testcase></testsuite>",
+        "3/rejected.json": {
+          "reason": "expected_failure_missing",
+          "step": "red"
+        },
+        "3/test.json": {
+          "base_head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "exit": 1,
+          "log": ".agents/deliver/checks/69338634f79f4aa382b3885b782ba198/0/3/test.log",
+          "reason": "expected_failure_missing",
+          "report": ".agents/deliver/checks/69338634f79f4aa382b3885b782ba198/0/3/test.report",
+          "report_sha256": "720926a9082a24e65e97d87b1b062f50d20b7fe664deafacfe9d669f507dd02f",
+          "required": true,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "test_hash": "0739f3c4859fcc7cb1b7827caa8e09af4bb78667e01dea563ebf3aecfabf81f7",
+          "test_id": "x",
+          "test_path": "test.py",
+          "test_sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+        },
+        "3/test.log": "",
+        "3/test.report": "<testsuites failures=\"0\"><testsuite><testcase name=\"x\"><failure type=\"AssertionError\" message=\"broken\"/></testcase></testsuite></testsuites>",
+        "4/rejected.json": {
+          "reason": "expected_failure_missing",
+          "step": "red"
+        },
+        "4/test.json": {
+          "base_head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+          "exit": 1,
+          "log": ".agents/deliver/checks/69338634f79f4aa382b3885b782ba198/0/4/test.log",
+          "reason": "expected_failure_missing",
+          "report": ".agents/deliver/checks/69338634f79f4aa382b3885b782ba198/0/4/test.report",
+          "report_sha256": "9099d9827c12f5405c54133ce92f703a657f0912b440067274488f6adc72674d",
+          "required": true,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "test_hash": "0739f3c4859fcc7cb1b7827caa8e09af4bb78667e01dea563ebf3aecfabf81f7",
+          "test_id": "x",
+          "test_path": "test.py",
+          "test_sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+        },
+        "4/test.log": "",
+        "4/test.report": "<testsuite><testcase name=\"x\"><failure type=\"ImportError\">AssertionError: broken</failure></testcase></testsuite>"
+      },
+      "removed": [],
+      "view": {
+        "accepted": false,
+        "diagnostic": {
+          "attempt": 4,
+          "evidence": "deliver-engine evidence",
+          "exit": 1,
+          "hint": "Exit 1 did not prove the target assertion. Check the target, marker and report for setup or import errors.",
+          "next_action": "red",
+          "reason": "expected_failure_missing",
+          "revision": 0
+        },
+        "log": ".agents/deliver/checks/69338634f79f4aa382b3885b782ba198/0/4/test.log",
+        "reason": "expected_failure_missing:.agents/deliver/checks/69338634f79f4aa382b3885b782ba198/0/4/test.log"
+      }
+    }
+  ],
+  "initial": {
+    "approvals": {},
+    "base": "main",
+    "before": {
+      "branch": "feature/demo",
+      "files": {
+        ".gitignore": "420:c0a2deb26c4b142010e64847df9915128ac4a4ed5527bde09bbb608b8bcc5998",
+        "product": "420:ac1b5c0961a7269b6a053ee64276ed0e20a7f48aefb9f67519539d23aaf10149"
+      },
+      "head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+      "index": "34174fa13c0398b0ea8a47daede0a2646f4311378a2f9cdd51e27a40f9d6c01b"
+    },
+    "branch": "feature/demo",
+    "class": "patch",
+    "config": {
+      "expected_failure": "broken",
+      "notifications": false,
+      "product": [
+        "product"
+      ],
+      "regression": {
+        "format": "junit",
+        "id": "x",
+        "path": "test.py"
+      },
+      "specs": [
+        ".agents/deliver/plan.md"
+      ],
+      "test": [
+        "/bin/sh",
+        "-c",
+        "\nread -r code < .agents/deliver/code\nIFS= read -r contents < .agents/deliver/fixture\nprintf '%s' \"$contents\" > \"$DELIVER_TEST_REPORT\"\nexit \"$code\"\n"
+      ],
+      "tests": [
+        "test.py"
+      ]
+    },
+    "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "cycles": {
+      "code_review": 0,
+      "green_loop": 0,
+      "spec_review": 0
+    },
+    "data_class": "live",
+    "delivery_status": "in_progress",
+    "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+    "fingerprint_cache": "89f25cee848a5f4f311118e30acda8dfd453211dab9e5dd16782c1f334987c50",
+    "flow_id": "69338634f79f4aa382b3885b782ba198",
+    "forge": null,
+    "gates": {
+      "gate_a": "skipped",
+      "gate_b": "pending",
+      "gate_contract": "skipped",
+      "gate_spike": "skipped"
+    },
+    "host": "test",
+    "initial_files": {},
+    "journal": [
+      {
+        "at": "2026-12-28T14:32:32.554238Z",
+        "event_id": "init",
+        "next_step": "red",
+        "outcome": "accepted",
+        "reason": "ok",
+        "request": "3c7b92a7bed5cde1bfcab809a218d2a3a1fabad4ebf166b95924f617effcd032",
+        "revision": 0,
+        "source": "engine",
+        "step": "init",
+        "type": "init"
+      }
+    ],
+    "local_checks": [
+      {
+        "argv": [
+          "/bin/sh",
+          "-c",
+          "\nread -r code < .agents/deliver/code\nIFS= read -r contents < .agents/deliver/fixture\nprintf '%s' \"$contents\" > \"$DELIVER_TEST_REPORT\"\nexit \"$code\"\n"
+        ],
+        "id": "test",
+        "required": true
+      }
+    ],
+    "main": "$ROOT/main",
+    "main_before": {
+      "branch": "main",
+      "files": {
+        ".gitignore": "420:c0a2deb26c4b142010e64847df9915128ac4a4ed5527bde09bbb608b8bcc5998",
+        "product": "420:cb8a3630353617f1c831bb25b908a0d4ee1205d7ed59946000f2cd564a13450a"
+      },
+      "head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+      "index": "34174fa13c0398b0ea8a47daede0a2646f4311378a2f9cdd51e27a40f9d6c01b"
+    },
+    "mode": "enforce",
+    "plugin_version": "2.8.0",
+    "revision": 0,
+    "route": "light",
+    "session_id": "primary",
+    "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+    "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e",
+    "spec_order": "tests-first",
+    "step": "red",
+    "version": 2,
+    "worktree": "$ROOT/worktree"
+  }
+}

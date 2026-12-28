@@ -1,0 +1,3 @@
+[{"args":["handoff","--role=implementer"],"code":1,"reply":{"accepted":false,"reason":"scope_conflict:product=product,tests=product"}},
+{"args":["handoff"],"code":1,"reply":{"accepted":false,"reason":"unbound_context"}},
+{"args":["read","--consumer","x","product"],"code":1,"reply":{"accepted":false,"reason":"unbound_context"}}]

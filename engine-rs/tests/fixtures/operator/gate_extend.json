@@ -1,0 +1,109 @@
+{
+  "change": {
+    "budget_extensions": {
+      "at": "2026-12-28T14:36:04.775005+00:00",
+      "increase_to": {
+        "review_cycles": 2
+      },
+      "revision": 4
+    }
+  },
+  "preview": {
+    "review_cycles": 2
+  },
+  "reply": {
+    "analysis": {
+      "ci_commands": [],
+      "comparison": "literal_commands_only",
+      "label_matches": {},
+      "missing_local": [],
+      "recommended_labels": [],
+      "required_checks": [],
+      "warnings": [
+        "no_simple_ci_commands_detected"
+      ]
+    },
+    "class": "patch",
+    "cycles": {
+      "code_review": 1,
+      "green_loop": 1,
+      "spec_review": 0
+    },
+    "delivery_status": "in_progress",
+    "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+    "evidence": "deliver-engine evidence",
+    "expected": [
+      "approve",
+      "reject",
+      "invalidate",
+      "abort"
+    ],
+    "flow_id": "30e336f183bb43ee9af18d64042a17e1",
+    "gates": {
+      "gate_a": "skipped",
+      "gate_b": "waiting",
+      "gate_contract": "skipped",
+      "gate_spike": "skipped"
+    },
+    "host": "test",
+    "instructions": {
+      "actions": [
+        "approve",
+        "reject",
+        "invalidate",
+        "abort"
+      ],
+      "goal": "Present the evidence and request an explicit publication decision.",
+      "path": "$PLUGIN/skills/deliver/references/gates.md",
+      "required_evidence": [
+        "green",
+        "review",
+        "snapshot",
+        "operator_decision"
+      ],
+      "required_roles": [
+        "operator"
+      ],
+      "section": "Operator decisions"
+    },
+    "last_checks": {
+      "test": {
+        "exit": 0,
+        "log": ".agents/deliver/checks/30e336f183bb43ee9af18d64042a17e1/2/1/test.log",
+        "reason": "passed",
+        "required": true,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "mode": "enforce",
+    "plugin_version": "2.8.0",
+    "reason": "awaiting_operator",
+    "reports": {},
+    "revision": 4,
+    "route": "light",
+    "snapshot": "359a8721e1ebadaf428163cd9015f56dcfe77cebc49de662af8c471504fa29a7",
+    "spec_hash": "49ac1e2d108f46a6179fcd30f9319ba26a51b7157243747bfeb8b324b1d0b5c8",
+    "spec_order": "code-first",
+    "step": "gate_b",
+    "task_budget": {
+      "actors": {},
+      "limits": {
+        "review_cycles": 2
+      },
+      "measured_at": null,
+      "paused": false,
+      "reached": [],
+      "unavailable": [
+        "cost_usd",
+        "tokens"
+      ],
+      "usage_issue": null,
+      "used": {
+        "cost_usd": null,
+        "review_cycles": 1,
+        "seconds": 1,
+        "tokens": null
+      }
+    }
+  }
+}

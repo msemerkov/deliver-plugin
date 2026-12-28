@@ -1,0 +1,310 @@
+{
+  "events": [
+    {
+      "args": [
+        "--compact",
+        "event",
+        "implement",
+        "--flow",
+        "3239ae6bf3a245a7ad4511ff7a972be2",
+        "--rev",
+        "0",
+        "--id",
+        "implement0"
+      ],
+      "changes": {
+        "journal": [
+          {
+            "at": "2026-12-28T14:33:09.093397Z",
+            "event_id": "implement0",
+            "evidence": {
+              "base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+              "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+              "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+              "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e",
+              "type": "implement"
+            },
+            "next_step": "tests",
+            "outcome": "accepted",
+            "reason": "ok",
+            "request": "de1bb2754538a4eca5487e63ea7b729b154913775a0448e758c6d14d8e31d047",
+            "revision": 1,
+            "source": "engine",
+            "step": "implement",
+            "type": "implement"
+          }
+        ],
+        "revision": 1,
+        "step": "tests"
+      },
+      "code": 0,
+      "edits": {
+        "product": "initial"
+      },
+      "files": {},
+      "removed": [],
+      "view": {
+        "delivery_status": "in_progress",
+        "evidence": "deliver-engine evidence",
+        "expected": [
+          "tests",
+          "invalidate",
+          "abort"
+        ],
+        "flow_id": "3239ae6bf3a245a7ad4511ff7a972be2",
+        "gates": {
+          "gate_a": "skipped",
+          "gate_b": "pending",
+          "gate_contract": "skipped",
+          "gate_spike": "skipped"
+        },
+        "instructions": {
+          "actions": [
+            "tests",
+            "invalidate",
+            "abort"
+          ],
+          "goal": "Cover the agreed behavior without weakening assertions.",
+          "path": "$PLUGIN/skills/deliver/references/work.md",
+          "required_evidence": [
+            "test_diff",
+            "snapshot"
+          ],
+          "required_roles": [
+            "orchestrator"
+          ],
+          "section": "Tests"
+        },
+        "mode": "enforce",
+        "reason": "ok",
+        "revision": 1,
+        "route": "light",
+        "step": "tests"
+      }
+    },
+    {
+      "args": [
+        "--compact",
+        "event",
+        "tests",
+        "--flow",
+        "3239ae6bf3a245a7ad4511ff7a972be2",
+        "--rev",
+        "1",
+        "--id",
+        "tests1"
+      ],
+      "changes": {
+        "journal": [
+          {
+            "at": "2026-12-28T14:33:09.683922Z",
+            "event_id": "tests1",
+            "evidence": {
+              "base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+              "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+              "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+              "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e",
+              "type": "tests"
+            },
+            "next_step": "green",
+            "outcome": "accepted",
+            "reason": "ok",
+            "request": "a3ffd000e6e9d3eb224f8a8eb5cdecae6211f0df3207e09d28d873ee60cfdf52",
+            "revision": 2,
+            "source": "engine",
+            "step": "tests",
+            "type": "tests"
+          }
+        ],
+        "revision": 2,
+        "step": "green"
+      },
+      "code": 0,
+      "edits": {},
+      "files": {},
+      "removed": [],
+      "view": {
+        "delivery_status": "in_progress",
+        "evidence": "deliver-engine evidence",
+        "expected": [
+          "green",
+          "invalidate",
+          "abort"
+        ],
+        "flow_id": "3239ae6bf3a245a7ad4511ff7a972be2",
+        "gates": {
+          "gate_a": "skipped",
+          "gate_b": "pending",
+          "gate_contract": "skipped",
+          "gate_spike": "skipped"
+        },
+        "instructions": {
+          "actions": [
+            "green",
+            "invalidate",
+            "abort"
+          ],
+          "goal": "Run all checks and verify required results.",
+          "path": "$PLUGIN/skills/deliver/references/work.md",
+          "required_evidence": [
+            "snapshot",
+            "required_checks_passed"
+          ],
+          "required_roles": [
+            "engine"
+          ],
+          "section": "GREEN"
+        },
+        "mode": "enforce",
+        "reason": "ok",
+        "revision": 2,
+        "route": "light",
+        "step": "green"
+      }
+    },
+    {
+      "args": [
+        "--compact",
+        "event",
+        "green",
+        "--flow",
+        "3239ae6bf3a245a7ad4511ff7a972be2",
+        "--rev",
+        "2",
+        "--id",
+        "green2"
+      ],
+      "changes": {},
+      "code": 1,
+      "edits": {},
+      "files": {
+        "1/rejected.json": {
+          "reason": "command_timeout",
+          "step": "green"
+        },
+        "1/test.json": {
+          "exit": null,
+          "log": ".agents/deliver/checks/3239ae6bf3a245a7ad4511ff7a972be2/2/1/test.log",
+          "reason": "command_timeout",
+          "required": true,
+          "sha256": "95aebb28195b8d737effe0df18d71d39c8d8ba6569286fd3930fbc9f9767181e"
+        },
+        "1/test.log": "partial\n"
+      },
+      "removed": [],
+      "view": {
+        "accepted": false,
+        "diagnostic": {
+          "attempt": 1,
+          "evidence": "deliver-engine evidence",
+          "hint": "Inspect the partial log and resolve the timeout before retrying the check.",
+          "next_action": "green",
+          "reason": "command_timeout",
+          "revision": 2
+        },
+        "log": ".agents/deliver/checks/3239ae6bf3a245a7ad4511ff7a972be2/2/1/test.log",
+        "reason": "command_timeout:.agents/deliver/checks/3239ae6bf3a245a7ad4511ff7a972be2/2/1/test.log"
+      }
+    }
+  ],
+  "initial": {
+    "approvals": {},
+    "base": "main",
+    "before": {
+      "branch": "feature/demo",
+      "files": {
+        ".gitignore": "420:c0a2deb26c4b142010e64847df9915128ac4a4ed5527bde09bbb608b8bcc5998",
+        "product": "420:ac1b5c0961a7269b6a053ee64276ed0e20a7f48aefb9f67519539d23aaf10149"
+      },
+      "head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+      "index": "34174fa13c0398b0ea8a47daede0a2646f4311378a2f9cdd51e27a40f9d6c01b"
+    },
+    "branch": "feature/demo",
+    "class": "patch",
+    "config": {
+      "expected_failure": "broken",
+      "notifications": false,
+      "product": [
+        "product"
+      ],
+      "specs": [
+        ".agents/deliver/plan.md"
+      ],
+      "test": [
+        "/bin/sh",
+        "-c",
+        "printf 'partial\\n'; exec /bin/sleep 5"
+      ],
+      "tests": [
+        "test.py"
+      ],
+      "timeout": 1
+    },
+    "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "cycles": {
+      "code_review": 0,
+      "green_loop": 0,
+      "spec_review": 0
+    },
+    "data_class": "live",
+    "delivery_status": "in_progress",
+    "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+    "fingerprint_cache": "a095f1dfa47296fdbd04705186268ccaa6164e5b2a83eed558437278cdadc518",
+    "flow_id": "3239ae6bf3a245a7ad4511ff7a972be2",
+    "forge": null,
+    "gates": {
+      "gate_a": "skipped",
+      "gate_b": "pending",
+      "gate_contract": "skipped",
+      "gate_spike": "skipped"
+    },
+    "host": "test",
+    "initial_files": {},
+    "journal": [
+      {
+        "at": "2026-12-28T14:33:08.825142Z",
+        "event_id": "init",
+        "next_step": "implement",
+        "outcome": "accepted",
+        "reason": "ok",
+        "request": "ad51566dec7beee6643f2278de451b8f38b6f10bd3358874f48886421a3e3d9b",
+        "revision": 0,
+        "source": "engine",
+        "step": "init",
+        "type": "init"
+      }
+    ],
+    "local_checks": [
+      {
+        "argv": [
+          "/bin/sh",
+          "-c",
+          "printf 'partial\\n'; exec /bin/sleep 5"
+        ],
+        "id": "test",
+        "required": true
+      }
+    ],
+    "main": "$ROOT/main",
+    "main_before": {
+      "branch": "main",
+      "files": {
+        ".gitignore": "420:c0a2deb26c4b142010e64847df9915128ac4a4ed5527bde09bbb608b8bcc5998",
+        "product": "420:cb8a3630353617f1c831bb25b908a0d4ee1205d7ed59946000f2cd564a13450a"
+      },
+      "head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+      "index": "34174fa13c0398b0ea8a47daede0a2646f4311378a2f9cdd51e27a40f9d6c01b"
+    },
+    "mode": "enforce",
+    "plugin_version": "2.8.0",
+    "revision": 0,
+    "route": "light",
+    "session_id": "primary",
+    "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+    "spec_hash": "63c993e1ac7d45da8782e2d8fa8d2a44581b1cdcfc0828259997e4d1ad915d0e",
+    "spec_order": "code-first",
+    "step": "implement",
+    "version": 2,
+    "worktree": "$ROOT/worktree"
+  }
+}

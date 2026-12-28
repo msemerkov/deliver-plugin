@@ -1,0 +1,119 @@
+{
+  "files": {
+    ".agents/deliver/config.json": "{\"product\": [\"product\"], \"tests\": [\"test.py\"], \"test\": [\"true\"], \"main_checkout\": \"interactive\", \"task_budget\": {\"seconds\": 100}}",
+    ".agents/deliver/engine.lock": "",
+    ".agents/deliver/plan.md": "approved plan",
+    ".gitignore": ".agents/\n",
+    "product": "initial"
+  },
+  "state": {
+    "approvals": {},
+    "base": "main",
+    "before": {
+      "branch": "feature/demo",
+      "files": {
+        ".gitignore": "420:c0a2deb26c4b142010e64847df9915128ac4a4ed5527bde09bbb608b8bcc5998",
+        "product": "420:ac1b5c0961a7269b6a053ee64276ed0e20a7f48aefb9f67519539d23aaf10149"
+      },
+      "head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+      "index": "34174fa13c0398b0ea8a47daede0a2646f4311378a2f9cdd51e27a40f9d6c01b"
+    },
+    "branch": "feature/demo",
+    "class": "patch",
+    "config": {
+      "main_checkout": "interactive",
+      "product": [
+        "product"
+      ],
+      "specs": [
+        ".agents/deliver/plan.md"
+      ],
+      "task_budget": {
+        "seconds": 100
+      },
+      "test": [
+        "true"
+      ],
+      "tests": [
+        "test.py"
+      ]
+    },
+    "contract_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "cycles": {
+      "code_review": 0,
+      "green_loop": 0,
+      "spec_review": 0
+    },
+    "data_class": "live",
+    "delivery_status": "aborted",
+    "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+    "fingerprint_cache": "57f31990f33afb73fe6eb6612ab7f8142cdb941a3d7042e0511bd8a6b3f1d572",
+    "flow_id": "dec023dbab454245a6605c741f3d117c",
+    "forge": "github",
+    "gates": {
+      "gate_a": "skipped",
+      "gate_b": "pending",
+      "gate_contract": "skipped",
+      "gate_spike": "skipped"
+    },
+    "host": "test",
+    "initial_files": {},
+    "journal": [
+      {
+        "at": "2026-12-28T14:36:05.379631Z",
+        "event_id": "init",
+        "next_step": "implement",
+        "outcome": "accepted",
+        "reason": "ok",
+        "request": "ec1288b851f1a20df9da2d9a56a48ce3ec6254a874362b26afa1f3f4e7ac45a2",
+        "revision": 0,
+        "source": "engine",
+        "step": "init",
+        "type": "init"
+      },
+      {
+        "at": "2026-12-28T14:36:05.532522Z",
+        "event_id": "fixture-0",
+        "evidence": {},
+        "next_step": "aborted",
+        "outcome": "accepted",
+        "reason": "ok",
+        "request": "6a3e651bf339ce29a7a8ac5be627c65810dfb380268c685c9cfe25ccc4621e04",
+        "revision": 1,
+        "source": "engine",
+        "step": "implement",
+        "type": "abort"
+      }
+    ],
+    "local_checks": [
+      {
+        "argv": [
+          "true"
+        ],
+        "id": "test",
+        "required": true
+      }
+    ],
+    "main": "$ROOT/main",
+    "main_before": {
+      "branch": "main",
+      "files": {
+        ".gitignore": "420:c0a2deb26c4b142010e64847df9915128ac4a4ed5527bde09bbb608b8bcc5998",
+        "product": "420:cb8a3630353617f1c831bb25b908a0d4ee1205d7ed59946000f2cd564a13450a"
+      },
+      "head": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+      "index": "34174fa13c0398b0ea8a47daede0a2646f4311378a2f9cdd51e27a40f9d6c01b"
+    },
+    "mode": "enforce",
+    "plugin_version": "2.8.0",
+    "revision": 1,
+    "route": "light",
+    "session_id": "",
+    "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+    "spec_hash": "49ac1e2d108f46a6179fcd30f9319ba26a51b7157243747bfeb8b324b1d0b5c8",
+    "spec_order": "code-first",
+    "step": "aborted",
+    "version": 2,
+    "worktree": "$ROOT/worktree"
+  }
+}

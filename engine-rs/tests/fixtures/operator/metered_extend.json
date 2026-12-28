@@ -1,0 +1,170 @@
+{
+  "change": {
+    "budget_extensions": {
+      "at": "2026-12-28T14:36:25.749126+00:00",
+      "increase_to": {
+        "cost_usd": 0.4,
+        "tokens": 31
+      },
+      "revision": 0
+    },
+    "budget_sample": {
+      "actors": {
+        "auto_review": {
+          "cached_input_tokens": 6,
+          "calls": 1,
+          "cost_usd": 0.1,
+          "input_tokens": 8,
+          "output_tokens": 2,
+          "total_tokens": 10,
+          "uncached_input_tokens": 2
+        },
+        "main": {
+          "cached_input_tokens": 6,
+          "calls": 1,
+          "cost_usd": 0.1,
+          "input_tokens": 8,
+          "output_tokens": 2,
+          "total_tokens": 10,
+          "uncached_input_tokens": 2
+        },
+        "subagents": {
+          "cached_input_tokens": 6,
+          "calls": 1,
+          "cost_usd": 0.1,
+          "input_tokens": 8,
+          "output_tokens": 2,
+          "total_tokens": 10,
+          "uncached_input_tokens": 2
+        }
+      },
+      "cost_usd": 0.3,
+      "measured_at": "2026-12-28T14:36:25.531640+00:00",
+      "responses": {
+        "4813494d137e1631bba301d5acab6e7bb7aa74ce1185d456565ef51d737677b2": {
+          "cost": 0.1,
+          "record": "c292e1e5805601c7beb79cfe09daa90a362ba95f4aaa31f0e74c6197439546af"
+        },
+        "931b53ab572b9b25303d5d1a5203221b8748a94436df542103b9d4b0969930d6": {
+          "cost": 0.1,
+          "record": "946b115d21c76971e3af384587c76d06b3795cf5e81787dfbde240b2834cfad9"
+        },
+        "9b987a0e76e1757b65156f489e9dcdc3570121522b762c963b4163945996599b": {
+          "cost": 0.1,
+          "record": "615c45d38aa8f21fd8a3abfb71ce132f4e660c184b75fb3ccd289bd6e22bd045"
+        }
+      },
+      "tokens": 30
+    }
+  },
+  "preview": {
+    "cost_usd": 0.4,
+    "tokens": 31
+  },
+  "reply": {
+    "class": "patch",
+    "cycles": {
+      "code_review": 0,
+      "green_loop": 0,
+      "spec_review": 0
+    },
+    "delivery_status": "in_progress",
+    "diff_base": "78b220087b5bdbd98efa7a5fe438ecf3f6d39e20",
+    "evidence": "deliver-engine evidence",
+    "expected": [
+      "implement",
+      "invalidate",
+      "abort"
+    ],
+    "flow_id": "414c1b533b3c425dac19dd6b8e124900",
+    "gates": {
+      "gate_a": "skipped",
+      "gate_b": "pending",
+      "gate_contract": "skipped",
+      "gate_spike": "skipped"
+    },
+    "host": "test",
+    "instructions": {
+      "actions": [
+        "implement",
+        "invalidate",
+        "abort"
+      ],
+      "goal": "Implement the agreed behavior without editing tests.",
+      "path": "$PLUGIN/skills/deliver/references/work.md",
+      "required_evidence": [
+        "product_diff",
+        "snapshot"
+      ],
+      "required_roles": [
+        "orchestrator"
+      ],
+      "section": "Implementation"
+    },
+    "local_checks": [
+      {
+        "argv": [
+          "true"
+        ],
+        "id": "test",
+        "required": true
+      }
+    ],
+    "mode": "enforce",
+    "plugin_version": "2.8.0",
+    "reason": "ok",
+    "reports": {},
+    "revision": 0,
+    "route": "light",
+    "snapshot": "8ad811da4468db3e436f1643109dbd92df1ef5c0a948ebc31f13980bed6e5b57",
+    "spec_hash": "49ac1e2d108f46a6179fcd30f9319ba26a51b7157243747bfeb8b324b1d0b5c8",
+    "spec_order": "code-first",
+    "step": "implement",
+    "task_budget": {
+      "actors": {
+        "auto_review": {
+          "cached_input_tokens": 6,
+          "calls": 1,
+          "cost_usd": 0.1,
+          "input_tokens": 8,
+          "output_tokens": 2,
+          "total_tokens": 10,
+          "uncached_input_tokens": 2
+        },
+        "main": {
+          "cached_input_tokens": 6,
+          "calls": 1,
+          "cost_usd": 0.1,
+          "input_tokens": 8,
+          "output_tokens": 2,
+          "total_tokens": 10,
+          "uncached_input_tokens": 2
+        },
+        "subagents": {
+          "cached_input_tokens": 6,
+          "calls": 1,
+          "cost_usd": 0.1,
+          "input_tokens": 8,
+          "output_tokens": 2,
+          "total_tokens": 10,
+          "uncached_input_tokens": 2
+        }
+      },
+      "limits": {
+        "cost_usd": 0.4,
+        "tokens": 31
+      },
+      "measured_at": "2026-12-28T14:36:25.531640+00:00",
+      "paused": false,
+      "reached": [],
+      "unavailable": [],
+      "usage_issue": null,
+      "used": {
+        "cost_usd": 0.3,
+        "review_cycles": 0,
+        "seconds": 220631785,
+        "tokens": 30
+      }
+    }
+  }
+}

@@ -19,6 +19,9 @@ mod batch;
 mod budget;
 mod canonical;
 mod chat;
+#[cfg(all(test, not(feature = "legacy-compat")))]
+#[path = "../tests/chat/replay.rs"]
+mod chat_replay;
 mod checks;
 mod ci;
 mod client;
@@ -44,6 +47,9 @@ mod lint;
 mod maintenance;
 mod matrix;
 mod metrics;
+#[cfg(all(test, not(feature = "legacy-compat")))]
+#[path = "../tests/metrics/projection.rs"]
+mod metrics_projection;
 mod migration;
 #[cfg(all(test, not(feature = "legacy-compat")))]
 #[path = "../tests/migration/fault.rs"]
@@ -52,6 +58,9 @@ mod operator;
 mod profile;
 mod projection;
 mod publish;
+#[cfg(all(test, not(feature = "legacy-compat")))]
+#[path = "../tests/publish/replay.rs"]
+mod publish_replay;
 mod ready;
 mod reconcile;
 mod regression;

@@ -1,0 +1,310 @@
+{
+  "auto": {
+    "out": {
+      "flow_id": "$FLOW_ID",
+      "revision": 5,
+      "mode": "enforce",
+      "host": "claude",
+      "step": "publish",
+      "route": "light",
+      "class": "patch",
+      "spec_order": "code-first",
+      "snapshot": "$SNAPSHOT",
+      "spec_hash": "$SPEC_HASH",
+      "diff_base": "$DIFF_BASE",
+      "cycles": {
+        "code_review": 1,
+        "green_loop": 1,
+        "spec_review": 0
+      },
+      "plugin_version": "$VERSION",
+      "delivery_status": "in_progress",
+      "gates": {
+        "gate_a": "skipped",
+        "gate_b": "approved",
+        "gate_contract": "skipped",
+        "gate_spike": "skipped"
+      },
+      "last_checks": {
+        "test": {
+          "exit": 0,
+          "log": ".agents/deliver/checks/$FLOW_ID/2/1/test.log",
+          "reason": "passed",
+          "required": true,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "reports": {},
+      "reason": "ok",
+      "expected": [
+        "published",
+        "invalidate",
+        "abort"
+      ],
+      "evidence": "deliver-engine evidence",
+      "auto_publish": true,
+      "instructions": {
+        "goal": "Use ship for the authorized plan and follow CI.",
+        "path": "$PLUGIN/skills/deliver/references/publication.md",
+        "section": "Publication",
+        "required_roles": [
+          "orchestrator"
+        ],
+        "required_evidence": [
+          "gate_b",
+          "pushed_sha",
+          "mr_id"
+        ],
+        "actions": [
+          "published",
+          "invalidate",
+          "abort"
+        ]
+      }
+    },
+    "patch": {
+      "approvals": {
+        "gate_b": {
+          "contract_hash": "$CONTRACT_HASH",
+          "diff_base": "$DIFF_BASE",
+          "flow_id": "$FLOW_ID",
+          "snapshot": "$SNAPSHOT",
+          "spec_hash": "$SPEC_HASH"
+        }
+      },
+      "gates": {
+        "gate_a": "skipped",
+        "gate_b": "approved",
+        "gate_contract": "skipped",
+        "gate_spike": "skipped"
+      },
+      "revision": 5,
+      "step": "publish",
+      "event": {
+        "event_id": "chat-4",
+        "evidence": {
+          "base": "$DIFF_BASE",
+          "contract_hash": "$CONTRACT_HASH",
+          "decision_session": "primary",
+          "flow_id": "$FLOW_ID",
+          "gate": "gate_b",
+          "publication_plan": {
+            "base": "main",
+            "branch": "feature/demo",
+            "forge": "github",
+            "labels": [],
+            "message": "$MESSAGE",
+            "origin_hash": "$ORIGIN_HASH"
+          },
+          "receipt": "$RECEIPT",
+          "snapshot": "$SNAPSHOT",
+          "spec_hash": "$SPEC_HASH",
+          "trusted": true,
+          "type": "approve"
+        },
+        "next_step": "publish",
+        "outcome": "accepted",
+        "reason": "ok",
+        "request": "$REQUEST",
+        "revision": 5,
+        "source": "chat_hook",
+        "step": "gate_b",
+        "type": "approve"
+      }
+    }
+  },
+  "approve": {
+    "out": {
+      "flow_id": "$FLOW_ID",
+      "revision": 5,
+      "mode": "enforce",
+      "host": "claude",
+      "step": "publish",
+      "route": "light",
+      "class": "patch",
+      "spec_order": "code-first",
+      "snapshot": "$SNAPSHOT",
+      "spec_hash": "$SPEC_HASH",
+      "diff_base": "$DIFF_BASE",
+      "cycles": {
+        "code_review": 1,
+        "green_loop": 1,
+        "spec_review": 0
+      },
+      "plugin_version": "$VERSION",
+      "delivery_status": "in_progress",
+      "gates": {
+        "gate_a": "skipped",
+        "gate_b": "approved",
+        "gate_contract": "skipped",
+        "gate_spike": "skipped"
+      },
+      "last_checks": {
+        "test": {
+          "exit": 0,
+          "log": ".agents/deliver/checks/$FLOW_ID/2/1/test.log",
+          "reason": "passed",
+          "required": true,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "reports": {},
+      "reason": "ok",
+      "expected": [
+        "published",
+        "invalidate",
+        "abort"
+      ],
+      "evidence": "deliver-engine evidence",
+      "auto_publish": false,
+      "instructions": {
+        "goal": "Have the operator publish or verify the approved change.",
+        "path": "$PLUGIN/skills/deliver/references/publication.md",
+        "section": "Publication",
+        "required_roles": [
+          "operator"
+        ],
+        "required_evidence": [
+          "gate_b",
+          "pushed_sha",
+          "mr_id"
+        ],
+        "actions": [
+          "published",
+          "invalidate",
+          "abort"
+        ]
+      }
+    },
+    "patch": {
+      "approvals": {
+        "gate_b": {
+          "contract_hash": "$CONTRACT_HASH",
+          "diff_base": "$DIFF_BASE",
+          "flow_id": "$FLOW_ID",
+          "snapshot": "$SNAPSHOT",
+          "spec_hash": "$SPEC_HASH"
+        }
+      },
+      "gates": {
+        "gate_a": "skipped",
+        "gate_b": "approved",
+        "gate_contract": "skipped",
+        "gate_spike": "skipped"
+      },
+      "revision": 5,
+      "step": "publish",
+      "event": {
+        "event_id": "chat-4",
+        "evidence": {
+          "base": "$DIFF_BASE",
+          "contract_hash": "$CONTRACT_HASH",
+          "decision_session": "primary",
+          "flow_id": "$FLOW_ID",
+          "gate": "gate_b",
+          "receipt": "$RECEIPT",
+          "snapshot": "$SNAPSHOT",
+          "spec_hash": "$SPEC_HASH",
+          "trusted": true,
+          "type": "approve"
+        },
+        "next_step": "publish",
+        "outcome": "accepted",
+        "reason": "ok",
+        "request": "$REQUEST",
+        "revision": 5,
+        "source": "chat_hook",
+        "step": "gate_b",
+        "type": "approve"
+      }
+    }
+  },
+  "reject": {
+    "out": {
+      "instructions": {
+        "goal": "Address the assigned corrections. Implement the agreed behavior without editing tests.",
+        "path": "$PLUGIN/skills/deliver/references/work.md",
+        "section": "Implementation",
+        "required_roles": [
+          "orchestrator"
+        ],
+        "required_evidence": [
+          "product_diff",
+          "snapshot"
+        ],
+        "actions": [
+          "implement",
+          "invalidate",
+          "abort"
+        ]
+      },
+      "flow_id": "$FLOW_ID",
+      "step": "implement",
+      "revision": 5,
+      "route": "light",
+      "mode": "enforce",
+      "reason": "ok",
+      "expected": [
+        "implement",
+        "invalidate",
+        "abort"
+      ],
+      "owners": [
+        "orchestrator"
+      ],
+      "evidence": "deliver-engine evidence",
+      "last_checks": {
+        "test": {
+          "exit": 0,
+          "log": ".agents/deliver/checks/$FLOW_ID/2/1/test.log",
+          "reason": "passed",
+          "required": true,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "delivery_status": "in_progress",
+      "gates": {
+        "gate_a": "skipped",
+        "gate_b": "pending",
+        "gate_contract": "skipped",
+        "gate_spike": "skipped"
+      }
+    },
+    "patch": {
+      "gates": {
+        "gate_a": "skipped",
+        "gate_b": "pending",
+        "gate_contract": "skipped",
+        "gate_spike": "skipped"
+      },
+      "owners": [
+        "orchestrator"
+      ],
+      "revision": 5,
+      "step": "implement",
+      "event": {
+        "event_id": "chat-4",
+        "evidence": {
+          "base": "$DIFF_BASE",
+          "contract_hash": "$CONTRACT_HASH",
+          "decision_session": "primary",
+          "flow_id": "$FLOW_ID",
+          "gate": "gate_b",
+          "receipt": "$RECEIPT",
+          "snapshot": "$SNAPSHOT",
+          "spec_hash": "$SPEC_HASH",
+          "trusted": true,
+          "type": "reject"
+        },
+        "next_step": "implement",
+        "outcome": "accepted",
+        "reason": "ok",
+        "request": "$REQUEST",
+        "revision": 5,
+        "source": "chat_hook",
+        "step": "gate_b",
+        "type": "reject"
+      }
+    }
+  }
+}

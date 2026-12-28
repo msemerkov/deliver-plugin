@@ -1,0 +1,23 @@
+[
+  [
+    "\u001b[35mModel\u001b[0m\u001b[2m · \u001b[0m\u001b[36mworktree\u001b[0m\u001b[2m · \u001b[0m\u001b[32mfeature/demo\u001b[0m\n\u001b[36m▶ deliver demo\u001b[0m ○○○ [0/3] \u001b[2m · \u001b[0m\u001b[2mпроверка\u001b[0m\n",
+    "\u001b[35mModel\u001b[0m\u001b[2m · \u001b[0m\u001b[36mmain\u001b[0m\u001b[2m · \u001b[0m\u001b[32mmain\u001b[0m\n\u001b[36m▶ deliver demo\u001b[0m ○○○ [0/3] \u001b[2m · \u001b[0m\u001b[2mпроверка\u001b[0m\u001b[2m (worktree)\u001b[0m\n",
+    "\u001b[35mModel\u001b[0m\u001b[2m · \u001b[0m\u001b[36m$ROOT\u001b[0m\n"
+  ],
+  [
+    "\u001b[35mModel\u001b[0m\u001b[2m · \u001b[0m\u001b[36mworktree\u001b[0m\u001b[2m · \u001b[0m\u001b[32mfeature/demo\u001b[0m\n\u001b[36m▶ deliver demo\u001b[0m ◉○○ [1/3] start\u001b[2m · \u001b[0m\u001b[2mпроверка\u001b[0m\n",
+    "\u001b[35mModel\u001b[0m\u001b[2m · \u001b[0m\u001b[36mmain\u001b[0m\u001b[2m · \u001b[0m\u001b[32mmain\u001b[0m\n\u001b[36m▶ deliver demo\u001b[0m ◉○○ [1/3] start\u001b[2m · \u001b[0m\u001b[2mпроверка\u001b[0m\u001b[2m (worktree)\u001b[0m\n",
+    "\u001b[35mModel\u001b[0m\u001b[2m · \u001b[0m\u001b[36m$ROOT\u001b[0m\n"
+  ],
+  [
+    "\u001b[35mModel\u001b[0m\u001b[2m · \u001b[0m\u001b[36mworktree\u001b[0m\u001b[2m · \u001b[0m\u001b[32mfeature/demo\u001b[0m\n\u001b[33m⏸ deliver demo\u001b[0m ●◉○ \u001b[33m[2/3] your review — ждёт тебя\u001b[0m\u001b[2m · \u001b[0m\u001b[2mпроверка\u001b[0m\n",
+    "\u001b[35mModel\u001b[0m\u001b[2m · \u001b[0m\u001b[36mmain\u001b[0m\u001b[2m · \u001b[0m\u001b[32mmain\u001b[0m\n\u001b[33m⏸ deliver demo\u001b[0m ●◉○ \u001b[33m[2/3] your review — ждёт тебя\u001b[0m\u001b[2m · \u001b[0m\u001b[2mпроверка\u001b[0m\u001b[2m (worktree)\u001b[0m\n",
+    "\u001b[35mModel\u001b[0m\u001b[2m · \u001b[0m\u001b[36m$ROOT\u001b[0m\n"
+  ],
+  [
+    "\u001b[35mModel\u001b[0m\u001b[2m · \u001b[0m\u001b[36mworktree\u001b[0m\u001b[2m · \u001b[0m\u001b[32mfeature/demo\u001b[0m\n\u001b[36m▶ deliver demo\u001b[0m ●●◉ [3/3] finish\u001b[2m · \u001b[0m\u001b[2mпроверка\u001b[0m\n",
+    "\u001b[35mModel\u001b[0m\u001b[2m · \u001b[0m\u001b[36mmain\u001b[0m\u001b[2m · \u001b[0m\u001b[32mmain\u001b[0m\n\u001b[36m▶ deliver demo\u001b[0m ●●◉ [3/3] finish\u001b[2m · \u001b[0m\u001b[2mпроверка\u001b[0m\u001b[2m (worktree)\u001b[0m\n",
+    "\u001b[35mModel\u001b[0m\u001b[2m · \u001b[0m\u001b[36m$ROOT\u001b[0m\n"
+  ],
+  "\u001b[36mmain\u001b[0m\u001b[2m · \u001b[0m\u001b[32mmain\u001b[0m\n\u001b[36m▶ deliver demo\u001b[0m ●●◉ [3/3] finish\u001b[2m · \u001b[0m\u001b[2mпроверка\u001b[0m\u001b[2m (worktree)\u001b[0m\n"
+]

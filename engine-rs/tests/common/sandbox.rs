@@ -91,6 +91,7 @@ impl Sandbox {
         ] {
             fs::set_permissions(file, fs::Permissions::from_mode(0o644)).unwrap();
         }
+        s.assert_main_intact();
         s
     }
 
@@ -118,5 +119,24 @@ impl Sandbox {
         let out = self.base("git").args(args).output().unwrap();
         assert!(out.status.success(), "{args:?} {out:?}");
         String::from_utf8(out.stdout).unwrap().trim().to_owned()
+    }
+}
+
+impl Sandbox {
+    pub fn assert_main_intact(&self) {
+        let mut names: Vec<_> = fs::read_dir(&self.main)
+            .unwrap()
+            .map(|entry| entry.unwrap().file_name())
+            .collect();
+        names.sort();
+        assert_eq!(names, [".git", ".gitignore", "product"]);
+        for (name, expected) in [
+            (".gitignore", ".agents/\n"),
+            ("product", "unsaved user edits"),
+        ] {
+            let path = self.main.join(name);
+            assert!(path.symlink_metadata().unwrap().is_file());
+            assert_eq!(fs::read(path).unwrap(), expected.as_bytes());
+        }
     }
 }

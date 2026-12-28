@@ -222,10 +222,15 @@ fn test_light_gate_resume_and_replay() {
                     == rule["then"]["properties"]["tests"]["items"]["properties"]["status"]["const"]
             })
     };
-    let mut row = c.state()["journal"][3]["evidence"]["matrix"]["requirements"][0].clone();
-    assert!(valid(&row));
+    // Both the read-only and the execution suites use this test. Only the
+    // persisted envelope includes the checksum in both suites.
+    let mut doc: Value = serde_json::from_slice(&bytes(c.s.data.join("state.json"))).unwrap();
+    crate::schema::check(&c.s, true, &doc);
+    let row = &mut doc["journal"][3]["evidence"]["matrix"]["requirements"][0];
+    assert!(valid(row));
     row["tests"][0]["status"] = json!("skipped");
-    assert!(!valid(&row));
+    assert!(!valid(row));
+    crate::schema::check(&c.s, false, &doc);
     for f in ["cases", "matrix.json"] {
         fs::remove_file(c.s.data.join(f)).unwrap();
     }

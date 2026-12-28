@@ -33,6 +33,7 @@ fn test_resume_and_read_only() {
     assert!(!proof.to_string().contains("private-"));
     let mut doc = c.state();
     assert!(!doc.to_string().contains("private-demo"));
+    crate::schema::check(&c.s, true, &doc);
     let e = &mut doc["journal"][4]["evidence"];
     let schema: Value =
         serde_json::from_str(include_str!("../../../schemas/flow-event-v2.schema.json")).unwrap();
@@ -48,6 +49,7 @@ fn test_resume_and_read_only() {
     assert!(valid(e));
     e.as_object_mut().unwrap().remove("issues");
     assert!(!valid(e));
+    crate::schema::check(&c.s, false, &doc);
     c.session = "resume";
     for cmd in ["resume", "next"] {
         assert_eq!(
