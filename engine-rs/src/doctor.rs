@@ -26,9 +26,9 @@ pub(crate) fn which(name: &str) -> Option<PathBuf> {
 }
 
 // Discard all credential output. Only the issuer CLI exit status is used.
-fn authenticated(program: &Path) -> Option<bool> {
+fn authenticated(program: &Path, hostname: &str) -> Option<bool> {
     let mut cmd = Command::new(program);
-    cmd.args(["auth", "status"])
+    cmd.args(["auth", "status", "--hostname", hostname])
         .stdout(Stdio::null())
         .env("GH_PROMPT_DISABLED", "1")
         .env("GIT_TERMINAL_PROMPT", "0");
@@ -349,13 +349,20 @@ pub fn doctor(root: &Path, requested: Option<&str>) -> Result<Value> {
         .unwrap_or_default();
     checks["origin"] = json!(!remote.is_empty());
     let host = regex::Regex::new(r"(?:^|://|@)(github|gitlab)\.com[:/]").unwrap();
-    let tool =
-        host.captures(&remote.to_lowercase())
-            .map(|m| if &m[1] == "github" { "gh" } else { "glab" });
-    let forge_status = if let Some(name) = tool {
+    let forge = host.captures(&remote.to_lowercase()).map(|m| {
+        if &m[1] == "github" {
+            ("gh", "github.com")
+        } else {
+            ("glab", "gitlab.com")
+        }
+    });
+    let tool = forge.map(|(name, _)| name);
+    let forge_status = if let Some((name, hostname)) = forge {
         let path = which(name);
         checks[name] = json!(path.is_some());
-        let auth = path.as_deref().and_then(authenticated);
+        let auth = path
+            .as_deref()
+            .and_then(|path| authenticated(path, hostname));
         checks["authenticated"] = json!(auth.unwrap_or(false));
         match (path, auth) {
             (None, _) => "cli_missing",

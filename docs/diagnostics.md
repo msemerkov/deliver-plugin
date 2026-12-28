@@ -17,8 +17,10 @@ in a plugin session with `CLAUDE_PLUGIN_ROOT` and `DELIVER_SESSION_ID` set
 by the client. A cached copy must match the installed plugin and include
 an executable engine.
 
-On github.com and gitlab.com it runs the corresponding CLI's
-`auth status` with a 12 second timeout and discards stdout and stderr. This
+For github.com and gitlab.com, the engine selects the host from the origin URL.
+It runs `gh auth status --hostname github.com` or
+[`glab auth status --hostname gitlab.com`](https://docs.gitlab.com/cli/auth/status/)
+with a 12 second timeout and discards stdout and stderr. This
 may contact the forge. A successful account check does not establish write
 access to the current project. For a self-hosted forge verify credentials
 separately. The diagnostic never prints the remote URL or credentials.
@@ -76,7 +78,7 @@ not verify its dependencies or guarantee a successful build.
 |---|---|
 | `cli_missing`, `cli_invalid`, `cli_unconfigured` | The executable is absent, its path is unusable, or it is on PATH without an explicit trusted path. `codex_hook.cli` reports this independently of registration. |
 | `not_registered` | No Deliver chat hook is configured. Terminal approvals remain available. |
-| `command_mismatch`, `source_mismatch`, `conflicting_hooks`, `invalid_registration` | Check the selected profile, release path and duplicate or malformed hook entries. |
+| `command_mismatch`, `source_mismatch`, `conflicting_hooks`, `invalid_registration` | Check the selected profile, release path and duplicate or malformed hook entries. A Deliver `chat-gate` command with a missing or incorrect host argument also needs repair. |
 | `disabled`, `modified`, `untrusted` | Check the exact entry and permissions in `/hooks`. |
 | `not_listed`, `probe_failed`, `invalid_response` | Check the project scope and app-server support. No trust was established. |
 | `trusted` | The enabled hook matches the expected command, event and source. |

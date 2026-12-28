@@ -378,7 +378,7 @@ fn read_doctor() {
     f.check("linked");
     for (host, name) in [("github", "gh"), ("gitlab", "glab")] {
         let tool = f.s.root.join("tools").join(name);
-        fs::write(&tool,"#!/bin/sh\necho secret\ntest \"$*\" = \"auth status\" && test \"$GH_PROMPT_DISABLED\" = 1\n").unwrap();
+        fs::write(&tool,format!("#!/bin/sh\necho secret\ntest \"$*\" = \"auth status --hostname {host}.com\" && test \"$GH_PROMPT_DISABLED\" = 1\n")).unwrap();
         fs::set_permissions(&tool, fs::Permissions::from_mode(0o755)).unwrap();
         f.s.git(&[
             "remote",

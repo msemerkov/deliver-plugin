@@ -226,7 +226,7 @@ fn test_publication() {
     ]);
     tool(
         &d.s.root.join("tools/gh"),
-        "#!/bin/sh\necho __private_132__\ntest \"$*\" = \"auth status\"\n",
+        "#!/bin/sh\necho __private_132__\ntest \"$*\" = \"auth status --hostname github.com\"\n",
     );
     assert_eq!(d.doctor("trusted")["ok"], true);
     d.s.git(&[
@@ -317,6 +317,39 @@ fn codex_hook_diagnostic_reasons_are_actionable() {
 }
 
 #[test]
+fn malformed_delivery_hook_is_not_terminal_only() {
+    let d = Installation::new();
+    for suffix in [
+        "chat-gate",
+        "chat-gate claude",
+        "chat-gate codex --stale",
+        "'chat-gate' bad",
+    ] {
+        let hook = json!({"type":"command","command":format!("{} {suffix}",d.cmd)});
+        fs::write(
+            &d.config,
+            json!({"hooks":{"UserPromptSubmit":[{"hooks":[hook]}]}}).to_string(),
+        )
+        .unwrap();
+        let report = d.doctor("");
+        assert_eq!(
+            report["codex_hook"]["reason"], "command_mismatch",
+            "{suffix}"
+        );
+        assert_eq!(report["client_ready"], false);
+    }
+    for unrelated in ["doctor", "chat-gatekeeper codex"] {
+        let hook = json!({"type":"command","command":format!("{} {unrelated}",d.cmd)});
+        fs::write(
+            &d.config,
+            json!({"hooks":{"UserPromptSubmit":[{"hooks":[hook]}]}}).to_string(),
+        )
+        .unwrap();
+        assert_eq!(d.doctor("")["codex_hook"]["reason"], "not_registered");
+    }
+}
+
+#[test]
 fn model_login_forge_and_project_tools_are_independent() {
     let d = Installation::new();
     let clean = d.doctor("trusted");
@@ -350,7 +383,10 @@ fn model_login_forge_and_project_tools_are_independent() {
     assert_eq!(report["project_tools"]["checks"]["test"], true);
     assert_eq!(report["project_tools"]["checks"]["lint"], true);
     assert_eq!(report["project_tools"]["checks"]["build"], false);
-    tool(&cli, "#!/bin/sh\ntest \"$*\" = \"auth status\"\n");
+    tool(
+        &cli,
+        "#!/bin/sh\ntest \"$*\" = \"auth status --hostname gitlab.com\"\n",
+    );
     let ready = d.doctor("trusted");
     assert_eq!(ready["forge_access"]["status"], "authenticated");
     assert_eq!(ready["forge_access"]["write_access"], "unknown");

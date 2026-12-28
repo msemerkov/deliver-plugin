@@ -110,10 +110,21 @@ fn probe(cli: &Path, registered: bool) -> Option<(Option<Value>, Option<Value>)>
     answer
 }
 
-// Also report a changed suffix instead of treating it as an absent opt-in.
+// Recognize the action independently of its host argument. A missing or
+// changed argument must not silently turn an opt-in into terminal-only mode.
 fn delivery_command(command: &str) -> bool {
-    chat::codex_gate(command)
-        || command.contains("/deliver-engine") && command.contains("chat-gate codex")
+    if chat::codex_gate(command) {
+        return true;
+    }
+    let mut engine = false;
+    for word in command.split_ascii_whitespace() {
+        let word = word.trim_matches(['\'', '"']);
+        if engine && word == "chat-gate" {
+            return true;
+        }
+        engine = word == "deliver-engine" || word.ends_with("/deliver-engine");
+    }
+    false
 }
 
 fn status(path: &Path, command: &str, data: &Value) -> (&'static str, &'static str) {
