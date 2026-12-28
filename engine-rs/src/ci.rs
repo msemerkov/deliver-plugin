@@ -1,0 +1,103 @@
+//! Read-only CI observation. Only fixed forge queries are constructed by the adapters.
+use crate::{
+    github, gitlab, runner,
+    state::{field, sha},
+    Result,
+};
+use regex::Regex;
+use serde_json::Value;
+use std::{sync::LazyLock, time::Duration};
+
+pub type Api<'a> = dyn FnMut(&[&str]) -> Result<Value> + 'a;
+
+pub fn read(args: &[&str]) -> Result<Value> {
+    static TEMPORARY: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(r"(?i)http (408|429|500|502|503|504)\b|connection reset by peer|i/o timeout|tls handshake timeout|temporary failure in name resolution|context deadline exceeded").unwrap()
+    });
+    let retry = match args {
+        ["gh", "pr", "view" | "checks" | "list", ..] | ["gh", "run", "list", ..] => true,
+        ["gh", "api", "graphql", "-f", query, ..] if *query == github::QUERY => true,
+        ["gh", "api", path] if path.starts_with("repos/") => true,
+        ["glab", "api", path] if path.starts_with("projects/:fullpath/") => false,
+        _ => return Err("unsupported_forge_read".into()),
+    };
+    let failed = || format!("{} {} failed; verify remote state", args[0], args[1]);
+    for attempt in 0..3 {
+        let cmd = runner::remote_command(args);
+        let (out, stderr) = runner::separate(cmd, Duration::from_secs(90)).map_err(|_| failed())?;
+        if out.code == Some(0)
+            || (matches!(out.code, Some(1 | 8))
+                && args.starts_with(&["gh", "pr", "checks"])
+                && out.data.iter().find(|c| !c.is_ascii_whitespace()) == Some(&b'['))
+        {
+            return serde_json::from_slice(&out.data).map_err(|_| "invalid forge response".into());
+        }
+        if !retry
+            || attempt == 2
+            || (out.code.is_some() && !TEMPORARY.is_match(&String::from_utf8_lossy(&stderr)))
+        {
+            break;
+        }
+        std::thread::sleep(Duration::from_secs(1 << attempt));
+    }
+    Err(failed())
+}
+pub fn observe(s: &Value) -> Result<Value> {
+    query(s, &mut read)
+}
+fn query(s: &Value, api: &mut Api) -> Result<Value> {
+    if !sha(&s["pushed_sha"], true)
+        || field(s, "mr_id")?.is_empty()
+        || !field(s, "mr_id")?.bytes().all(|c| c.is_ascii_digit())
+    {
+        return Err("invalid publication reference".into());
+    }
+    match s["forge"].as_str() {
+        Some("github") => github::observe(s, api),
+        Some("gitlab") => gitlab::observe(s, api),
+        _ => Err("unsupported forge".into()),
+    }
+}
+pub fn required(s: &Value) -> Result<std::collections::BTreeSet<String>> {
+    crate::config::ci(&s["config"])?;
+    Ok(s["config"]["required_checks"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .map(str::to_owned)
+        .collect())
+}
+pub fn outcome(s: &mut Value, e: &Value) -> Result<()> {
+    if let Some(pr) = e["pr_status"].as_str().filter(|v| !v.is_empty()) {
+        if !matches!(pr, "open" | "closed" | "merged")
+            || (pr == "merged") != e["merged_at"].as_str().is_some_and(|v| !v.is_empty())
+        {
+            return Err("invalid_merge_evidence".into());
+        }
+        s["pr_status"] = e["pr_status"].clone();
+        if pr == "merged" {
+            s["merged_at"] = e["merged_at"].clone()
+        } else {
+            s.as_object_mut().unwrap().remove("merged_at");
+        }
+    }
+    Ok(())
+}
+
+#[test]
+#[ignore = "launched with recorded responses by ci_contract.py"]
+fn replay() {
+    let request: Value = serde_json::from_reader(std::io::stdin()).unwrap();
+    let mut tape = request["tape"].as_array().unwrap().iter();
+    let result = query(&request["state"], &mut |args| {
+        let row = tape.next().expect("unrecorded request");
+        assert_eq!(row["args"], serde_json::json!(args));
+        if let Some(err) = row["error"].as_str() {
+            return Err(err.to_owned());
+        }
+        Ok(row["data"].clone())
+    });
+    assert!(tape.next().is_none(), "unused response");
+    println!("REPLAY {}", serde_json::to_string(&result).unwrap());
+}

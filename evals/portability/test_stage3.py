@@ -1,0 +1,106 @@
+"""Offline release checks. The installer receives a local test signature only."""
+import base64
+import json
+import os
+from pathlib import Path
+import shlex
+import subprocess
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import stage123 as stage
+import test_update123 as update
+
+
+class Package(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        tmp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(tmp.cleanup)
+        cls.root = Path(tmp.name).resolve()
+        cls.binary = Path(os.environ.get("DELIVER_TEST_ENGINE", update.CURRENT)).resolve()
+        cls.updater = Path(os.environ.get("DELIVER_TEST_UPDATER", update.UPDATER)).resolve()
+        cls.payload = update.pack(cls.binary, 1)
+        cls.files = {p: base64.b64decode(v) for p, v in cls.payload["files"].items()}
+
+    def test_native_manifests(self):
+        claude = "plugin/.claude-plugin/plugin.json"
+        self.assertEqual(json.loads(self.files[claude])["version"], "3.0.0+1")
+        self.assertEqual(json.loads(self.files["antigravity/plugin.json"])["version"], "3.0.0")
+        next_payload = update.pack(self.binary, 2)
+        self.assertEqual(json.loads(base64.b64decode(next_payload["files"][claude]))["version"], "3.0.0+2")
+        with self.assertRaises(ValueError):
+            stage.version_for(claude, True)
+        self.assertIn("plugin/schemas/flow-state-v2.schema.json", self.files)
+        self.assertNotIn("plugin/schemas/flow-state.schema.json", self.files)
+        self.assertNotIn("plugin/docs/legacy-workflow.md", self.files)
+        for path, data in self.files.items():
+            if path == "plugin/bin/deliver-engine":
+                continue
+            with self.subTest(path=path):
+                self.assertIn(Path(path).suffix, {".json", ".md"})
+                self.assertNotRegex(data.lower(), rb"\blegacy\b|\bset-default\b|\.py\b|\bpython[0-9.]*\b|\.sh\b|\bjq\b")
+        for host in ("codex", "kimi"):
+            self.assertEqual(self.files[f"{host}/skills/deliver/SKILL.md"],
+                             self.files["plugin/skills/deliver/SKILL.md"])
+
+    def test_signed_registration_paths_and_links(self):
+        key = self.root / "key"
+        media = self.root / "release"
+        store = self.root / "O'Brien $STORE(3)"
+        self.addCleanup(update.writable, store)
+        update.keypair(key)
+        update.seal(self.payload, key, media)
+        env = dict(PATH="/nonexistent", HOME=str(self.root))
+        subprocess.check_call([self.updater, "init", store, key.with_suffix(".der")], env=env)
+        output = subprocess.check_output([self.updater, "install", store, media], text=True, env=env)
+        release = Path(output.strip())
+        self.assertEqual(release, store / "releases/1")
+        engine = release / "plugin/bin/deliver-engine"
+        self.assertEqual(engine.read_bytes(), self.binary.read_bytes())
+        self.assertEqual(json.loads(subprocess.check_output([engine, "mode"], cwd=self.root, env=env)),
+                         {"mode": "enforce"})
+        for item in release.rglob("*"):
+            if item.is_symlink():
+                self.assertTrue(item.resolve(strict=True).is_relative_to(release / "plugin"))
+            elif item.is_file() and item != engine and item.name != "signed.bundle":
+                self.assertNotIn(b"/DELIVER_PREFIX", item.read_bytes())
+                self.assertNotIn(str(stage.ROOT).encode(), item.read_bytes())
+        stage.verify_tree(release, release, installed=True)
+        with self.assertRaisesRegex(ValueError, "incorrect package metadata"):
+            stage.verify_tree(release, release, sequence=2, installed=True)
+        for file in ("plugin/hooks/hooks.json", "codex/hooks.json"):
+            for groups in json.loads((release/file).read_bytes())["hooks"].values():
+                for group in groups:
+                    for command in group["hooks"]:
+                        self.assertEqual(shlex.split(command["command"])[0], str(engine))
+
+    def test_reject_stale_registration_and_extra_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tree = Path(tmp).resolve()/"build"
+            stage.stage(self.binary, tree)
+            hook = tree/"codex/hooks.json"
+            original = hook.read_bytes()
+            hook.write_bytes(original.replace(b"chat-gate codex", b"chat-gate claude"))
+            with self.assertRaises(ValueError):
+                stage.verify_tree(tree, tree)
+            hook.write_bytes(original)
+            bad = tree/"plugin/docs/extra.md"
+            bad.write_text("run python3.13")
+            with self.assertRaises(ValueError):
+                stage.verify_tree(tree, tree)
+            bad.write_text("unrelated local draft")
+            with self.assertRaises(ValueError):
+                stage.verify_tree(tree, tree)
+            bad.unlink()
+            target = tree/"kimi/skills/deliver/bin"
+            target.unlink()
+            target.symlink_to(tree/"plugin/bin")
+            with self.assertRaises(ValueError):
+                stage.verify_tree(tree, tree)
+
+
+if __name__ == "__main__":
+    unittest.main()

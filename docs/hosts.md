@@ -1,20 +1,16 @@
 # Engine host support
 
-All v2 host adapters are **experimental**. The installation tests run the CLI
-from each installed layout. They do not prove that the real client loads the
-skill, dispatches every role correctly or isolates its credentials.
+Deliver 3 uses the [signed installation](../README.md#installation) for all four clients.
+Keep the verified store in place. Hook registration alone does not establish process
+isolation. Keep publication credentials outside the writing agent and check both
+worktrees after each dispatch.
 
-| Installer target | Engine path relative to the user home | Local client check | Role and write controls |
-|---|---|---|---|
-| claude | `$CLAUDE_PLUGIN_ROOT/bin/deliver-engine` in the active plugin | Claude Code 2.1.341, local manifest validation passed with warnings. Marketplace simulated. | Native roles. Session hook covers Edit, Write and NotebookEdit. Shell writes still need post-action inspection. |
-| antigravity | `.gemini/config/plugins/deliver/bin/deliver-engine` | agy 1.5.10, version only | Rendered native roles. Check scope after dispatch. |
-| codex | `.codex/skills/deliver/bin/deliver-engine` | Bundled codex-cli 0.180.0-alpha.5.1, [local sandbox probe](#worktree-write-isolation) | Follow installed role files inline or via permitted subagents. Check scope after dispatch. |
-| kimi-code | `.kimi/skills/deliver/bin/deliver-engine` | No client available on PATH | Follow installed role files inline or via permitted subagents. Check scope after dispatch. |
-
-The Claude Code validator reported the existing bin directory compatibility
-warning for claude.ai and the missing catalog icon. The local installer uses
-Claude Code. The remaining targets link to the checkout, so keep that checkout
-available and stable across upgrades.
+| Target | Registered engine | Client controls |
+|---|---|---|
+| claude | `$CLAUDE_PLUGIN_ROOT/bin/deliver-engine` | Native agents and hooks. The guard covers Edit, Write and NotebookEdit. Verify the marketplace source and the selected build number. |
+| antigravity | `~/.gemini/config/plugins/deliver/bin/deliver-engine` | Native rendered agents. Inspect local changes after each dispatch. |
+| codex | `$CODEX_HOME/skills/deliver/bin/deliver-engine` | Defaults to `~/.codex`. The client discovers a regular SKILL.md. Other resources resolve to the selected release. |
+| kimi-code | `~/.kimi-code/skills/deliver/bin/deliver-engine` | A PreToolUse hook protects Write and Edit. Custom hook arrays require manual reconciliation. |
 
 ## Worktree write isolation
 
@@ -84,16 +80,14 @@ label or successful single-command probe alone cannot establish that guarantee.
 
 ## Chat decisions
 
-The bundled [Claude Code prompt hook](https://code.claude.com/docs/en/hooks#userpromptsubmit)
-uses DELIVER_SESSION_ID from the session start hook. For
-[local Codex hooks](https://developers.openai.com/codex/hooks/), run
-`bash scripts/install.sh --target codex --chat-approvals` from the plugin
-checkout. This adds one command to UserPromptSubmit in $CODEX_HOME/hooks.json
-(default ~/.codex/hooks.json). A previous file is backed up as
-hooks.json.before-deliver on first registration. Existing hooks remain.
-To disable it remove only the group referencing hooks/chat-gate.py.
-Use the Codex CLI `/hooks` screen to review and trust the new command, then start a fresh session. The usual skill-only
-install does not change hook registration. The adapter uses CODEX_THREAD_ID
+The Claude Code prompt hook uses DELIVER_SESSION_ID from the session start hook.
+For local Codex chat approval, add `--chat-approvals` during installation or run
+`deliver-update register "$store" codex --chat-approvals` with the trusted updater.
+This registers a single UserPromptSubmit command in `$CODEX_HOME/hooks.json`.
+Keep the backup path printed by the updater. Remove only the hook whose command
+invokes the selected Deliver binary with `chat-gate codex` to disable it.
+Use the Codex CLI `/hooks` screen to review and trust the new command, then start a fresh session. A first skill-only install leaves chat disabled.
+Updates keep an existing Deliver hook on the selected version. The adapter uses CODEX_THREAD_ID
 or CODEX_SESSION_ID and requires a matching session_id in the host event.
 Cloud orchestration and clients without local prompt hooks need the fallback.
 

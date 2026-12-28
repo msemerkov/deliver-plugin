@@ -1,0 +1,222 @@
+"""Install signed native artifacts into disposable host homes with no interpreter on PATH."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import shlex
+import subprocess
+import sys
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "evals/portability"))
+from test_update123 import keypair, pack, seal, bootstrap, writable
+
+ENGINE = Path(os.environ.get("DELIVER_TEST_ENGINE", ROOT / "engine-rs/target/release/deliver-engine"))
+UPDATE = Path(os.environ.get("DELIVER_TEST_UPDATER", ROOT / "updater-rs/target/release/deliver-update"))
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+class Install(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        temp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(temp.cleanup)
+        base = Path(temp.name).resolve()
+        key, rescue = base / "key", base / "recovery"
+        keypair(key)
+        keypair(rescue)
+        cls.kit = base / "kit"
+        cls.kit.write_bytes(bootstrap(UPDATE, key.with_suffix(".der"), rescue.with_suffix(".der"), 1))
+        cls.bundles = [base / str(i) for i in [1, 2]]
+        for i, bundle in enumerate(cls.bundles, 1):
+            seal(pack(ENGINE, i), key, bundle)
+
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name).resolve()
+        self.addCleanup(writable, self.root)
+        self.home = self.root / "user"
+        self.home.mkdir(mode=0o700)
+        self.store = self.root / "owner's store"
+        self.bin = self.root / "bin"
+        self.bin.mkdir()
+        self.env = dict(HOME=str(self.home), PATH=str(self.bin))
+        self.skill = self.home / ".codex/skills/deliver"
+        self.hooks = self.home / ".codex/hooks.json"
+        self.kimi = self.home / ".kimi-code/config.toml"
+
+    def invoke(self, *args, fail=False, **env):
+        p = subprocess.run(args, cwd=self.root, env=dict(self.env, **env),
+                           capture_output=True, text=True, timeout=30)
+        self.assertEqual(p.returncode == 0, not fail, p)
+        return p
+
+    def install(self, target="codex", version=1, chat=False, **kw):
+        args = ["/bin/sh", ROOT / "scripts/install.sh", "--updater", UPDATE,
+                "--updater-sha256", sha(UPDATE), "--store", self.store, "--target", target,
+                "--bundle", self.bundles[version-1]]
+        if version == 1:
+            args += ["--kit", self.kit, "--kit-sha256", sha(self.kit)]
+        if chat:
+            args.append("--chat-approvals")
+        return self.invoke(*args, **kw)
+
+    def test_all(self):
+        cli = self.bin / "claude"
+        listing = json.dumps([dict(id="deliver@deliver-local", version="3.0.0+1",
+                                   scope="user", enabled=True, installPath=str(self.store / "releases/1/plugin"))])
+        cli.write_text('#!/bin/sh\nprintf "%s\\n" "$*" >>"$HOME/client.log"\n'
+                       'if [ "$*" = "plugin list --json" ]; then echo ' + shlex.quote(listing) + '; fi\n')
+        cli.chmod(0o700)
+        self.kimi.parent.mkdir()
+        self.kimi.write_text('default_model="retain"\n')
+        self.install("all")
+        self.assertFalse(self.hooks.exists())
+        self.assertIn("plugin install deliver@deliver-local", (self.home / "client.log").read_text())
+        self.assertEqual((self.store / "marketplace/plugin").resolve(), self.store / "releases/1/plugin")
+        self.assertIn("guard-main-checkout kimi", self.kimi.read_text())
+        self.assertTrue(self.kimi.read_text().endswith('default_model="retain"\n'))
+        for dest in [self.skill, self.kimi.parent / "skills/deliver", self.home / ".gemini/config/plugins/deliver"]:
+            binary = dest / "bin/deliver-engine"
+            self.assertEqual(sha(binary), sha(ENGINE))
+            self.assertEqual(json.loads(self.invoke(binary, "mode").stdout), {"mode": "enforce"})
+            self.assertFalse((dest / "lib").exists())
+        self.assertFalse((self.skill / "SKILL.md").is_symlink())
+
+    def test_claude_success_exit_with_stale_cache(self):
+        cli = self.bin / "claude"
+        stale = json.dumps([dict(id="deliver@deliver-local", version="2.8.0",
+                                 scope="user", enabled=True, installPath=str(self.root / "stale"))])
+        current = json.dumps([dict(id="deliver@deliver-local", version="3.0.0+1",
+                                   scope="user", enabled=True, installPath=str(self.store / "releases/1/plugin"))])
+        cli.write_text('#!/bin/sh\ncase "$*" in\n'
+                       '"plugin update deliver@deliver-local") echo updated > "$HOME/updated" ;;\n'
+                       '"plugin list --json") if [ -f "$HOME/updated" ] && [ -z "$STUCK" ]; then echo '
+                       + shlex.quote(current) + '; else echo ' + shlex.quote(stale) + '; fi ;;\nesac\n')
+        cli.chmod(0o700)
+        self.install("claude")
+        self.assertTrue((self.home / "updated").exists())
+        result = self.invoke(UPDATE, "register", self.store, "claude", STUCK="1", fail=True)
+        self.assertIn("cache", result.stderr)
+
+    def test_wrong_hook_even_with_matching_claude_version(self):
+        self.install()
+        cache = self.home / "cache"
+        (cache / "hooks").mkdir(parents=True)
+        (cache / "hooks/hooks.json").write_text("{}")
+        listing = json.dumps([dict(id="deliver@deliver-local", version="3.0.0+1",
+                                   scope="user", enabled=True, installPath=str(cache))])
+        cli = self.bin / "claude"
+        cli.write_text('#!/bin/sh\nif [ "$*" = "plugin list --json" ]; then echo '
+                       + shlex.quote(listing) + '; fi\n')
+        cli.chmod(0o700)
+        result = self.invoke(UPDATE, "register", self.store, "claude", fail=True)
+        self.assertIn("cache", result.stderr)
+
+    def test_update_and_rollback(self):
+        self.hooks.parent.mkdir()
+        other = {"type": "command", "command": "/other/program chat-gate codex"}
+        self.hooks.write_text(json.dumps({"hooks": {"UserPromptSubmit": [{"hooks": [other]}]}, "other": 1}))
+        self.install(chat=True)
+        self.invoke(UPDATE, "pin", self.store, "active")
+        self.install(version=2)
+        for i in (2, 1):
+            self.invoke(UPDATE, "select", self.store, str(i))
+            self.invoke(UPDATE, "register", self.store, "codex", "--chat-approvals")
+            binary = self.store / f"releases/{i}/plugin/bin/deliver-engine"
+            self.assertEqual((self.skill / "bin/deliver-engine").resolve(), binary)
+            data = json.loads(self.hooks.read_bytes())
+            self.assertEqual(data["other"], 1)
+            keep, new = data["hooks"]["UserPromptSubmit"]
+            self.assertEqual(keep["hooks"], [other])
+            self.assertEqual(shlex.split(new["hooks"][0]["command"]), [str(binary), "chat-gate", "codex"])
+            self.assertEqual((self.store / "pins/active").resolve(), self.store / "releases/1")
+
+    def test_replace_old(self):
+        self.skill.mkdir(parents=True)
+        old = self.root / "source tree"
+        for name in ("bin", "lib", "docs", "schemas"):
+            (self.skill / name).symlink_to(old / name)
+        (self.skill / "SKILL.md").write_text("previous")
+        old_hook = "python3 -I " + shlex.quote(str(old / "hooks/chat-gate.py")) + " codex"
+        self.hooks.write_text(json.dumps({"hooks": {"UserPromptSubmit": [{"hooks": [
+            {"type": "command", "command": old_hook}]}]}}))
+        self.install()
+        self.assertNotIn("python3", self.hooks.read_text())
+        self.assertIn("chat-gate codex", self.hooks.read_text())
+        self.assertFalse((self.skill / "lib").is_symlink())
+        backup, = (self.hooks.parent / ".deliver-backups").glob("*/SKILL.md")
+        self.assertEqual(backup.read_text(), "previous")
+
+    def test_no_write_on_conflict(self):
+        self.hooks.parent.mkdir()
+        self.hooks.write_text('{"hooks": {}, "hooks": {}}')
+        self.install(chat=True, fail=True)
+        self.assertFalse(self.skill.exists())
+        self.assertEqual(self.hooks.read_text(), '{"hooks": {}, "hooks": {}}')
+        self.hooks.unlink()
+        self.hooks.symlink_to(self.kit)
+        self.invoke(UPDATE, "register", self.store, "codex", fail=True)
+        self.assertTrue(self.hooks.is_symlink())
+        self.hooks.unlink()
+        self.skill.mkdir(parents=True)
+        (self.skill / "SKILL.md").write_text("private")
+        self.invoke(UPDATE, "register", self.store, "codex", fail=True)
+        self.assertEqual((self.skill / "SKILL.md").read_text(), "private")
+        self.assertFalse(self.hooks.exists())
+
+    def test_stale_selection_or_damaged_release(self):
+        self.install()
+        args = [UPDATE, "register", self.store, "kimi-code"]
+        self.invoke(*args, DELIVER_EXPECTED_RELEASE=str(self.store / "releases/2"), fail=True)
+        self.assertFalse(self.kimi.exists())
+        binary = self.store / "releases/1/plugin/bin/deliver-engine"
+        binary.chmod(0o700)
+        binary.write_bytes(b"tampered")
+        self.invoke(*args, fail=True)
+        self.assertFalse(self.kimi.exists())
+
+    def test_kimi_upgrade_preserves_user_content(self):
+        old = self.home / ".kimi/skills/deliver"
+        old.mkdir(parents=True)
+        for name in ("bin", "lib", "docs", "schemas"):
+            (old / name).symlink_to(self.root / "source" / name)
+        (old / "SKILL.md").write_text("previous")
+        self.install("kimi-code")
+        self.assertFalse(old.exists())
+        backup, = (self.home / ".kimi/.deliver-backups").glob("*/SKILL.md")
+        self.assertEqual(backup.read_text(), "previous")
+        self.kimi.write_text(self.kimi.read_text() + 'default_model="retain"\n')
+        self.install("kimi-code", version=2)
+        text = self.kimi.read_text()
+        self.assertIn("releases/2/plugin", text)
+        self.assertIn('default_model="retain"', text)
+        changed = text.replace("timeout=10}]", "timeout=10}, {event='custom'}]")
+        self.kimi.write_text(changed)
+        self.invoke(UPDATE, "register", self.store, "kimi-code", fail=True)
+        self.assertEqual(self.kimi.read_text(), changed)
+
+    def test_foreign_codex_hook_is_not_an_opt_in(self):
+        self.hooks.parent.mkdir()
+        original = json.dumps({"hooks": {"UserPromptSubmit": [{"hooks": [
+            {"type": "command", "command": "/other/program chat-gate codex"}]}]}})
+        self.hooks.write_text(original)
+        self.install()
+        self.assertEqual(self.hooks.read_text(), original)
+
+    def test_kimi_settings_conflict(self):
+        self.kimi.parent.mkdir()
+        self.kimi.write_text("hooks = []\n")
+        self.install("kimi-code", fail=True)
+        self.assertEqual(self.kimi.read_text(), "hooks = []\n")
+        self.assertFalse((self.kimi.parent / "skills/deliver").exists())
+
+
+if __name__ == "__main__":
+    unittest.main()
