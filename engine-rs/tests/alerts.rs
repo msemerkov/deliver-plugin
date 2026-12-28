@@ -1,6 +1,5 @@
 //! Offline replay of alerts_contract.py. Only Git, POSIX recorder stubs and
 //! the native binary run. Expected JSON and text are frozen from 2.8.0.
-#![cfg(not(feature = "legacy-compat"))]
 
 mod common;
 #[path = "alerts/harness.rs"]

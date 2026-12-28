@@ -1,5 +1,4 @@
 //! Import the recorded v1 document in an isolated worktree, preserving original bytes.
-#![cfg(not(feature = "legacy-compat"))]
 mod common;
 #[path = "migration/shared.rs"]
 mod shared;

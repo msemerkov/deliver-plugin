@@ -1,5 +1,4 @@
 //! Native CLI regressions against immutable Deliver 2.8 expectations.
-#![cfg(not(feature = "legacy-compat"))]
 mod common;
 #[path = "common/inventory.rs"]
 mod snapshot;

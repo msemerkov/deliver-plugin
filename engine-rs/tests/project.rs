@@ -1,5 +1,4 @@
 //! Replay the project-side JUnit responses on the native engine.
-#![cfg(not(feature = "legacy-compat"))]
 #[path = "common/bounded.rs"]
 mod bounded;
 mod common;

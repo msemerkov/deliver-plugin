@@ -1,5 +1,4 @@
 //! Production binary, including terminal interaction and manual PR/MR verification.
-#![cfg(not(feature = "legacy-compat"))]
 mod common;
 use common as test_sandbox;
 #[path = "publish/fixture.rs"]

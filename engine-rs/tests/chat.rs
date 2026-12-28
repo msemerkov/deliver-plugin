@@ -1,5 +1,4 @@
 //! Exercise the real OS account boundary. Positive replays only run under cfg(test).
-#![cfg(not(feature = "legacy-compat"))]
 mod common;
 use common::Sandbox;
 #[path = "common/bounded.rs"]

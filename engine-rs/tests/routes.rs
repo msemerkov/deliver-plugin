@@ -1,7 +1,6 @@
 //! Read-only projections of Python 2.8 major routes. The original differential
 //! tests ran every transition on the oracle, including its legacy script adapter.
 //! Replay those recorded states as data. Never execute commands in the fixtures.
-#![cfg(not(feature = "legacy-compat"))]
 mod common;
 #[path = "common/hash.rs"]
 mod hash;

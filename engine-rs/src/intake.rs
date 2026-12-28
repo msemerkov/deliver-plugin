@@ -233,11 +233,7 @@ pub fn resolve_task(req: &Value, task: Value, approve: bool) -> Result<(Value, V
     {
         return Err("expected_failure_required".into());
     }
-    config::regression(
-        &cfg,
-        &checks,
-        order == "tests-first" && req["shadow"] != true,
-    )?;
+    config::regression(&cfg, order == "tests-first" && req["shadow"] != true)?;
     let base = plan["base"]
         .as_str()
         .filter(|b| !b.is_empty() && !b.starts_with('-'))

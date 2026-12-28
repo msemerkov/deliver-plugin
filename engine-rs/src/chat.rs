@@ -58,18 +58,8 @@ pub(crate) fn registered_command(path: &Path, command: &str) -> Option<bool> {
     Some(count == 1)
 }
 
-pub fn registered(_root: &Path) -> Option<bool> {
+fn registered() -> Option<bool> {
     let path = codex_home()?.join("hooks.json");
-    #[cfg(feature = "legacy-compat")]
-    {
-        let cmd = format!(
-            "python3 -I {} codex",
-            quote(_root.join("hooks/chat-gate.py").to_str()?)
-        );
-        if registered_command(&path, &cmd) == Some(true) {
-            return Some(true);
-        }
-    }
     let native = format!(
         "{} chat-gate codex",
         quote(crate::engine_path().ok()?.to_str()?)
@@ -113,11 +103,11 @@ fn prompts(s: &Value) -> Value {
     };
     json!({"ru":format!("{ru} (да/нет)"),"en":format!("{en} (yes/no)")})
 }
-pub fn offer(s: &Value, root: &Path, out: &mut Value) -> Result<()> {
+pub fn offer(s: &Value, out: &mut Value) -> Result<()> {
     if s["session_id"].as_str().is_none_or(str::is_empty) || s["config"]["terminal_only"] == true {
         return Ok(());
     }
-    if s["host"] != "claude" && !(s["host"] == "codex" && registered(root) == Some(true)) {
+    if s["host"] != "claude" && !(s["host"] == "codex" && registered() == Some(true)) {
         return Ok(());
     }
     out["chat_binding"] = json!(digest(&json!([
@@ -466,7 +456,7 @@ pub fn latest(s: &Value, root: &Path) -> Result<Reply> {
         || s["config"]["terminal_only"] == true
         || sid.is_empty()
         || s["session_id"] != sid
-        || !(s["host"] == "claude" || s["host"] == "codex" && registered(root) == Some(true))
+        || !(s["host"] == "claude" || s["host"] == "codex" && registered() == Some(true))
     {
         return Err("no_bound_chat_decision".into());
     }

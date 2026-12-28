@@ -2,7 +2,6 @@
 //! Frozen from the generator run against deliver--v2.8.0 (72239d583125).
 //! The whole-file digest preserves the exact formatting contract. The digests
 //! of the compact, sorted sections identify which reference text changed.
-#![cfg(not(feature = "legacy-compat"))]
 
 use serde_json::Value;
 use sha2::{Digest, Sha256};

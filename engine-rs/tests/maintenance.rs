@@ -1,5 +1,4 @@
 //! Offline replay of maintenance_contract.py. Watchdog answers come from 2.8.
-#![cfg(not(feature = "legacy-compat"))]
 
 mod common;
 #[path = "alerts/harness.rs"]

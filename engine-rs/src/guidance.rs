@@ -180,7 +180,6 @@ pub fn error(reason: &str, compact: bool, note: Option<Value>) -> Value {
         result["truncated"] = json!(true);
         result["reason"] = json!(message.chars().take(480).collect::<String>());
     }
-    #[cfg(not(feature = "legacy-compat"))]
     let note = note.or_else(|| (code == "regression_report_required").then(|| json!({
         "reason": code,
         "next_action": "configure_regression_report",

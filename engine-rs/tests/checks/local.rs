@@ -274,3 +274,50 @@ fn test_optional_drift_between_checks() {
     f.event(&green, "green", Some("changed_during_action"));
     assert_eq!(read(f.s.data.join("plan.md")), "changed");
 }
+
+#[test]
+fn no_implicit_script_adapter() {
+    use std::os::unix::fs::PermissionsExt;
+    let f = Flow::new();
+    let tool = f.s.root.join("tools/python3");
+    save(
+        &tool,
+        "#!/bin/sh\n: > .agents/deliver/unexpected-interpreter\n",
+    );
+    fs::set_permissions(&tool, fs::Permissions::from_mode(0o700)).unwrap();
+    f.put("test.py", "assert False, 'broken'");
+    for argv in [
+        json!(["python3", "test.py"]),
+        json!(["python3", "-B", "test.py"]),
+    ] {
+        let config = json!({"product":["product"],"tests":["test.py"],"expected_failure":"broken","test":argv});
+        f.write("config.json", &config.to_string());
+        let reply = f.call(
+            &[
+                "init",
+                "--config",
+                ".agents/deliver/config.json",
+                "--host",
+                "test",
+                "--class",
+                "patch",
+                "--route",
+                "light",
+                "--base",
+                "main",
+                "--order",
+                "tests-first",
+                "--data-class",
+                "fixture",
+            ],
+            Some("regression_report_required"),
+        );
+        assert_eq!(
+            reply["diagnostic"]["next_action"],
+            "configure_regression_report"
+        );
+        assert!(!f.state.exists());
+        assert!(!f.s.data.join("unexpected-interpreter").exists());
+    }
+    f.s.assert_main_intact();
+}

@@ -1,12 +1,7 @@
-//! Experimental v2 CLI. Publication requires verified authorization.
-// Only oracle builds reproduce the old script names in usage errors.
+//! Deliver engine. Publication requires verified authorization.
 macro_rules! usage {
     ($name:literal, $($args:literal),+) => {
-        if cfg!(feature="legacy-compat") {
-            concat!("Usage: ", $name, ".sh ", $($args),+)
-        } else {
-            concat!("Usage: deliver-engine ", $name, " ", $($args),+)
-        }
+        concat!("Usage: deliver-engine ", $name, " ", $($args),+)
     };
 }
 
@@ -19,7 +14,7 @@ mod batch;
 mod budget;
 mod canonical;
 mod chat;
-#[cfg(all(test, not(feature = "legacy-compat")))]
+#[cfg(test)]
 #[path = "../tests/chat/replay.rs"]
 mod chat_replay;
 mod checks;
@@ -29,7 +24,7 @@ mod config;
 mod context;
 mod doctor;
 mod event;
-#[cfg(all(test, not(feature = "legacy-compat")))]
+#[cfg(test)]
 #[path = "../tests/events/fault.rs"]
 mod event_fault;
 mod gate;
@@ -40,25 +35,25 @@ mod guidance;
 mod handoff;
 mod initialize;
 mod intake;
-#[cfg(all(test, not(feature = "legacy-compat")))]
+#[cfg(test)]
 #[path = "../tests/intake/fault.rs"]
 mod intake_fault;
 mod lint;
 mod maintenance;
 mod matrix;
 mod metrics;
-#[cfg(all(test, not(feature = "legacy-compat")))]
+#[cfg(test)]
 #[path = "../tests/metrics/projection.rs"]
 mod metrics_projection;
 mod migration;
-#[cfg(all(test, not(feature = "legacy-compat")))]
+#[cfg(test)]
 #[path = "../tests/migration/fault.rs"]
 mod migration_fault;
 mod operator;
 mod profile;
 mod projection;
 mod publish;
-#[cfg(all(test, not(feature = "legacy-compat")))]
+#[cfg(test)]
 #[path = "../tests/publish/replay.rs"]
 mod publish_replay;
 mod ready;
@@ -69,21 +64,21 @@ mod review;
 mod review_stop;
 mod routes;
 mod runner;
-#[cfg(all(test, not(feature = "legacy-compat")))]
+#[cfg(test)]
 #[path = "../tests/reviews/spec.rs"]
 mod spec_contract;
 mod state;
 mod storage;
-#[cfg(all(test, not(feature = "legacy-compat")))]
+#[cfg(test)]
 #[path = "../tests/common/bounded.rs"]
 mod test_bounded;
-#[cfg(all(test, not(feature = "legacy-compat")))]
+#[cfg(test)]
 #[path = "../tests/common/crash.rs"]
 mod test_crash;
-#[cfg(all(test, not(feature = "legacy-compat")))]
+#[cfg(test)]
 #[path = "../tests/common/hash.rs"]
 mod test_hash;
-#[cfg(all(test, not(feature = "legacy-compat")))]
+#[cfg(test)]
 #[path = "../tests/common/sandbox.rs"]
 mod test_sandbox;
 mod transition;
@@ -206,9 +201,8 @@ fn run(args: &[String], note: &mut Option<Value>) -> Result<Value> {
             ["status", "--all"] => reports::status_all(),
             ["analyze"] => analysis::analyze(&state::load(shadow)?),
             ["recommend-route", rest @ ..] => advice::recommend(rest),
-            ["doctor"] => doctor::doctor(&plugin_root()?, !cfg!(feature = "legacy-compat"), None),
-            ["doctor", "--native"] => doctor::doctor(&plugin_root()?, true, None),
-            ["doctor", "--host", host] => doctor::doctor(&plugin_root()?, true, Some(host)),
+            ["doctor"] | ["doctor", "--native"] => doctor::doctor(&plugin_root()?, None),
+            ["doctor", "--host", host] => doctor::doctor(&plugin_root()?, Some(host)),
             ["preflight"] => {
                 guards::preflight(&state::load(shadow)?, &plugin_root()?, compact, note)
             }

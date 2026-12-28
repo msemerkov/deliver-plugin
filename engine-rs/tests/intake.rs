@@ -1,5 +1,4 @@
 //! Init/profile contracts on private Git checkouts with immutable 2.8 expectations.
-#![cfg(not(feature = "legacy-compat"))]
 mod common;
 #[path = "common/hash.rs"]
 mod hash;

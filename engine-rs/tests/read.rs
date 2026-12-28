@@ -1,7 +1,6 @@
 //! Read-only contracts for states and command replies recorded with Deliver 2.8.0.
 //! The gate and approval delta come from one chat-hook transaction. Tests of
 //! readers never grant an approval or connect to a real forge.
-#![cfg(not(feature = "legacy-compat"))]
 
 mod common;
 #[path = "read/contract.rs"]

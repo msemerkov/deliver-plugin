@@ -1,6 +1,5 @@
 //! metrics_contract.py with frozen deliver--v2.8.0 CLI answers.
 //! Projection runs in the binary's test harness against the same reference.
-#![cfg(not(feature = "legacy-compat"))]
 
 mod common;
 #[path = "metrics/audit.rs"]

@@ -1,5 +1,4 @@
 //! Native event replay against recorded 2.8 transitions in isolated linked worktrees.
-#![cfg(not(feature = "legacy-compat"))]
 mod common;
 #[path = "events/replay.rs"]
 mod events;

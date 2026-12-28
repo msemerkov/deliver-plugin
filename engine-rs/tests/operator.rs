@@ -1,5 +1,4 @@
 //! Native terminal decisions in isolated worktrees, with oracle state from 2.8.
-#![cfg(not(feature = "legacy-compat"))]
 #[path = "common/bounded.rs"]
 mod bounded;
 mod common;

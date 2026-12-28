@@ -477,7 +477,7 @@ pub fn dispatch(
             return normal(note);
         }
     }
-    if shadow || cfg!(feature = "legacy-compat") {
+    if shadow {
         return Err("native_enforce_required".into());
     }
     if args == ["ready", "--help"] {

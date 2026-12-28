@@ -1,5 +1,4 @@
 //! Admission for non-engine routes, using only local event streams.
-#![cfg(not(feature = "legacy-compat"))]
 #[path = "common/bounded.rs"]
 mod bounded;
 mod common;

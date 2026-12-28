@@ -1,6 +1,5 @@
 //! Native replay of the 2.8 review contracts. These tests run only the built
 //! executable, with a private HOME and an empty tool directory.
-#![cfg(not(feature = "legacy-compat"))]
 
 use serde_json::{json, Value};
 use std::{

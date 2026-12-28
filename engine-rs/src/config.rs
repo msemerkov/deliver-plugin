@@ -191,7 +191,7 @@ pub fn validate_limits(limits: &Value) -> Result<()> {
     Ok(())
 }
 
-pub fn regression(c: &Value, checks: &[Value], required: bool) -> Result<()> {
+pub fn regression(c: &Value, required: bool) -> Result<()> {
     let within = |p: &str| {
         c["tests"]
             .as_array()
@@ -201,24 +201,7 @@ pub fn regression(c: &Value, checks: &[Value], required: bool) -> Result<()> {
     };
     let Some(v) = c.get("regression") else {
         if required {
-            if !cfg!(feature = "legacy-compat") {
-                return Err("regression_report_required".into());
-            }
-            let a = checks.iter().find(|r| r["id"] == "test").unwrap()["argv"]
-                .as_array()
-                .unwrap();
-            let p = a.last().unwrap().as_str().unwrap();
-            let command = a[0].as_str().unwrap().rsplit('/').next().unwrap();
-            if !(a.len() == 2 || a.len() == 3 && a[1] == "-B")
-                || !Regex::new(r"^python(?:3(?:\.\d+)?)?$")
-                    .unwrap()
-                    .is_match(command)
-                || !p.ends_with(".py")
-                || !within(p)
-            {
-                return Err("regression_report_required".into());
-            }
-            workspace::safe_relative(p)?;
+            return Err("regression_report_required".into());
         }
         return Ok(());
     };

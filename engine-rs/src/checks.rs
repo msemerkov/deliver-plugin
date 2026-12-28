@@ -218,7 +218,7 @@ impl<'a> Checks<'a> {
             self.mapping = matrix::load(s)?
         }
         if red || s["spec_order"] == "tests-first" {
-            config::regression(self.cfg, &self.plan, true)?;
+            config::regression(self.cfg, true)?;
             let test = self
                 .plan
                 .iter()
@@ -226,16 +226,13 @@ impl<'a> Checks<'a> {
                 .ok_or("invalid_command:test")?
                 .clone();
             let spec = &self.cfg["regression"];
-            let path = spec["path"]
-                .as_str()
-                .or_else(|| test["argv"].as_array()?.last()?.as_str())
-                .ok_or("invalid_regression")?;
+            let path = spec["path"].as_str().ok_or("invalid_regression")?;
             let hash = self.tests[path]
                 .as_str()
                 .filter(|v| !v.starts_with("link:"))
                 .and_then(|v| v.split_once(':'))
                 .map_or("", |(_, h)| h);
-            let b = json!({"test_path":path,"test_id":spec["id"].as_str().unwrap_or(path),"test_hash":digest(&self.tests),"test_sha256":hash});
+            let b = json!({"test_path":path,"test_id":spec["id"],"test_hash":digest(&self.tests),"test_sha256":hash});
             let journal = s["journal"].as_array().unwrap();
             let first = journal.iter().find(|r| r["type"] == "red");
             let prior = &s["red_evidence"];
@@ -339,7 +336,6 @@ impl<'a> Checks<'a> {
             .collect();
         let mut cmd = Command::new(argv[0]);
         cmd.current_dir(cwd);
-        let script = binding.is_some() && self.cfg.get("regression").is_none();
         let targeted = binding.is_some() && self.cfg["regression"]["targeted"] == true;
         let phase = if red { "red" } else { "green" };
         if let Some(b) = binding {
@@ -350,18 +346,7 @@ impl<'a> Checks<'a> {
                     .env("DELIVER_TEST_PATH", field(b, "test_path")?);
             }
         }
-        #[cfg(not(feature = "legacy-compat"))]
         cmd.args(&argv[1..]);
-        #[cfg(feature = "legacy-compat")]
-        if script && self.tests.get(*argv.last().unwrap()).is_some() {
-            cmd.args(&argv[1..argv.len() - 1]).args([
-                "-c",
-                include_str!("script_runner.py"),
-                argv.last().unwrap(),
-            ]);
-        } else {
-            cmd.args(&argv[1..]);
-        }
         let mapped = key == "test" && !red && self.mapping.is_some();
         let collect = binding.is_some() || mapped;
         if collect {
@@ -414,18 +399,7 @@ impl<'a> Checks<'a> {
             let verified = || {
                 complete
                     && b["test_sha256"] != ""
-                    && if script {
-                        #[cfg(feature = "legacy-compat")]
-                        {
-                            self.script(&argv, cwd, &data, red)
-                        }
-                        #[cfg(not(feature = "legacy-compat"))]
-                        {
-                            false
-                        }
-                    } else {
-                        parsed.is_some_and(|r| r.verified(self.cfg, cwd, red))
-                    }
+                    && parsed.is_some_and(|r| r.verified(self.cfg, cwd, red))
             };
             if red {
                 reason = if exit == 1 && verified() {
@@ -458,43 +432,5 @@ impl<'a> Checks<'a> {
             ))
         }
         Ok(meta)
-    }
-
-    // Only the explicit legacy Python-script profile needs Python's AST.
-    #[cfg(feature = "legacy-compat")]
-    fn script(&self, argv: &[&str], cwd: &Path, data: &[u8], red: bool) -> bool {
-        let Ok(Value::Array(pair)) = serde_json::from_slice(data) else {
-            return false;
-        };
-        if pair.len() != 2 {
-            return false;
-        }
-        let mut cmd = Command::new(argv[0]);
-        cmd.current_dir(cwd).args(["-I","-B","-S","-c",r#"import ast,sys
-tree=ast.parse(open(sys.argv[1],"rb").read())
-nodes=[n for n in ast.walk(tree) if isinstance(n,ast.Assert)]
-if len(nodes)==1 and nodes[0] is tree.body[-1] and (len(tree.body)==1 or tree.body[-2].end_lineno!=nodes[0].lineno):
-    print(nodes[0].lineno)
-"#,argv.last().unwrap()]);
-        let Ok(out) = runner::run(cmd, self.timeout) else {
-            return false;
-        };
-        if out.code != Some(0) {
-            return false;
-        }
-        let Ok(line) = String::from_utf8_lossy(&out.data).trim().parse::<u64>() else {
-            return false;
-        };
-        if red {
-            pair[0] == "failed"
-                && pair[1][0] == line
-                && pair[1][1].as_str().is_some_and(|msg| {
-                    self.cfg["expected_failure"]
-                        .as_str()
-                        .is_some_and(|m| msg.contains(m))
-                })
-        } else {
-            pair[0] == "passed"
-        }
     }
 }

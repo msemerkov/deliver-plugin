@@ -5,7 +5,6 @@ use serde_json::{json, Value};
 use std::{
     env,
     ffi::CString,
-    io::Read,
     os::unix::{ffi::OsStrExt, fs::MetadataExt},
     path::{Path, PathBuf},
     process::{Command, Stdio},
@@ -27,16 +26,12 @@ pub(crate) fn which(name: &str) -> Option<PathBuf> {
 }
 
 // Probe the legacy runtime only for doctor. All other readers work without it.
-fn probe(program: &Path, python: bool) -> Option<bool> {
+fn authenticated(program: &Path) -> Option<bool> {
     let mut cmd = Command::new(program);
-    if python {
-        cmd.args(["-I", "-S", "--version"]).stdout(Stdio::piped());
-    } else {
-        cmd.args(["auth", "status"])
-            .stdout(Stdio::null())
-            .env("GH_PROMPT_DISABLED", "1")
-            .env("GIT_TERMINAL_PROMPT", "0");
-    }
+    cmd.args(["auth", "status"])
+        .stdout(Stdio::null())
+        .env("GH_PROMPT_DISABLED", "1")
+        .env("GIT_TERMINAL_PROMPT", "0");
     let mut child = cmd
         .stdin(Stdio::null())
         .stderr(Stdio::null())
@@ -61,26 +56,12 @@ fn probe(program: &Path, python: bool) -> Option<bool> {
             }
         }
     }
-    if !python {
-        return Some(true);
-    }
-    let mut text = String::new();
-    child.stdout?.take(128).read_to_string(&mut text).ok()?;
-    let mut version = text.strip_prefix("Python ")?.trim().split('.');
-    Some(
-        (
-            version.next()?.parse::<u32>().ok()?,
-            version.next()?.parse::<u32>().ok()?,
-        ) >= (3, 9),
-    )
+    Some(true)
 }
 
 fn skill(binary: &Path, source: &Path) -> Value {
-    #[cfg(not(feature = "legacy-compat"))]
     let refresh =
         "Verify CODEX_HOME, the native engine link and SKILL.md in the native installation.";
-    #[cfg(feature="legacy-compat")]
-    let refresh="Save any local edits first. From the trusted plugin checkout with the same CODEX_HOME, run bash scripts/install.sh --target codex, then restart the session.";
     let unavailable =
         |reason: &str, hint: &str| json!({"status":"unavailable","reason":reason,"hint":hint});
     let restore = || {
@@ -316,84 +297,46 @@ fn adapter_checks(host: &str, root: &Path, binary: &Path, checks: &mut Value) ->
     Some(())
 }
 
-pub fn doctor(root: &Path, native: bool, requested: Option<&str>) -> Result<Value> {
-    let binary = if native {
-        crate::engine_path().map_err(|_| "missing engine")?
-    } else {
-        root.join("bin/deliver-engine")
-    };
+pub fn doctor(root: &Path, requested: Option<&str>) -> Result<Value> {
+    let binary = crate::engine_path().map_err(|_| "missing engine")?;
     let cmd = crate::analysis::quote(binary.to_str().ok_or("invalid engine path")?);
     let mut checks = json!({"git":which("git").is_some(),"engine":executable(&binary)});
-    #[cfg(feature = "legacy-compat")]
-    if !native {
-        for tool in ["bash", "jq", "python3"] {
-            checks[tool] = json!(which(tool).is_some());
-        }
-        checks["python_version"] = json!(which("python3")
-            .and_then(|path| probe(&path, true))
-            .unwrap_or(false));
-        checks["chat_hook"] = json!(root.join("hooks/chat-gate.py").is_file());
-    }
     let source = root.join("skills/deliver/SKILL.md");
     checks["skill"] = json!(source.is_file());
     let mut report = json!({});
-    if native {
-        report["runtime"] = json!("rust");
-        report["local_tools"] = json!(checks["git"] == true && checks["engine"] == true);
-    }
+    report["runtime"] = json!("rust");
+    report["local_tools"] = json!(checks["git"] == true && checks["engine"] == true);
     let present = |name| env::var_os(name).is_some_and(|v| !v.is_empty());
-    let host = requested.unwrap_or_else(|| {
-        if native {
-            launch_host()
-        } else if present("CLAUDE_PLUGIN_ROOT") {
-            "claude"
-        } else {
-            "codex"
-        }
-    });
-    if native {
-        report["host"] = json!(host);
-    }
+    let host = requested.unwrap_or_else(|| launch_host());
+    report["host"] = json!(host);
     if host == "kimi-code" || host == "antigravity" {
         if adapter_checks(host, root, &binary, &mut checks).is_none() {
             checks["registration"] = json!(false);
         }
     } else if host == "claude" {
         checks["claude_session"] = json!(present("DELIVER_SESSION_ID"));
-        checks["claude_hooks_manifest"] = json!(if native {
-            claude_manifest(root, &cmd) == Some(true)
-        } else {
-            root.join("hooks/hooks.json").is_file()
-        });
+        checks["claude_hooks_manifest"] = json!(claude_manifest(root, &cmd) == Some(true));
     } else {
         if host != "codex" {
             return Err("invalid_host".into());
         }
-        if native {
-            report["codex_hook"] = trust::diagnose(&format!("{cmd} chat-gate codex"));
-            checks["codex_hook_registered"] =
-                json!(report["codex_hook"]["status"] != "not_registered");
-            checks["codex_hook_trusted"] = json!(report["codex_hook"]["status"] == "trusted");
-        } else {
-            checks["codex_hook_registered"] = json!(chat::registered(root) == Some(true));
-        }
+        report["codex_hook"] = trust::diagnose(&format!("{cmd} chat-gate codex"));
+        checks["codex_hook_registered"] = json!(report["codex_hook"]["status"] != "not_registered");
+        checks["codex_hook_trusted"] = json!(report["codex_hook"]["status"] == "trusted");
         report["codex_skill"] = skill(&binary, &source);
-        if native && report["codex_skill"]["status"] != "match" {
+        if report["codex_skill"]["status"] != "match" {
             report["codex_skill"]["hint"]=json!("Verify CODEX_HOME, the native engine link and SKILL.md in the native installation.");
         }
         checks["codex_install"] = json!(report["codex_skill"]["status"] == "match");
     }
-    let optional =
-        native && report["codex_hook"]["status"] == "not_registered" && trust::no_delivery_hook();
+    let optional = report["codex_hook"]["status"] == "not_registered" && trust::no_delivery_hook();
     let ready = |checks: &Value| {
         checks.as_object().unwrap().iter().all(|(k, v)| {
             v == true
                 || optional && matches!(k.as_str(), "codex_hook_registered" | "codex_hook_trusted")
         })
     };
-    if native {
-        report["client_ready"] = json!(ready(&checks));
-    }
+    report["client_ready"] = json!(ready(&checks));
     let remote = gate::git(&["remote", "get-url", "origin"])
         .and_then(|url| {
             let push = gate::git(&["remote", "get-url", "--push", "--all", "origin"])?;
@@ -409,15 +352,13 @@ pub fn doctor(root: &Path, native: bool, requested: Option<&str>) -> Result<Valu
     if let Some(name) = tool {
         let path = which(name);
         checks[name] = json!(path.is_some());
-        checks["authenticated"] = json!(path.and_then(|p| probe(&p, false)).unwrap_or(false));
+        checks["authenticated"] = json!(path.and_then(|p| authenticated(&p)).unwrap_or(false));
     }
-    if native {
-        report["publication_ready"] = json!(
-            report["local_tools"] == true
-                && checks["push_matches_origin"] == true
-                && checks["authenticated"] == true
-        );
-    }
+    report["publication_ready"] = json!(
+        report["local_tools"] == true
+            && checks["push_matches_origin"] == true
+            && checks["authenticated"] == true
+    );
     report["ok"] = json!(tool.is_some() && ready(&checks));
     report["checks"] = checks;
     report["forge_cli"] = json!(tool);

@@ -1,6 +1,5 @@
 //! Replay every successful next/--compact call intercepted by next_contract.py.
 //! Transitions are data. Only the native reader and local Git are invoked.
-#![cfg(not(feature = "legacy-compat"))]
 mod common;
 #[path = "common/hash.rs"]
 mod hash;

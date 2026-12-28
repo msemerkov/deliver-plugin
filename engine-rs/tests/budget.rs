@@ -1,5 +1,4 @@
 //! Offline replay of read_contract.Budget, including the inherited 2.8 tests.
-#![cfg(not(feature = "legacy-compat"))]
 mod common;
 #[path = "common/inventory.rs"]
 mod snapshot;

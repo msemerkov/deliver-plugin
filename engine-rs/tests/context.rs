@@ -1,5 +1,4 @@
 //! Replay Python 2.8 context contracts against the native CLI.
-#![cfg(not(feature = "legacy-compat"))]
 #[path = "common/bounded.rs"]
 mod bounded;
 mod common;

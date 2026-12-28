@@ -1,5 +1,4 @@
 //! Native check execution, worktree isolation and evidence from checks_contract.py.
-#![cfg(not(feature = "legacy-compat"))]
 #[path = "common/bounded.rs"]
 mod bounded;
 mod common;

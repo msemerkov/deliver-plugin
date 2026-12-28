@@ -9,7 +9,6 @@
 //! U2 delayed_major_decisions, missing_mapping_blocks, skipped_required_check
 //! U3 late_edit_stops_ship | U4 light_to_verified_open_pr
 //! Synthetic GitHub repository. No inherited credentials, Python or network.
-#![cfg(not(feature = "legacy-compat"))]
 
 use serde_json::{json, Value};
 use std::{

@@ -305,7 +305,7 @@ pub fn project(
                 out["auto_publish"] = json!(s.get("claim").is_some() || chat::authorized(s)?);
             }
             if gates && enforce && s.get("claim").is_none() {
-                chat::offer(s, root, &mut out)?;
+                chat::offer(s, &mut out)?;
             }
         }
     }
