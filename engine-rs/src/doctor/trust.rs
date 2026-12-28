@@ -19,13 +19,15 @@ fn response(
         let mut line = Vec::new();
         // Recheck the deadline even on a continuous stream without newlines.
         loop {
-            let time = deadline.checked_duration_since(Instant::now())?;
-            lines
-                .get_ref()
-                .get_ref()
-                .set_read_timeout(Some(time))
-                .ok()?;
-            let bytes = lines.fill_buf().ok()?;
+            deadline.checked_duration_since(Instant::now())?;
+            let bytes = match lines.fill_buf() {
+                Ok(bytes) => bytes,
+                Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => {
+                    std::thread::sleep(Duration::from_millis(5));
+                    continue;
+                }
+                Err(_) => return None,
+            };
             if bytes.is_empty() {
                 return None;
             }
@@ -41,16 +43,22 @@ fn response(
         }
         let mut msg = profile::strict(std::str::from_utf8(&line).ok()?)?;
         if msg["id"] == id && msg.get("method").is_none() {
+            if msg.get("error").is_some() {
+                return None;
+            }
             return msg.get_mut("result").map(Value::take);
         }
     }
 }
 
-fn hooks(cli: &Path) -> Option<Value> {
+fn probe(cli: &Path, registered: bool) -> Option<(Option<Value>, Option<Value>)> {
     let cwd = env::current_dir().ok()?;
     let deadline = Instant::now() + Duration::from_secs(8);
     let (mut writer, input) = UnixStream::pair().ok()?;
     let (reader, output) = UnixStream::pair().ok()?;
+    // On macOS setting SO_RCVTIMEO after peer exit can fail with EINVAL
+    // while a complete final reply is still buffered.
+    reader.set_nonblocking(true).ok()?;
     let mut child = Command::new(cli)
         .arg("app-server")
         .stdin(OwnedFd::from(input))
@@ -74,109 +82,206 @@ fn hooks(cli: &Path) -> Option<Value> {
                 "clientInfo":{"name":"deliver-doctor","version":"1"},
                 "capabilities":{"experimentalApi":true}
             }),
-        )?;
-        let result = request(1, "hooks/list", json!({"cwds":[cwd]}))?;
-        let [entry] = result["data"].as_array()?.as_slice() else {
-            return None;
+        )?
+        .as_object()?;
+        let hooks = if registered {
+            request(1, "hooks/list", json!({"cwds":[cwd]})).and_then(|result| {
+                let [entry] = result["data"].as_array()?.as_slice() else {
+                    return None;
+                };
+                if entry["cwd"] != json!(cwd)
+                    || entry
+                        .get("errors")
+                        .is_some_and(|e| e.as_array().is_none_or(|a| !a.is_empty()))
+                {
+                    return None;
+                }
+                Some(entry["hooks"].clone())
+            })
+        } else {
+            None
         };
-        if entry["cwd"] != json!(cwd)
-            || entry
-                .get("errors")
-                .is_some_and(|e| e.as_array().is_none_or(|a| !a.is_empty()))
-        {
-            return None;
-        }
-        Some(entry["hooks"].clone())
+        // An older app-server may support hooks/list but not account/read.
+        let account = request(2, "account/read", json!({"refreshToken":false}));
+        Some((hooks, account))
     })();
     let _ = child.kill();
     let _ = child.wait();
     answer
 }
 
-fn status(path: &Path, command: &str) -> Option<&'static str> {
-    let cli = env::var_os("DELIVER_CODEX_CLI")?;
-    let cli = Path::new(&cli);
-    if !cli.is_absolute() {
-        return None;
-    }
-    let source = path.canonicalize().ok()?;
-    let data = hooks(cli)?;
-    let hooks = data.as_array()?;
-    if hooks.iter().any(|h| {
-        h["eventName"] == "userPromptSubmit"
-            && h["enabled"] == true
-            && h["command"].as_str().is_some_and(chat::codex_gate)
-            && (h["command"] != command || h["sourcePath"] != json!(source))
-    }) {
-        return None;
-    }
-    let mut matches = hooks.iter().filter(|h| {
-        h["eventName"] == "userPromptSubmit"
-            && h["command"] == command
-            && h["sourcePath"] == json!(source)
-    });
-    let hook = matches.next()?;
-    if matches.next().is_some() {
-        return None;
-    }
-    if hook["enabled"] != true {
-        return Some("disabled");
-    }
-    match hook["trustStatus"].as_str()? {
-        "trusted" => Some("trusted"),
-        "modified" => Some("modified"),
-        "untrusted" => Some("untrusted"),
-        "disabled" => Some("disabled"),
-        _ => None,
-    }
+// Also report a changed suffix instead of treating it as an absent opt-in.
+fn delivery_command(command: &str) -> bool {
+    chat::codex_gate(command)
+        || command.contains("/deliver-engine") && command.contains("chat-gate codex")
 }
 
-pub(super) fn diagnose(command: &str) -> Value {
-    let config = chat::codex_home().map(|p| p.join("hooks.json"));
-    let status = match config.filter(|path| chat::registered_command(path, command) == Some(true)) {
-        Some(path) => status(&path, command).unwrap_or("unknown"),
-        None => "not_registered",
+fn status(path: &Path, command: &str, data: &Value) -> (&'static str, &'static str) {
+    let (Ok(source), Some(hooks)) = (path.canonicalize(), data.as_array()) else {
+        return ("unknown", "invalid_response");
     };
-    let hint = match status {
-        "trusted" => "",
-        "not_registered" => "Check the opt-in chat hook installation.",
-        "unknown" => {
-            "Set DELIVER_CODEX_CLI to the absolute path of a trusted Codex CLI and check /hooks."
-        }
-        _ => "Review the Deliver command and permissions in Codex /hooks before chat approvals.",
-    };
-    json!({"status":status,"hint":hint})
-}
-
-// An absent opt-in hook is fine. An invalid or conflicting registration
-// must not silently downgrade a chat configuration to terminal-only.
-pub(super) fn no_delivery_hook() -> bool {
-    fn absent(path: &Path) -> Option<bool> {
-        if path
-            .symlink_metadata()
-            .is_err_and(|e| e.kind() == std::io::ErrorKind::NotFound)
+    let mut exact = None;
+    let mut changed = false;
+    for hook in hooks
+        .iter()
+        .filter(|h| h["eventName"] == "userPromptSubmit")
+    {
+        if hook["command"] == command && hook["sourcePath"] == json!(source) {
+            if exact.is_some() {
+                return ("unknown", "conflicting_hooks");
+            }
+            exact = Some(hook);
+        } else if hook["enabled"] != false && hook["command"].as_str().is_some_and(delivery_command)
         {
-            return Some(true);
+            return (
+                "unknown",
+                if hook["command"] == command {
+                    "source_mismatch"
+                } else {
+                    "conflicting_hooks"
+                },
+            );
+        } else if hook["sourcePath"] == json!(source) {
+            changed = true;
         }
-        let bytes = crate::workspace::read_regular(path).ok()?;
-        let data = profile::strict(std::str::from_utf8(&bytes).ok()?)?;
-        let Some(hooks) = data.as_object()?.get("hooks") else {
-            return Some(true);
-        };
-        let Some(groups) = hooks.as_object()?.get("UserPromptSubmit") else {
-            return Some(true);
-        };
-        for group in groups.as_array()? {
-            for hook in group["hooks"].as_array()? {
-                if hook["type"] == "command" && hook["command"].as_str()?.trim().is_empty() {
-                    return Some(false);
+    }
+    let Some(hook) = exact else {
+        return (
+            "unknown",
+            if changed {
+                "command_mismatch"
+            } else {
+                "not_listed"
+            },
+        );
+    };
+    match (hook["enabled"].as_bool(), hook["trustStatus"].as_str()) {
+        (Some(false), _) | (_, Some("disabled")) => ("disabled", "disabled"),
+        (Some(true), Some("trusted")) => ("trusted", "trusted"),
+        (Some(true), Some("modified")) => ("modified", "modified"),
+        (Some(true), Some("untrusted")) => ("untrusted", "untrusted"),
+        _ => ("unknown", "invalid_response"),
+    }
+}
+
+// Read once, distinguishing an absent opt-in hook from a stale or damaged
+// registration. Only an absent hook permits a terminal-only installation.
+fn registration(path: &Path, command: &str) -> Option<&'static str> {
+    if path
+        .symlink_metadata()
+        .is_err_and(|e| e.kind() == std::io::ErrorKind::NotFound)
+    {
+        return Some("not_registered");
+    }
+    let bytes = crate::workspace::read_regular(path).ok()?;
+    let data = profile::strict(std::str::from_utf8(&bytes).ok()?)?;
+    let Some(hooks) = data.as_object()?.get("hooks") else {
+        return Some("not_registered");
+    };
+    let Some(groups) = hooks.as_object()?.get("UserPromptSubmit") else {
+        return Some("not_registered");
+    };
+    let mut exact = false;
+    let mut stale = false;
+    for group in groups.as_array()? {
+        for hook in group["hooks"].as_array()? {
+            let registered = hook["command"].as_str();
+            if hook["type"] != "command" {
+                if registered.is_some_and(delivery_command) {
+                    return None;
                 }
-                if hook["command"].as_str().is_some_and(chat::codex_gate) {
-                    return Some(false);
+                continue;
+            }
+            let registered = registered.filter(|s| !s.trim().is_empty())?;
+            if registered == command {
+                if exact {
+                    return Some("conflicting_hooks");
                 }
+                exact = true;
+            } else if delivery_command(registered) {
+                stale = true;
             }
         }
-        Some(true)
     }
-    chat::codex_home().is_some_and(|p| absent(&p.join("hooks.json")) == Some(true))
+    Some(match (exact, stale) {
+        (false, false) => "not_registered",
+        (false, true) => "command_mismatch",
+        (true, true) => "conflicting_hooks",
+        (true, false) => "registered",
+    })
+}
+
+pub(super) fn diagnose(command: &str) -> (Value, Value) {
+    let config = chat::codex_home().map(|p| p.join("hooks.json"));
+    let local = config
+        .as_deref()
+        .and_then(|path| registration(path, command))
+        .unwrap_or("invalid_registration");
+    let explicit = env::var_os("DELIVER_CODEX_CLI");
+    let (cli, reason) = match explicit.as_deref().map(Path::new) {
+        Some(path) if !path.is_absolute() => ("invalid", "cli_invalid"),
+        Some(path) if super::executable(path) => ("configured", "probe_failed"),
+        Some(path) if path.exists() => ("invalid", "cli_invalid"),
+        Some(_) => ("missing", "cli_missing"),
+        None if super::which("codex").is_some() => ("unconfigured", "cli_unconfigured"),
+        None => ("missing", "cli_missing"),
+    };
+    let (hooks, account) = explicit
+        .as_deref()
+        .filter(|_| cli == "configured")
+        .and_then(|p| probe(Path::new(p), local == "registered"))
+        .unwrap_or_default();
+    let login = match account {
+        Some(ref result)
+            if matches!(
+                result["account"]["type"].as_str(),
+                Some("chatgpt" | "apiKey")
+            ) =>
+        {
+            "signed_in"
+        }
+        Some(ref result)
+            if result.get("account") == Some(&Value::Null)
+                && result["requiresOpenaiAuth"] == true =>
+        {
+            "signed_out"
+        }
+        _ => "unknown",
+    };
+    let (state, reason) = match (local, config.as_ref(), hooks.as_ref()) {
+        ("registered", Some(path), Some(data)) => status(path, command, data),
+        ("registered", _, _) => ("unknown", reason),
+        _ => ("not_registered", local),
+    };
+    let hint = match reason {
+        "trusted" => "",
+        "not_registered" => "Chat is optional. Use terminal approvals or opt in during registration.",
+        "cli_unconfigured" | "cli_missing" | "cli_invalid" => {
+            "Set DELIVER_CODEX_CLI to the absolute path of a trusted Codex CLI, then check /hooks."
+        }
+        "command_mismatch" | "source_mismatch" | "conflicting_hooks" | "invalid_registration" => {
+            "Check CODEX_HOME and repair the registration before reviewing UserPromptSubmit in /hooks."
+        }
+        _ => {
+            "Review UserPromptSubmit and its exact command in /hooks. Restart Codex and rerun doctor in the same project."
+        }
+    };
+    (
+        json!({"status":state,"hint":hint,"cli":cli,"reason":reason,"event":"UserPromptSubmit",
+            "source":config.and_then(|p|p.to_str().map(str::to_owned)),"expected_command":command}),
+        json!({"status":login,"source":if account.is_some(){"codex_account"}else{"unknown"}}),
+    )
+}
+
+#[test]
+fn response_keeps_the_final_frame_after_peer_exit() {
+    let (mut writer, reader) = UnixStream::pair().unwrap();
+    reader.set_nonblocking(true).unwrap();
+    writeln!(writer, "{}", json!({"id":1,"result":{"hooks":[]}})).unwrap();
+    drop(writer);
+    let mut lines = BufReader::new(reader).take(4096);
+    assert_eq!(
+        response(&mut lines, Instant::now() + Duration::from_secs(1), 1),
+        Some(json!({"hooks":[]}))
+    );
 }

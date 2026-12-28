@@ -25,7 +25,7 @@ pub(crate) fn which(name: &str) -> Option<PathBuf> {
         .find(|p| executable(p))
 }
 
-// Probe the legacy runtime only for doctor. All other readers work without it.
+// Discard all credential output. Only the issuer CLI exit status is used.
 fn authenticated(program: &Path) -> Option<bool> {
     let mut cmd = Command::new(program);
     cmd.args(["auth", "status"])
@@ -309,6 +309,8 @@ pub fn doctor(root: &Path, requested: Option<&str>) -> Result<Value> {
     let present = |name| env::var_os(name).is_some_and(|v| !v.is_empty());
     let host = requested.unwrap_or_else(|| launch_host());
     report["host"] = json!(host);
+    report["model_login"] = json!({"status":"unknown","source":"unknown"});
+    report["project_tools"] = project_tools();
     if host == "kimi-code" || host == "antigravity" {
         if adapter_checks(host, root, &binary, &mut checks).is_none() {
             checks["registration"] = json!(false);
@@ -320,7 +322,8 @@ pub fn doctor(root: &Path, requested: Option<&str>) -> Result<Value> {
         if host != "codex" {
             return Err("invalid_host".into());
         }
-        report["codex_hook"] = trust::diagnose(&format!("{cmd} chat-gate codex"));
+        (report["codex_hook"], report["model_login"]) =
+            trust::diagnose(&format!("{cmd} chat-gate codex"));
         checks["codex_hook_registered"] = json!(report["codex_hook"]["status"] != "not_registered");
         checks["codex_hook_trusted"] = json!(report["codex_hook"]["status"] == "trusted");
         report["codex_skill"] = skill(&binary, &source);
@@ -329,7 +332,7 @@ pub fn doctor(root: &Path, requested: Option<&str>) -> Result<Value> {
         }
         checks["codex_install"] = json!(report["codex_skill"]["status"] == "match");
     }
-    let optional = report["codex_hook"]["status"] == "not_registered" && trust::no_delivery_hook();
+    let optional = report["codex_hook"]["reason"] == "not_registered";
     let ready = |checks: &Value| {
         checks.as_object().unwrap().iter().all(|(k, v)| {
             v == true
@@ -349,11 +352,21 @@ pub fn doctor(root: &Path, requested: Option<&str>) -> Result<Value> {
     let tool =
         host.captures(&remote.to_lowercase())
             .map(|m| if &m[1] == "github" { "gh" } else { "glab" });
-    if let Some(name) = tool {
+    let forge_status = if let Some(name) = tool {
         let path = which(name);
         checks[name] = json!(path.is_some());
-        checks["authenticated"] = json!(path.and_then(|p| authenticated(&p)).unwrap_or(false));
-    }
+        let auth = path.as_deref().and_then(authenticated);
+        checks["authenticated"] = json!(auth.unwrap_or(false));
+        match (path, auth) {
+            (None, _) => "cli_missing",
+            (_, Some(true)) => "authenticated",
+            (_, Some(false)) => "auth_failed",
+            _ => "unknown",
+        }
+    } else {
+        "unknown"
+    };
+    report["forge_access"] = json!({"status":forge_status,"cli":tool,"write_access":"unknown"});
     report["publication_ready"] = json!(
         report["local_tools"] == true
             && checks["push_matches_origin"] == true
@@ -368,4 +381,30 @@ pub fn doctor(root: &Path, requested: Option<&str>) -> Result<Value> {
         "unknown_forge"
     });
     Ok(report)
+}
+
+// Report availability by check ID only. Never run a command from a project,
+// print its arguments or infer tooling from incidental repository files.
+fn project_tools() -> Value {
+    let Ok(entries) = crate::profile::load().and_then(|profile| gate::entries(&profile)) else {
+        return json!({"status":"unknown","reason":"invalid_profile"});
+    };
+    if entries.is_empty() {
+        return json!({"status":"unknown","reason":"no_project_checks"});
+    }
+    let mut checks = json!({});
+    let mut available = true;
+    for row in entries {
+        let (Some(id), Some(program)) = (row["id"].as_str(), row["argv"][0].as_str()) else {
+            return json!({"status":"unknown","reason":"invalid_profile"});
+        };
+        let found = if program.contains('/') {
+            executable(Path::new(program))
+        } else {
+            which(program).is_some()
+        };
+        checks[id] = json!(found);
+        available &= found;
+    }
+    json!({"status":if available{"available"}else{"missing"},"source":".deliver.yaml","checks":checks})
 }

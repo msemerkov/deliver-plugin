@@ -29,6 +29,58 @@ file independently and returns a separate `errors` list. Legacy entries have
 limited fields and need manual verification. The command does not poll CI,
 change sessions or repair any files.
 
+## Independent readiness signals
+
+Use `deliver doctor --host HOST` for the installed client's health. To check a
+project, run its verified `deliver-engine doctor --host HOST` **from the root
+of the checkout**. The updater runs its checks outside the project. Its
+client report cannot establish project access or local build requirements.
+
+The engine keeps the existing `ok`, `checks`, `authentication`, `local_tools`,
+`client_ready` and `publication_ready` fields. The following signals are
+independent. A missing project tool does not imply a failed client login.
+
+| Field | What it establishes |
+|---|---|
+| `local_tools` | Git and the local engine are executable. |
+| `client_ready` | The selected adapter passes installation and hook checks. |
+| `model_login.status` | `signed_in` for a recognized Codex account, `signed_out` for an explicitly absent required account, otherwise `unknown`. |
+| `forge_access.status` | `authenticated`, `auth_failed`, `cli_missing` or `unknown` from the detected forge and CLI exit status. `auth_failed` can include a connection error. `write_access` remains `unknown`. |
+| `project_tools.status` | `available` or `missing` for the first executable of each check in `.deliver.yaml`. `checks` maps check IDs to booleans. Missing check definitions or an invalid profile give `unknown`. |
+
+For a configured Codex CLI, the diagnostic reads `account/read` with
+`refreshToken=false` and reports `source=codex_account` when a result is
+available. No key, account details or project command arguments are printed.
+Other hosts have no account probe and report `unknown`. The diagnostic sends
+no model request. It cannot establish model availability, billing or quota.
+Project check commands are never executed. A launcher being executable does
+not verify its dependencies or guarantee a successful build.
+
+## Checking Codex trust after restart
+
+1. Use the same `CODEX_HOME` and checkout as the client. Set
+   `DELIVER_CODEX_CLI` to an absolute path to the trusted Codex executable.
+   The doctor never starts a Codex binary merely because it appears on PATH.
+2. Run `"$D" doctor --host codex`. In Codex open `/hooks`, find the
+   `UserPromptSubmit` entry for `codex_hook.source` and compare the entire
+   command with `codex_hook.expected_command`, including the release path.
+   Resolve discrepancies before deciding whether to approve the hook.
+   Only the user decides. Doctor never grants trust or enables a hook.
+3. Restart Codex, then repeat the command from the same directory. Each
+   probe starts a fresh app-server and checks `hooks/list` for that directory.
+   Require `codex_hook.status=trusted` for chat approvals. A fresh probe
+   observes the current trust record and cannot prove that a running session
+   has reloaded it or dispatched an event.
+
+| `codex_hook.reason` | What to check |
+|---|---|
+| `cli_missing`, `cli_invalid`, `cli_unconfigured` | The executable is absent, its path is unusable, or it is on PATH without an explicit trusted path. `codex_hook.cli` reports this independently of registration. |
+| `not_registered` | No Deliver chat hook is configured. Terminal approvals remain available. |
+| `command_mismatch`, `source_mismatch`, `conflicting_hooks`, `invalid_registration` | Check the selected profile, release path and duplicate or malformed hook entries. |
+| `disabled`, `modified`, `untrusted` | Check the exact entry and permissions in `/hooks`. |
+| `not_listed`, `probe_failed`, `invalid_response` | Check the project scope and app-server support. No trust was established. |
+| `trusted` | The enabled hook matches the expected command, event and source. |
+
 ## Codex skill freshness
 
 The Codex installer copies SKILL.md and links the engine. After updating

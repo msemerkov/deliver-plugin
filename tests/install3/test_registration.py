@@ -16,6 +16,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "evals/portability"))
 from test_update123 import keypair, pack, seal, bootstrap, writable
+import stage123
 
 ENGINE = Path(os.environ.get("DELIVER_TEST_ENGINE", ROOT / "engine-rs/target/release/deliver-engine"))
 UPDATE = Path(os.environ.get("DELIVER_TEST_UPDATER", ROOT / "updater-rs/target/release/deliver-update"))
@@ -150,7 +151,7 @@ class Install(unittest.TestCase):
 
     def test_all(self):
         cli = self.bin / "claude"
-        listing = json.dumps([dict(id="deliver@deliver-local", version="3.0.0+1",
+        listing = json.dumps([dict(id="deliver@deliver-local", version=stage123.VERSION + "+1",
                                    scope="user", enabled=True, installPath=str(self.store / "releases/1/plugin"))])
         cli.write_text('#!/bin/sh\nprintf "%s\\n" "$*" >>"$HOME/client.log"\n'
                        'if [ "$*" = "plugin list --json" ]; then echo ' + shlex.quote(listing) + '; fi\n')
@@ -174,7 +175,7 @@ class Install(unittest.TestCase):
         cli = self.bin / "claude"
         stale = json.dumps([dict(id="deliver@deliver-local", version="2.8.0",
                                  scope="user", enabled=True, installPath=str(old))])
-        current = json.dumps([dict(id="deliver@deliver-local", version="3.0.0+1",
+        current = json.dumps([dict(id="deliver@deliver-local", version=stage123.VERSION + "+1",
                                    scope="user", enabled=True, installPath=str(self.store / "releases/1/plugin"))])
         cli.write_text('#!/bin/sh\ncase "$*" in\n'
                        '"plugin update deliver@deliver-local") echo updated > "$HOME/updated" ;;\n'
@@ -194,7 +195,7 @@ class Install(unittest.TestCase):
         cache = self.home / "cache"
         (cache / "hooks").mkdir(parents=True)
         (cache / "hooks/hooks.json").write_text("{}")
-        listing = json.dumps([dict(id="deliver@deliver-local", version="3.0.0+1",
+        listing = json.dumps([dict(id="deliver@deliver-local", version=stage123.VERSION + "+1",
                                    scope="user", enabled=True, installPath=str(cache))])
         cli = self.bin / "claude"
         cli.write_text('#!/bin/sh\nif [ "$*" = "plugin list --json" ]; then echo '
@@ -211,12 +212,140 @@ class Install(unittest.TestCase):
                        + shlex.quote(listing) + '; fi\n')
         cli.chmod(0o700)
 
+    def test_post_update_preserves_first_registration_failure_and_checks_every_client(self):
+        (self.bin / "git").symlink_to(shutil.which("git"))
+        self.install("all")
+        self.hooks.write_text("{broken")
+        result = self.invoke(UPDATE, "register", "--store", self.store, "--target", "all",
+                             "--chat-approvals", fail=True)
+        self.assertIn("invalid Codex hooks.json", result.stderr)
+        self.assertIn("--target all --chat-approvals", result.stderr)
+        report = json.loads(result.stdout.splitlines()[-1])
+        self.assertFalse(report["ok"])
+        self.assertFalse(report["registration_ok"])
+        clients = report["clients"]
+        self.assertEqual(set(clients), {"codex", "kimi-code", "claude", "antigravity"})
+        self.assertTrue(clients["antigravity"]["ok"])
+        self.assertTrue(clients["kimi-code"]["ok"])
+        self.assertFalse(clients["claude"]["ok"])
+        self.assertFalse(clients["codex"]["ok"])
+        self.assertIn("--chat-approvals", shlex.split(clients["codex"]["retry"]))
+        self.assertEqual(self.hooks.read_text(), "{broken")
+
+    def test_post_update_hook_and_login_are_independent(self):
+        (self.bin / "git").symlink_to(shutil.which("git"))
+        self.install(chat=True)
+        cli = self.bin / "codex"
+        cli.write_text("#!" + sys.executable + " -I\n" + r"""
+import json, os, sys
+from pathlib import Path
+assert sys.argv[1:] == ["app-server"]
+home = Path(os.environ["CODEX_HOME"])
+path = home / "hooks.json"
+command = json.loads(path.read_bytes())["hooks"]["UserPromptSubmit"][0]["hooks"][0]["command"]
+for raw in sys.stdin:
+    msg = json.loads(raw)
+    if msg["method"] == "initialize":
+        result = {}
+    elif msg["method"] == "hooks/list":
+        status = (home / "trust").read_text()
+        hook = dict(eventName="userPromptSubmit", sourcePath=str(path), command=command,
+                    enabled=True, trustStatus=status)
+        result = dict(data=[dict(cwd=os.getcwd(), hooks=[hook])])
+    elif msg["method"] == "account/read":
+        assert msg["params"]["refreshToken"] is False
+        result = dict(account=dict(type="chatgpt", email="private@example.org"))
+    else:
+        sys.exit(1)
+    print(json.dumps(dict(id=msg["id"], result=result)), flush=True)
+""")
+        cli.chmod(0o700)
+        before = self.hooks.read_bytes()
+        for status in ("modified", "trusted"):
+            (self.hooks.parent / "trust").write_text(status)
+            proc = self.invoke(UPDATE, "doctor", "--host", "codex", "--store", self.store,
+                               fail=status != "trusted", DELIVER_CODEX_CLI=str(cli))
+            self.assertNotIn("private@example.org", proc.stdout + proc.stderr)
+            client = json.loads(proc.stdout)["clients"]["codex"]
+            self.assertEqual(client["model_login"], {"status": "signed_in", "source": "codex_account"})
+            self.assertEqual(client["codex_hook"]["status"], status)
+            self.assertEqual(client["client_ready"], status == "trusted")
+            for field in ("project_tools", "forge_access"):
+                self.assertEqual(client[field]["reason"], "outside_project")
+            self.assertEqual(self.hooks.read_bytes(), before)
+
+    def test_post_update_signed_clients_and_recovery(self):
+        (self.bin / "git").symlink_to(shutil.which("git"))
+        self.install("all")
+        release = self.store / "releases/1"
+        manifest = json.loads((release / "antigravity/plugin.json").read_bytes())
+
+        def probe(fail=False, **env):
+            result = self.invoke(UPDATE, "doctor", "--store", self.store, "--host", "all",
+                                 fail=fail, **env)
+            report = json.loads(result.stdout)
+            self.assertEqual(report["ok"], not fail)
+            self.assertEqual(report["version"], manifest["version"])
+            self.assertEqual(set(report["clients"]), {"codex", "kimi-code", "claude", "antigravity"})
+            return report["clients"]
+
+        # Absence of the Claude CLI must not hide the three healthy registrations.
+        clients = probe(True)
+        self.assertFalse(clients["claude"]["ok"])
+        self.assertTrue(all(clients[h]["client_ready"] for h in ["codex", "kimi-code", "antigravity"]))
+        cache = self.home / "cache"
+        shutil.copytree(release / "plugin", cache)
+        writable(cache)
+        engine = cache / "bin/deliver-engine"
+        engine.chmod(0o700)
+        self.claude_cache(cache, manifest["version"] + "+1")
+        self.invoke(UPDATE, "register", self.store, "claude")
+        clients = probe()
+        self.assertEqual(clients["claude"]["status"], "restart_required")
+        self.assertFalse(clients["claude"]["client_ready"])
+        clients = probe(CLAUDE_PLUGIN_ROOT=str(cache), DELIVER_SESSION_ID="fixture")
+        self.assertTrue(clients["claude"]["client_ready"])
+        engine.chmod(0o600)
+        self.assertFalse(probe(True)["claude"]["ok"])
+        engine.chmod(0o700)
+
+        # Only one host moved forward. Each stale host should get its own repair.
+        result = self.invoke(UPDATE, "update", "--store", self.store, "--target", "codex",
+                             "--bundle", self.bundles[1])
+        current = json.loads(result.stdout.splitlines()[-1])
+        self.assertEqual(current["sequence"], 2)
+        self.assertTrue(current["clients"]["codex"]["client_ready"])
+        clients = probe(True)
+        self.assertTrue(clients["codex"]["ok"])
+        for host in ("kimi-code", "antigravity", "claude"):
+            self.assertFalse(clients[host]["ok"])
+            self.assertEqual(shlex.split(clients[host]["retry"]),
+                             ["deliver", "register", "--target", host, "--store", str(self.store)])
+        self.assertEqual((self.skill / ".deliver-native").read_text(),
+                         str(self.store / "releases/2/codex/skills/deliver"))
+        self.assertEqual((self.home / ".kimi-code/skills/deliver/.deliver-native").read_text(),
+                         str(release / "kimi/skills/deliver"))
+
+    def test_post_update_rejects_stale_skill_without_rewriting_it(self):
+        (self.bin / "git").symlink_to(shutil.which("git"))
+        self.install()
+        skill = self.skill / "SKILL.md"
+        expected = skill.read_bytes()
+        skill.write_bytes(b"stale")
+        result = self.invoke(UPDATE, "doctor", "--host", "codex", "--store", self.store, fail=True)
+        client = json.loads(result.stdout)["clients"]["codex"]
+        self.assertFalse(client["ok"])
+        self.assertEqual(skill.read_bytes(), b"stale")
+        result = self.invoke(UPDATE, *shlex.split(client["retry"])[1:])
+        self.assertTrue(json.loads(result.stdout.splitlines()[-1])["ok"])
+        self.assertEqual(skill.read_bytes(), expected)
+
     def test_claude_complete_cache_and_executable_required(self):
         self.install()
         cache = self.home / "cache"
         shutil.copytree(self.store / "releases/1/plugin", cache)
         writable(cache)
-        self.claude_cache(cache, "3.0.0+1")
+        self.claude_cache(cache, stage123.VERSION + "+1")
         engine = cache / "bin/deliver-engine"
         engine.chmod(0o700)
         self.invoke(UPDATE, "register", self.store, "claude")
@@ -282,7 +411,7 @@ class Install(unittest.TestCase):
         signed("3.0.1+2", "3.0.1")
         self.invoke(UPDATE, "install", self.store, bundle)
         self.invoke(UPDATE, "profile", self.store, "patch")
-        for seq, version in [(2, "3.0.1+2"), (1, "3.0.0+1")]:
+        for seq, version in [(2, "3.0.1+2"), (1, stage123.VERSION + "+1")]:
             self.invoke(UPDATE, "select", self.store, str(seq))
             self.claude_cache(self.store / f"releases/{seq}/plugin", version)
             self.invoke(UPDATE, "register", self.store, "claude")

@@ -1,8 +1,11 @@
 //! Signed offline store. Only register touches host configuration.
 mod bootstrap;
+mod cli;
+mod index;
 mod launch;
 mod moving;
 mod package;
+mod post_update;
 mod profile;
 mod register;
 mod trust;
@@ -86,7 +89,7 @@ struct Store {
     _lock: File,
 }
 impl Store {
-    fn open(path: &Path) -> Result<Self> {
+    fn locked(path: &Path) -> Result<Self> {
         private_dir(path, 0o700)?;
         let root = path.canonicalize()?;
         let lock = File::open(&root)?;
@@ -112,6 +115,18 @@ impl Store {
             trust,
             _lock: lock,
         };
+        Ok(store)
+    }
+    fn inspect(path: &Path) -> Result<Self> {
+        let store = Self::locked(path)?;
+        match store.root.join(".moving").symlink_metadata() {
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(store),
+            Err(e) => Err(e.into()),
+            Ok(_) => Err("unfinished store move; run verify before inspecting releases".into()),
+        }
+    }
+    fn open(path: &Path) -> Result<Self> {
+        let store = Self::locked(path)?;
         store.recover_move()?;
         store.quarantine()?;
         Ok(store)
@@ -120,6 +135,10 @@ impl Store {
         self.root.join(format!("releases/{id}"))
     }
     fn checked(&self, id: u64) -> Result<PathBuf> {
+        self.checked_package(id)?;
+        Ok(self.version(id))
+    }
+    fn checked_package(&self, id: u64) -> Result<Package> {
         let key = self.trust.signer(id)?;
         let dir = self.version(id);
         private_dir(&dir, 0o500)?;
@@ -128,7 +147,7 @@ impl Store {
             return Err("wrong release".into());
         }
         package.check(&dir)?;
-        Ok(dir)
+        Ok(package)
     }
     fn linked(&self, path: &Path, prefix: &str) -> Result<u64> {
         let target = fs::read_link(path)?;
@@ -161,7 +180,8 @@ impl Store {
         sync(&self.root)?;
         Ok(dir)
     }
-    fn require_new(&self, id: u64) -> Result<()> {
+    fn highest(&self) -> Result<u64> {
+        let mut highest = 0;
         let releases = self.root.join("releases");
         for item in fs::read_dir(&releases)? {
             let item = item?;
@@ -174,18 +194,28 @@ impl Store {
                 .strip_prefix(".revoked-")
                 .unwrap_or(text)
                 .parse::<u64>()?;
-            if n >= id {
-                return Err("sequence already installed or stale".into());
-            }
+            highest = highest.max(n);
+        }
+        Ok(highest)
+    }
+    fn require_new(&self, id: u64) -> Result<()> {
+        if self.highest()? >= id {
+            return Err("sequence already installed or stale".into());
         }
         Ok(())
     }
-    fn install(&self, source: &Path) -> Result<PathBuf> {
+    fn candidate(&self, source: &Path) -> Result<Package> {
         let (first, key) = self.trust.latest()?;
         let pkg = Package::verify(read(source, LIMIT)?, key, &self.root)?;
         if pkg.id < first {
             return Err("stale signing epoch".into());
         }
+        Ok(pkg)
+    }
+    fn install(&self, source: &Path) -> Result<PathBuf> {
+        self.install_verified(self.candidate(source)?)
+    }
+    fn install_verified(&self, pkg: Package) -> Result<PathBuf> {
         self.require_new(pkg.id)?;
         let releases = self.root.join("releases");
         let stage = temp(&releases)?;
@@ -259,6 +289,9 @@ fn validate_name(name: &str) -> Result<()> {
 }
 fn run() -> Result<()> {
     let argv: Vec<_> = env::args_os().skip(1).collect();
+    if cli::dispatch(&argv)? {
+        return Ok(());
+    }
     let [op, root, rest @ ..] = argv.as_slice() else {
         return Err("expected command and root".into());
     };

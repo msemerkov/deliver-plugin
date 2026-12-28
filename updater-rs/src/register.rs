@@ -404,6 +404,36 @@ fn cache_matches(plugin: &Path, cache: &Path) -> Result<bool> {
     Ok(unsafe { libc::access(engine.as_ptr(), libc::X_OK) } == 0)
 }
 
+pub(super) fn active_cache(
+    release: &Path,
+    version: &str,
+    plugins: &Value,
+) -> Result<Option<PathBuf>> {
+    let mut users = plugins
+        .as_array()
+        .ok_or("unexpected Claude plugin list")?
+        .iter()
+        .filter(|item| item["id"] == "deliver@deliver-local" && item["scope"] == "user");
+    let Some(info) = users.next() else {
+        return Ok(None);
+    };
+    if users.next().is_some() || info["version"] != version || info["enabled"] != true {
+        return Ok(None);
+    }
+    let cache = Path::new(info["installPath"].as_str().ok_or("missing Claude cache")?);
+    if !cache.is_absolute() {
+        return Ok(None);
+    }
+    if let Some(path) = info["readFromFolder"].as_str() {
+        if Path::new(path).canonicalize()? != release.join("plugin") {
+            return Ok(None);
+        }
+    }
+    Ok(cache_matches(&release.join("plugin"), cache)
+        .unwrap_or(false)
+        .then(|| cache.to_owned()))
+}
+
 fn claude(store: &Store, release: &Path, optional: bool) -> Result<()> {
     let Some(cli) = env::split_paths(&env::var_os("PATH").unwrap_or_default())
         .filter(|p| p.is_absolute())
@@ -467,28 +497,9 @@ fn claude(store: &Store, release: &Path, optional: bool) -> Result<()> {
         if !out.status.success() {
             return Err("cannot verify Claude installation".into());
         }
-        let plugins: Value = serde_json::from_slice(&out.stdout)?;
-        let mut users = plugins
-            .as_array()
-            .ok_or("unexpected Claude plugin list")?
-            .iter()
-            .filter(|item| item["id"] == "deliver@deliver-local" && item["scope"] == "user");
-        let Some(info) = users.next() else {
-            return Ok(false);
-        };
-        if users.next().is_some() || info["version"] != version || info["enabled"] != true {
-            return Ok(false);
-        }
-        let cache = Path::new(info["installPath"].as_str().ok_or("missing Claude cache")?);
-        if !cache.is_absolute() {
-            return Ok(false);
-        }
-        if let Some(path) = info["readFromFolder"].as_str() {
-            if Path::new(path).canonicalize()? != release.join("plugin") {
-                return Ok(false);
-            }
-        }
-        Ok(cache_matches(&release.join("plugin"), cache).unwrap_or(false))
+        let plugins = unique::strict(std::str::from_utf8(&out.stdout)?)
+            .ok_or("invalid Claude plugin list")?;
+        Ok(active_cache(release, version, &plugins)?.is_some())
     };
     if (!run(&["plugin", "install", "deliver@deliver-local"])? || !active()?)
         && (!run(&["plugin", "update", "deliver@deliver-local"])? || !active()?)

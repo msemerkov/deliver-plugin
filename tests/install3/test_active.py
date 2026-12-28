@@ -155,6 +155,9 @@ exec /usr/bin/git "$@"
         raw = json.dumps(state, sort_keys=True, separators=(",", ":")).encode()
         self.assertEqual(expected, hashlib.sha256(raw).hexdigest())
         self.assertEqual(state["session_id"], self.sid)
+        rows = state["journal"]
+        self.assertEqual([row["revision"] for row in rows], list(range(state["revision"] + 1)))
+        self.assertEqual(len({row["event_id"] for row in rows}), len(rows))
         return state
 
     def operator(self, kind):
@@ -199,11 +202,37 @@ exec /usr/bin/git "$@"
         subprocess.run(args, cwd=self.root, env={"HOME": str(self.root), "PATH": "/nonexistent"},
                        stdout=subprocess.PIPE, check=True, timeout=30)
 
-    def change(self, seq, label):
+    def deliver(self, *args, missing_git=False):
+        env = dict(HOME=str(self.root), CODEX_HOME=str(self.root / "terminal-only"),
+                   PATH="/nonexistent" if missing_git else "/usr/bin:/bin")
+        result = subprocess.run([self.updater, *args, "--target", "codex", "--store", self.home],
+                                cwd=self.wt, env=env, capture_output=True, text=True, timeout=30)
+        self.assertEqual(result.returncode, int(missing_git), result.stderr)
+        report = json.loads(result.stdout.splitlines()[-1])
+        self.assertEqual(report["clients"]["codex"]["client_ready"], not missing_git)
+        return report
+
+    def change(self, seq, label, cli):
         before = self.state.read_bytes()
         hooks = self.profile / ".codex/hooks.json"
         pinned = hooks.read_bytes()
-        if seq == 1:
+        codex = self.root / ".codex"
+        if cli:
+            args = ["rollback", "--sequence", "1"] if seq == 1 else ["update", "--bundle", self.media[seq]]
+            # Independent terminal-only registration. The pinned session retains its own chat hook.
+            codex = self.root / "terminal-only"
+            if seq == 4:
+                # Selection succeeds while CI is running, but doctor cannot find git.
+                # Repair just the registration. Do not retry the release or publication.
+                failed = self.deliver(*args, missing_git=True)
+                self.assertEqual(failed["sequence"], seq)
+                self.assertFalse(failed["ok"])
+                self.assertEqual(self.state.read_bytes(), before)
+                self.assertEqual(hooks.read_bytes(), pinned)
+                args = ["register"]
+            self.assertEqual(self.deliver(*args)["sequence"], seq)
+            self.assertFalse((codex / "hooks.json").exists())
+        elif seq == 1:
             self.manage("select", "1")
             self.manage("register", "codex", "--chat-approvals")
         else:
@@ -211,7 +240,7 @@ exec /usr/bin/git "$@"
         current = self.home / "releases" / str(seq)
         self.assertEqual(self.manage("verify"), current)
         self.assertEqual(self.manage("pin", label), current)
-        self.assertEqual((self.root / ".codex/skills/deliver/bin/deliver-engine").resolve(),
+        self.assertEqual((codex / "skills/deliver/bin/deliver-engine").resolve(),
                          current / "plugin/bin/deliver-engine")
         self.assertEqual(self.manage("resume-profile", "active"), self.profile)
         self.assertEqual(self.engine.resolve(), self.home / "releases/2/plugin/bin/deliver-engine")
@@ -245,7 +274,11 @@ exec /usr/bin/git "$@"
         codex = self.root / ".codex"
         hooks = codex / "hooks.json"
         link = codex / "skills/deliver/bin/deliver-engine"
-        self.assertEqual(doctor(link)["codex_hook"]["status"], "unknown")
+        hook = doctor(link, DELIVER_CODEX_CLI=str(self.root / "missing"))["codex_hook"]
+        self.assertEqual(hook["status"], "unknown")
+        self.assertEqual(hook["reason"], "cli_missing")
+        self.assertEqual(hook["source"], str(hooks))
+        self.assertEqual(shlex.split(hook["expected_command"]), [str(link.resolve()), "chat-gate", "codex"])
         hooks.unlink()
         self.assertTrue(doctor(link)["client_ready"])
         for value in (None, 42, "  "):
@@ -298,31 +331,52 @@ exec /usr/bin/git "$@"
         self.assertFalse(doctor(cache / "bin/deliver-engine", **claude)["client_ready"])
 
     def test_active_update_rollback(self):
+        self.exercise_active(cli=False)
+
+    def test_active_update_rollback_cli(self):
+        self.assertEqual(self.deliver("register")["sequence"], 2)
+        self.exercise_active(cli=True)
+
+    def exercise_active(self, cli):
         self.gate(notifications=False)
         gate = self.state.read_bytes()
         for seq in (3, 1):
-            self.change(seq, f"gate-{seq}")
+            self.change(seq, f"gate-{seq}", cli)
             self.assertEqual(self.call("resume")["step"], "gate_b")
             self.assertEqual(self.state.read_bytes(), gate)
         self.assertFalse((self.tools / "writes").exists())
+        revision = self.read()["revision"]
         self.operator("approve")
+        self.assertEqual(self.read()["revision"], revision + 1)
         approved = self.read()["approvals"]["gate_b"]
         self.operator("published")
+        self.assertEqual(self.read()["revision"], revision + 2)
         self.assertEqual(self.call("resume")["step"], "ci")
         pending = self.read()
+        self.assertEqual(pending["revision"], revision + 3)
         self.assertEqual(pending["ci_status"], "running")
         self.assertEqual(pending["mr_id"], "42")
         self.assertEqual(pending["pushed_sha"], self.git("rev-parse", "feature/demo", cwd=self.remote))
         for seq in (4, 1):
-            self.change(seq, f"ci-{seq}")
-            self.assertEqual(self.call("resume")["step"], "ci")
-            self.check_publication(pending, approved)
+            self.change(seq, f"ci-{seq}", cli)
+            pending = self.resume_ci(pending, approved, "ci")
         (self.tools / "passed").touch()
-        for _ in range(2):
-            self.assertEqual(self.call("resume")["step"], "done")
-            self.assertEqual(self.read()["ci_status"], "success")
-            self.check_publication(pending, approved)
+        done = self.resume_ci(pending, approved, "done")
+        self.assertEqual(done["ci_status"], "success")
+        final = self.state.read_bytes()
+        self.assertEqual(self.call("resume")["step"], "done")
+        self.assertEqual(self.state.read_bytes(), final)
+        self.check_publication(done, approved)
         self.assert_main_intact()
+
+    def resume_ci(self, previous, approved, expected):
+        self.assertEqual(self.call("resume")["step"], expected)
+        state = self.read()
+        self.assertEqual(state["revision"], previous["revision"] + 1)
+        self.assertEqual(state["journal"][-1]["type"], "ci")
+        self.assertEqual(state["journal"][-1]["event_id"], f"resume-ci-{previous['revision']}")
+        self.check_publication(previous, approved)
+        return state
 
     def check_publication(self, pending, approved):
         state = self.read()

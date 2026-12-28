@@ -19,6 +19,7 @@ pub enum Entry {
 }
 pub struct Package {
     pub id: u64,
+    pub version: String,
     pub entries: BTreeMap<String, Entry>,
 }
 
@@ -66,7 +67,7 @@ fn bind(raw: &[u8], dir: &Path) -> Result<Vec<u8>> {
 }
 
 // The signed release owns the version. An updater may outlive several 3.x releases.
-fn supported(version: &str) -> bool {
+pub(super) fn supported(version: &str) -> bool {
     let mut parts = version.split('.');
     let number = |part: &str| part.parse::<u64>().is_ok_and(|n| n.to_string() == part);
     parts.next() == Some("3")
@@ -214,7 +215,11 @@ impl Package {
                 }
             }
         }
-        Ok(Self { id, entries })
+        Ok(Self {
+            id,
+            version: base,
+            entries,
+        })
     }
 
     pub fn check(&self, dir: &Path) -> Result<()> {

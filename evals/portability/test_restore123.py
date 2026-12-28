@@ -13,7 +13,7 @@ import uuid
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import clients123 as fixture
 import test_update123 as update
-from seal123 import bootstrap, pack, rotation, sign
+from seal123 import bootstrap, pack, recovery, rotation, sign
 
 
 class Restore(unittest.TestCase):
@@ -46,9 +46,14 @@ class Restore(unittest.TestCase):
             update.seal(dict(payload, files={**payload["files"], "plugin/extra.md": "YQ=="}),
                         b, cls.root / "other.bundle")
             cls.revoked = fixture.sha(public)
+            backup = tempfile.TemporaryDirectory()
+            cls.addClassCleanup(backup.cleanup)
+            cls.backup = Path(backup.name) / "offline-rescue"
+            shutil.copy2(rescue, cls.backup)
             # A separately approved post-incident lineage has no dependency on A or B.
             fresh = Path(keys) / "fresh"
             update.keypair(fresh)
+            shutil.copy2(fresh.with_suffix(".der"), cls.root / "fresh.der")
             (cls.root / "fresh.kit").write_bytes(
                 bootstrap(update.UPDATER, fresh.with_suffix(".der"), recovery, 3))
             update.seal(pack(update.CURRENT, 3), fresh, cls.root / "fresh.bundle")
@@ -211,6 +216,30 @@ class Restore(unittest.TestCase):
         self.preflight()
         self.finish()
         self.cli("install", self.media / "two.bundle", error="stale")
+
+    def test_detached_recovery_after_loss_of_original_signers(self):
+        self.begin()
+        self.finish()
+        self.cli("revoke", self.revoked)
+        state = self.cli("trust")
+        payload = recovery(state["challenge"], state["epoch"] + 1, 3,
+                           self.root / "fresh.der")
+        with tempfile.TemporaryDirectory() as offline:
+            signer = Path(offline) / "restored"
+            shutil.copy2(self.backup, signer)
+            sign(payload, signer, self.base / "proof")
+        self.assertFalse(signer.exists())
+        self.preflight()
+        self.cli("recover", self.base / "proof")
+        self.cli("recover", self.base / "proof", error="deliver-update")
+        trust = self.cli("trust")
+        self.assertEqual(trust["epoch"], state["epoch"] + 1)
+        self.assertEqual(trust["recovery_sha256"], state["recovery_sha256"])
+        self.assertEqual(trust["spki_sha256"], fixture.sha(self.root / "fresh.der"))
+        self.cli("resume-profile", "two", error="revoked")
+        self.cli("install", self.media / "two.bundle", error="signature")
+        self.cli("install", self.root / "fresh.bundle")
+        self.assertEqual(self.cli("verify"), self.store / "releases/3")
 
     def test_revoked_media(self):
         self.begin()
