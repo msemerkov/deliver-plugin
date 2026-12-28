@@ -97,6 +97,12 @@ fn replay(route: &str, tape: &str, suite: Suite) {
     let mut counts = [0; 10];
     for frame in frames {
         restore(&s, &mut state, &frame);
+        // Force a stale stat cache for a tracked path with unchanged bytes.
+        // A read-only next must not rewrite the linked worktree's index.
+        fs::File::open(s.wt.join(".gitignore"))
+            .unwrap()
+            .set_modified(std::time::UNIX_EPOCH + std::time::Duration::from_secs(123456789))
+            .unwrap();
         assert_eq!(state["diff_base"], head);
         assert_eq!(state["route"], route);
         for (command, expected) in frame["checks"].as_object().unwrap() {

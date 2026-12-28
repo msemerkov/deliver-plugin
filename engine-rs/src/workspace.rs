@@ -9,6 +9,41 @@ use std::os::unix::fs::{MetadataExt, OpenOptionsExt};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
+struct DiffIndex(PathBuf);
+impl Drop for DiffIndex {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.0);
+    }
+}
+
+fn diff_index(root: &Path) -> Result<DiffIndex> {
+    use std::os::unix::fs::DirBuilderExt;
+    let path = git(
+        root,
+        &["rev-parse", "--path-format=absolute", "--git-path", "index"],
+    )?;
+    let dir = std::env::temp_dir()
+        .canonicalize()
+        .map_err(|_| "temp_unavailable")?
+        .join(format!("deliver-index-{:032x}", crate::storage::nonce()?));
+    fs::DirBuilder::new()
+        .mode(0o700)
+        .create(&dir)
+        .map_err(|_| "temp_unavailable")?;
+    let tmp = DiffIndex(dir);
+    let mut source = regular(Path::new(&path)).map_err(|_| "git_index_unavailable")?;
+    let modified = source
+        .metadata()
+        .and_then(|m| m.modified())
+        .map_err(|_| "git_index_unavailable")?;
+    let mut copy = File::create_new(tmp.0.join("index")).map_err(|_| "temp_unavailable")?;
+    // Git uses the index timestamp to detect same-size edits in a racy checkout.
+    io::copy(&mut source, &mut copy)
+        .and_then(|_| copy.set_modified(modified))
+        .map_err(|_| "temp_unavailable")?;
+    Ok(tmp)
+}
+
 pub fn git(root: &Path, args: &[&str]) -> Result<String> {
     let error = || format!("git_{}_failed", args[0]);
     let mut cmd = Command::new("git");
@@ -18,6 +53,17 @@ pub fn git(root: &Path, args: &[&str]) -> Result<String> {
             cmd.env_remove(key);
         }
     }
+    // With stale stat entries, Git diff may rewrite the index even with
+    // --no-optional-locks. Disabling auto-refresh reports unchanged files
+    // as modified, so let Git refresh a private copy for worktree diffs.
+    let _index = if args.first() == Some(&"diff") && !args.contains(&"--cached") {
+        let copy = diff_index(root)?;
+        cmd.env("GIT_INDEX_FILE", copy.0.join("index"))
+            .args(["-c", "diff.autoRefreshIndex=true"]);
+        Some(copy)
+    } else {
+        None
+    };
     let p = cmd
         .current_dir(root)
         .args(["--no-optional-locks", "-c", "core.fsmonitor=false"])
@@ -454,4 +500,33 @@ pub fn interactive(s: &Value) -> bool {
         && s["step"] != "aborted"
         && (s["step"] != "ci" || s["ci_status"] == "failed")
         && s["publication"]["intent"].is_null()
+}
+
+#[test]
+fn diff_finds_same_size_edits_at_index_timestamp() {
+    let dir = std::env::temp_dir().join(format!(
+        "deliver-race-{:032x}",
+        crate::storage::nonce().unwrap()
+    ));
+    fs::create_dir(&dir).unwrap();
+    let tmp = DiffIndex(dir);
+    let repo = &tmp.0;
+    git(repo, &["init", "-q"]).unwrap();
+    git(repo, &["config", "core.trustctime", "false"]).unwrap();
+    git(repo, &["config", "core.checkStat", "minimal"]).unwrap();
+    let time = std::time::UNIX_EPOCH + std::time::Duration::from_secs(123456789);
+    let product = repo.join("product");
+    let index = repo.join(".git/index");
+    let stamp = |path: &Path| File::open(path).unwrap().set_modified(time).unwrap();
+    fs::write(&product, "old").unwrap();
+    stamp(&product);
+    git(repo, &["add", "product"]).unwrap();
+    stamp(&index);
+    fs::write(&product, "new").unwrap();
+    stamp(&product);
+    assert_eq!(
+        git(repo, &["diff", "--name-only", "--"]).unwrap(),
+        "product"
+    );
+    assert_eq!(index.metadata().unwrap().modified().unwrap(), time);
 }
