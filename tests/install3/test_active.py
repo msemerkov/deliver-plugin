@@ -126,14 +126,14 @@ exec /usr/bin/git "$@"
             self.assertEqual(result["reason"], error)
         return result
 
-    def gate(self, *, terminal_only=True, notifications):
+    def gate(self, *, terminal_only=True, notifications, host="codex"):
         config = self.data / "config.json"
         config.write_text(json.dumps(dict(
             product=["product"], tests=["test.txt"], test=[str(self.suite)],
             expected_failure="broken", required_checks=["lint"], terminal_only=terminal_only,
             notifications=notifications, message="local light", labels=["gate-change", "team one"],
             regression=dict(format="junit", id="target", path="test.txt", targeted=True))))
-        state = self.call("init", "--host", "codex", "--base", "main", "--forge", "github",
+        state = self.call("init", "--host", host, "--base", "main", "--forge", "github",
                           "--route", "light", "--order", "tests-first", "--config", config)
         for action in ["red", "implement", "green", "review"]:
             self.assertEqual(state["step"], action)
@@ -160,7 +160,7 @@ exec /usr/bin/git "$@"
         self.assertEqual(len({row["event_id"] for row in rows}), len(rows))
         return state
 
-    def operator(self, kind):
+    def operator(self, kind, *, silence=False, foreign=False):
         # Only the local bare remote and the disposable fixture use these answers.
         state = self.read()
         args = ["event", kind, "--id", state["step"] + "-" + kind, "--rev", str(state["revision"]),
@@ -183,9 +183,24 @@ exec /usr/bin/git "$@"
                         self.assertLess(time.monotonic(), deadline, prompt)
                         if select.select([master], [], [], 0.1)[0]:
                             prompt += os.read(master, 2048)
-                    os.write(master, answer + b"\n")
+                    if silence:
+                        self.assertEqual(self.read(), state)
+                    reply = answer + b"\n"
+                    if foreign:
+                        fields[4] = "unrelated-session"
+                        raw = json.dumps(fields, sort_keys=True, separators=(",", ":")).encode()
+                        other = hashlib.sha256(raw).hexdigest()[:6].upper()
+                        self.assertNotEqual(token, other)
+                        reply = f"{kind} {other}\n".encode()
+                    os.write(master, b"\x04" if silence else reply)
                     out = proc.communicate(timeout=40)[0]
-                    self.assertEqual(proc.returncode, 0, out[:60])
+                    self.assertEqual(proc.returncode, int(silence or foreign), out[:60])
+                    if silence or foreign:
+                        error = b""
+                        while b"confirmation_mismatch" not in error and select.select([master], [], [], 1)[0]:
+                            error += os.read(master, 2048)
+                        self.assertIn(b"confirmation_mismatch", error)
+                        self.assertEqual(self.read(), state)
                 finally:
                     if proc.poll() is None:
                         proc.kill()

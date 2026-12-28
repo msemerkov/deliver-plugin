@@ -41,13 +41,16 @@ def diagnosis(job):
     return job.get("conclusion") or job["status"]
 
 
-def check(run_id, sha, fetch=api):
+def check(run_id, sha, fetch=api, *, performance=False):
+    workflow = "performance" if performance else "engine"
+    jobs_required = ({*(f"Measure / {r}" for r in RUNNERS), "Validate paired results"}
+                     if performance else JOBS)
     if not re.fullmatch("[0-9a-f]{40}", sha) or type(run_id) is not int or run_id < 1:
         raise ValueError("expected full commit and positive run ID")
     path = f"actions/runs/{run_id}"
     run = fetch(path)
     if (run["id"] != run_id or run["head_sha"] != sha
-            or run["path"] != ".github/workflows/engine.yml"
+            or run["path"] != f".github/workflows/{workflow}.yml"
             or run["event"] not in ("push", "workflow_dispatch")
             or run["head_repository"]["full_name"] != REPO):
         raise ValueError("unexpected workflow, origin or commit")
@@ -57,7 +60,7 @@ def check(run_id, sha, fetch=api):
             or any(j["run_id"] != run_id or j["head_sha"] != sha for j in jobs)):
         raise ValueError("incomplete or ambiguous job list")
     result = {j["name"]: diagnosis(j) for j in jobs}
-    for name in JOBS - result.keys():
+    for name in jobs_required - result.keys():
         result[name] = "missing"
     passed = (run["status"] == "completed" and run["conclusion"] == "success"
               and all(value == "ok" for value in result.values()))

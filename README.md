@@ -136,6 +136,13 @@ The coordinator can open a PR under that grant. Only a human can merge it.
 See the [host instructions](skills/deliver/references/ready.md). The published
 3.0.0 binaries predate this command. Ordinary tasks keep interactive gates.
 
+## Deliver 3.1 release candidate
+
+Development builds include the [deliver CLI](docs/deliver-cli.md) for installing,
+checking signed local updates, inspecting client health and rolling back.
+The release procedures below use disposable profiles. For the published
+3.0.0 binaries follow the installation guide above.
+
 ## Developer verification
 
 Run the [native checks](docs/rust-checks.md) with Rust 1.87.0, rustfmt, Clippy and Git.
@@ -160,8 +167,14 @@ cargo build --manifest-path updater-rs/Cargo.toml --release --locked
 python3 -IB evals/portability/test_stage3.py
 python3 -IB tests/install3/test_registration.py
 python3 -IB tests/install3/test_active.py
+python3 -IB tests/install3/test_authority.py
+python3 -IB tests/install3/test_index.py
+python3 -IB -m unittest discover -s tools/release -v
 python3 -IB evals/portability/test_restore123.py
 ```
+
+See the [release checklist](docs/release-3.1.md), [client verification](evals/portability/clients31.md)
+and [paired performance measurements](docs/performance-3.1.md).
 
 The [historical regression suite](https://github.com/msemerkov/deliver-plugin/tree/deliver--v3.0.0/tests/engine/) exercises the 2.8 reference implementation.
 See the [isolated oracle](evals/oracle28/README.md) to compare the Rust release with the pinned 2.8 reference.

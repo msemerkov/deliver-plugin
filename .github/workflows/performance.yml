@@ -1,0 +1,71 @@
+name: Deliver performance
+on:
+  push:
+    branches: ['verify/3.1*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    name: Measure / ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, ubuntu-24.04-arm, ubuntu-24.04]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 180
+    env:
+      RUSTUP_TOOLCHAIN: 1.87.0
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: rustup toolchain install 1.87.0 --profile minimal
+      - name: Build pinned and candidate engines and measure paired samples
+        run: |
+          set -eu
+          base=1acf0634ab7de64c9173be8842132e6105ee9f41
+          work="$RUNNER_TEMP/paired"
+          for sha in "$base" "$GITHUB_SHA"; do
+            mkdir -p "$work/$sha"
+            git archive "$sha" -o "$work/$sha.tar"
+            tar -xf "$work/$sha.tar" -C "$work/$sha"
+            cargo build --manifest-path "$work/$sha/engine-rs/Cargo.toml" --locked --release --no-default-features
+          done
+          runner="$work/$GITHUB_SHA/evals/performance/bench140"
+          cargo test --manifest-path "$runner/Cargo.toml" --locked
+          cargo build --manifest-path "$runner/Cargo.toml" --locked --release
+          bench="$runner/target/release/bench140"
+          a="$work/$base/engine-rs/target/release/deliver-engine"
+          b="$work/$GITHUB_SHA/engine-rs/target/release/deliver-engine"
+          "$bench" smoke "$a" "$b"
+          "$bench" run "$a" "$b" "$GITHUB_SHA" "$work/raw"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: samples-${{ matrix.runner }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/paired/raw/*.jsonl
+          if-no-files-found: error
+  report:
+    needs: compare
+    name: Validate paired results
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: samples-*
+          path: raw
+      - name: Select latest successful samples per runner
+        run: |
+          set -eu
+          mkdir samples
+          for runner in macos-15 ubuntu-24.04-arm ubuntu-24.04; do
+            latest=$(find raw -type d -name "samples-$runner-[0-9]*" | sort -V | tail -1)
+            test -n "$latest"
+            cp "$latest"/*.jsonl samples/
+          done
+          cargo run --release --locked --manifest-path evals/performance/bench140/Cargo.toml -- report samples >> "$GITHUB_STEP_SUMMARY"

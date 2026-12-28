@@ -18,8 +18,7 @@ import test_update123 as update
 
 class ReleaseMetadata(unittest.TestCase):
     def test_native_manifests_are_templates_only(self):
-        # The checkout contains the Python reference. Only a staged release
-        # may be discovered as a Claude plugin or marketplace.
+        # Only a staged release may be discovered as a Claude plugin or marketplace.
         folder = stage.ROOT / ".claude-plugin"
         for name in ("plugin.json", "marketplace.json"):
             self.assertFalse(os.path.lexists(folder / name), name)
@@ -86,10 +85,10 @@ class Package(unittest.TestCase):
 
     def test_native_manifests(self):
         claude = "plugin/.claude-plugin/plugin.json"
-        self.assertEqual(json.loads(self.files[claude])["version"], "3.0.0+1")
-        self.assertEqual(json.loads(self.files["antigravity/plugin.json"])["version"], "3.0.0")
+        self.assertEqual(json.loads(self.files[claude])["version"], stage.VERSION + "+1")
+        self.assertEqual(json.loads(self.files["antigravity/plugin.json"])["version"], stage.VERSION)
         next_payload = update.pack(self.binary, 2)
-        self.assertEqual(json.loads(base64.b64decode(next_payload["files"][claude]))["version"], "3.0.0+2")
+        self.assertEqual(json.loads(base64.b64decode(next_payload["files"][claude]))["version"], stage.VERSION + "+2")
         with self.assertRaises(ValueError):
             stage.version_for(claude, True)
         self.assertIn("plugin/schemas/flow-state-v2.schema.json", self.files)
