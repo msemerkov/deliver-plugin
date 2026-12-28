@@ -1,0 +1,1857 @@
+{
+  "inputs": "6e90e8c49ed75028d24480062901d4bf04bc78fe742cdca5438202101eb6324c",
+  "platforms": {
+    "macos-15": {
+      "candidate": {
+        "engine_sha256": "bd09adb47000bf81be78e028749de65e153687d14fd90621ba1c597475539cad",
+        "guard": "kimi/guard.json",
+        "payload_sha256": "0806b1de3041c6973ff149777dc802332728c8ff801f4c2083810cfba7192711",
+        "target": "macos-aarch64",
+        "updater_sha256": "ab0df88cc86e0accfee156cf36cb72ceb5aed0edd0cb9c09d24e877d11208fdb"
+      },
+      "log_sha256": "3f5b1e3d1a1fb068baeb5f606ae9576829e1ed0516c9944103854f4f9bafd877",
+      "installed": [
+        "test_contract_first_code_first",
+        "test_contract_first_tests_first",
+        "test_light_code_first",
+        "test_light_tests_first",
+        "test_migrate",
+        "test_operator",
+        "test_prototype_first_code_first",
+        "test_prototype_first_tests_first",
+        "test_spec_code_first",
+        "test_spec_tests_first"
+      ],
+      "path_probes": 4,
+      "cycle": {
+        "versions": {
+          "kimi": "2.11.0",
+          "claude": "2.1.358 (Claude Code)",
+          "codex": "codex-cli 0.180.0",
+          "agy": "1.6.4"
+        },
+        "rows": [
+          {
+            "phase": "install",
+            "sha256": "bf18f23566475d4defbd0a5971aea77b8a29c5523110b59015fe13dcb8962d02",
+            "clients": {
+              "kimi": {
+                "acp": "skill:deliver",
+                "expanded": true,
+                "local_reply": true
+              },
+              "codex": {
+                "skill": true,
+                "name": "deliver",
+                "before": "untrusted",
+                "after": "trusted",
+                "local_reply": true
+              },
+              "agy": {
+                "version": "2.8.0",
+                "strict": true,
+                "agents": 5
+              },
+              "claude": {
+                "version": "2.8.0",
+                "write_control": true,
+                "guard": true
+              }
+            },
+            "sequence": 1,
+            "pins": {
+              "one": 1
+            },
+            "launched": {
+              "one": {
+                "sequence": 1,
+                "clients": {
+                  "kimi": {
+                    "acp": "skill:deliver",
+                    "expanded": true,
+                    "local_reply": true
+                  },
+                  "codex": {
+                    "skill": true,
+                    "name": "deliver",
+                    "before": "untrusted",
+                    "after": "trusted",
+                    "local_reply": true
+                  },
+                  "agy": {
+                    "version": "2.8.0",
+                    "strict": true,
+                    "agents": 5
+                  },
+                  "claude": {
+                    "version": "2.8.0",
+                    "write_control": true,
+                    "guard": true
+                  }
+                }
+              }
+            },
+            "steps_after_switch": [
+              "green"
+            ],
+            "steps": [
+              "green"
+            ]
+          },
+          {
+            "phase": "update",
+            "sha256": "bd09adb47000bf81be78e028749de65e153687d14fd90621ba1c597475539cad",
+            "clients": {
+              "kimi": {
+                "acp": "skill:deliver",
+                "expanded": true,
+                "local_reply": true
+              },
+              "codex": {
+                "skill": true,
+                "name": "deliver",
+                "before": "modified",
+                "after": "trusted",
+                "local_reply": true
+              },
+              "agy": {
+                "version": "2.8.0",
+                "strict": true,
+                "agents": 5
+              },
+              "claude": {
+                "version": "2.8.0",
+                "write_control": true,
+                "guard": true
+              }
+            },
+            "live_codex": {
+              "profile": "one",
+              "sequence": 1,
+              "trusted_before_and_after": true
+            },
+            "sequence": 2,
+            "pins": {
+              "one": 1
+            },
+            "launched": {
+              "one": {
+                "sequence": 1,
+                "clients": {
+                  "kimi": {
+                    "acp": "skill:deliver",
+                    "expanded": true,
+                    "local_reply": true
+                  },
+                  "codex": {
+                    "skill": true,
+                    "name": "deliver",
+                    "before": "trusted",
+                    "after": "trusted",
+                    "local_reply": true
+                  },
+                  "agy": {
+                    "version": "2.8.0",
+                    "strict": true,
+                    "agents": 5
+                  },
+                  "claude": {
+                    "version": "2.8.0",
+                    "write_control": true,
+                    "guard": true
+                  }
+                }
+              },
+              "two": {
+                "sequence": 2,
+                "clients": {
+                  "kimi": {
+                    "acp": "skill:deliver",
+                    "expanded": true,
+                    "local_reply": true
+                  },
+                  "codex": {
+                    "skill": true,
+                    "name": "deliver",
+                    "before": "untrusted",
+                    "after": "trusted",
+                    "local_reply": true
+                  },
+                  "agy": {
+                    "version": "2.8.0",
+                    "strict": true,
+                    "agents": 5
+                  },
+                  "claude": {
+                    "version": "2.8.0",
+                    "write_control": true,
+                    "guard": true
+                  }
+                }
+              }
+            },
+            "steps_after_switch": [
+              "review"
+            ],
+            "steps": [
+              "gate_b"
+            ]
+          },
+          {
+            "phase": "rollback",
+            "sha256": "bf18f23566475d4defbd0a5971aea77b8a29c5523110b59015fe13dcb8962d02",
+            "clients": {
+              "kimi": {
+                "acp": "skill:deliver",
+                "expanded": true,
+                "local_reply": true
+              },
+              "codex": {
+                "skill": true,
+                "name": "deliver",
+                "before": "modified",
+                "after": "trusted",
+                "local_reply": true
+              },
+              "agy": {
+                "version": "2.8.0",
+                "strict": true,
+                "agents": 5
+              },
+              "claude": {
+                "version": "2.8.0",
+                "write_control": true,
+                "guard": true
+              }
+            },
+            "live_codex": {
+              "profile": "two",
+              "sequence": 2,
+              "trusted_before_and_after": true
+            },
+            "sequence": 1,
+            "pins": {
+              "one": 1,
+              "two": 2,
+              "three": 1
+            },
+            "codex_gate_binding": {
+              "shared": false,
+              "pinned": true
+            },
+            "launched": {
+              "two": {
+                "sequence": 2,
+                "clients": {
+                  "kimi": {
+                    "acp": "skill:deliver",
+                    "expanded": true,
+                    "local_reply": true
+                  },
+                  "codex": {
+                    "skill": true,
+                    "name": "deliver",
+                    "before": "trusted",
+                    "after": "trusted",
+                    "local_reply": true
+                  },
+                  "agy": {
+                    "version": "2.8.0",
+                    "strict": true,
+                    "agents": 5
+                  },
+                  "claude": {
+                    "version": "2.8.0",
+                    "write_control": true,
+                    "guard": true
+                  }
+                }
+              },
+              "three": {
+                "sequence": 1,
+                "clients": {
+                  "kimi": {
+                    "acp": "skill:deliver",
+                    "expanded": true,
+                    "local_reply": true
+                  },
+                  "codex": {
+                    "skill": true,
+                    "name": "deliver",
+                    "before": "untrusted",
+                    "after": "trusted",
+                    "local_reply": true
+                  },
+                  "agy": {
+                    "version": "2.8.0",
+                    "strict": true,
+                    "agents": 5
+                  },
+                  "claude": {
+                    "version": "2.8.0",
+                    "write_control": true,
+                    "guard": true
+                  }
+                }
+              }
+            },
+            "steps_after_switch": [
+              "gate_b",
+              "review"
+            ],
+            "steps": [
+              "gate_b",
+              "gate_b"
+            ]
+          }
+        ],
+        "signed": {
+          "updater_sha256": "ab0df88cc86e0accfee156cf36cb72ceb5aed0edd0cb9c09d24e877d11208fdb",
+          "foreign_signature_rejected": true,
+          "successor_accepted_after_rotation": true
+        },
+        "kimi_sha256": "aa739dedcbad8c336663439275becc0db99467509201215999ab1f3ea0dd95d5",
+        "log_sha256": "3f5b1e3d1a1fb068baeb5f606ae9576829e1ed0516c9944103854f4f9bafd877"
+      },
+      "claude": {
+        "arch": "arm64",
+        "cases": {
+          "corrected": {
+            "decision": "accepted",
+            "hooks": [
+              [
+                2,
+                0
+              ]
+            ],
+            "launched": true,
+            "stage": "combined"
+          },
+          "malformed": {
+            "decision": "hook refused",
+            "hooks": [
+              [
+                2,
+                0
+              ]
+            ],
+            "launched": false,
+            "stage": "combined"
+          },
+          "missing-file": {
+            "decision": "hook refused",
+            "hooks": [
+              [
+                2,
+                0
+              ]
+            ],
+            "launched": false,
+            "stage": "spec"
+          },
+          "objections": {
+            "decision": "objections",
+            "hooks": [
+              [
+                0
+              ]
+            ],
+            "launched": false,
+            "stage": "combined"
+          },
+          "schema": {
+            "decision": "hook refused",
+            "hooks": [
+              [
+                2,
+                0
+              ]
+            ],
+            "launched": false,
+            "stage": "combined"
+          },
+          "second-invalid": {
+            "decision": "hook refused",
+            "hooks": [
+              [
+                0
+              ],
+              [
+                2,
+                0
+              ]
+            ],
+            "launched": false,
+            "stage": "major"
+          },
+          "stale": {
+            "decision": "stale report",
+            "hooks": [
+              [
+                0
+              ]
+            ],
+            "launched": false,
+            "stage": "combined"
+          },
+          "two-roles": {
+            "decision": "accepted",
+            "hooks": [
+              [
+                0
+              ],
+              [
+                0
+              ]
+            ],
+            "launched": true,
+            "stage": "major"
+          },
+          "valid": {
+            "decision": "accepted",
+            "hooks": [
+              [
+                0
+              ]
+            ],
+            "launched": true,
+            "stage": "spec"
+          }
+        },
+        "cli": "82c0947e258f28cc8531d6d37fb367f06f2731c9bc06368a54038250c34b8d89",
+        "engine": "bd09adb47000bf81be78e028749de65e153687d14fd90621ba1c597475539cad",
+        "host": "Darwin",
+        "updater": "ab0df88cc86e0accfee156cf36cb72ceb5aed0edd0cb9c09d24e877d11208fdb",
+        "version": "2.1.358 (Claude Code)"
+      },
+      "measure_sha256": "afa475ee3b7c370b9aed5560c2d06bb2d78a1fdfe9af6137da895c55be4e5193",
+      "tests": {
+        "Update": 26,
+        "Restore": 5,
+        "Offline": 7,
+        "Kimi": 9
+      },
+      "contract": 521,
+      "p95": {
+        "checkout/1000/0": "шум",
+        "checkout/1000/1": "в допуске",
+        "checkout/10000/0": "в допуске",
+        "checkout/10000/1": "в допуске",
+        "checkout/100000/0": "шум",
+        "checkout/100000/1": "шум",
+        "gate_b/12/1": "шум",
+        "inspect/1000/0": "в допуске",
+        "inspect/1000/1": "в допуске",
+        "inspect/10000/0": "в допуске",
+        "inspect/10000/1": "в допуске",
+        "inspect/100000/0": "в допуске",
+        "inspect/100000/1": "в допуске",
+        "next/12/0": "шум",
+        "resume/12/0": "в допуске",
+        "state/12/0": "в допуске",
+        "state/100000/0": "в допуске"
+      },
+      "run": 51966719561,
+      "job": 160672061908,
+      "commit": "46305f8a226d3c26c9e9a9382333e70d7b3a8e77"
+    },
+    "macos-15-intel": {
+      "candidate": {
+        "engine_sha256": "77321e145595db24568ecc456c70bf7c1d2b7308bb389bc766e2459673360e28",
+        "guard": "kimi/guard.json",
+        "payload_sha256": "a8f6a775d52508946975bda0087753a1dd85e6026fe2e6314df9844d6206ebc8",
+        "target": "macos-x86_64",
+        "updater_sha256": "5449a8282091b3ed7eb1f3b706e636c313b91922ae39a911b9288ed68714240c"
+      },
+      "log_sha256": "e4db11e1e863cd091818b9492d45dae781d8124a6cc71f6914054ecccc8ff3eb",
+      "installed": [
+        "test_contract_first_code_first",
+        "test_contract_first_tests_first",
+        "test_light_code_first",
+        "test_light_tests_first",
+        "test_migrate",
+        "test_operator",
+        "test_prototype_first_code_first",
+        "test_prototype_first_tests_first",
+        "test_spec_code_first",
+        "test_spec_tests_first"
+      ],
+      "path_probes": 4,
+      "cycle": {
+        "versions": {
+          "kimi": "2.11.0",
+          "claude": "2.1.358 (Claude Code)",
+          "codex": "codex-cli 0.180.0",
+          "agy": "1.6.4"
+        },
+        "rows": [
+          {
+            "phase": "install",
+            "sha256": "46756eb6257df0ac14e938927be1f7d2d06485aa639c00605b2c48d149fe7357",
+            "clients": {
+              "kimi": {
+                "acp": "skill:deliver",
+                "expanded": true,
+                "local_reply": true
+              },
+              "codex": {
+                "skill": true,
+                "name": "deliver",
+                "before": "untrusted",
+                "after": "trusted",
+                "local_reply": true
+              },
+              "agy": {
+                "version": "2.8.0",
+                "strict": true,
+                "agents": 5
+              },
+              "claude": {
+                "version": "2.8.0",
+                "write_control": true,
+                "guard": true
+              }
+            },
+            "sequence": 1,
+            "pins": {
+              "one": 1
+            },
+            "launched": {
+              "one": {
+                "sequence": 1,
+                "clients": {
+                  "kimi": {
+                    "acp": "skill:deliver",
+                    "expanded": true,
+                    "local_reply": true
+                  },
+                  "codex": {
+                    "skill": true,
+                    "name": "deliver",
+                    "before": "untrusted",
+                    "after": "trusted",
+                    "local_reply": true
+                  },
+                  "agy": {
+                    "version": "2.8.0",
+                    "strict": true,
+                    "agents": 5
+                  },
+                  "claude": {
+                    "version": "2.8.0",
+                    "write_control": true,
+                    "guard": true
+                  }
+                }
+              }
+            },
+            "steps_after_switch": [
+              "green"
+            ],
+            "steps": [
+              "green"
+            ]
+          },
+          {
+            "phase": "update",
+            "sha256": "77321e145595db24568ecc456c70bf7c1d2b7308bb389bc766e2459673360e28",
+            "clients": {
+              "kimi": {
+                "acp": "skill:deliver",
+                "expanded": true,
+                "local_reply": true
+              },
+              "codex": {
+                "skill": true,
+                "name": "deliver",
+                "before": "modified",
+                "after": "trusted",
+                "local_reply": true
+              },
+              "agy": {
+                "version": "2.8.0",
+                "strict": true,
+                "agents": 5
+              },
+              "claude": {
+                "version": "2.8.0",
+                "write_control": true,
+                "guard": true
+              }
+            },
+            "live_codex": {
+              "profile": "one",
+              "sequence": 1,
+              "trusted_before_and_after": true
+            },
+            "sequence": 2,
+            "pins": {
+              "one": 1
+            },
+            "launched": {
+              "one": {
+                "sequence": 1,
+                "clients": {
+                  "kimi": {
+                    "acp": "skill:deliver",
+                    "expanded": true,
+                    "local_reply": true
+                  },
+                  "codex": {
+                    "skill": true,
+                    "name": "deliver",
+                    "before": "trusted",
+                    "after": "trusted",
+                    "local_reply": true
+                  },
+                  "agy": {
+                    "version": "2.8.0",
+                    "strict": true,
+                    "agents": 5
+                  },
+                  "claude": {
+                    "version": "2.8.0",
+                    "write_control": true,
+                    "guard": true
+                  }
+                }
+              },
+              "two": {
+                "sequence": 2,
+                "clients": {
+                  "kimi": {
+                    "acp": "skill:deliver",
+                    "expanded": true,
+                    "local_reply": true
+                  },
+                  "codex": {
+                    "skill": true,
+                    "name": "deliver",
+                    "before": "untrusted",
+                    "after": "trusted",
+                    "local_reply": true
+                  },
+                  "agy": {
+                    "version": "2.8.0",
+                    "strict": true,
+                    "agents": 5
+                  },
+                  "claude": {
+                    "version": "2.8.0",
+                    "write_control": true,
+                    "guard": true
+                  }
+                }
+              }
+            },
+            "steps_after_switch": [
+              "review"
+            ],
+            "steps": [
+              "gate_b"
+            ]
+          },
+          {
+            "phase": "rollback",
+            "sha256": "46756eb6257df0ac14e938927be1f7d2d06485aa639c00605b2c48d149fe7357",
+            "clients": {
+              "kimi": {
+                "acp": "skill:deliver",
+                "expanded": true,
+                "local_reply": true
+              },
+              "codex": {
+                "skill": true,
+                "name": "deliver",
+                "before": "modified",
+                "after": "trusted",
+                "local_reply": true
+              },
+              "agy": {
+                "version": "2.8.0",
+                "strict": true,
+                "agents": 5
+              },
+              "claude": {
+                "version": "2.8.0",
+                "write_control": true,
+                "guard": true
+              }
+            },
+            "live_codex": {
+              "profile": "two",
+              "sequence": 2,
+              "trusted_before_and_after": true
+            },
+            "sequence": 1,
+            "pins": {
+              "one": 1,
+              "two": 2,
+              "three": 1
+            },
+            "codex_gate_binding": {
+              "shared": false,
+              "pinned": true
+            },
+            "launched": {
+              "two": {
+                "sequence": 2,
+                "clients": {
+                  "kimi": {
+                    "acp": "skill:deliver",
+                    "expanded": true,
+                    "local_reply": true
+                  },
+                  "codex": {
+                    "skill": true,
+                    "name": "deliver",
+                    "before": "trusted",
+                    "after": "trusted",
+                    "local_reply": true
+                  },
+                  "agy": {
+                    "version": "2.8.0",
+                    "strict": true,
+                    "agents": 5
+                  },
+                  "claude": {
+                    "version": "2.8.0",
+                    "write_control": true,
+                    "guard": true
+                  }
+                }
+              },
+              "three": {
+                "sequence": 1,
+                "clients": {
+                  "kimi": {
+                    "acp": "skill:deliver",
+                    "expanded": true,
+                    "local_reply": true
+                  },
+                  "codex": {
+                    "skill": true,
+                    "name": "deliver",
+                    "before": "untrusted",
+                    "after": "trusted",
+                    "local_reply": true
+                  },
+                  "agy": {
+                    "version": "2.8.0",
+                    "strict": true,
+                    "agents": 5
+                  },
+                  "claude": {
+                    "version": "2.8.0",
+                    "write_control": true,
+                    "guard": true
+                  }
+                }
+              }
+            },
+            "steps_after_switch": [
+              "gate_b",
+              "review"
+            ],
+            "steps": [
+              "gate_b",
+              "gate_b"
+            ]
+          }
+        ],
+        "signed": {
+          "updater_sha256": "5449a8282091b3ed7eb1f3b706e636c313b91922ae39a911b9288ed68714240c",
+          "foreign_signature_rejected": true,
+          "successor_accepted_after_rotation": true
+        },
+        "kimi_sha256": "aa739dedcbad8c336663439275becc0db99467509201215999ab1f3ea0dd95d5",
+        "log_sha256": "e4db11e1e863cd091818b9492d45dae781d8124a6cc71f6914054ecccc8ff3eb"
+      },
+      "claude": {
+        "arch": "x86_64",
+        "cases": {
+          "corrected": {
+            "decision": "accepted",
+            "hooks": [
+              [
+                2,
+                0
+              ]
+            ],
+            "launched": true,
+            "stage": "combined"
+          },
+          "malformed": {
+            "decision": "hook refused",
+            "hooks": [
+              [
+                2,
+                0
+              ]
+            ],
+            "launched": false,
+            "stage": "combined"
+          },
+          "missing-file": {
+            "decision": "hook refused",
+            "hooks": [
+              [
+                2,
+                0
+              ]
+            ],
+            "launched": false,
+            "stage": "spec"
+          },
+          "objections": {
+            "decision": "objections",
+            "hooks": [
+              [
+                0
+              ]
+            ],
+            "launched": false,
+            "stage": "combined"
+          },
+          "schema": {
+            "decision": "hook refused",
+            "hooks": [
+              [
+                2,
+                0
+              ]
+            ],
+            "launched": false,
+            "stage": "combined"
+          },
+          "second-invalid": {
+            "decision": "hook refused",
+            "hooks": [
+              [
+                0
+              ],
+              [
+                2,
+                0
+              ]
+            ],
+            "launched": false,
+            "stage": "major"
+          },
+          "stale": {
+            "decision": "stale report",
+            "hooks": [
+              [
+                0
+              ]
+            ],
+            "launched": false,
+            "stage": "combined"
+          },
+          "two-roles": {
+            "decision": "accepted",
+            "hooks": [
+              [
+                0
+              ],
+              [
+                0
+              ]
+            ],
+            "launched": true,
+            "stage": "major"
+          },
+          "valid": {
+            "decision": "accepted",
+            "hooks": [
+              [
+                0
+              ]
+            ],
+            "launched": true,
+            "stage": "spec"
+          }
+        },
+        "cli": "eecc86ad5372e942031159798bd6a37d2652a57fc750fabde95469ee72310870",
+        "engine": "77321e145595db24568ecc456c70bf7c1d2b7308bb389bc766e2459673360e28",
+        "host": "Darwin",
+        "updater": "5449a8282091b3ed7eb1f3b706e636c313b91922ae39a911b9288ed68714240c",
+        "version": "2.1.358 (Claude Code)"
+      },
+      "measure_sha256": "035786bd49a79b6983af777f12d43324e60d74cbdca5b0279f48924555f35175",
+      "tests": {
+        "Update": 26,
+        "Restore": 5,
+        "Offline": 7,
+        "Kimi": 9
+      },
+      "contract": 521,
+      "p95": {
+        "checkout/1000/0": "в допуске",
+        "checkout/1000/1": "в допуске",
+        "checkout/10000/0": "шум",
+        "checkout/10000/1": "шум",
+        "checkout/100000/0": "в допуске",
+        "checkout/100000/1": "в допуске",
+        "gate_b/12/1": "шум",
+        "inspect/1000/0": "в допуске",
+        "inspect/1000/1": "шум",
+        "inspect/10000/0": "шум",
+        "inspect/10000/1": "в допуске",
+        "inspect/100000/0": "шум",
+        "inspect/100000/1": "в допуске",
+        "next/12/0": "в допуске",
+        "resume/12/0": "в допуске",
+        "state/12/0": "в допуске",
+        "state/100000/0": "шум"
+      },
+      "run": 51966267325,
+      "job": 160670603603,
+      "commit": "89575c1f7bc5755b14e2cd1bb2c898f0abb26938"
+    },
+    "ubuntu-24.04": {
+      "candidate": {
+        "engine_sha256": "84a80e70fe04077b4dbeaf2b0f77b2cc3c4fc0f0cc07342f5b7abbbebeca3c65",
+        "guard": "kimi/guard.json",
+        "payload_sha256": "38c1b4f7fe0c0ed3fded79a3084c899c204546dc8108a7a339f48fe95f5dc4b8",
+        "target": "linux-x86_64",
+        "updater_sha256": "131fbbe7156e1e6afd2669df3ddaaa0b002e9048108796fbca307fa2528d3773"
+      },
+      "log_sha256": "ffc163fb702c94a0044bf335db09a2ab78d7a5ae38302bfd587e8996080a74c8",
+      "installed": [
+        "test_contract_first_code_first",
+        "test_contract_first_tests_first",
+        "test_light_code_first",
+        "test_light_tests_first",
+        "test_migrate",
+        "test_operator",
+        "test_prototype_first_code_first",
+        "test_prototype_first_tests_first",
+        "test_spec_code_first",
+        "test_spec_tests_first"
+      ],
+      "path_probes": 4,
+      "cycle": {
+        "versions": {
+          "kimi": "2.11.0",
+          "claude": "2.1.358 (Claude Code)",
+          "codex": "codex-cli 0.180.0",
+          "agy": "1.6.4"
+        },
+        "rows": [
+          {
+            "phase": "install",
+            "sha256": "ba551f468526496d4ea3514089a4640b030e41f132fa005fe21fcf91de363353",
+            "clients": {
+              "kimi": {
+                "acp": "skill:deliver",
+                "expanded": true,
+                "local_reply": true
+              },
+              "codex": {
+                "skill": true,
+                "name": "deliver",
+                "before": "untrusted",
+                "after": "trusted",
+                "local_reply": true
+              },
+              "agy": {
+                "version": "2.8.0",
+                "strict": true,
+                "agents": 5
+              },
+              "claude": {
+                "version": "2.8.0",
+                "write_control": true,
+                "guard": true
+              }
+            },
+            "sequence": 1,
+            "pins": {
+              "one": 1
+            },
+            "launched": {
+              "one": {
+                "sequence": 1,
+                "clients": {
+                  "kimi": {
+                    "acp": "skill:deliver",
+                    "expanded": true,
+                    "local_reply": true
+                  },
+                  "codex": {
+                    "skill": true,
+                    "name": "deliver",
+                    "before": "untrusted",
+                    "after": "trusted",
+                    "local_reply": true
+                  },
+                  "agy": {
+                    "version": "2.8.0",
+                    "strict": true,
+                    "agents": 5
+                  },
+                  "claude": {
+                    "version": "2.8.0",
+                    "write_control": true,
+                    "guard": true
+                  }
+                }
+              }
+            },
+            "steps_after_switch": [
+              "green"
+            ],
+            "steps": [
+              "green"
+            ]
+          },
+          {
+            "phase": "update",
+            "sha256": "84a80e70fe04077b4dbeaf2b0f77b2cc3c4fc0f0cc07342f5b7abbbebeca3c65",
+            "clients": {
+              "kimi": {
+                "acp": "skill:deliver",
+                "expanded": true,
+                "local_reply": true
+              },
+              "codex": {
+                "skill": true,
+                "name": "deliver",
+                "before": "modified",
+                "after": "trusted",
+                "local_reply": true
+              },
+              "agy": {
+                "version": "2.8.0",
+                "strict": true,
+                "agents": 5
+              },
+              "claude": {
+                "version": "2.8.0",
+                "write_control": true,
+                "guard": true
+              }
+            },
+            "live_codex": {
+              "profile": "one",
+              "sequence": 1,
+              "trusted_before_and_after": true
+            },
+            "sequence": 2,
+            "pins": {
+              "one": 1
+            },
+            "launched": {
+              "one": {
+                "sequence": 1,
+                "clients": {
+                  "kimi": {
+                    "acp": "skill:deliver",
+                    "expanded": true,
+                    "local_reply": true
+                  },
+                  "codex": {
+                    "skill": true,
+                    "name": "deliver",
+                    "before": "trusted",
+                    "after": "trusted",
+                    "local_reply": true
+                  },
+                  "agy": {
+                    "version": "2.8.0",
+                    "strict": true,
+                    "agents": 5
+                  },
+                  "claude": {
+                    "version": "2.8.0",
+                    "write_control": true,
+                    "guard": true
+                  }
+                }
+              },
+              "two": {
+                "sequence": 2,
+                "clients": {
+                  "kimi": {
+                    "acp": "skill:deliver",
+                    "expanded": true,
+                    "local_reply": true
+                  },
+                  "codex": {
+                    "skill": true,
+                    "name": "deliver",
+                    "before": "untrusted",
+                    "after": "trusted",
+                    "local_reply": true
+                  },
+                  "agy": {
+                    "version": "2.8.0",
+                    "strict": true,
+                    "agents": 5
+                  },
+                  "claude": {
+                    "version": "2.8.0",
+                    "write_control": true,
+                    "guard": true
+                  }
+                }
+              }
+            },
+            "steps_after_switch": [
+              "review"
+            ],
+            "steps": [
+              "gate_b"
+            ]
+          },
+          {
+            "phase": "rollback",
+            "sha256": "ba551f468526496d4ea3514089a4640b030e41f132fa005fe21fcf91de363353",
+            "clients": {
+              "kimi": {
+                "acp": "skill:deliver",
+                "expanded": true,
+                "local_reply": true
+              },
+              "codex": {
+                "skill": true,
+                "name": "deliver",
+                "before": "modified",
+                "after": "trusted",
+                "local_reply": true
+              },
+              "agy": {
+                "version": "2.8.0",
+                "strict": true,
+                "agents": 5
+              },
+              "claude": {
+                "version": "2.8.0",
+                "write_control": true,
+                "guard": true
+              }
+            },
+            "live_codex": {
+              "profile": "two",
+              "sequence": 2,
+              "trusted_before_and_after": true
+            },
+            "sequence": 1,
+            "pins": {
+              "one": 1,
+              "two": 2,
+              "three": 1
+            },
+            "codex_gate_binding": {
+              "shared": false,
+              "pinned": true
+            },
+            "launched": {
+              "two": {
+                "sequence": 2,
+                "clients": {
+                  "kimi": {
+                    "acp": "skill:deliver",
+                    "expanded": true,
+                    "local_reply": true
+                  },
+                  "codex": {
+                    "skill": true,
+                    "name": "deliver",
+                    "before": "trusted",
+                    "after": "trusted",
+                    "local_reply": true
+                  },
+                  "agy": {
+                    "version": "2.8.0",
+                    "strict": true,
+                    "agents": 5
+                  },
+                  "claude": {
+                    "version": "2.8.0",
+                    "write_control": true,
+                    "guard": true
+                  }
+                }
+              },
+              "three": {
+                "sequence": 1,
+                "clients": {
+                  "kimi": {
+                    "acp": "skill:deliver",
+                    "expanded": true,
+                    "local_reply": true
+                  },
+                  "codex": {
+                    "skill": true,
+                    "name": "deliver",
+                    "before": "untrusted",
+                    "after": "trusted",
+                    "local_reply": true
+                  },
+                  "agy": {
+                    "version": "2.8.0",
+                    "strict": true,
+                    "agents": 5
+                  },
+                  "claude": {
+                    "version": "2.8.0",
+                    "write_control": true,
+                    "guard": true
+                  }
+                }
+              }
+            },
+            "steps_after_switch": [
+              "gate_b",
+              "review"
+            ],
+            "steps": [
+              "gate_b",
+              "gate_b"
+            ]
+          }
+        ],
+        "signed": {
+          "updater_sha256": "131fbbe7156e1e6afd2669df3ddaaa0b002e9048108796fbca307fa2528d3773",
+          "foreign_signature_rejected": true,
+          "successor_accepted_after_rotation": true
+        },
+        "kimi_sha256": "aa739dedcbad8c336663439275becc0db99467509201215999ab1f3ea0dd95d5",
+        "log_sha256": "ffc163fb702c94a0044bf335db09a2ab78d7a5ae38302bfd587e8996080a74c8",
+        "mentions": [
+          {
+            "linked": true,
+            "expanded": {
+              "control": false,
+              "$deliver": true,
+              "$deliver:deliver": false
+            }
+          },
+          {
+            "linked": false,
+            "expanded": {
+              "control": false,
+              "$deliver": true,
+              "$deliver:deliver": false
+            }
+          }
+        ]
+      },
+      "claude": {
+        "arch": "x86_64",
+        "cases": {
+          "corrected": {
+            "decision": "accepted",
+            "hooks": [
+              [
+                2,
+                0
+              ]
+            ],
+            "launched": true,
+            "stage": "combined"
+          },
+          "malformed": {
+            "decision": "hook refused",
+            "hooks": [
+              [
+                2,
+                0
+              ]
+            ],
+            "launched": false,
+            "stage": "combined"
+          },
+          "missing-file": {
+            "decision": "hook refused",
+            "hooks": [
+              [
+                2,
+                0
+              ]
+            ],
+            "launched": false,
+            "stage": "spec"
+          },
+          "objections": {
+            "decision": "objections",
+            "hooks": [
+              [
+                0
+              ]
+            ],
+            "launched": false,
+            "stage": "combined"
+          },
+          "schema": {
+            "decision": "hook refused",
+            "hooks": [
+              [
+                2,
+                0
+              ]
+            ],
+            "launched": false,
+            "stage": "combined"
+          },
+          "second-invalid": {
+            "decision": "hook refused",
+            "hooks": [
+              [
+                0
+              ],
+              [
+                2,
+                0
+              ]
+            ],
+            "launched": false,
+            "stage": "major"
+          },
+          "stale": {
+            "decision": "stale report",
+            "hooks": [
+              [
+                0
+              ]
+            ],
+            "launched": false,
+            "stage": "combined"
+          },
+          "two-roles": {
+            "decision": "accepted",
+            "hooks": [
+              [
+                0
+              ],
+              [
+                0
+              ]
+            ],
+            "launched": true,
+            "stage": "major"
+          },
+          "valid": {
+            "decision": "accepted",
+            "hooks": [
+              [
+                0
+              ]
+            ],
+            "launched": true,
+            "stage": "spec"
+          }
+        },
+        "cli": "b4867406bbf4053e627d466a46dde08b509962e4f0cd240deefc08ed440617d5",
+        "engine": "84a80e70fe04077b4dbeaf2b0f77b2cc3c4fc0f0cc07342f5b7abbbebeca3c65",
+        "host": "Linux",
+        "updater": "131fbbe7156e1e6afd2669df3ddaaa0b002e9048108796fbca307fa2528d3773",
+        "version": "2.1.358 (Claude Code)"
+      },
+      "measure_sha256": "ce1fc91ca67b36a0bc92c7b9bab31740120f5c096e4f6dbcece5b193addb5e1f",
+      "tests": {
+        "Update": 26,
+        "Restore": 5,
+        "Offline": 7,
+        "Kimi": 9
+      },
+      "contract": 521,
+      "p95": {
+        "checkout/1000/0": "в допуске",
+        "checkout/1000/1": "в допуске",
+        "checkout/10000/0": "в допуске",
+        "checkout/10000/1": "в допуске",
+        "checkout/100000/0": "в допуске",
+        "checkout/100000/1": "в допуске",
+        "gate_b/12/1": "в допуске",
+        "inspect/1000/0": "в допуске",
+        "inspect/1000/1": "в допуске",
+        "inspect/10000/0": "в допуске",
+        "inspect/10000/1": "в допуске",
+        "inspect/100000/0": "в допуске",
+        "inspect/100000/1": "в допуске",
+        "next/12/0": "в допуске",
+        "resume/12/0": "в допуске",
+        "state/12/0": "в допуске",
+        "state/100000/0": "в допуске"
+      },
+      "run": 51966267325,
+      "job": 160670603755,
+      "commit": "89575c1f7bc5755b14e2cd1bb2c898f0abb26938"
+    },
+    "ubuntu-24.04-arm": {
+      "candidate": {
+        "engine_sha256": "13a68fd0fb97753f631397028de563479c3cd3f9aff8f35ba72a1b6a88f3b5ad",
+        "guard": "kimi/guard.json",
+        "payload_sha256": "6fe7cd8a05abac32b6257ac5c09cc568310a58897429f09855600d00efac907a",
+        "target": "linux-aarch64",
+        "updater_sha256": "24d2e4a3b5953a8c02de7ce54115be45facac7c0ae1d7eb68d3e17cf2e482340"
+      },
+      "log_sha256": "eab8e0aed9caa7f5bd04a566947f2dcc7342a8cdb735d605b09956ff3ee78427",
+      "installed": [
+        "test_contract_first_code_first",
+        "test_contract_first_tests_first",
+        "test_light_code_first",
+        "test_light_tests_first",
+        "test_migrate",
+        "test_operator",
+        "test_prototype_first_code_first",
+        "test_prototype_first_tests_first",
+        "test_spec_code_first",
+        "test_spec_tests_first"
+      ],
+      "path_probes": 4,
+      "cycle": {
+        "versions": {
+          "kimi": "2.11.0",
+          "claude": "2.1.358 (Claude Code)",
+          "codex": "codex-cli 0.180.0",
+          "agy": "1.6.4"
+        },
+        "rows": [
+          {
+            "phase": "install",
+            "sha256": "eac399534d60c585c87ada62a7793c5609d895a9ed3aa06188aef1215a24d0cf",
+            "clients": {
+              "kimi": {
+                "acp": "skill:deliver",
+                "expanded": true,
+                "local_reply": true
+              },
+              "codex": {
+                "skill": true,
+                "name": "deliver",
+                "before": "untrusted",
+                "after": "trusted",
+                "local_reply": true
+              },
+              "agy": {
+                "version": "2.8.0",
+                "strict": true,
+                "agents": 5
+              },
+              "claude": {
+                "version": "2.8.0",
+                "write_control": true,
+                "guard": true
+              }
+            },
+            "sequence": 1,
+            "pins": {
+              "one": 1
+            },
+            "launched": {
+              "one": {
+                "sequence": 1,
+                "clients": {
+                  "kimi": {
+                    "acp": "skill:deliver",
+                    "expanded": true,
+                    "local_reply": true
+                  },
+                  "codex": {
+                    "skill": true,
+                    "name": "deliver",
+                    "before": "untrusted",
+                    "after": "trusted",
+                    "local_reply": true
+                  },
+                  "agy": {
+                    "version": "2.8.0",
+                    "strict": true,
+                    "agents": 5
+                  },
+                  "claude": {
+                    "version": "2.8.0",
+                    "write_control": true,
+                    "guard": true
+                  }
+                }
+              }
+            },
+            "steps_after_switch": [
+              "green"
+            ],
+            "steps": [
+              "green"
+            ]
+          },
+          {
+            "phase": "update",
+            "sha256": "13a68fd0fb97753f631397028de563479c3cd3f9aff8f35ba72a1b6a88f3b5ad",
+            "clients": {
+              "kimi": {
+                "acp": "skill:deliver",
+                "expanded": true,
+                "local_reply": true
+              },
+              "codex": {
+                "skill": true,
+                "name": "deliver",
+                "before": "modified",
+                "after": "trusted",
+                "local_reply": true
+              },
+              "agy": {
+                "version": "2.8.0",
+                "strict": true,
+                "agents": 5
+              },
+              "claude": {
+                "version": "2.8.0",
+                "write_control": true,
+                "guard": true
+              }
+            },
+            "live_codex": {
+              "profile": "one",
+              "sequence": 1,
+              "trusted_before_and_after": true
+            },
+            "sequence": 2,
+            "pins": {
+              "one": 1
+            },
+            "launched": {
+              "one": {
+                "sequence": 1,
+                "clients": {
+                  "kimi": {
+                    "acp": "skill:deliver",
+                    "expanded": true,
+                    "local_reply": true
+                  },
+                  "codex": {
+                    "skill": true,
+                    "name": "deliver",
+                    "before": "trusted",
+                    "after": "trusted",
+                    "local_reply": true
+                  },
+                  "agy": {
+                    "version": "2.8.0",
+                    "strict": true,
+                    "agents": 5
+                  },
+                  "claude": {
+                    "version": "2.8.0",
+                    "write_control": true,
+                    "guard": true
+                  }
+                }
+              },
+              "two": {
+                "sequence": 2,
+                "clients": {
+                  "kimi": {
+                    "acp": "skill:deliver",
+                    "expanded": true,
+                    "local_reply": true
+                  },
+                  "codex": {
+                    "skill": true,
+                    "name": "deliver",
+                    "before": "untrusted",
+                    "after": "trusted",
+                    "local_reply": true
+                  },
+                  "agy": {
+                    "version": "2.8.0",
+                    "strict": true,
+                    "agents": 5
+                  },
+                  "claude": {
+                    "version": "2.8.0",
+                    "write_control": true,
+                    "guard": true
+                  }
+                }
+              }
+            },
+            "steps_after_switch": [
+              "review"
+            ],
+            "steps": [
+              "gate_b"
+            ]
+          },
+          {
+            "phase": "rollback",
+            "sha256": "eac399534d60c585c87ada62a7793c5609d895a9ed3aa06188aef1215a24d0cf",
+            "clients": {
+              "kimi": {
+                "acp": "skill:deliver",
+                "expanded": true,
+                "local_reply": true
+              },
+              "codex": {
+                "skill": true,
+                "name": "deliver",
+                "before": "modified",
+                "after": "trusted",
+                "local_reply": true
+              },
+              "agy": {
+                "version": "2.8.0",
+                "strict": true,
+                "agents": 5
+              },
+              "claude": {
+                "version": "2.8.0",
+                "write_control": true,
+                "guard": true
+              }
+            },
+            "live_codex": {
+              "profile": "two",
+              "sequence": 2,
+              "trusted_before_and_after": true
+            },
+            "sequence": 1,
+            "pins": {
+              "one": 1,
+              "two": 2,
+              "three": 1
+            },
+            "codex_gate_binding": {
+              "shared": false,
+              "pinned": true
+            },
+            "launched": {
+              "two": {
+                "sequence": 2,
+                "clients": {
+                  "kimi": {
+                    "acp": "skill:deliver",
+                    "expanded": true,
+                    "local_reply": true
+                  },
+                  "codex": {
+                    "skill": true,
+                    "name": "deliver",
+                    "before": "trusted",
+                    "after": "trusted",
+                    "local_reply": true
+                  },
+                  "agy": {
+                    "version": "2.8.0",
+                    "strict": true,
+                    "agents": 5
+                  },
+                  "claude": {
+                    "version": "2.8.0",
+                    "write_control": true,
+                    "guard": true
+                  }
+                }
+              },
+              "three": {
+                "sequence": 1,
+                "clients": {
+                  "kimi": {
+                    "acp": "skill:deliver",
+                    "expanded": true,
+                    "local_reply": true
+                  },
+                  "codex": {
+                    "skill": true,
+                    "name": "deliver",
+                    "before": "untrusted",
+                    "after": "trusted",
+                    "local_reply": true
+                  },
+                  "agy": {
+                    "version": "2.8.0",
+                    "strict": true,
+                    "agents": 5
+                  },
+                  "claude": {
+                    "version": "2.8.0",
+                    "write_control": true,
+                    "guard": true
+                  }
+                }
+              }
+            },
+            "steps_after_switch": [
+              "gate_b",
+              "review"
+            ],
+            "steps": [
+              "gate_b",
+              "gate_b"
+            ]
+          }
+        ],
+        "signed": {
+          "updater_sha256": "24d2e4a3b5953a8c02de7ce54115be45facac7c0ae1d7eb68d3e17cf2e482340",
+          "foreign_signature_rejected": true,
+          "successor_accepted_after_rotation": true
+        },
+        "kimi_sha256": "aa739dedcbad8c336663439275becc0db99467509201215999ab1f3ea0dd95d5",
+        "log_sha256": "eab8e0aed9caa7f5bd04a566947f2dcc7342a8cdb735d605b09956ff3ee78427",
+        "mentions": [
+          {
+            "linked": true,
+            "expanded": {
+              "control": false,
+              "$deliver": true,
+              "$deliver:deliver": false
+            }
+          },
+          {
+            "linked": false,
+            "expanded": {
+              "control": false,
+              "$deliver": true,
+              "$deliver:deliver": false
+            }
+          }
+        ]
+      },
+      "claude": {
+        "arch": "aarch64",
+        "cases": {
+          "corrected": {
+            "decision": "accepted",
+            "hooks": [
+              [
+                2,
+                0
+              ]
+            ],
+            "launched": true,
+            "stage": "combined"
+          },
+          "malformed": {
+            "decision": "hook refused",
+            "hooks": [
+              [
+                2,
+                0
+              ]
+            ],
+            "launched": false,
+            "stage": "combined"
+          },
+          "missing-file": {
+            "decision": "hook refused",
+            "hooks": [
+              [
+                2,
+                0
+              ]
+            ],
+            "launched": false,
+            "stage": "spec"
+          },
+          "objections": {
+            "decision": "objections",
+            "hooks": [
+              [
+                0
+              ]
+            ],
+            "launched": false,
+            "stage": "combined"
+          },
+          "schema": {
+            "decision": "hook refused",
+            "hooks": [
+              [
+                2,
+                0
+              ]
+            ],
+            "launched": false,
+            "stage": "combined"
+          },
+          "second-invalid": {
+            "decision": "hook refused",
+            "hooks": [
+              [
+                0
+              ],
+              [
+                2,
+                0
+              ]
+            ],
+            "launched": false,
+            "stage": "major"
+          },
+          "stale": {
+            "decision": "stale report",
+            "hooks": [
+              [
+                0
+              ]
+            ],
+            "launched": false,
+            "stage": "combined"
+          },
+          "two-roles": {
+            "decision": "accepted",
+            "hooks": [
+              [
+                0
+              ],
+              [
+                0
+              ]
+            ],
+            "launched": true,
+            "stage": "major"
+          },
+          "valid": {
+            "decision": "accepted",
+            "hooks": [
+              [
+                0
+              ]
+            ],
+            "launched": true,
+            "stage": "spec"
+          }
+        },
+        "cli": "8e28298e689f84b8fbe66f09ecf9acade601a50383a2bf4631bb33dd1c21c401",
+        "engine": "13a68fd0fb97753f631397028de563479c3cd3f9aff8f35ba72a1b6a88f3b5ad",
+        "host": "Linux",
+        "updater": "24d2e4a3b5953a8c02de7ce54115be45facac7c0ae1d7eb68d3e17cf2e482340",
+        "version": "2.1.358 (Claude Code)"
+      },
+      "measure_sha256": "6e6b174558335f8b27b9a30c3b3eed03959bfa1d471e5d308e3fc3f1f57dc82e",
+      "tests": {
+        "Update": 26,
+        "Restore": 5,
+        "Offline": 7,
+        "Kimi": 9
+      },
+      "contract": 521,
+      "p95": {
+        "checkout/1000/0": "в допуске",
+        "checkout/1000/1": "в допуске",
+        "checkout/10000/0": "в допуске",
+        "checkout/10000/1": "в допуске",
+        "checkout/100000/0": "в допуске",
+        "checkout/100000/1": "в допуске",
+        "gate_b/12/1": "в допуске",
+        "inspect/1000/0": "в допуске",
+        "inspect/1000/1": "в допуске",
+        "inspect/10000/0": "в допуске",
+        "inspect/10000/1": "в допуске",
+        "inspect/100000/0": "в допуске",
+        "inspect/100000/1": "в допуске",
+        "next/12/0": "в допуске",
+        "resume/12/0": "в допуске",
+        "state/12/0": "в допуске",
+        "state/100000/0": "в допуске"
+      },
+      "run": 51966267325,
+      "job": 160670603712,
+      "commit": "89575c1f7bc5755b14e2cd1bb2c898f0abb26938"
+    }
+  }
+}

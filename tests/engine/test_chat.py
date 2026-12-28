@@ -12,6 +12,7 @@ from deliver_engine import cli
 from deliver_engine.workspace import ROOT
 
 BIN = ROOT / "bin/deliver-engine"
+INSTALL_28 = "tests/install3/fixtures/frozen-2.8.sh"
 
 
 class ChatFixture(Sandbox):
@@ -154,7 +155,7 @@ class Chat(ChatFixture):
         original = '{"hooks":{"UserPromptSubmit":[{"hooks":[{"type":"command","command":"other"}]}]}}'
         hooks.write_text(original)
         for _ in range(2):
-            subprocess.check_output(["bash", ROOT / "scripts/install.sh", "--target", "codex",
+            subprocess.check_output(["bash", ROOT / INSTALL_28, "--target", "codex",
                                      "--chat-approvals"], cwd=self.main)
         groups = json.loads(hooks.read_text())["hooks"]["UserPromptSubmit"]
         self.assertEqual(len(groups), 2)
@@ -167,7 +168,7 @@ class Chat(ChatFixture):
     def test_codex_sync_from_chat_outside_repo(self):
         self.host = "codex"
         os.environ["CODEX_THREAD_ID"] = self.sid
-        subprocess.check_output(["bash", ROOT / "scripts/install.sh", "--target", "codex",
+        subprocess.check_output(["bash", ROOT / INSTALL_28, "--target", "codex",
                                  "--chat-approvals"], cwd=self.main)
         self.auto_gate()
         gate = self.run_cli("--compact", "next")
@@ -209,7 +210,7 @@ class Chat(ChatFixture):
         from deliver_engine import receipts
         self.host = "codex"
         os.environ["CODEX_THREAD_ID"] = self.sid
-        subprocess.check_output(["bash", ROOT / "scripts/install.sh", "--target", "codex",
+        subprocess.check_output(["bash", ROOT / INSTALL_28, "--target", "codex",
                                  "--chat-approvals"], cwd=self.main)
         gate = self.gate()
         result = dict(chunk_id="3efcd7", exit_code=0, output=json.dumps(gate) + "\n")

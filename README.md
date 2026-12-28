@@ -4,148 +4,146 @@ End-to-end ticket delivery workflow for any git repository: worktree isolation (
 
 Works from a single source of truth across **Claude Code**, **Antigravity**, **Codex**, and **Kimi Code**.
 
-## Experimental workflow engine
+## Deliver 3.0.0
 
-Run `bin/deliver-engine set-default enforce` to opt into v2 for this user.
-Use `bin/deliver-engine set-default legacy` to roll back. Existing flows keep their mode. The default stays on the legacy
-workflow during the pilot. Review [the operator guide](docs/engine.md),
-[transition rules](docs/engine-routes.md), [host limitations](docs/hosts.md)
-and [measurement results](docs/reliability.md) before enabling it.
-Keep Git publication credentials under operator control.
+Deliver 3 uses the Rust engine and the v2 state format. `enforce` is the only working
+mode. Gate B remains mandatory. The legacy workflow and `set-default` have been removed.
+The native package includes the engine, client adapters, reviewer instructions, schemas and
+hooks. Installation and normal use require no Python interpreter or Rust toolchain.
+Bring Git, your AI client and your project's own build and test tools. Publication also
+requires the appropriate forge CLI and credentials.
 
-- `bin/deliver-engine` owns v2 state, approvals, checks and recovery.
-- `bin/deliver-metrics` summarizes local measurements.
-- `lib/deliver_engine/` contains the Python 3.9+ runtime.
-- `schemas/flow-{state,event}-v2.schema.json` describe persisted records.
+The signed package is the installation source. The checkout still contains the 2.8
+reference implementation for compatibility testing. Loading this checkout directly as
+a plugin would bypass the native package.
 
-### Deliver 2.4
-
-Use [role handoffs and scoped reads](docs/context.md) for fresh workers.
-[Grouped checks and compact output](docs/operations.md) reduce routine
-commands while preserving evidence and approvals. Audit local Codex usage
-with `bin/deliver-metrics --token-manifest manifest.json` following the
-[measurement guide](docs/reliability.md). See the [paired pilot](docs/context-pilot.md)
-for results and limitations.
-
-### Deliver 2.3
-
-Preview repository-wide GitHub reconciliation with
-`bin/deliver reconcile --all --dry-run`. Run `bin/deliver reconcile --all`
-to record verified results. The engine tracks CI success, PR merge and
-delivery completion separately. See [reconciliation](docs/diagnostics.md#reconcile-a-github-publication).
-
-Use `bin/deliver` as a short alias for `bin/deliver-engine`.
-Run `doctor` to check the installation and `status --all` to inspect active
-worktrees. Run `analyze` inside a flow to compare commands and preview label
-rules. See [diagnostics and local alerts](docs/diagnostics.md), [required CI
-checks](docs/ci.md), [recovery](docs/engine.md) and [versioned metrics](docs/reliability.md).
-
-### Chat decisions in v2
-
-Claude Code uses the bundled UserPromptSubmit hook. For local Codex, opt in
-during installation with `bash scripts/install.sh --target codex --chat-approvals`.
-Review the new chat-gate.py command in [Codex /hooks](https://developers.openai.com/codex/hooks/)
-and start a fresh session. Select v2 as described above. At a gate, reply
-with just `yes` or `no` (Russian `да` or `нет`). For new v2 chat flows the skill shows the publication
-plan at Gate B. Approval authorizes the engine to commit, push, create the
-labeled PR/MR and watch CI without another terminal prompt.
-See [configuration and limits](docs/hosts.md#chat-decisions).
-
-## Structure
-
-- `skills/deliver/` — agent-neutral orchestrator `SKILL.md` and lightweight `templates/spec.md`
-- `agents/` — role contracts (`deliver-spec-reviewer`, `deliver-implementer`, `deliver-tester`, `deliver-code-reviewer`, `deliver-correctness-reviewer`)
-- `bin/` — portable CLI validators and report tools (`check-main-checkout.sh`, `lint-spec.sh`, `validate-review-json.sh`, `merge-review-reports.sh`, `notify-gate.sh`, `route-steps.sh`, `watch-pipeline.sh`)
-- `docs/spikes/` — architectural spike notes (e.g. `07-code-review-integration.md`, `09-steward-forge-support.md`)
-- `lib/active-flow.sh` — shared active-flow definition (`done != true`, mtime < 12h, worktree exists)
-- `schemas/` — JSON Schemas for review reports and flow state
-- `.claude-plugin/` + `hooks/` + `scripts/statusline.sh` — **Claude Code** plugin, hooks, and statusLine
-- `adapters/antigravity/plugin.json` — **Antigravity** plugin manifest
-- `scripts/install.sh` — universal installer for all 4 agents
-- `evals/` — role-level eval suite + spec corpus for `claude plugin eval`
-- `tests/` — deterministic unit tests for `bin/`, `lib/`, `hooks/`, and `statusline.sh`
+**Upgrading from 2.8.0?** Check `status --all` in each repository and finish unpinned
+work before replacing a shared registration. Follow the first-install instructions
+with a new native store. Existing v2 worktrees keep their journals. A v1 import
+requires an explicit `migrate` and keeps the original as `state.v1.json`. If an older
+manual publication has no recorded origin, verify the remote before resuming CI.
 
 ## Execution Profile by Class
 
 | Class | Writers | Step 4 (Spec Review) | Step 8 (Code Review) |
 |---|---|---|---|
 | `patch` (`light`) | Orchestrator directly in worktree | Skipped (intake 3–5 line plan) | 1 reviewer (`deliver-correctness-reviewer`, `review_scope: "combined"`) |
-| `minor` | `deliver-implementer` + `deliver-tester` | `bin/lint-spec.sh` (0 tokens) + Gate A | 1 reviewer (`deliver-correctness-reviewer`, `review_scope: "combined"`) |
-| `major` | `deliver-implementer` + `deliver-tester` | `bin/lint-spec.sh` + `deliver-spec-reviewer` + Gate A | 2 parallel reviewers (`deliver-code-reviewer` + `deliver-correctness-reviewer`) + engine merge (legacy CLI `merge-review-reports.sh`) |
+| `minor` | `deliver-implementer` + `deliver-tester` | `deliver-engine lint-spec` (0 tokens) + Gate A | 1 reviewer (`deliver-correctness-reviewer`, `review_scope: "combined"`) |
+| `major` | `deliver-implementer` + `deliver-tester` | `deliver-engine lint-spec` + `deliver-spec-reviewer` + Gate A | 2 parallel reviewers (`deliver-code-reviewer` + `deliver-correctness-reviewer`) + engine merge |
 
 ## Installation
 
-Install for all supported agents at once (idempotent):
+Download the archive for your system from [Deliver 3.0.0](https://github.com/msemerkov/deliver-plugin/releases/tag/deliver--v3.0.0).
+
+| System | Archive |
+|---|---|
+| macOS Apple Silicon | `deliver-3.0.0-macos-arm64.tar.gz` |
+| macOS Intel | `deliver-3.0.0-macos-x86_64.tar.gz` |
+| Linux arm64 | `deliver-3.0.0-linux-arm64.tar.gz` |
+| Linux x86_64 | `deliver-3.0.0-linux-x86_64.tar.gz` |
+
+Linux requires glibc 2.34 or newer, libgcc_s and libm.
+
+**Before extracting**, confirm the archive's SHA-256 through an independent trusted
+channel. Alternatively, verify the raw Ed25519 signature `SHA256SUMS.sig` on
+`SHA256SUMS` using an independently authenticated `release.der`, then compare your
+archive with its entry. The release includes the public recovery key `recovery.der`
+and a `trust.json` record. Files from the same download location alone cannot establish
+initial trust. These are Deliver signatures. The macOS archives carry no Apple Developer
+ID signature or notarization.
+
+Extract the verified archive and open its top-level directory. It contains `install.sh`,
+`deliver-update`, `bootstrap.kit`, `release.bundle` and this README. Obtain the trusted
+SHA-256 fingerprints of the updater and bootstrap kit for your platform independently.
+Set `UPDATER_SHA256` and `KIT_SHA256` to those lowercase hex values. Use a new store
+under a private parent outside any project. For a first installation in Codex, run
 
 ```sh
-bash scripts/install.sh --target all
+tool="$PWD/deliver-update"
+store="$HOME/.deliver-native"
+/bin/sh ./install.sh --target codex --store "$store" \
+  --updater "$tool" --updater-sha256 "$UPDATER_SHA256" \
+  --kit "$PWD/bootstrap.kit" --kit-sha256 "$KIT_SHA256" \
+  --bundle "$PWD/release.bundle"
 ```
 
-Or pick a specific agent:
+The first release sequence is `1`. Claude displays the plugin version as `3.0.0+1`.
 
-| Agent | Command | Install location |
-|---|---|---|
-| Claude Code | `bash scripts/install.sh --target claude` | `deliver@deliver-local` (local marketplace) |
-| Antigravity | `bash scripts/install.sh --target antigravity` | `~/.gemini/config/plugins/deliver/` (renders native `subagent: true` agents via `scripts/render-antigravity-agents.sh`) |
-| Codex | `bash scripts/install.sh --target codex` | `~/.codex/skills/deliver/` |
-| Kimi Code | `bash scripts/install.sh --target kimi-code` | `~/.kimi/skills/deliver/` |
+| Target | Registration |
+|---|---|
+| `codex` | `$CODEX_HOME/skills/deliver` or `~/.codex/skills/deliver`. Add `--chat-approvals` for the optional hook. Review hook trust in Codex after each change. |
+| `kimi-code` | `~/.kimi-code/skills/deliver` and the main checkout guard in `~/.kimi-code/config.toml`. Existing custom hook lists require manual review. |
+| `antigravity` | `~/.gemini/config/plugins/deliver` with native agents. |
+| `claude` | The Claude CLI registers `deliver@deliver-local` from the signed release. |
+| `all` | Default. Skips Claude if the CLI is absent. |
 
-In Codex CLI, invoke `$deliver` or select it from `/skills`. In ChatGPT, use
-`@` to look up the skill. The installer copies
-`SKILL.md` because Codex skips symlinked skill files. Re-run the Codex installer
-after updating the skill. The supporting directories remain linked.
+Keep user decisions and publication credentials under operator control. In Codex,
+select `$deliver` or use `/skills`. In Claude Code use `/deliver`. Use `/deliver resume`
+to continue from the linked worktree. Preserve unknown or damaged state for inspection.
 
-Automatic `PreToolUse` / `SubagentStop` hooks (`hooks/hooks.json`) are Claude Code-specific; other hosts enforce isolation and schema validation via `bin/` scripts and post-dispatch `git status` checks.
+Run `doctor` from the installed skill to check client registration. When calling the
+release binary directly, use `doctor --host kimi-code` or `doctor --host antigravity`
+for those clients. Run Claude diagnostics inside a plugin session. Codex supports
+terminal approvals without the optional chat hook.
 
-### Claude Code statusLine & stable/dev workflow
+### Updates and rollback
 
-- **StatusLine (optional):** point `statusLine` in `~/.claude/settings.json` to `scripts/statusline.sh`:
-  ```json
-  {
-    "statusLine": {
-      "type": "command",
-      "command": "bash <repo-path>/scripts/statusline.sh"
-    }
-  }
-  ```
-- **Stable:** installed via `deliver@deliver-local`.
-- **Dev:** develop in a git worktree of this repo and test in an isolated session:
-  ```sh
-  claude --plugin-dir <worktree-path>
-  ```
-  When ready, merge to `main`, bump `version` in `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, and `adapters/antigravity/plugin.json`, tag (`claude plugin tag .`), and re-run `bash scripts/install.sh --target claude`.
-
-## Legacy pipeline watch
-
-GitLab requires the full SHA of the pushed commit as the third argument.
-After a follow-up push update `pushed_sha` in `state.json` before restarting
-the watch. Only a matching pipeline can complete the flow. A timeout keeps
-the state available for `/deliver resume`.
+Keep the verified updater and trust material. Verify the updater independently before
+invoking it directly. Before switching a shared client, inspect `status --all` in
+each repository and finish unpinned work. Keep active tasks on their original
+[pinned profile](https://github.com/msemerkov/deliver-plugin/blob/deliver--v3.0.0/updater-rs/README.md#профиль-процесса). From the verified newer archive,
+set `UPDATER_SHA256` to the trusted fingerprint for that updater. Set `store` to the
+existing store and omit both kit arguments. Each sequence can be installed once. If
+registration fails after installation, inspect the reported client and repeat only
+`register` with the selected target.
 
 ```sh
-bin/watch-pipeline.sh gitlab "$mr_iid" "$pushed_sha"
-bin/watch-pipeline.sh github "$pr_number"
+tool="$PWD/deliver-update"
+/bin/sh ./install.sh --target codex --store "$store" \
+  --updater "$tool" --updater-sha256 "$UPDATER_SHA256" \
+  --bundle "$PWD/release.bundle" || exit 1
+release=$("$tool" verify "$store") || exit 1
+"$release/plugin/bin/deliver-engine" doctor
 ```
 
-## Verification
+The installer preserves replaced registrations outside skill discovery and prints their
+locations. It updates clients one at a time.
+To return the selected client to a previously installed, trusted sequence, set `PREVIOUS_SEQUENCE` to its number and run
 
-Run the offline engine suite from the repository root with
-`python3 -m unittest discover -s tests/engine -v`. The optional full JSON
-Schema check uses the test-only dependency described in
-[reliability.md](docs/reliability.md). The local tests use temporary Git
-remotes and simulated operator and forge responses.
+```sh
+"$tool" select "$store" "$PREVIOUS_SEQUENCE" &&
+  "$tool" register "$store" codex
+```
 
+Restart the affected client. The [updater guide](https://github.com/msemerkov/deliver-plugin/blob/deliver--v3.0.0/updater-rs/README.md) covers key rotation,
+recovery, task profiles and local package preparation. The [migration record](https://github.com/msemerkov/deliver-plugin/blob/deliver--v3.0.0/docs/rust-migration.md)
+documents the compatibility checks and limitations.
 
-- Deterministic unit tests (free, fast):
-  ```sh
-  bash tests/test-hooks-and-statusline.sh
-  ```
-- Claude Code plugin validation & token inventory:
-  ```sh
-  claude plugin validate .
-  claude plugin details deliver@deliver-local
-  ```
-- Role evals (see `evals/README.md`):
-  ```sh
-  claude plugin eval . --scaffold --runs 1 --max-cost-usd 2.00 --no-publish
-  ```
+### Verification scope
+
+The [3.0.0 test report](https://github.com/msemerkov/deliver-plugin/blob/deliver--v3.0.0/evals/portability/native3.md) covers native installation
+on all four platforms. The macOS arm64 run used a local Mac. GitHub Actions covered
+macOS Intel and both Linux architectures. The four real clients ran on macOS arm64 with
+disposable profiles and local model responses. Publication tests used local Git
+repositories and simulated forge responses. The external CI comparison pilot
+was cancelled. Testing on pristine macOS installations remains outstanding.
+
+## Developer verification
+
+The following checks use local test keys and disposable profiles. Python, OpenSSL and Rust
+are build and test dependencies. Run from the repository root, where the installer
+is named `scripts/install.sh`.
+
+```sh
+cargo build --manifest-path engine-rs/Cargo.toml --release --locked
+cargo build --manifest-path updater-rs/Cargo.toml --release --locked
+/bin/sh tests/install3/check.sh
+python3 -IB evals/portability/test_stage3.py
+python3 -IB tests/install3/test_registration.py
+python3 -IB tests/install3/test_active.py
+python3 -IB evals/portability/test_restore123.py
+```
+
+The [historical regression suite](https://github.com/msemerkov/deliver-plugin/tree/deliver--v3.0.0/tests/engine/) exercises the 2.8 reference implementation.
+Run `bash engine-rs/check-release.sh` to compare the Rust release with the frozen reference.
+See [role evaluations](https://github.com/msemerkov/deliver-plugin/blob/deliver--v3.0.0/evals/README.md) for separate model-backed experiments.

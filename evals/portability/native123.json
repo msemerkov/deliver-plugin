@@ -1,0 +1,160 @@
+{
+  "reference": "72239d5831256c8a9e9bacc83c49cdbfcff894c4",
+  "platforms": [
+    "macOS-arm64",
+    "Linux-arm64"
+  ],
+  "per_platform": {
+    "legacy_compat": {
+      "cargo_passed": 7,
+      "cargo_helpers_excluded": 5,
+      "suites_passed": {
+        "contract.py": 3,
+        "next_contract.py": 31,
+        "read_contract.py": 46,
+        "client_contract.py": 12,
+        "context_contract.py": 26,
+        "intake_contract.py": 21,
+        "migration_contract.py": 20,
+        "event_contract.py": 24,
+        "metrics_contract.py": 19,
+        "checks_contract.py": 48,
+        "spec_contract.py": 14,
+        "ci_contract.py": 49,
+        "publish_contract.py": 22,
+        "chat_contract.py": 20,
+        "hook_contract.py": 27,
+        "stop_contract.py": 15,
+        "merge_contract.py": 11,
+        "admission_contract.py": 15,
+        "recovery_contract.py": 20,
+        "operator_contract.py": 24,
+        "maintenance_contract.py": 20,
+        "alerts_contract.py": 11,
+        "evals/rust/compare.py": 15
+      },
+      "total_passed": 520,
+      "guidance_table": "ok",
+      "smoke": "ok"
+    },
+    "native_release": {
+      "cli_contract_passed": 6,
+      "path_probes": [
+        {
+          "profile": "junit",
+          "sentinels": false,
+          "commands": [
+            "analyze",
+            "chat-gate",
+            "doctor",
+            "event",
+            "evidence",
+            "guard-main-checkout",
+            "init",
+            "lint-spec",
+            "matrix",
+            "merge-review-reports",
+            "metrics",
+            "mode",
+            "next",
+            "notify-gate",
+            "preflight",
+            "profile",
+            "resume",
+            "session-env",
+            "status",
+            "statusline",
+            "steps",
+            "subagent-stop",
+            "validate-review-json",
+            "validate-state",
+            "watch-pipeline",
+            "watchdog"
+          ],
+          "step": "gate_b",
+          "attempts": []
+        },
+        {
+          "profile": "junit",
+          "sentinels": true,
+          "commands": [
+            "analyze",
+            "chat-gate",
+            "doctor",
+            "event",
+            "evidence",
+            "guard-main-checkout",
+            "init",
+            "lint-spec",
+            "matrix",
+            "merge-review-reports",
+            "metrics",
+            "mode",
+            "next",
+            "notify-gate",
+            "preflight",
+            "profile",
+            "resume",
+            "session-env",
+            "status",
+            "statusline",
+            "steps",
+            "subagent-stop",
+            "validate-review-json",
+            "validate-state",
+            "watch-pipeline",
+            "watchdog"
+          ],
+          "step": "gate_b",
+          "attempts": []
+        },
+        {
+          "profile": "python-script",
+          "sentinels": false,
+          "rejected_before_init": true,
+          "attempts": []
+        },
+        {
+          "profile": "python-script",
+          "sentinels": true,
+          "rejected_before_init": true,
+          "attempts": []
+        }
+      ]
+    }
+  },
+  "macOS_only": {
+    "python_engine_passed": 298,
+    "hooks_and_statusline_passed": 247
+  },
+  "linux_native_diff": {
+    "tests": 520,
+    "matched": 496,
+    "unmatched": [
+      "Chat.test_codex_registration",
+      "Read.test_doctor_without_python",
+      "Read.test_doctor",
+      "Read.test_six_commands",
+      "Intake.test_spec",
+      "Migration.test_rejections",
+      "Migration.test_tests_first",
+      "Regression.test_build_failure_is_not_test_evidence",
+      "Regression.test_changed_test_replays_on_base",
+      "Regression.test_drift_rejects_even_valid_assertion",
+      "Regression.test_import_error_retry_replay",
+      "Regression.test_invalidated_red_uses_original_head",
+      "Regression.test_non_assertions",
+      "Regression.test_old_red_cannot_reach_gate_b",
+      "Regression.test_recover_missing_red_log",
+      "Local.test_named_test_only_red",
+      "MixedRoutes.test_contract_first",
+      "MixedRoutes.test_prototype_tests_first",
+      "MixedRoutes.test_spec_tests_first",
+      "Lint.test_cli",
+      "Replay.test_codex_reject",
+      "Codex.test_late_flush_then_sync",
+      "Merge.test_errors",
+      "Alerts.test_helper"
+    ]
+  }
+}

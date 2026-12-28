@@ -1,0 +1,49 @@
+name: Pilot 97
+on:
+  pull_request:
+    types: [opened]
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    name: pilot97-check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Require a same-repository light draft
+        env:
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          DRAFT: ${{ github.event.pull_request.draft }}
+        run: |
+          test "$HEAD_REPO" = "$GITHUB_REPOSITORY"
+          test "$DRAFT" = true
+          [[ "$GITHUB_HEAD_REF" =~ ^pilot97/0[12]-light$ ]]
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Check exact parent and file scope
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$HEAD_SHA"
+          test "$(git log -1 --format=%P)" = "$BASE"
+          case "$GITHUB_HEAD_REF" in
+            pilot97/01-light) product=token_audit; number=01 ;;
+            pilot97/02-light) product=metrics; number=02 ;;
+            *) exit 1 ;;
+          esac
+          test "$(git diff --name-status --no-renames "$BASE" HEAD)" = "$(printf 'M\tdeliver_engine/%s.py\nA\ttest_%s.py' "$product" "$number")"
+          for file in "deliver_engine/$product.py" "test_$number.py"; do
+            test "$(git ls-tree HEAD -- "$file" | cut -d' ' -f1)" = 100644
+          done
+          git archive HEAD deliver_engine checks.py "test_$number.py" > "$RUNNER_TEMP/inputs.tar"
+      - name: Run without network, credentials or repository history
+        run: |
+          docker run --rm -i --network none --read-only --cap-drop ALL --security-opt no-new-privileges \
+            --user 65534:65534 --pids-limit 64 --memory 512m --cpus 1 --tmpfs /tmp:rw,noexec,nosuid,size=32m \
+            python:3.13-slim-bookworm@sha256:e7eb637a371cde6969075753238611dfda78dc9eeea4b5790708ebf4f1addee7 \
+            sh -ec 'cd /tmp; tar --no-same-owner -xf -; python3 -ISB checks.py; python3 -ISB test_0?.py' < "$RUNNER_TEMP/inputs.tar"

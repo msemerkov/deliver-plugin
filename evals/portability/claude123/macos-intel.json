@@ -1,0 +1,112 @@
+{
+  "arch": "x86_64",
+  "cases": {
+    "corrected": {
+      "decision": "accepted",
+      "hooks": [
+        [
+          2,
+          0
+        ]
+      ],
+      "launched": true,
+      "stage": "combined"
+    },
+    "malformed": {
+      "decision": "hook refused",
+      "hooks": [
+        [
+          2,
+          0
+        ]
+      ],
+      "launched": false,
+      "stage": "combined"
+    },
+    "missing-file": {
+      "decision": "hook refused",
+      "hooks": [
+        [
+          2,
+          0
+        ]
+      ],
+      "launched": false,
+      "stage": "spec"
+    },
+    "objections": {
+      "decision": "objections",
+      "hooks": [
+        [
+          0
+        ]
+      ],
+      "launched": false,
+      "stage": "combined"
+    },
+    "schema": {
+      "decision": "hook refused",
+      "hooks": [
+        [
+          2,
+          0
+        ]
+      ],
+      "launched": false,
+      "stage": "combined"
+    },
+    "second-invalid": {
+      "decision": "hook refused",
+      "hooks": [
+        [
+          0
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      "launched": false,
+      "stage": "major"
+    },
+    "stale": {
+      "decision": "stale report",
+      "hooks": [
+        [
+          0
+        ]
+      ],
+      "launched": false,
+      "stage": "combined"
+    },
+    "two-roles": {
+      "decision": "accepted",
+      "hooks": [
+        [
+          0
+        ],
+        [
+          0
+        ]
+      ],
+      "launched": true,
+      "stage": "major"
+    },
+    "valid": {
+      "decision": "accepted",
+      "hooks": [
+        [
+          0
+        ]
+      ],
+      "launched": true,
+      "stage": "spec"
+    }
+  },
+  "cli": "eecc86ad5372e942031159798bd6a37d2652a57fc750fabde95469ee72310870",
+  "engine": "cdd430a2b3fa9236eb6d13d69881ddb360a708268ed8afdfab03f2644cc650e4",
+  "host": "Darwin",
+  "updater": "2a08dd6b38898f0480cbbdc7555bce2832d6987ade8c74a1cad723250319b8f1",
+  "version": "2.1.358 (Claude Code)",
+  "log_sha256": "c9c668978bffee069b6edb28749190a5c98b41d0bfc13298bc00e60c7bca8a94"
+}

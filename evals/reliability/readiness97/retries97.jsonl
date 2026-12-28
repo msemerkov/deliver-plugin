@@ -1,0 +1,15 @@
+{"fault": "", "step": 0, "retries": 0, "percent": 89, "posts": 2, "reads": 3, "reason": null, "pending": null, "stop": null}
+{"fault": "", "step": 0, "retries": 0, "percent": 90, "posts": 1, "reads": 2, "reason": "stopped", "pending": "steps97", "stop": "unresolved agent turn"}
+{"fault": "503", "step": 1, "retries": 0, "percent": 89, "posts": 1, "reads": 1, "reason": "stopped", "pending": "steps97", "stop": "unresolved agent turn"}
+{"fault": "503", "step": 2, "retries": 0, "percent": 89, "posts": 2, "reads": 2, "reason": "stopped", "pending": "steps97", "stop": "unresolved agent turn"}
+{"fault": "503", "step": 2, "retries": 1, "percent": 89, "posts": 3, "reads": 3, "reason": null, "pending": null, "stop": null}
+{"fault": "stream", "step": 1, "retries": 0, "percent": 89, "posts": 1, "reads": 1, "reason": "stopped", "pending": "steps97", "stop": "unresolved agent turn"}
+{"fault": "stream", "step": 2, "retries": 0, "percent": 89, "posts": 2, "reads": 2, "reason": "stopped", "pending": "steps97", "stop": "unresolved agent turn"}
+{"fault": "stream", "step": 2, "retries": 1, "percent": 89, "posts": 2, "reads": 2, "reason": "stopped", "pending": "steps97", "stop": "unresolved agent turn"}
+{"fault": "disconnect", "step": 1, "retries": 0, "percent": 89, "posts": 1, "reads": 1, "reason": "stopped", "pending": "steps97", "stop": "unresolved agent turn"}
+{"fault": "disconnect", "step": 2, "retries": 0, "percent": 89, "posts": 2, "reads": 2, "reason": "stopped", "pending": "steps97", "stop": "unresolved agent turn"}
+{"fault": "disconnect", "step": 2, "retries": 1, "percent": 89, "posts": 3, "reads": 3, "reason": null, "pending": null, "stop": null}
+{"fault": "429", "step": 1, "retries": 0, "percent": 89, "posts": 1, "reads": 1, "reason": "stopped", "pending": "steps97", "stop": "unresolved agent turn"}
+{"fault": "429", "step": 2, "retries": 0, "percent": 89, "posts": 2, "reads": 2, "reason": "stopped", "pending": "steps97", "stop": "unresolved agent turn"}
+{"fault": "401", "step": 1, "retries": 0, "percent": 89, "posts": 1, "reads": 1, "reason": "stopped", "pending": "steps97", "stop": "unresolved agent turn"}
+{"fault": "401", "step": 2, "retries": 0, "percent": 89, "posts": 2, "reads": 2, "reason": "stopped", "pending": "steps97", "stop": "unresolved agent turn"}

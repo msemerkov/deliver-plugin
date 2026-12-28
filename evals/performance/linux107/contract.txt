@@ -1,0 +1,31 @@
+......
+----------------------------------------------------------------------
+Ran 6 tests in 1.507s
+
+OK
+......
+----------------------------------------------------------------------
+Ran 6 tests in 1.231s
+
+OK
+test_budget_not_ignored (__main__.Boundaries.test_budget_not_ignored) ... ok
+test_interactive (__main__.Boundaries.test_interactive) ... ok
+test_only_read_commands (__main__.Boundaries.test_only_read_commands) ... ok
+test_shadow (__main__.Boundaries.test_shadow) ... ok
+test_snapshot_and_cache (__main__.Boundaries.test_snapshot_and_cache) ... ok
+test_validation (__main__.Boundaries.test_validation) ... ok
+test_advice_cannot_change_active_route (__main__.Contract.test_advice_cannot_change_active_route) ... ok
+test_invalid_state (__main__.Contract.test_invalid_state) ... ok
+test_preflight_without_state_is_read_only (__main__.Contract.test_preflight_without_state_is_read_only) ... ok
+test_replay (__main__.Contract.test_replay) ... ok
+test_snapshot_and_next (__main__.Contract.test_snapshot_and_next) ... ok
+test_stale_approval (__main__.Contract.test_stale_approval) ... ok
+test_contract_first (__main__.Major.test_contract_first) ... ok
+test_prototype_first (__main__.Major.test_prototype_first) ... ok
+test_spec (__main__.Major.test_spec) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 5.380s
+
+OK
+{"--shadow next": 1, "--shadow validate-state": 1, "[Errno 2] No such file or directory: '.agents/deliver/state.json'": 1, "gate_b_required": 2, "incompatible_route": 2, "invalid_binding": 2, "invalid_journal": 4, "invalid_order": 2, "invalid_publication": 2, "invalid_route": 2, "main_checkout_changed:product": 1, "main_confirmation_required": 1, "missing_publication": 2, "next": 31, "snapshot": 44, "snapshot --inspect": 44, "state_checksum_mismatch": 2, "unconfirmed_local_checks": 2, "unsafe_state_file": 1, "unsupported_command": 9, "unsupported_publication_step": 8, "unsupported_state_use_migrate_for_v1": 2, "unsupported_task_budget": 1, "validate-state": 39, "wrong_mode": 2, "wrong_worktree_or_branch": 2}

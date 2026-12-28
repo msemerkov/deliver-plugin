@@ -1,0 +1,167 @@
+{
+  "claude": "2.1.341 (Claude Code)",
+  "sha256": "fa4cd6551d5ac7526575c8fb37cbcbdb663857ce5a3c6f894142afd7b9d2d834",
+  "role": "deliver:deliver-code-reviewer",
+  "cases": {
+    "valid": {
+      "client_exit": 0,
+      "hook_exit": [
+        0
+      ],
+      "final_rejection": false,
+      "stop_hook_active": [
+        false
+      ],
+      "reviewer_calls": 1,
+      "parent_received": "report_path: .agents/deliver/reports/valid.json",
+      "independent_validator_exit": 0,
+      "feedback_count": 0
+    },
+    "missing": {
+      "client_exit": 0,
+      "hook_exit": [
+        2,
+        0
+      ],
+      "final_rejection": true,
+      "stop_hook_active": [
+        false,
+        true
+      ],
+      "reviewer_calls": 2,
+      "parent_received": "No report",
+      "independent_validator_exit": null,
+      "feedback_count": 1
+    },
+    "missing-file": {
+      "client_exit": 0,
+      "hook_exit": [
+        2,
+        0
+      ],
+      "final_rejection": true,
+      "stop_hook_active": [
+        false,
+        true
+      ],
+      "reviewer_calls": 2,
+      "parent_received": "report_path: .agents/deliver/reports/absent.json",
+      "independent_validator_exit": 1,
+      "feedback_count": 1
+    },
+    "malformed": {
+      "client_exit": 0,
+      "hook_exit": [
+        2,
+        0
+      ],
+      "final_rejection": true,
+      "stop_hook_active": [
+        false,
+        true
+      ],
+      "reviewer_calls": 2,
+      "parent_received": "report_path: .agents/deliver/reports/bad.json",
+      "independent_validator_exit": 1,
+      "feedback_count": 1
+    },
+    "corrected": {
+      "client_exit": 0,
+      "hook_exit": [
+        2,
+        0
+      ],
+      "final_rejection": false,
+      "stop_hook_active": [
+        false,
+        true
+      ],
+      "reviewer_calls": 2,
+      "parent_received": "report_path: .agents/deliver/reports/valid.json",
+      "independent_validator_exit": 0,
+      "feedback_count": 1
+    },
+    "missing-bash": {
+      "client_exit": 0,
+      "hook_exit": [
+        2,
+        0
+      ],
+      "final_rejection": true,
+      "stop_hook_active": [
+        false,
+        true
+      ],
+      "reviewer_calls": 2,
+      "parent_received": "report_path: .agents/deliver/reports/valid.json",
+      "independent_validator_exit": 0,
+      "feedback_count": 1
+    },
+    "missing-jq": {
+      "client_exit": 0,
+      "hook_exit": [
+        2,
+        0
+      ],
+      "final_rejection": true,
+      "stop_hook_active": [
+        false,
+        true
+      ],
+      "reviewer_calls": 2,
+      "parent_received": "report_path: .agents/deliver/reports/valid.json",
+      "independent_validator_exit": 0,
+      "feedback_count": 1
+    },
+    "missing-git": {
+      "client_exit": 0,
+      "hook_exit": [
+        2,
+        0
+      ],
+      "final_rejection": true,
+      "stop_hook_active": [
+        false,
+        true
+      ],
+      "reviewer_calls": 2,
+      "parent_received": "report_path: .agents/deliver/reports/valid.json",
+      "independent_validator_exit": 0,
+      "feedback_count": 1
+    },
+    "exit-1": {
+      "client_exit": 0,
+      "hook_exit": [
+        1
+      ],
+      "final_rejection": false,
+      "stop_hook_active": [
+        false
+      ],
+      "reviewer_calls": 1,
+      "parent_received": "report_path: .agents/deliver/reports/valid.json",
+      "independent_validator_exit": 0,
+      "feedback_count": 0
+    },
+    "exit-127": {
+      "client_exit": 0,
+      "hook_exit": [
+        127
+      ],
+      "final_rejection": false,
+      "stop_hook_active": [
+        false
+      ],
+      "reviewer_calls": 1,
+      "parent_received": "report_path: .agents/deliver/reports/valid.json",
+      "independent_validator_exit": 0,
+      "feedback_count": 0
+    }
+  },
+  "invalid_forwarded": [
+    "missing",
+    "missing-file",
+    "malformed"
+  ],
+  "unflagged_invalid": []
+}

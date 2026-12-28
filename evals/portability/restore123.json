@@ -1,0 +1,62 @@
+{
+  "macos-arm64": {
+    "update": 26,
+    "restore": [
+      "incomplete_or_substituted_media",
+      "interrupted_after_rotation",
+      "loss_before_green",
+      "revoked_media",
+      "wrong_or_missing_binding"
+    ],
+    "logs_sha256": [
+      "c208a82d33bda726e2730d671ddb3f608e8ba3274bfafcc87611333f9e42a4d7",
+      "7d2c99dde9e99ed5066ff483c7c41bc79ebf88ed8735e09f7320da2f3b1b91ab"
+    ]
+  },
+  "linux-arm64": {
+    "update": 26,
+    "restore": [
+      "incomplete_or_substituted_media",
+      "interrupted_after_rotation",
+      "loss_before_green",
+      "revoked_media",
+      "wrong_or_missing_binding"
+    ],
+    "logs_sha256": [
+      "14652509bc21e578ec337990ce548bad2c5c6d713b2eff9c60c28f8d5ed3174e"
+    ]
+  },
+  "macos-x86_64-rosetta": {
+    "update": 26,
+    "restore": [
+      "incomplete_or_substituted_media",
+      "interrupted_after_rotation",
+      "loss_before_green",
+      "revoked_media",
+      "wrong_or_missing_binding"
+    ],
+    "logs_sha256": [
+      "910ff77656066101c8649ea68ed41fd23f8f160b03239c358095c77986f8d4ee"
+    ]
+  },
+  "linux-amd64-translated": {
+    "update": 26,
+    "restore": [
+      "incomplete_or_substituted_media",
+      "interrupted_after_rotation",
+      "loss_before_green",
+      "revoked_media",
+      "wrong_or_missing_binding"
+    ],
+    "logs_sha256": [
+      "c22f37e5af520408516d811e2458cf7340505fb46d9824ed91902d2f42d32c77"
+    ]
+  },
+  "linux-arm64-minimal": {
+    "checks": [
+      "OK Linux aarch64 uid=10001 no Python, Git-only PATH, 1 -> 2 -> 1, two Gate B",
+      "OK cold restore, current=1, pins=1/2, both states and registrations unchanged"
+    ],
+    "log_sha256": "b5c0ece17c77483962b87e184aea01bfe13caa603365ce1c6a1d039c1c5b2b17"
+  }
+}

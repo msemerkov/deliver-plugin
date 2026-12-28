@@ -3,6 +3,84 @@ on: [pull_request, push]
 permissions:
   contents: read
 jobs:
+  signed-update:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: cargo fmt --manifest-path updater-rs/Cargo.toml --check
+      - run: cargo clippy --manifest-path updater-rs/Cargo.toml --locked --all-targets -- -D warnings
+      - run: cargo build --manifest-path updater-rs/Cargo.toml --release --locked
+      - run: cargo build --manifest-path engine-rs/Cargo.toml --release --locked
+      - run: CARGO_PROFILE_DEV_DEBUG=0 cargo build --manifest-path engine-rs/Cargo.toml --locked
+      - run: PREVIOUS_ENGINE="$PWD/engine-rs/target/debug/deliver-engine" python3 -IB evals/portability/test_update123.py
+      - run: python3 -IB evals/portability/test_claude123.py
+      - run: python3 -IB evals/portability/test_kimi123.py Offline
+      - run: python3 -IB evals/portability/test_audit123.py
+
+  native-install:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-15-intel, ubuntu-24.04-arm, ubuntu-24.04]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Check native architecture and select test signing tools
+        run: |
+          case "${{ matrix.runner }}" in
+            macos-15) machine=arm64 ;;
+            macos-15-intel|ubuntu-24.04) machine=x86_64 ;;
+            ubuntu-24.04-arm) machine=aarch64 ;;
+          esac
+          test "$(uname -m)" = "$machine"
+          if [ "$(uname)" = Darwin ]; then
+            test "$(sysctl -in sysctl.proc_translated)" != 1
+            echo "$(brew --prefix openssl@3)/bin" >> "$GITHUB_PATH"
+          fi
+      - name: Build native engine and updater
+        run: |
+          for crate in engine-rs updater-rs; do
+            cargo build --release --no-default-features --locked --manifest-path "$crate/Cargo.toml"
+          done
+      - name: Check the package and offline installer in temporary host profiles
+        run: |
+          /bin/sh tests/install3/check.sh
+          python3 -IB evals/portability/test_stage3.py
+          python3 -IB tests/install3/test_registration.py
+          python3 -IB tests/install3/test_active.py
+          python3 -IB evals/portability/test_restore123.py
+
+  rust-release-contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: bash engine-rs/check-release.sh
+
+  rust-reader:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: bash engine-rs/check.sh
+      - run: bash engine-rs/check-native.sh
+      - run: cargo clippy --manifest-path engine-rs/Cargo.toml --locked --all-targets -- -D warnings
+
   experiment-compatibility:
     # Grading uses macOS sandbox-exec and two immutable commits from Git history.
     runs-on: macos-15
@@ -27,6 +105,8 @@ jobs:
           for suite in pilot93 review94 review94/control; do
             (cd "$suite" && env -u P94_OFFLINE_CLI python3 -B -m unittest discover -v)
           done
+      - name: Verify the v2 host and route evidence matrix
+        run: python3 -IB -m unittest discover -s evals/reliability/readiness97
       - name: Replay all three experiment 96 blocks with offline fixtures
         working-directory: evals/reliability/stages96
         run: env -u P96_LOCAL python3 -B -m unittest discover -v

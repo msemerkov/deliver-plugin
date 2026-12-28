@@ -1,0 +1,10 @@
+(version 1)
+(deny default)
+(import "dyld-support.sb")
+(allow sysctl-read file-read-metadata)
+(allow process-exec (literal (param "PY")))
+(allow file-read* file-map-executable
+  (subpath "/usr/lib") (subpath "/System/Library")
+  (subpath (param "RUNTIME")) (literal "/dev/urandom"))
+(allow file-read* (subpath (param "FILES")))
+(allow file-read* file-write* (literal "/dev/null"))

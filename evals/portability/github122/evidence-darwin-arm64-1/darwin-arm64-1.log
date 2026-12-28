@@ -1,0 +1,19 @@
+compatibility-only Darwin arm64
+Darwin arm64 uid=501
+2.7 active
+Rust copy, replace, restore
+interruption preserved 2.7 links
+2.8 active
+guard and review controls including rejected and corrected retry
+missing jq guard/review=2 retry=rejected install=1
+missing git guard/review=2 retry=rejected install=1
+missing bash guard/review=2 retry=rejected install=127
+missing sed guard=2 decision=none
+missing stat guard=2 decision=none
+missing date guard=2 decision=none
+missing basename guard=2 decision=none
+missing dirname guard=2 decision=none
+missing cat guard=2 decision=none
+rollback preserved revision 1
+continued to review after rollback
+exit=0

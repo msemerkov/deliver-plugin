@@ -1,0 +1,20 @@
+{
+  "target": "linux-x86_64",
+  "host": "Linux x86_64",
+  "kernel": "7.0.0-1020-azure",
+  "image": "sha256:697ffaba9587331884330ce838ad10a93e371cd887781e2d411d9da640d3db53",
+  "kit_sha256": "4678677d643164d91def6e631646da0b98fae203443eb0b2ee15ff1507e9e591",
+  "scope": "native-container",
+  "logs": {
+    "linux-x86_64-1.log": "005dca66e8db4def2d3c30d947a44911cbb01f3e6f412250893a600ee97d5462",
+    "linux-x86_64-2.log": "ee788dc2e9fc7ad61b4c96eb27ce8c3cf933f789107eb942df9af5d00b8d006b"
+  },
+  "runner": {
+    "GITHUB_RUN_ID": "51768463837",
+    "GITHUB_RUN_ATTEMPT": "1",
+    "GITHUB_SHA": "fb3c432a6db5f2cfd07d8cf0fcfb86f32792fd36",
+    "RUNNER_ARCH": "X64",
+    "ImageOS": "ubuntu24",
+    "ImageVersion": "20261129.29.1"
+  }
+}

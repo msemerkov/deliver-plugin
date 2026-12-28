@@ -1,0 +1,44 @@
+{
+  "106": {
+    "sha256": "ea61aeb68c453a3306da958e072d7af55f5537b10ef741447bcb63015126c728",
+    "bytes": 721120,
+    "repeat_build_identical": true
+  },
+  "121": {
+    "sha256": "7eafdce8b520f07d1eb405019f85d90703657fba41807cee4315fd8bb17d9553",
+    "bytes": 19164085,
+    "repeat_build_identical": true
+  },
+  "environment": {
+    "host": "macOS arm64",
+    "git": "arm64",
+    "targets": [
+      "arm64",
+      "x86_64 via Rosetta"
+    ],
+    "system_python_exec_denied": true
+  },
+  "exit_codes": {
+    "mac": 0,
+    "intel": 0
+  },
+  "common_log": [
+    "Darwin arm64 uid=501",
+    "2.7 active",
+    "Rust copy, replace, restore",
+    "interruption preserved 2.7 links",
+    "2.8 active",
+    "guard and review controls including rejected and corrected retry",
+    "missing jq guard/review=2 retry=rejected install=1",
+    "missing git guard/review=2 retry=rejected install=1",
+    "missing bash guard/review=2 retry=rejected install=127",
+    "missing sed guard=2 decision=none",
+    "missing stat guard=2 decision=none",
+    "missing date guard=2 decision=none",
+    "missing basename guard=2 decision=none",
+    "missing dirname guard=2 decision=none",
+    "missing cat guard=2 decision=none",
+    "rollback preserved revision 1",
+    "continued to review after rollback"
+  ]
+}

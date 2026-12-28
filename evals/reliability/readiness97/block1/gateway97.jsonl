@@ -1,0 +1,8 @@
+{"offline": true, "version": "0.180.0", "cli_sha256": "80203a1d83c9e8ec14ae4089f33adc3cd0d9df1007498cb129f14b2fe811316c", "engine_sha256": "41163a1e01953f4d1f3819a2a3be003c8257c6b4bfad97110aef1e9d46bf8584", "protocol_sha256": "8c9c93b54a805fdb5cfc7b04f1b67cccd1873bee268b771ce15f4191fdd8d29e", "attempts": 4, "posts": 18, "minimum": 36660, "maximum": 50737, "checks": 36, "tokens": 1620}
+{"fault": "quota", "retries": 0, "posts": 1, "admitted": 0, "checks": 2, "stopped": true, "pending": "pilot97/01-light/tests", "reserved": 600000}
+{"fault": "503", "retries": 0, "posts": 1, "admitted": 1, "checks": 2, "stopped": true, "pending": "pilot97/01-light/tests", "reserved": 600000}
+{"fault": "503", "retries": 1, "posts": 2, "admitted": 1, "checks": 3, "stopped": true, "pending": "pilot97/01-light/tests", "reserved": 600000}
+{"fault": "disconnect", "retries": 0, "posts": 1, "admitted": 1, "checks": 2, "stopped": true, "pending": "pilot97/01-light/tests", "reserved": 600000}
+{"fault": "disconnect", "retries": 1, "posts": 2, "admitted": 1, "checks": 3, "stopped": true, "pending": "pilot97/01-light/tests", "reserved": 600000}
+{"fault": "stream", "retries": 0, "posts": 1, "admitted": 1, "checks": 2, "stopped": true, "pending": "pilot97/01-light/tests", "reserved": 600000}
+{"fault": "stream", "retries": 1, "posts": 1, "admitted": 1, "checks": 2, "stopped": true, "pending": "pilot97/01-light/tests", "reserved": 600000}

@@ -1,0 +1,17 @@
+{
+  "160297635041": {
+    "host": "Linux x86_64",
+    "passed": 23,
+    "log_sha256": "193fcea5f76e5153991f21470128f7d1e27021b1d455880a85ce7337bcdec22f"
+  },
+  "160297635350": {
+    "host": "Linux aarch64",
+    "passed": 23,
+    "log_sha256": "f9234e7ed4a2aa7aab9929726dc235f05aaefdcf12aec7b945f6d5b47150c44b"
+  },
+  "160297635295": {
+    "host": "Darwin x86_64",
+    "passed": 23,
+    "log_sha256": "1fc3ed3aaca85d5c91105a936e1ba086bc5312490ae1e15454448b69ce9a368a"
+  }
+}

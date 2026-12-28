@@ -1,0 +1,128 @@
+Darwin x86_64
+	/usr/lib/libiconv.2.dylib (compatibility version 7.0.0, current version 7.0.0)
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1351.0.0)
+{"deliver-engine": {"bytes": 4219264, "sha256": "c61afd6186e1044c019da1ef0143de1439fe703028de5f59dcbc0cf7526355e0"}, "deliver-update": {"bytes": 930752, "sha256": "a69d26f531f40736c6336627fe9e0ccdd02621dc910bd86869c8bacf5c0f0267"}, "payload": {"bytes": 5919590, "sha256": "1bfd0ee5a82bb8dbdd653b35d45366178445e79f996f0b464a0103e488117de4"}, "installed_bytes": 4437849}
+......
+----------------------------------------------------------------------
+Ran 6 tests in 15.742s
+
+OK
+......
+----------------------------------------------------------------------
+Ran 6 tests in 14.135s
+
+OK
+test_budget_not_ignored (__main__.Boundaries.test_budget_not_ignored) ... ok
+test_interactive (__main__.Boundaries.test_interactive) ... ok
+test_only_read_commands (__main__.Boundaries.test_only_read_commands) ... ok
+test_shadow (__main__.Boundaries.test_shadow) ... ok
+test_snapshot_and_cache (__main__.Boundaries.test_snapshot_and_cache) ... ok
+test_validation (__main__.Boundaries.test_validation) ... ok
+test_advice_cannot_change_active_route (__main__.Contract.test_advice_cannot_change_active_route) ... ok
+test_invalid_state (__main__.Contract.test_invalid_state) ... ok
+test_preflight_without_state_is_read_only (__main__.Contract.test_preflight_without_state_is_read_only) ... ok
+test_replay (__main__.Contract.test_replay) ... ok
+test_snapshot_and_next (__main__.Contract.test_snapshot_and_next) ... ok
+test_stale_approval (__main__.Contract.test_stale_approval) ... ok
+test_contract_first (__main__.Major.test_contract_first) ... ok
+test_prototype_first (__main__.Major.test_prototype_first) ... ok
+test_spec (__main__.Major.test_spec) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 119.531s
+
+OK
+{"--shadow next": 1, "--shadow validate-state": 1, "[Errno 2] No such file or directory: '.agents/deliver/state.json'": 1, "gate_b_required": 2, "incompatible_route": 2, "invalid_binding": 2, "invalid_journal": 4, "invalid_order": 2, "invalid_publication": 2, "invalid_route": 2, "main_checkout_changed:product": 1, "main_confirmation_required": 1, "missing_publication": 2, "next": 42, "no_bound_chat_decision": 1, "snapshot": 44, "snapshot --inspect": 44, "state_checksum_mismatch": 2, "unconfirmed_local_checks": 2, "unsafe_state_file": 1, "unsupported_command": 9, "unsupported_state_use_migrate_for_v1": 2, "validate-state": 39, "wrong_mode": 2, "wrong_worktree_or_branch": 2}
+gate_b 12 True 1 1
+gate_b 12 True 1 10
+gate_b 12 True 1 20
+gate_b 12 True 2 1
+gate_b 12 True 2 10
+gate_b 12 True 2 20
+resume 12 False 1 1
+resume 12 False 1 10
+resume 12 False 1 20
+resume 12 False 2 1
+resume 12 False 2 10
+resume 12 False 2 20
+next 12 False 1 1
+next 12 False 1 10
+next 12 False 1 20
+next 12 False 2 1
+next 12 False 2 10
+next 12 False 2 20
+state 12 False 1 1
+state 12 False 1 10
+state 12 False 1 20
+state 12 False 2 1
+state 12 False 2 10
+state 12 False 2 20
+inspect 1000 False 1 1
+inspect 1000 False 1 10
+inspect 1000 False 1 20
+inspect 1000 False 2 1
+inspect 1000 False 2 10
+inspect 1000 False 2 20
+inspect 1000 True 1 1
+inspect 1000 True 1 10
+inspect 1000 True 1 20
+inspect 1000 True 2 1
+inspect 1000 True 2 10
+inspect 1000 True 2 20
+checkout 1000 False 1 1
+checkout 1000 False 1 10
+checkout 1000 False 1 20
+checkout 1000 False 2 1
+checkout 1000 False 2 10
+checkout 1000 False 2 20
+checkout 1000 True 1 1
+checkout 1000 True 1 10
+checkout 1000 True 1 20
+checkout 1000 True 2 1
+checkout 1000 True 2 10
+checkout 1000 True 2 20
+inspect 10000 False 1 1
+inspect 10000 False 1 10
+inspect 10000 False 1 20
+inspect 10000 False 2 1
+inspect 10000 False 2 10
+inspect 10000 False 2 20
+inspect 10000 True 1 1
+inspect 10000 True 1 10
+inspect 10000 True 1 20
+inspect 10000 True 2 1
+inspect 10000 True 2 10
+inspect 10000 True 2 20
+checkout 10000 False 1 1
+checkout 10000 False 1 10
+checkout 10000 False 1 20
+checkout 10000 False 2 1
+checkout 10000 False 2 10
+checkout 10000 False 2 20
+checkout 10000 True 1 1
+checkout 10000 True 1 10
+checkout 10000 True 1 20
+checkout 10000 True 2 1
+checkout 10000 True 2 10
+checkout 10000 True 2 20
+state 100000 False 1 1
+state 100000 False 1 10
+state 100000 False 1 20
+inspect 100000 False 1 1
+inspect 100000 False 1 10
+inspect 100000 False 1 20
+inspect 100000 False 2 1
+inspect 100000 False 2 10
+inspect 100000 False 2 20
+inspect 100000 True 1 1
+inspect 100000 True 1 10
+inspect 100000 True 1 20
+checkout 100000 False 1 1
+checkout 100000 False 1 10
+checkout 100000 False 1 20
+checkout 100000 False 2 1
+checkout 100000 False 2 10
+checkout 100000 False 2 20
+checkout 100000 True 1 1
+checkout 100000 True 1 10
+checkout 100000 True 1 20

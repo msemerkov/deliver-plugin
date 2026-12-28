@@ -1,0 +1,2 @@
+{"account": false, "version": "codex-cli 0.180.0", "engine": "ee104b44d300d94dbde1dfc28d6483a2e5117591a77e7eca32b3d706cfde52e3", "cli": "d18547f82cd1c96d6610efd397cf313a64da3803bc2ee037fe20002ff65d624e", "links": 1, "result": "host_message_not_verified"}
+{"account": true, "version": "codex-cli 0.180.0", "engine": "ee104b44d300d94dbde1dfc28d6483a2e5117591a77e7eca32b3d706cfde52e3", "cli": "d18547f82cd1c96d6610efd397cf313a64da3803bc2ee037fe20002ff65d624e", "links": 1, "result": "approved_once"}

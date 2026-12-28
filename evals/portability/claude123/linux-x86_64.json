@@ -1,0 +1,112 @@
+{
+  "arch": "x86_64",
+  "cases": {
+    "corrected": {
+      "decision": "accepted",
+      "hooks": [
+        [
+          2,
+          0
+        ]
+      ],
+      "launched": true,
+      "stage": "combined"
+    },
+    "malformed": {
+      "decision": "hook refused",
+      "hooks": [
+        [
+          2,
+          0
+        ]
+      ],
+      "launched": false,
+      "stage": "combined"
+    },
+    "missing-file": {
+      "decision": "hook refused",
+      "hooks": [
+        [
+          2,
+          0
+        ]
+      ],
+      "launched": false,
+      "stage": "spec"
+    },
+    "objections": {
+      "decision": "objections",
+      "hooks": [
+        [
+          0
+        ]
+      ],
+      "launched": false,
+      "stage": "combined"
+    },
+    "schema": {
+      "decision": "hook refused",
+      "hooks": [
+        [
+          2,
+          0
+        ]
+      ],
+      "launched": false,
+      "stage": "combined"
+    },
+    "second-invalid": {
+      "decision": "hook refused",
+      "hooks": [
+        [
+          0
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      "launched": false,
+      "stage": "major"
+    },
+    "stale": {
+      "decision": "stale report",
+      "hooks": [
+        [
+          0
+        ]
+      ],
+      "launched": false,
+      "stage": "combined"
+    },
+    "two-roles": {
+      "decision": "accepted",
+      "hooks": [
+        [
+          0
+        ],
+        [
+          0
+        ]
+      ],
+      "launched": true,
+      "stage": "major"
+    },
+    "valid": {
+      "decision": "accepted",
+      "hooks": [
+        [
+          0
+        ]
+      ],
+      "launched": true,
+      "stage": "spec"
+    }
+  },
+  "cli": "b4867406bbf4053e627d466a46dde08b509962e4f0cd240deefc08ed440617d5",
+  "engine": "114ececdc57b7efc1facae649e3984991465764a46e024a6ad5a27a1b0a1280b",
+  "host": "Linux",
+  "updater": "7ef2ce24a84d007d262dd72cd8737d12cecfa546410771c25153375a9883e302",
+  "version": "2.1.358 (Claude Code)",
+  "log_sha256": "a89fd418506ec4ec4b98c3da234f4c96edd3b50724163934cb0256eb5a125e6c"
+}

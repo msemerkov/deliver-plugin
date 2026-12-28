@@ -1,0 +1,134 @@
+{
+    "versions": {
+        "kimi": "2.11.0",
+        "claude": "2.1.341 (Claude Code)",
+        "codex": "codex-cli 0.180.0-alpha.5.1",
+        "agy": "1.5.10"
+    },
+    "rows": [
+        {
+            "phase": "install",
+            "sha256": "f950b822d861d88fd3a2cc037c33680c2ae0476b48763cb95ad0d353a4c97717",
+            "clients": {
+                "kimi": {
+                    "acp": "skill:deliver",
+                    "expanded": true,
+                    "local_reply": true
+                },
+                "codex": {
+                    "skill": true,
+                    "before": "untrusted",
+                    "after": "trusted",
+                    "local_reply": true
+                },
+                "agy": {
+                    "version": "2.8.0",
+                    "strict": true,
+                    "agents": 5
+                },
+                "claude": {
+                    "version": "2.8.0",
+                    "write_control": true,
+                    "guard": true
+                }
+            },
+            "sequence": 1,
+            "pins": {
+                "one": 1
+            },
+            "steps_after_switch": [
+                "green"
+            ],
+            "steps": [
+                "green"
+            ]
+        },
+        {
+            "phase": "update",
+            "sha256": "a1de95e01cf93c00da042e752a3a1bcf5aa1790faf141770bef4fb8de227d7f7",
+            "clients": {
+                "kimi": {
+                    "acp": "skill:deliver",
+                    "expanded": true,
+                    "local_reply": true
+                },
+                "codex": {
+                    "skill": true,
+                    "before": "modified",
+                    "after": "trusted",
+                    "local_reply": true
+                },
+                "agy": {
+                    "version": "2.8.0",
+                    "strict": true,
+                    "agents": 5
+                },
+                "claude": {
+                    "version": "2.8.0",
+                    "write_control": true,
+                    "guard": true
+                }
+            },
+            "sequence": 2,
+            "pins": {
+                "one": 1
+            },
+            "steps_after_switch": [
+                "review"
+            ],
+            "steps": [
+                "gate_b"
+            ]
+        },
+        {
+            "phase": "rollback",
+            "sha256": "f950b822d861d88fd3a2cc037c33680c2ae0476b48763cb95ad0d353a4c97717",
+            "clients": {
+                "kimi": {
+                    "acp": "skill:deliver",
+                    "expanded": true,
+                    "local_reply": true
+                },
+                "codex": {
+                    "skill": true,
+                    "before": "modified",
+                    "after": "trusted",
+                    "local_reply": true
+                },
+                "agy": {
+                    "version": "2.8.0",
+                    "strict": true,
+                    "agents": 5
+                },
+                "claude": {
+                    "version": "2.8.0",
+                    "write_control": true,
+                    "guard": true
+                }
+            },
+            "sequence": 1,
+            "pins": {
+                "one": 1,
+                "two": 2,
+                "three": 1
+            },
+            "codex_gate_binding": {
+                "shared": false,
+                "pinned": true
+            },
+            "steps_after_switch": [
+                "gate_b",
+                "review"
+            ],
+            "steps": [
+                "gate_b",
+                "gate_b"
+            ]
+        }
+    ],
+    "signed": {
+        "updater_sha256": "af4c4f1750a220cd9ec2895ea7870403dd07ec57385cf3eb1f7ecbd8df042fc4",
+        "foreign_signature_rejected": true
+    },
+    "kimi_sha256": "fece4e3622a0cd430a1b6745be428b2b7391d12b3b7d8c98edfcd7723f988d11"
+}

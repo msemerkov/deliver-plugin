@@ -1,0 +1,67 @@
+{
+  "reference": "72239d5831256c8a9e9bacc83c49cdbfcff894c4",
+  "rustc": "1.87.0",
+  "targets": {
+    "macos-arm64": {
+      "bytes": 709312,
+      "sha256": "d5eeac5bb692b54344c69bacd95add8f89c6bfdefd6c88f3b8e637c558759af7",
+      "emulated": false,
+      "repeat_build_identical": true
+    },
+    "linux-arm64": {
+      "bytes": 725632,
+      "sha256": "7754cc2f07d865c57200092b5e20df953fdfd1099251aa0a0a6c49394dc9f325",
+      "emulated": false,
+      "repeat_build_identical": true
+    },
+    "linux-x86_64": {
+      "bytes": 779024,
+      "sha256": "ae3c03c8b3e99f8630682214b07b751b85395d7da20a3a41412d35b1d731db6c",
+      "emulated": true,
+      "repeat_build_identical": true
+    }
+  },
+  "tests_per_target": 15,
+  "calls_per_target": {
+    "--shadow next": 1,
+    "--shadow validate-state": 1,
+    "[Errno 2] No such file or directory: '.agents/deliver/state.json'": 1,
+    "gate_b_required": 2,
+    "incompatible_route": 2,
+    "invalid_binding": 2,
+    "invalid_journal": 4,
+    "invalid_order": 2,
+    "invalid_publication": 2,
+    "invalid_route": 2,
+    "main_checkout_changed:product": 1,
+    "main_confirmation_required": 1,
+    "missing_publication": 2,
+    "next": 31,
+    "snapshot": 44,
+    "snapshot --inspect": 44,
+    "state_checksum_mismatch": 2,
+    "unconfirmed_local_checks": 2,
+    "unsafe_state_file": 1,
+    "unsupported_command": 9,
+    "unsupported_publication_step": 8,
+    "unsupported_state_use_migrate_for_v1": 2,
+    "unsupported_task_budget": 1,
+    "validate-state": 39,
+    "wrong_mode": 2,
+    "wrong_worktree_or_branch": 2
+  },
+  "large_macos_arm64": {
+    "initial": {
+      "snapshot": "4f3d540bad7602814b77d42aa8a8b1cd267b053a76735baa309a1d7eca0ada91",
+      "count": 100000
+    },
+    "edited": {
+      "snapshot": "5ab115e0ca6c5a541cbbb98cfaee8a09cf6ba71577c75d77ee535af5064e6591",
+      "count": 100000
+    },
+    "damaged-cache": {
+      "snapshot": "5ab115e0ca6c5a541cbbb98cfaee8a09cf6ba71577c75d77ee535af5064e6591",
+      "count": 100000
+    }
+  }
+}

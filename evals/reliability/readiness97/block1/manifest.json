@@ -1,0 +1,33 @@
+{
+  "source": "72239d5831256c8a9e9bacc83c49cdbfcff894c4",
+  "base": "2b1962114c9add441840e459d18482bcc0d3ed68",
+  "target": "6daaffc25aa0331b643fc33b28be4d8ef8b7ba7e80a737ebfe7fadad0fd50aa8",
+  "oracle": "9dbd245e9ca94a25c93e2a015ff2d9bb5a9544cf179a0e078eb639488354fe87",
+  "check": "pilot97-check",
+  "pairs": [
+    {
+      "id": "01",
+      "order": [
+        "light",
+        "full"
+      ],
+      "task_sha256": "9941f02c2af71bc95cd0e2f6d935b64ec8f7188b36ae236ddea5c1f8066b759e",
+      "product": "deliver_engine/token_audit.py",
+      "tests": "test_01.py",
+      "branch": "pilot97/01-light",
+      "rollback": "gate_b"
+    },
+    {
+      "id": "02",
+      "order": [
+        "full",
+        "light"
+      ],
+      "task_sha256": "5b96f1e90c8bd37e3c2cbf3f14d0728529ea05ae640e897e2c78195ee4d364d4",
+      "product": "deliver_engine/metrics.py",
+      "tests": "test_02.py",
+      "branch": "pilot97/02-light",
+      "rollback": "ci"
+    }
+  ]
+}

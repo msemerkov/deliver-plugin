@@ -1,0 +1,67 @@
+{
+  "host": "Darwin",
+  "arch": "x86_64",
+  "revision": "4e6a2d8d8a93daf6ba7550ffe4099859680de44a",
+  "kimi": "2.11.0",
+  "sha256": {
+    "previous": "3d912c2beeef51087935c18219adfe0ac85995e6c3f1b7618ef95a77fb1af0f6",
+    "current": "054cc227e9f094d77f244457ca21eb2cc0eec83994a1b40b9fb40342e5e74c20",
+    "updater": "5449a8282091b3ed7eb1f3b706e636c313b91922ae39a911b9288ed68714240c",
+    "node": "2a249a6a7015b0555c3448a77d226c1f3c8f62bd133d89044a2e1518cd16c4b3",
+    "kimi": "b4b085fa27eb02f8917804cf4ce614ecaac916fea847e72b04f2dbec3727f71c"
+  },
+  "tests": {
+    "Update": [
+      "bootstrap",
+      "bootstrap_bad_inputs",
+      "bootstrap_no_overwrite",
+      "chain_boundaries",
+      "independent_authority",
+      "interrupted_profile",
+      "interrupted_release_move",
+      "launch",
+      "launch_does_not_hold_lock",
+      "launch_reject",
+      "live_green",
+      "lock_and_replay",
+      "profile",
+      "recover_legacy_chain",
+      "recovery_before_activation",
+      "recovery_replay_across_stores",
+      "reverify_rollback",
+      "revocation_scope",
+      "revoke_recover",
+      "revoked_descendants",
+      "rotation",
+      "rotation_reject",
+      "signature_and_format",
+      "successive_rotations",
+      "trust_and_links",
+      "unrelated_move_cannot_repair_permissions"
+    ],
+    "Restore": [
+      "incomplete_or_substituted_media",
+      "interrupted_after_rotation",
+      "loss_before_green",
+      "revoked_media",
+      "wrong_or_missing_binding"
+    ],
+    "Offline": [
+      "native_session",
+      "other_host",
+      "pinned_registration",
+      "registered_hook",
+      "settings_and_tamper"
+    ],
+    "Kimi": [
+      "control",
+      "edit_main",
+      "edit_work",
+      "link",
+      "main",
+      "recovered_main",
+      "work"
+    ]
+  },
+  "log_sha256": "f7e375a7aef4399d6eaea3a1599f5a58454d1693e583f8e2fb0c2241389bff57"
+}

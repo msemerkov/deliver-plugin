@@ -1,0 +1,15 @@
+[package]
+name = "deliver-read"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.87"
+publish = false
+
+[dependencies]
+serde_json = { version = "1", features = ["float_roundtrip"] }
+sha2 = "0.10"
+ryu = "1"
+libc = "0.2"
+
+[profile.release]
+strip = true

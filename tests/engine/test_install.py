@@ -9,6 +9,7 @@ from harness import Sandbox
 
 
 ROOT = Path(__file__).resolve().parents[2]
+INSTALL_28 = "tests/install3/fixtures/frozen-2.8.sh"
 
 
 class HostInstall(Sandbox):
@@ -41,7 +42,7 @@ esac
         }
 
     def install(self):
-        subprocess.run(["bash", ROOT / "scripts/install.sh", "--target", "all"],
+        subprocess.run(["bash", ROOT / INSTALL_28, "--target", "all"],
                        cwd=self.root, stdout=subprocess.PIPE, check=True)
 
     def cli(self, host, *args):
@@ -118,7 +119,7 @@ esac
     def test_codex_doctor_copy_lifecycle(self):
         # Change only a disposable engine checkout and a non-default Codex home.
         source = self.root / "source checkout"
-        for name in ("bin/deliver-engine", "scripts/install.sh", "skills/deliver/SKILL.md"):
+        for name in ("bin/deliver-engine", INSTALL_28, "skills/deliver/SKILL.md"):
             (source / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(ROOT / name, source / name)
         shutil.copytree(ROOT / "lib/deliver_engine", source / "lib/deliver_engine",
@@ -130,7 +131,7 @@ esac
         original = source / "skills/deliver/SKILL.md"
 
         def install():
-            subprocess.check_output(["bash", source / "scripts/install.sh", "--target", "codex"])
+            subprocess.check_output(["bash", source / INSTALL_28, "--target", "codex"])
 
         def check(status, reason):
             before = (entry.read_bytes(), entry.stat().st_mtime_ns)
@@ -187,7 +188,7 @@ esac
         old.write_text("previous checkout")
         entry.symlink_to(old)
         for _ in range(2):
-            subprocess.run(["bash", ROOT / "scripts/install.sh", "--target", "codex"],
+            subprocess.run(["bash", ROOT / INSTALL_28, "--target", "codex"],
                            cwd=self.root, stdout=subprocess.PIPE, check=True)
             self.assertFalse(entry.is_symlink())
             self.assertEqual(entry.read_bytes(), (ROOT / "skills/deliver/SKILL.md").read_bytes())

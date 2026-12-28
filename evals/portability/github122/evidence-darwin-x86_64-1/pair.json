@@ -1,0 +1,20 @@
+{
+  "target": "darwin-x86_64",
+  "host": "Darwin x86_64",
+  "kernel": "24.6.0",
+  "image": "24H241",
+  "kit_sha256": "8e88287060e2ac4860e47a22ccbffb240516c621f02a26d72f6e447098a87498",
+  "scope": "compatibility-only",
+  "logs": {
+    "darwin-x86_64-1.log": "fea1e129299b76a90aa48ba1127ce70ee384b0cd44b682d8eb55c814be7482c9",
+    "darwin-x86_64-2.log": "fea1e129299b76a90aa48ba1127ce70ee384b0cd44b682d8eb55c814be7482c9"
+  },
+  "runner": {
+    "GITHUB_RUN_ID": "51768463837",
+    "GITHUB_RUN_ATTEMPT": "1",
+    "GITHUB_SHA": "fb3c432a6db5f2cfd07d8cf0fcfb86f32792fd36",
+    "RUNNER_ARCH": "X64",
+    "ImageOS": "macos15",
+    "ImageVersion": "20261215.0925.1"
+  }
+}

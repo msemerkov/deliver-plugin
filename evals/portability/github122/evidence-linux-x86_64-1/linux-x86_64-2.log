@@ -1,0 +1,35 @@
+target=linux-x86_64 instance=linux-2 image=sha256:697ffaba9587331884330ce838ad10a93e371cd887781e2d411d9da640d3db53
+host=Linux x86_64
+sha256=4678677d643164d91def6e631646da0b98fae203443eb0b2ee15ff1507e9e591
+isolation=local-docker-none
+expected=Linux x86_64 actual=Linux x86_64 uid=10001
+7.0.0-1020-azure
+/usr/bin/git
+git version 2.39.5
+/usr/bin/jq
+jq-1.6
+/usr/bin/bash
+GNU bash, version 5.2.15(1)-release (x86_64-pc-linux-gnu)
+Copyright (C) 2022 Free Software Foundation, Inc.
+License GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>
+
+This is free software; you are free to change and redistribute it.
+There is NO WARRANTY, to the extent permitted by law.
+Linux x86_64 uid=10001
+2.7 active
+Rust copy, replace, restore
+interruption preserved 2.7 links
+2.8 active
+guard and review controls including rejected and corrected retry
+missing jq guard/review=2 retry=rejected install=1
+missing git guard/review=2 retry=rejected install=1
+missing bash guard/review=2 retry=rejected install=127
+missing sed guard=2 decision=none
+missing stat guard=2 decision=none
+missing date guard=2 decision=none
+missing basename guard=2 decision=none
+missing dirname guard=2 decision=none
+missing cat guard=2 decision=none
+rollback preserved revision 1
+continued to review after rollback
+exit=0

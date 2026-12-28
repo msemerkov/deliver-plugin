@@ -1,0 +1,79 @@
+name: Deliver 123 native Kimi and recovery
+on:
+  push:
+    branches: ['lab/123/native-vmv06tqu']
+permissions:
+  contents: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15-intel, ubuntu-24.04]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      CARGO_PROFILE_DEV_DEBUG: '0'
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Native x86_64 release
+        run: |
+          uname -sm
+          test "$(uname -m)" = x86_64
+          if [ "$(uname)" = Darwin ]; then
+            test "$(sysctl -in sysctl.proc_translated)" != 1
+            echo "$(brew --prefix openssl@3)/bin" >> "$GITHUB_PATH"
+          fi
+          rustc -vV
+          rustc -vV | grep '^host: x86_64-'
+          python3 -c 'import platform; assert platform.machine() == "x86_64"'
+          for crate in engine-rs updater-rs; do
+            cargo build --release --no-default-features --locked --manifest-path "$crate/Cargo.toml"
+          done
+          shasum -a 256 engine-rs/target/release/deliver-engine
+          shasum -a 256 updater-rs/target/release/deliver-update
+          cargo build --locked --no-default-features --manifest-path engine-rs/Cargo.toml
+          shasum -a 256 engine-rs/target/debug/deliver-engine
+          rustc --edition 2021 evals/portability/probe123.rs -o suite
+      - name: Fetch verified Kimi Code and native Node
+        run: |
+          case "$(uname)" in Darwin) target=darwin-x64;; Linux) target=linux-x64;; esac
+          clients=$(mktemp -d /tmp/clients.XXXXXXXX)
+          echo "CLIENTS=$(cd "$clients" && pwd -P)" >> "$GITHUB_ENV"
+          python3 -IB evals/portability/fetch-clients123.py "$target" "$clients" node kimi
+          file "$clients/node" | grep -E 'x86[-_]64'
+          "$clients/node" -p 'process.arch' | grep -x x64
+          shasum -a 256 "$clients/package/dist/main.mjs"
+      - name: Signed update, rollback, recovery and Kimi ACP on Intel Mac
+        if: runner.os == 'macOS'
+        run: |
+          export TMPDIR=/private/tmp PREVIOUS_ENGINE="$PWD/engine-rs/target/debug/deliver-engine" PROBE123="$PWD/suite"
+          export KIMI_TEST_CLI="$CLIENTS/kimi"
+          HOME="$CLIENTS" "$KIMI_TEST_CLI" --version
+          python3 -IB evals/portability/test_update123.py -v
+          python3 -IB evals/portability/test_restore123.py -v
+          python3 -IB evals/portability/test_kimi123.py -v
+      - name: Signed update, rollback, recovery and Kimi ACP on isolated Linux
+        if: runner.os == 'Linux'
+        run: |
+          tar -cf - suite engine-rs/target/{debug,release}/deliver-engine updater-rs/target/release/deliver-update \
+            .claude-plugin scripts/render-antigravity-agents.sh adapters/antigravity/plugin.json agents docs skills schemas \
+            evals/portability/{test_kimi123,test_restore123,test_update123,clients123,stage123,seal123,hosts122,prepare122,build}.py \
+            -C "$CLIENTS" kimi node package |
+          docker run --rm --network none --user 10001:10001 --cap-drop ALL --security-opt no-new-privileges -i python:3.13-trixie sh -ec '
+            cd /tmp
+            tar --no-same-owner -xf -
+            test "$(uname -m)" = x86_64
+            export TMPDIR=/var/tmp PREVIOUS_ENGINE=/tmp/engine-rs/target/debug/deliver-engine PROBE123=/tmp/suite
+            export KIMI_TEST_CONTAINER=1 KIMI_TEST_CLI=/tmp/kimi
+            HOME=/var/tmp ./kimi --version
+            python3 -IB evals/portability/test_update123.py -v
+            python3 -IB evals/portability/test_restore123.py -v
+            python3 -IB evals/portability/test_kimi123.py -v'

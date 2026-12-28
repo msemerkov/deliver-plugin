@@ -1,0 +1,102 @@
+{
+  "reference": "72239d5831256c8a9e9bacc83c49cdbfcff894c4",
+  "legacy_compat": false,
+  "contract": "native inputs including explicit JUnit, native registration, native doctor and usage",
+  "suites": {
+    "contract.py": 3,
+    "next_contract.py": 31,
+    "read_contract.py": 46,
+    "client_contract.py": 12,
+    "context_contract.py": 26,
+    "intake_contract.py": 21,
+    "migration_contract.py": 20,
+    "event_contract.py": 24,
+    "metrics_contract.py": 19,
+    "checks_contract.py": 48,
+    "spec_contract.py": 14,
+    "ci_contract.py": 49,
+    "publish_contract.py": 22,
+    "chat_contract.py": 20,
+    "hook_contract.py": 27,
+    "stop_contract.py": 15,
+    "merge_contract.py": 11,
+    "admission_contract.py": 15,
+    "recovery_contract.py": 20,
+    "operator_contract.py": 24,
+    "maintenance_contract.py": 20,
+    "alerts_contract.py": 11,
+    "evals/rust/compare.py": 15
+  },
+  "rust": 7,
+  "excluded_cargo_helpers": 5,
+  "macos_arm64": {
+    "full": {
+      "pass_count": 520,
+      "log_sha256": "9855451bd6222a7398ac6efa2dddcede883e9f4ebbf06473cf5a39e00831fe24"
+    },
+    "installed": {
+      "log_sha256": "eca36e4b28da7318b62f6f6047f444153c382fc0504eee1c3369a8080e436a7b",
+      "scenarios": [
+        "test_contract_first_code_first",
+        "test_contract_first_tests_first",
+        "test_light_code_first",
+        "test_light_tests_first",
+        "test_migrate",
+        "test_operator",
+        "test_prototype_first_code_first",
+        "test_prototype_first_tests_first",
+        "test_spec_code_first",
+        "test_spec_tests_first"
+      ],
+      "cli_contract": 6,
+      "path_probes": 4
+    }
+  },
+  "linux_arm64": {
+    "full": {
+      "pass_count": 520,
+      "log_sha256": "8b02466ce0472ff2a9be4958ff52a36da1d07ebd377ed069cc87f1d416a97ce4"
+    },
+    "installed": {
+      "log_sha256": "87bdb77444d427130d516f03ab325780037e11639940aaa89e9fe72d53076fb3",
+      "scenarios": [
+        "test_contract_first_code_first",
+        "test_contract_first_tests_first",
+        "test_light_code_first",
+        "test_light_tests_first",
+        "test_migrate",
+        "test_operator",
+        "test_prototype_first_code_first",
+        "test_prototype_first_tests_first",
+        "test_spec_code_first",
+        "test_spec_tests_first",
+        "test_github",
+        "test_gitlab"
+      ],
+      "cli_contract": 6,
+      "path_probes": 4
+    }
+  },
+  "linux_x86_64": {
+    "translated": true,
+    "installed": {
+      "log_sha256": "057d60d6ebd6915bad2c316f5043f2f550abccb4674db32b5dc6836688c5b3dc",
+      "scenarios": [
+        "test_contract_first_code_first",
+        "test_contract_first_tests_first",
+        "test_light_code_first",
+        "test_light_tests_first",
+        "test_migrate",
+        "test_operator",
+        "test_prototype_first_code_first",
+        "test_prototype_first_tests_first",
+        "test_spec_code_first",
+        "test_spec_tests_first",
+        "test_github",
+        "test_gitlab"
+      ],
+      "cli_contract": 6,
+      "path_probes": 4
+    }
+  }
+}

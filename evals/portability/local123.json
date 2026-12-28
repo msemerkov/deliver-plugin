@@ -1,0 +1,397 @@
+{
+  "next": [
+    {
+      "reference": "72239d5831256c8a9e9bacc83c49cdbfcff894c4",
+      "host": "Darwin",
+      "arch": "arm64",
+      "binary_sha256": "a1de95e01cf93c00da042e752a3a1bcf5aa1790faf141770bef4fb8de227d7f7",
+      "ms": {
+        "baseline": {
+          "median": 62.684021,
+          "p95": 64.567375
+        },
+        "rust": {
+          "median": 25.198875,
+          "p95": 27.456791
+        },
+        "control": {
+          "median": 62.4243125,
+          "p95": 66.692375
+        }
+      },
+      "ratios": {
+        "control": {
+          "median": 0.9958568627880461,
+          "p95": 1.0329113580968716
+        },
+        "rust": {
+          "median": 0.40199838169284,
+          "p95": 0.42524248507857104
+        }
+      },
+      "noisy": false,
+      "rows": [
+        {
+          "pair": 0,
+          "variant": "baseline",
+          "ms": 63.504959,
+          "rss_mib": 23.2812
+        },
+        {
+          "pair": 0,
+          "variant": "rust",
+          "ms": 25.423417,
+          "rss_mib": 4.1406
+        },
+        {
+          "pair": 0,
+          "variant": "control",
+          "ms": 67.618625,
+          "rss_mib": 23.5938
+        },
+        {
+          "pair": 1,
+          "variant": "control",
+          "ms": 66.692375,
+          "rss_mib": 23.2656
+        },
+        {
+          "pair": 1,
+          "variant": "rust",
+          "ms": 26.565791,
+          "rss_mib": 4.125
+        },
+        {
+          "pair": 1,
+          "variant": "baseline",
+          "ms": 67.877167,
+          "rss_mib": 23.4062
+        },
+        {
+          "pair": 2,
+          "variant": "baseline",
+          "ms": 63.639584,
+          "rss_mib": 23.5156
+        },
+        {
+          "pair": 2,
+          "variant": "rust",
+          "ms": 27.456791,
+          "rss_mib": 4.1406
+        },
+        {
+          "pair": 2,
+          "variant": "control",
+          "ms": 63.837375,
+          "rss_mib": 23.6562
+        },
+        {
+          "pair": 3,
+          "variant": "control",
+          "ms": 61.38125,
+          "rss_mib": 23.625
+        },
+        {
+          "pair": 3,
+          "variant": "rust",
+          "ms": 24.361167,
+          "rss_mib": 4.1406
+        },
+        {
+          "pair": 3,
+          "variant": "baseline",
+          "ms": 60.073167,
+          "rss_mib": 23.6406
+        },
+        {
+          "pair": 4,
+          "variant": "baseline",
+          "ms": 62.507875,
+          "rss_mib": 23.6562
+        },
+        {
+          "pair": 4,
+          "variant": "rust",
+          "ms": 25.088292,
+          "rss_mib": 4.0938
+        },
+        {
+          "pair": 4,
+          "variant": "control",
+          "ms": 61.182708,
+          "rss_mib": 23.4062
+        },
+        {
+          "pair": 5,
+          "variant": "control",
+          "ms": 61.125209,
+          "rss_mib": 23.5625
+        },
+        {
+          "pair": 5,
+          "variant": "rust",
+          "ms": 24.24225,
+          "rss_mib": 4.1406
+        },
+        {
+          "pair": 5,
+          "variant": "baseline",
+          "ms": 63.07425,
+          "rss_mib": 23.2812
+        },
+        {
+          "pair": 6,
+          "variant": "baseline",
+          "ms": 61.898084,
+          "rss_mib": 23.4062
+        },
+        {
+          "pair": 6,
+          "variant": "rust",
+          "ms": 24.646708,
+          "rss_mib": 4.0938
+        },
+        {
+          "pair": 6,
+          "variant": "control",
+          "ms": 62.848,
+          "rss_mib": 23.25
+        },
+        {
+          "pair": 7,
+          "variant": "control",
+          "ms": 62.774042,
+          "rss_mib": 23.5312
+        },
+        {
+          "pair": 7,
+          "variant": "rust",
+          "ms": 25.01875,
+          "rss_mib": 4.0938
+        },
+        {
+          "pair": 7,
+          "variant": "baseline",
+          "ms": 62.743958,
+          "rss_mib": 23.2812
+        },
+        {
+          "pair": 8,
+          "variant": "baseline",
+          "ms": 62.171584,
+          "rss_mib": 23.6094
+        },
+        {
+          "pair": 8,
+          "variant": "rust",
+          "ms": 28.998333,
+          "rss_mib": 4.1406
+        },
+        {
+          "pair": 8,
+          "variant": "control",
+          "ms": 64.67575,
+          "rss_mib": 23.2656
+        },
+        {
+          "pair": 9,
+          "variant": "control",
+          "ms": 61.968208,
+          "rss_mib": 23.5781
+        },
+        {
+          "pair": 9,
+          "variant": "rust",
+          "ms": 25.614125,
+          "rss_mib": 4.1406
+        },
+        {
+          "pair": 9,
+          "variant": "baseline",
+          "ms": 62.364333,
+          "rss_mib": 23.4062
+        },
+        {
+          "pair": 10,
+          "variant": "baseline",
+          "ms": 62.070209,
+          "rss_mib": 23.3125
+        },
+        {
+          "pair": 10,
+          "variant": "rust",
+          "ms": 24.170375,
+          "rss_mib": 4.1094
+        },
+        {
+          "pair": 10,
+          "variant": "control",
+          "ms": 61.125458,
+          "rss_mib": 23.4375
+        },
+        {
+          "pair": 11,
+          "variant": "control",
+          "ms": 62.21525,
+          "rss_mib": 23.6875
+        },
+        {
+          "pair": 11,
+          "variant": "rust",
+          "ms": 26.001458,
+          "rss_mib": 4.1406
+        },
+        {
+          "pair": 11,
+          "variant": "baseline",
+          "ms": 64.567375,
+          "rss_mib": 23.5
+        },
+        {
+          "pair": 12,
+          "variant": "baseline",
+          "ms": 62.700792,
+          "rss_mib": 23.6094
+        },
+        {
+          "pair": 12,
+          "variant": "rust",
+          "ms": 25.11125,
+          "rss_mib": 4.125
+        },
+        {
+          "pair": 12,
+          "variant": "control",
+          "ms": 61.704292,
+          "rss_mib": 23.6562
+        },
+        {
+          "pair": 13,
+          "variant": "control",
+          "ms": 62.208041,
+          "rss_mib": 23.6719
+        },
+        {
+          "pair": 13,
+          "variant": "rust",
+          "ms": 25.035583,
+          "rss_mib": 4.125
+        },
+        {
+          "pair": 13,
+          "variant": "baseline",
+          "ms": 62.66725,
+          "rss_mib": 23.6719
+        },
+        {
+          "pair": 14,
+          "variant": "baseline",
+          "ms": 63.2475,
+          "rss_mib": 23.4062
+        },
+        {
+          "pair": 14,
+          "variant": "rust",
+          "ms": 25.2865,
+          "rss_mib": 4.1406
+        },
+        {
+          "pair": 14,
+          "variant": "control",
+          "ms": 61.91025,
+          "rss_mib": 23.5469
+        },
+        {
+          "pair": 15,
+          "variant": "control",
+          "ms": 63.244875,
+          "rss_mib": 23.6562
+        },
+        {
+          "pair": 15,
+          "variant": "rust",
+          "ms": 24.201542,
+          "rss_mib": 4.1406
+        },
+        {
+          "pair": 15,
+          "variant": "baseline",
+          "ms": 62.387791,
+          "rss_mib": 23.6406
+        },
+        {
+          "pair": 16,
+          "variant": "baseline",
+          "ms": 63.034083,
+          "rss_mib": 23.4375
+        },
+        {
+          "pair": 16,
+          "variant": "rust",
+          "ms": 25.880625,
+          "rss_mib": 4.0938
+        },
+        {
+          "pair": 16,
+          "variant": "control",
+          "ms": 62.633375,
+          "rss_mib": 23.6406
+        },
+        {
+          "pair": 17,
+          "variant": "control",
+          "ms": 62.9515,
+          "rss_mib": 23.6562
+        },
+        {
+          "pair": 17,
+          "variant": "rust",
+          "ms": 24.798834,
+          "rss_mib": 4.125
+        },
+        {
+          "pair": 17,
+          "variant": "baseline",
+          "ms": 61.604625,
+          "rss_mib": 23.2656
+        },
+        {
+          "pair": 18,
+          "variant": "baseline",
+          "ms": 62.741208,
+          "rss_mib": 23.6562
+        },
+        {
+          "pair": 18,
+          "variant": "rust",
+          "ms": 25.4265,
+          "rss_mib": 4.0938
+        },
+        {
+          "pair": 18,
+          "variant": "control",
+          "ms": 61.989083,
+          "rss_mib": 23.2656
+        },
+        {
+          "pair": 19,
+          "variant": "control",
+          "ms": 64.777,
+          "rss_mib": 23.2812
+        },
+        {
+          "pair": 19,
+          "variant": "rust",
+          "ms": 25.423542,
+          "rss_mib": 4.1094
+        },
+        {
+          "pair": 19,
+          "variant": "baseline",
+          "ms": 61.4635,
+          "rss_mib": 23.5781
+        }
+      ]
+    }
+  ]
+}

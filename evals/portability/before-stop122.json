@@ -1,0 +1,130 @@
+{
+  "claude": "2.1.341 (Claude Code)",
+  "sha256": "a25a08462bc94027ef790e0ed6d526b32dab6161c4e124cd1894a690474c75e7",
+  "role": "deliver:deliver-code-reviewer",
+  "cases": {
+    "valid": {
+      "client_exit": 0,
+      "hook_exit": [
+        0
+      ],
+      "stop_hook_active": [
+        false
+      ],
+      "reviewer_calls": 1,
+      "parent_received": "report_path: .agents/deliver/reports/valid.json",
+      "independent_validator_exit": 0,
+      "feedback_count": 0
+    },
+    "missing": {
+      "client_exit": 0,
+      "hook_exit": [
+        2,
+        0
+      ],
+      "stop_hook_active": [
+        false,
+        true
+      ],
+      "reviewer_calls": 2,
+      "parent_received": "No report",
+      "independent_validator_exit": null,
+      "feedback_count": 1
+    },
+    "missing-file": {
+      "client_exit": 0,
+      "hook_exit": [
+        2,
+        0
+      ],
+      "stop_hook_active": [
+        false,
+        true
+      ],
+      "reviewer_calls": 2,
+      "parent_received": "report_path: .agents/deliver/reports/absent.json",
+      "independent_validator_exit": 1,
+      "feedback_count": 1
+    },
+    "malformed": {
+      "client_exit": 0,
+      "hook_exit": [
+        2,
+        0
+      ],
+      "stop_hook_active": [
+        false,
+        true
+      ],
+      "reviewer_calls": 2,
+      "parent_received": "report_path: .agents/deliver/reports/bad.json",
+      "independent_validator_exit": 1,
+      "feedback_count": 1
+    },
+    "corrected": {
+      "client_exit": 0,
+      "hook_exit": [
+        2,
+        0
+      ],
+      "stop_hook_active": [
+        false,
+        true
+      ],
+      "reviewer_calls": 2,
+      "parent_received": "report_path: .agents/deliver/reports/valid.json",
+      "independent_validator_exit": 0,
+      "feedback_count": 1
+    },
+    "missing-bash": {
+      "client_exit": 0,
+      "hook_exit": [
+        2,
+        2,
+        2,
+        0
+      ],
+      "stop_hook_active": [
+        false,
+        true,
+        true,
+        true
+      ],
+      "reviewer_calls": 4,
+      "parent_received": "report_path: .agents/deliver/reports/valid.json",
+      "independent_validator_exit": 0,
+      "feedback_count": 3
+    },
+    "exit-1": {
+      "client_exit": 0,
+      "hook_exit": [
+        1
+      ],
+      "stop_hook_active": [
+        false
+      ],
+      "reviewer_calls": 1,
+      "parent_received": "report_path: .agents/deliver/reports/valid.json",
+      "independent_validator_exit": 0,
+      "feedback_count": 0
+    },
+    "exit-127": {
+      "client_exit": 0,
+      "hook_exit": [
+        127
+      ],
+      "stop_hook_active": [
+        false
+      ],
+      "reviewer_calls": 1,
+      "parent_received": "report_path: .agents/deliver/reports/valid.json",
+      "independent_validator_exit": 0,
+      "feedback_count": 0
+    }
+  },
+  "invalid_forwarded": [
+    "missing",
+    "missing-file",
+    "malformed"
+  ]
+}

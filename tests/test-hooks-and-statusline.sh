@@ -475,13 +475,13 @@ for ag in deliver-spec-reviewer deliver-implementer deliver-tester deliver-code-
   fi
 done
 
-# 30. install.sh in fake HOME sets up antigravity rendered agents, codex/kimi-code lib symlinks
+# 30. The 2.8 installer in fake HOME sets up antigravity rendered agents, codex/kimi-code lib symlinks
 FAKEHOME="$TMPDIR_TEST/fakehome"
 mkdir -p "$FAKEHOME/.gemini/config/plugins/deliver"
 ln -sfn "$ROOT/agents" "$FAKEHOME/.gemini/config/plugins/deliver/agents"
-HOME="$FAKEHOME" bash "$ROOT/scripts/install.sh" --target antigravity >/dev/null
-HOME="$FAKEHOME" bash "$ROOT/scripts/install.sh" --target codex >/dev/null
-HOME="$FAKEHOME" bash "$ROOT/scripts/install.sh" --target kimi-code >/dev/null
+for adapter in antigravity codex kimi-code; do
+  HOME="$FAKEHOME" CODEX_HOME="$FAKEHOME/.codex" bash "$ROOT/tests/install3/fixtures/frozen-2.8.sh" --target "$adapter" >/dev/null
+done
 if [ ! -L "$FAKEHOME/.gemini/config/plugins/deliver/agents" ] && [ -f "$FAKEHOME/.gemini/config/plugins/deliver/agents/deliver-implementer.md" ]; then
   echo "PASS: install.sh replaced antigravity agents symlink with rendered directory"
   PASS=$((PASS + 1))

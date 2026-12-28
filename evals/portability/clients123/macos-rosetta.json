@@ -1,0 +1,290 @@
+{
+  "versions": {
+    "kimi": "2.11.0",
+    "claude": "2.1.358 (Claude Code)",
+    "codex": "codex-cli 0.180.0",
+    "agy": "1.6.4"
+  },
+  "rows": [
+    {
+      "phase": "install",
+      "sha256": "25019685b753ef1319bba7e39b327d7a7108d6e14bffaab1486f83d59e34604e",
+      "clients": {
+        "kimi": {
+          "acp": "skill:deliver",
+          "expanded": true,
+          "local_reply": true
+        },
+        "codex": {
+          "skill": true,
+          "name": "deliver",
+          "before": "untrusted",
+          "after": "trusted",
+          "local_reply": true
+        },
+        "agy": {
+          "version": "2.8.0",
+          "strict": true,
+          "agents": 5
+        },
+        "claude": {
+          "version": "2.8.0",
+          "write_control": true,
+          "guard": true
+        }
+      },
+      "sequence": 1,
+      "pins": {
+        "one": 1
+      },
+      "launched": {
+        "one": {
+          "sequence": 1,
+          "clients": {
+            "kimi": {
+              "acp": "skill:deliver",
+              "expanded": true,
+              "local_reply": true
+            },
+            "codex": {
+              "skill": true,
+              "name": "deliver",
+              "before": "untrusted",
+              "after": "trusted",
+              "local_reply": true
+            },
+            "agy": {
+              "version": "2.8.0",
+              "strict": true,
+              "agents": 5
+            },
+            "claude": {
+              "version": "2.8.0",
+              "write_control": true,
+              "guard": true
+            }
+          }
+        }
+      },
+      "steps_after_switch": [
+        "green"
+      ],
+      "steps": [
+        "green"
+      ]
+    },
+    {
+      "phase": "update",
+      "sha256": "72351b71859c80e4a737919dc64079e159d6fa471c705da4674c663fce8b975a",
+      "clients": {
+        "kimi": {
+          "acp": "skill:deliver",
+          "expanded": true,
+          "local_reply": true
+        },
+        "codex": {
+          "skill": true,
+          "name": "deliver",
+          "before": "modified",
+          "after": "trusted",
+          "local_reply": true
+        },
+        "agy": {
+          "version": "2.8.0",
+          "strict": true,
+          "agents": 5
+        },
+        "claude": {
+          "version": "2.8.0",
+          "write_control": true,
+          "guard": true
+        }
+      },
+      "live_codex": {
+        "profile": "one",
+        "sequence": 1,
+        "trusted_before_and_after": true
+      },
+      "sequence": 2,
+      "pins": {
+        "one": 1
+      },
+      "launched": {
+        "one": {
+          "sequence": 1,
+          "clients": {
+            "kimi": {
+              "acp": "skill:deliver",
+              "expanded": true,
+              "local_reply": true
+            },
+            "codex": {
+              "skill": true,
+              "name": "deliver",
+              "before": "trusted",
+              "after": "trusted",
+              "local_reply": true
+            },
+            "agy": {
+              "version": "2.8.0",
+              "strict": true,
+              "agents": 5
+            },
+            "claude": {
+              "version": "2.8.0",
+              "write_control": true,
+              "guard": true
+            }
+          }
+        },
+        "two": {
+          "sequence": 2,
+          "clients": {
+            "kimi": {
+              "acp": "skill:deliver",
+              "expanded": true,
+              "local_reply": true
+            },
+            "codex": {
+              "skill": true,
+              "name": "deliver",
+              "before": "untrusted",
+              "after": "trusted",
+              "local_reply": true
+            },
+            "agy": {
+              "version": "2.8.0",
+              "strict": true,
+              "agents": 5
+            },
+            "claude": {
+              "version": "2.8.0",
+              "write_control": true,
+              "guard": true
+            }
+          }
+        }
+      },
+      "steps_after_switch": [
+        "review"
+      ],
+      "steps": [
+        "gate_b"
+      ]
+    },
+    {
+      "phase": "rollback",
+      "sha256": "25019685b753ef1319bba7e39b327d7a7108d6e14bffaab1486f83d59e34604e",
+      "clients": {
+        "kimi": {
+          "acp": "skill:deliver",
+          "expanded": true,
+          "local_reply": true
+        },
+        "codex": {
+          "skill": true,
+          "name": "deliver",
+          "before": "modified",
+          "after": "trusted",
+          "local_reply": true
+        },
+        "agy": {
+          "version": "2.8.0",
+          "strict": true,
+          "agents": 5
+        },
+        "claude": {
+          "version": "2.8.0",
+          "write_control": true,
+          "guard": true
+        }
+      },
+      "live_codex": {
+        "profile": "two",
+        "sequence": 2,
+        "trusted_before_and_after": true
+      },
+      "sequence": 1,
+      "pins": {
+        "one": 1,
+        "two": 2,
+        "three": 1
+      },
+      "codex_gate_binding": {
+        "shared": false,
+        "pinned": true
+      },
+      "launched": {
+        "two": {
+          "sequence": 2,
+          "clients": {
+            "kimi": {
+              "acp": "skill:deliver",
+              "expanded": true,
+              "local_reply": true
+            },
+            "codex": {
+              "skill": true,
+              "name": "deliver",
+              "before": "trusted",
+              "after": "trusted",
+              "local_reply": true
+            },
+            "agy": {
+              "version": "2.8.0",
+              "strict": true,
+              "agents": 5
+            },
+            "claude": {
+              "version": "2.8.0",
+              "write_control": true,
+              "guard": true
+            }
+          }
+        },
+        "three": {
+          "sequence": 1,
+          "clients": {
+            "kimi": {
+              "acp": "skill:deliver",
+              "expanded": true,
+              "local_reply": true
+            },
+            "codex": {
+              "skill": true,
+              "name": "deliver",
+              "before": "untrusted",
+              "after": "trusted",
+              "local_reply": true
+            },
+            "agy": {
+              "version": "2.8.0",
+              "strict": true,
+              "agents": 5
+            },
+            "claude": {
+              "version": "2.8.0",
+              "write_control": true,
+              "guard": true
+            }
+          }
+        }
+      },
+      "steps_after_switch": [
+        "gate_b",
+        "review"
+      ],
+      "steps": [
+        "gate_b",
+        "gate_b"
+      ]
+    }
+  ],
+  "signed": {
+    "updater_sha256": "6389423b5bd7eb29ae57bb1fb1e1c6aff59fbfcb64907ae0578d0c5f779dab67",
+    "foreign_signature_rejected": true,
+    "successor_accepted_after_rotation": true
+  },
+  "kimi_sha256": "aa739dedcbad8c336663439275becc0db99467509201215999ab1f3ea0dd95d5",
+  "log_sha256": "d8f34ff71b495274ee7bf376246503d630b995967f5de2b00dd310dd35661775"
+}

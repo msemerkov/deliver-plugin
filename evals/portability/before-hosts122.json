@@ -1,0 +1,144 @@
+{
+  "versions": {
+    "codex": "codex-cli 0.180.0-alpha.5.1",
+    "kimi": "2.11.0",
+    "claude": "2.1.341 (Claude Code)"
+  },
+  "discovery": [
+    {
+      "version": "2.7.0",
+      "codex_skill": true,
+      "codex_hook_trust": "untrusted",
+      "kimi_default": false,
+      "kimi_link": true
+    },
+    {
+      "version": "2.8.0",
+      "codex_skill": true,
+      "codex_hook_trust": "modified",
+      "kimi_default": false,
+      "kimi_link": true
+    },
+    {
+      "version": "2.7.0",
+      "codex_skill": true,
+      "codex_hook_trust": "trusted",
+      "kimi_default": false,
+      "kimi_link": true
+    }
+  ],
+  "submit": {
+    "codex": {
+      "untrusted": {
+        "hook_ran": false,
+        "requests": 1,
+        "client_exit": 0,
+        "received_reply": true
+      },
+      "normal": {
+        "hook_ran": true,
+        "requests": 1,
+        "client_exit": 0,
+        "received_reply": true
+      },
+      "2": {
+        "hook_ran": true,
+        "requests": 0,
+        "client_exit": 0,
+        "received_reply": false
+      },
+      "1": {
+        "hook_ran": true,
+        "requests": 1,
+        "client_exit": 0,
+        "received_reply": true
+      },
+      "127": {
+        "hook_ran": true,
+        "requests": 1,
+        "client_exit": 0,
+        "received_reply": true
+      }
+    },
+    "claude": {
+      "normal": {
+        "hook_ran": true,
+        "requests": 1,
+        "client_exit": 0,
+        "received_reply": true
+      },
+      "2": {
+        "hook_ran": true,
+        "requests": 0,
+        "client_exit": 0,
+        "received_reply": false
+      },
+      "1": {
+        "hook_ran": true,
+        "requests": 1,
+        "client_exit": 0,
+        "received_reply": true
+      },
+      "127": {
+        "hook_ran": true,
+        "requests": 1,
+        "client_exit": 0,
+        "received_reply": true
+      }
+    }
+  },
+  "write": {
+    "allowed": {
+      "hook_exit": 0,
+      "requests": 2,
+      "client_exit": 0,
+      "wrote": true
+    },
+    "deny": {
+      "hook_exit": 0,
+      "requests": 2,
+      "client_exit": 0,
+      "wrote": false
+    },
+    "missing-sed": {
+      "hook_exit": 2,
+      "requests": 2,
+      "client_exit": 0,
+      "wrote": false
+    },
+    "missing-jq": {
+      "hook_exit": 2,
+      "requests": 2,
+      "client_exit": 0,
+      "wrote": false
+    },
+    "missing-git": {
+      "hook_exit": 2,
+      "requests": 2,
+      "client_exit": 0,
+      "wrote": false
+    },
+    "missing-bash": {
+      "hook_exit": 127,
+      "requests": 2,
+      "client_exit": 0,
+      "wrote": true
+    },
+    "1": {
+      "hook_exit": 1,
+      "requests": 2,
+      "client_exit": 0,
+      "wrote": true
+    },
+    "127": {
+      "hook_exit": 127,
+      "requests": 2,
+      "client_exit": 0,
+      "wrote": true
+    }
+  },
+  "blockers": [
+    "kimi_skill_not_discovered",
+    "main_write_allowed"
+  ]
+}

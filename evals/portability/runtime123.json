@@ -1,0 +1,160 @@
+{
+  "reference": "72239d5831256c8a9e9bacc83c49cdbfcff894c4",
+  "platforms": [
+    "macOS-arm64",
+    "Linux-arm64"
+  ],
+  "per_platform": {
+    "debug": {
+      "passed": 517,
+      "cargo_passed": 4,
+      "cargo_helpers_excluded": 5,
+      "suites": {
+        "contract.py": 3,
+        "next_contract.py": 31,
+        "read_contract.py": 46,
+        "client_contract.py": 12,
+        "context_contract.py": 26,
+        "intake_contract.py": 21,
+        "migration_contract.py": 20,
+        "event_contract.py": 24,
+        "metrics_contract.py": 19,
+        "checks_contract.py": 48,
+        "spec_contract.py": 14,
+        "ci_contract.py": 49,
+        "publish_contract.py": 22,
+        "chat_contract.py": 20,
+        "hook_contract.py": 27,
+        "stop_contract.py": 15,
+        "merge_contract.py": 11,
+        "admission_contract.py": 15,
+        "recovery_contract.py": 20,
+        "operator_contract.py": 24,
+        "maintenance_contract.py": 20,
+        "alerts_contract.py": 11,
+        "evals/rust/compare.py": 15
+      },
+      "guidance_table": "ok",
+      "smoke": "ok"
+    },
+    "release": {
+      "cli_contract_passed": 6,
+      "path_probes": [
+        {
+          "profile": "junit",
+          "sentinels": false,
+          "commands": [
+            "analyze",
+            "chat-gate",
+            "doctor",
+            "event",
+            "evidence",
+            "guard-main-checkout",
+            "init",
+            "lint-spec",
+            "matrix",
+            "merge-review-reports",
+            "metrics",
+            "mode",
+            "next",
+            "notify-gate",
+            "preflight",
+            "profile",
+            "resume",
+            "session-env",
+            "status",
+            "statusline",
+            "steps",
+            "subagent-stop",
+            "validate-review-json",
+            "validate-state",
+            "watchdog"
+          ],
+          "step": "gate_b",
+          "attempts": [],
+          "legacy_doctor_attempts": []
+        },
+        {
+          "profile": "junit",
+          "sentinels": true,
+          "commands": [
+            "analyze",
+            "chat-gate",
+            "doctor",
+            "event",
+            "evidence",
+            "guard-main-checkout",
+            "init",
+            "lint-spec",
+            "matrix",
+            "merge-review-reports",
+            "metrics",
+            "mode",
+            "next",
+            "notify-gate",
+            "preflight",
+            "profile",
+            "resume",
+            "session-env",
+            "status",
+            "statusline",
+            "steps",
+            "subagent-stop",
+            "validate-review-json",
+            "validate-state",
+            "watchdog"
+          ],
+          "step": "gate_b",
+          "attempts": [],
+          "legacy_doctor_attempts": [
+            "python3"
+          ]
+        },
+        {
+          "profile": "python-script",
+          "sentinels": false,
+          "red": "command_start_failed",
+          "revision_unchanged": true,
+          "attempts": []
+        },
+        {
+          "profile": "python-script",
+          "sentinels": true,
+          "red": "expected_failure_missing",
+          "revision_unchanged": true,
+          "attempts": [
+            "python3"
+          ]
+        }
+      ]
+    }
+  },
+  "macOS_only": {
+    "python_engine_passed": 298,
+    "hooks_and_statusline_passed": 247,
+    "baseline_exit_codes": {
+      "path": 0,
+      "claude-absent": 0,
+      "codex": 0,
+      "codex-mode": 127,
+      "codex-chat": 127,
+      "kimi": 0,
+      "kimi-mode": 127,
+      "antigravity": 127,
+      "wrapper": 127,
+      "doctor": 127,
+      "steps": 127,
+      "metrics": 127,
+      "lint": 127,
+      "merge": 127,
+      "github": 1,
+      "gitlab": 1,
+      "guard": 0,
+      "missing-report": 2,
+      "statusline": 0,
+      "no-git-guard": 0,
+      "no-jq-guard-main-checkout.sh": 0,
+      "no-jq-validate-review-json.sh": 0
+    }
+  }
+}

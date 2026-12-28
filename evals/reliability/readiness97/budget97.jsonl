@@ -1,0 +1,12 @@
+{"arm": "light", "case": "ok", "fixture_calls": 1, "stopped": false}
+{"arm": "light", "case": "stop", "fixture_calls": 0, "stopped": true}
+{"arm": "light", "case": "second", "fixture_calls": 1, "stopped": true}
+{"arm": "light", "case": "tokens", "fixture_calls": 0, "stopped": true}
+{"arm": "light", "case": "usd", "fixture_calls": 0, "stopped": true}
+{"arm": "light", "case": "lost", "fixture_calls": 1, "stopped": true}
+{"arm": "full", "case": "ok", "fixture_calls": 1, "stopped": false}
+{"arm": "full", "case": "stop", "fixture_calls": 0, "stopped": true}
+{"arm": "full", "case": "second", "fixture_calls": 1, "stopped": true}
+{"arm": "full", "case": "tokens", "fixture_calls": 0, "stopped": true}
+{"arm": "full", "case": "usd", "fixture_calls": 0, "stopped": true}
+{"arm": "full", "case": "lost", "fixture_calls": 1, "stopped": true}

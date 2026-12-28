@@ -1,11 +1,21 @@
 # Local diagnostics
 
-Run `bin/deliver-engine doctor` from the checkout being diagnosed. Check
-`ok`, then the individual booleans. The command checks the engine and skill,
-Python, Git, Bash, jq, origin URLs and chat integration. For Codex it verifies
+Set D to the absolute path of the [installed engine](hosts.md) and run
+`"$D" doctor` from the checkout being diagnosed. Check `local_tools`,
+`client_ready` and `publication_ready` separately. The command checks the
+engine, skill, Git, origin URLs and chat integration. For Codex it verifies
 the installed skill copy, engine link and prompt hook registration. In a
 Claude plugin environment it checks the hook manifest and session. A
 registered hook still needs to be trusted and dispatched by the client.
+Codex can run with terminal approvals when the optional hook is absent.
+A conflicting, malformed or untrusted registration requires attention.
+
+When invoking the release binary directly, use `doctor --host kimi-code`
+or `doctor --host antigravity` to check the selected adapter. Their usual
+installed paths select the host automatically. For Claude, run the check
+in a plugin session with `CLAUDE_PLUGIN_ROOT` and `DELIVER_SESSION_ID` set
+by the client. A cached copy must match the installed plugin and include
+an executable engine.
 
 On github.com and gitlab.com it runs the corresponding CLI's
 `auth status` with a 12 second timeout and discards stdout and stderr. This
@@ -13,7 +23,7 @@ may contact the forge. A successful account check does not establish write
 access to the current project. For a self-hosted forge verify credentials
 separately. The diagnostic never prints the remote URL or credentials.
 
-Run `bin/deliver-engine status --all` from any checkout of a repository to
+Run `"$D" status --all` from any checkout of a repository to
 list its nonterminal v2 tasks, including blocked tasks. It checks each state
 file independently and returns a separate `errors` list. Legacy entries have
 limited fields and need manual verification. The command does not poll CI,
@@ -42,8 +52,8 @@ use the same fields. The Claude plugin branch uses its own checks.
 
 The diagnostic prints a `hint` on failure and never edits or prints either
 file. Save any local edits separately before updating. An explicit reinstall
-replaces the installed copy. From the trusted plugin checkout, with the
-same CODEX_HOME, run `bash scripts/install.sh --target codex`. Repeat
+replaces the installed copy. With the same CODEX_HOME use the verified
+updater to run `deliver-update register "$store" codex`. Repeat
 `doctor` and start a fresh session to load the updated instructions.
 
 ## Review before publication
@@ -97,8 +107,8 @@ Set `"notifications": false` at intake to disable them.
 For inactive worktrees run the following in a checkout of the repository.
 
 ```sh
-bin/deliver watchdog --minutes 60
-bin/deliver watchdog --minutes 60 --interval 300
+"$D" watchdog --minutes 60
+"$D" watchdog --minutes 60 --interval 300
 ```
 
 The first invocation scans once and can be run by an existing scheduler.
@@ -109,9 +119,9 @@ Inspect JSON results when the desktop has no notification service.
 
 ## Reconcile a GitHub publication
 
-From a linked worktree, use `bin/deliver reconcile --dry-run` to preview and
-`bin/deliver reconcile` to record. From any checkout in the repository use
-`bin/deliver reconcile --all --dry-run` or `bin/deliver reconcile --all`.
+From a linked worktree, use `"$D" reconcile --dry-run` to preview and
+`"$D" reconcile` to record. From any checkout in the repository use
+`"$D" reconcile --all --dry-run` or `"$D" reconcile --all`.
 Use the absolute path of the installed binary outside the plugin checkout.
 
 Reconciliation only reads GitHub. It verifies the head, publication evidence

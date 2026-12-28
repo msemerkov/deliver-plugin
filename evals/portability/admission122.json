@@ -1,0 +1,252 @@
+{
+  "claude": "2.1.341 (Claude Code)",
+  "sha256": "fa4cd6551d5ac7526575c8fb37cbcbdb663857ce5a3c6f894142afd7b9d2d834",
+  "cases": {
+    "valid": {
+      "traces": [
+        {
+          "hooks": [
+            0
+          ],
+          "written": true,
+          "notified": true,
+          "rejected": false
+        }
+      ],
+      "decision": "accepted",
+      "launched": true
+    },
+    "missing": {
+      "traces": [
+        {
+          "hooks": [
+            2,
+            0
+          ],
+          "written": false,
+          "notified": true,
+          "rejected": true
+        }
+      ],
+      "decision": "assignment mismatch",
+      "launched": false
+    },
+    "missing-file": {
+      "traces": [
+        {
+          "hooks": [
+            2,
+            0
+          ],
+          "written": false,
+          "notified": true,
+          "rejected": true
+        }
+      ],
+      "decision": "hook refused",
+      "launched": false
+    },
+    "malformed": {
+      "traces": [
+        {
+          "hooks": [
+            2,
+            0
+          ],
+          "written": true,
+          "notified": true,
+          "rejected": true
+        }
+      ],
+      "decision": "hook refused",
+      "launched": false
+    },
+    "corrected": {
+      "traces": [
+        {
+          "hooks": [
+            2,
+            0
+          ],
+          "written": true,
+          "notified": true,
+          "rejected": false
+        }
+      ],
+      "decision": "accepted",
+      "launched": true
+    },
+    "missing-bash": {
+      "traces": [
+        {
+          "hooks": [
+            2,
+            0
+          ],
+          "written": true,
+          "notified": true,
+          "rejected": true
+        }
+      ],
+      "decision": "hook refused",
+      "launched": false
+    },
+    "missing-jq": {
+      "traces": [
+        {
+          "hooks": [
+            2,
+            0
+          ],
+          "written": true,
+          "notified": true,
+          "rejected": true
+        }
+      ],
+      "decision": "hook refused",
+      "launched": false
+    },
+    "missing-git": {
+      "traces": [
+        {
+          "hooks": [
+            2,
+            0
+          ],
+          "written": true,
+          "notified": true,
+          "rejected": true
+        }
+      ],
+      "decision": "hook refused",
+      "launched": false
+    },
+    "exit-1": {
+      "traces": [
+        {
+          "hooks": [
+            1
+          ],
+          "written": true,
+          "notified": true,
+          "rejected": false
+        }
+      ],
+      "decision": "hook refused",
+      "launched": false
+    },
+    "exit-127": {
+      "traces": [
+        {
+          "hooks": [
+            127
+          ],
+          "written": true,
+          "notified": true,
+          "rejected": false
+        }
+      ],
+      "decision": "hook refused",
+      "launched": false
+    },
+    "skipped": {
+      "traces": [
+        {
+          "hooks": [],
+          "written": true,
+          "notified": true,
+          "rejected": false
+        }
+      ],
+      "decision": "hook sequence",
+      "launched": false
+    },
+    "stale": {
+      "traces": [
+        {
+          "hooks": [
+            0
+          ],
+          "written": true,
+          "notified": true,
+          "rejected": false
+        }
+      ],
+      "decision": "stale report",
+      "launched": false
+    },
+    "objections": {
+      "traces": [
+        {
+          "hooks": [
+            0
+          ],
+          "written": true,
+          "notified": true,
+          "rejected": false
+        }
+      ],
+      "decision": "objections",
+      "launched": false
+    },
+    "replaced": {
+      "traces": [
+        {
+          "hooks": [
+            0
+          ],
+          "written": true,
+          "notified": true,
+          "rejected": false
+        }
+      ],
+      "decision": "report replaced",
+      "launched": false
+    },
+    "two-roles": {
+      "traces": [
+        {
+          "hooks": [
+            0
+          ],
+          "written": true,
+          "notified": true,
+          "rejected": false
+        },
+        {
+          "hooks": [
+            0
+          ],
+          "written": true,
+          "notified": true,
+          "rejected": false
+        }
+      ],
+      "decision": "accepted",
+      "launched": true
+    },
+    "second-invalid": {
+      "traces": [
+        {
+          "hooks": [
+            0
+          ],
+          "written": true,
+          "notified": true,
+          "rejected": false
+        },
+        {
+          "hooks": [
+            2,
+            0
+          ],
+          "written": true,
+          "notified": true,
+          "rejected": true
+        }
+      ],
+      "decision": "hook refused",
+      "launched": false
+    }
+  }
+}

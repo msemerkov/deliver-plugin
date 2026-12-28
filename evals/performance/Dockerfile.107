@@ -1,0 +1,4 @@
+FROM deliver-121-check:arm64
+USER root
+RUN apt-get update -qq && apt-get install -y --no-install-recommends python3 time >/dev/null
+USER 10001:10001

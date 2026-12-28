@@ -1,0 +1,68 @@
+{
+  "mac": {
+    "exit_code": 3,
+    "log": [
+      "Darwin arm64 uid=501",
+      "2.7 active",
+      "Rust copy, replace, restore",
+      "interruption produced mixed links",
+      "2.8 active",
+      "guard and review controls",
+      "missing jq guard/review=2 install=1",
+      "missing git guard/review=2 install=1",
+      "missing bash guard/review=127 install=127",
+      "missing sed guard=0 decision=none",
+      "missing stat guard=0 decision=none",
+      "missing date guard=0 decision=deny",
+      "missing basename guard=0 decision=none",
+      "missing dirname guard=0 decision=none",
+      "rollback preserved revision 1",
+      "continued to review after rollback",
+      "BLOCKED: 4 guard checks without a blocking decision"
+    ]
+  },
+  "amd64": {
+    "exit_code": 3,
+    "log": [
+      "Linux x86_64 uid=10001",
+      "2.7 active",
+      "Rust copy, replace, restore",
+      "interruption produced mixed links",
+      "2.8 active",
+      "guard and review controls",
+      "missing jq guard/review=2 install=1",
+      "missing git guard/review=2 install=1",
+      "missing bash guard/review=127 install=127",
+      "missing sed guard=0 decision=none",
+      "missing stat guard=0 decision=none",
+      "missing date guard=0 decision=deny",
+      "missing basename guard=0 decision=none",
+      "missing dirname guard=0 decision=none",
+      "rollback preserved revision 1",
+      "continued to review after rollback",
+      "BLOCKED: 4 guard checks without a blocking decision"
+    ]
+  },
+  "arm64": {
+    "exit_code": 3,
+    "log": [
+      "Linux aarch64 uid=10001",
+      "2.7 active",
+      "Rust copy, replace, restore",
+      "interruption produced mixed links",
+      "2.8 active",
+      "guard and review controls",
+      "missing jq guard/review=2 install=1",
+      "missing git guard/review=2 install=1",
+      "missing bash guard/review=127 install=127",
+      "missing sed guard=0 decision=none",
+      "missing stat guard=0 decision=none",
+      "missing date guard=0 decision=deny",
+      "missing basename guard=0 decision=none",
+      "missing dirname guard=0 decision=none",
+      "rollback preserved revision 1",
+      "continued to review after rollback",
+      "BLOCKED: 4 guard checks without a blocking decision"
+    ]
+  }
+}
