@@ -4,15 +4,41 @@ use sha2::{Digest, Sha256};
 use std::fmt::Write;
 
 fn quote(out: &mut String, s: &str) {
-    // serde_json handles the JSON short escapes. Python additionally escapes
-    // DEL and encodes supplementary characters as pairs of UTF-16 escapes.
-    for ch in serde_json::to_string(s).unwrap().encode_utf16() {
-        if ch < 127 {
-            out.push(ch as u8 as char);
-        } else {
-            write!(out, "\\u{ch:04x}").unwrap();
-        }
+    // Copy runs of printable ASCII directly. Most snapshot keys and all
+    // regular-file fingerprints need no escaping or intermediate String.
+    out.push('"');
+    if s.bytes()
+        .all(|c| (32..127).contains(&c) && c != b'"' && c != b'\\')
+    {
+        out.push_str(s);
+        out.push('"');
+        return;
     }
+    let mut start = 0;
+    for (pos, ch) in s.char_indices() {
+        if (' '..='~').contains(&ch) && ch != '"' && ch != '\\' {
+            continue;
+        }
+        out.push_str(&s[start..pos]);
+        match ch {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\t' => out.push_str("\\t"),
+            '\r' => out.push_str("\\r"),
+            '\u{08}' => out.push_str("\\b"),
+            '\u{0c}' => out.push_str("\\f"),
+            '\0' => out.push_str("\\u0000"),
+            _ => {
+                for unit in ch.encode_utf16(&mut [0; 2]) {
+                    write!(out, "\\u{unit:04x}").unwrap();
+                }
+            }
+        }
+        start = pos + ch.len_utf8();
+    }
+    out.push_str(&s[start..]);
+    out.push('"');
 }
 
 pub fn document(v: &Value, ascii: bool) -> String {
@@ -107,6 +133,32 @@ pub fn digest(value: &Value) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn escaped_snapshot_strings_match_previous_encoder() {
+        let controls = (0..=127).map(char::from).collect::<String>();
+        let index = "100644 abc 0\tfile\0".repeat(4096);
+        for input in [
+            "",
+            "a/b file",
+            &controls,
+            &index,
+            "xé\\\"\u{2028}中😀\u{10ffff}y",
+        ] {
+            let mut reference = String::new();
+            for unit in serde_json::to_string(input).unwrap().encode_utf16() {
+                if unit < 127 {
+                    reference.push(unit as u8 as char);
+                } else {
+                    write!(reference, "\\u{unit:04x}").unwrap();
+                }
+            }
+            let mut encoded = String::new();
+            quote(&mut encoded, input);
+            assert_eq!(encoded, reference);
+            assert_eq!(serde_json::from_str::<String>(&encoded).unwrap(), input);
+        }
+    }
+
     #[test]
     fn wire() {
         let data = serde_json::json!({"é":"😀\u{7f}\n", "a":[0.00001,1e-9,1e16, -0.0,1.0,0.0001]});

@@ -1,7 +1,8 @@
 use crate::{canonical::digest, Result};
 use serde_json::{json, Map, Value};
 use sha2::{Digest, Sha256};
-use std::collections::{BTreeMap, HashSet};
+use std::collections::HashSet;
+use std::fmt::Write as _;
 use std::fs::{self, File, Metadata, OpenOptions};
 use std::io::{self, Read};
 use std::os::fd::{AsRawFd, FromRawFd};
@@ -238,7 +239,14 @@ impl Cache {
         Some(Self { keys, stamp })
     }
 
-    fn matches(&self, path: &Path, record: &str, m: &Metadata, old: &str) -> bool {
+    fn matches(
+        &self,
+        path: &Path,
+        record: &str,
+        m: &Metadata,
+        old: &str,
+        scratch: &mut String,
+    ) -> bool {
         let ct = ns(m.ctime(), m.ctime_nsec());
 
         if self.stamp.dev() != m.dev()
@@ -247,23 +255,26 @@ impl Cache {
         {
             return false;
         }
-        let key = cache_key(path, record, m, old);
+        let key = cache_key(path, record, m, old, scratch);
         self.keys.contains(&key)
     }
 }
 
-fn cache_key(path: &Path, record: &str, m: &Metadata, old: &str) -> [u8; 32] {
+fn cache_key(path: &Path, record: &str, m: &Metadata, old: &str, scratch: &mut String) -> [u8; 32] {
     let ct = ns(m.ctime(), m.ctime_nsec());
     let mt = ns(m.mtime(), m.mtime_nsec());
-    Sha256::digest(format!(
+    scratch.clear();
+    write!(
+        scratch,
         "{}\0{record}\0{}:{}:{}:{}:{ct}:{mt}:{old}",
         path.display(),
         m.dev(),
         m.ino(),
         m.mode(),
         m.size()
-    ))
-    .into()
+    )
+    .unwrap();
+    Sha256::digest(scratch.as_bytes()).into()
 }
 
 fn fingerprint(path: &Path, m: &Metadata, buffer: &mut [u8]) -> Result<String> {
@@ -286,7 +297,9 @@ fn fingerprint(path: &Path, m: &Metadata, buffer: &mut [u8]) -> Result<String> {
         }
         hash.update(&buffer[..n]);
     }
-    Ok(format!("{}:{:x}", m.mode() & 0o777, hash.finalize()))
+    let mut result = String::with_capacity(68);
+    write!(result, "{}:{:x}", m.mode() & 0o777, hash.finalize()).unwrap();
+    Ok(result)
 }
 
 // A matrix can only describe the live checkout if both the product and
@@ -368,6 +381,42 @@ pub const EXCLUDE: [&str; 3] = [".agents/deliver", ".agents/worktrees", ".claude
 pub fn initial(root: &Path, capture: Option<&mut Vec<u8>>) -> Result<Value> {
     scan(root, None, &Value::Null, capture)
 }
+
+type Entry<'a> = (&'a str, Option<&'a str>);
+
+fn cacheable_stage(record: Option<&str>) -> Option<&str> {
+    record.filter(|meta| meta.starts_with("100") && meta.ends_with(" 0"))
+}
+
+fn index_entries(rows: &str) -> Result<(String, Vec<Entry<'_>>)> {
+    let mut index = String::with_capacity(rows.len());
+    let mut entries = Vec::new();
+    for row in rows.split_terminator('\0') {
+        if let Some(name) = row.strip_prefix("? ") {
+            entries.push((name, None));
+        } else {
+            let item = row.get(2..).ok_or("invalid_index")?;
+            index.push_str(item);
+            index.push('\0');
+            let (meta, name) = item.split_once('\t').ok_or("invalid_index")?;
+            entries.push((name, Some(meta)));
+        }
+    }
+    // Keep all stages in the index digest, but scan each path only once.
+    // A tracked record wins over an untracked one, and the last stage wins.
+    entries.sort_by_key(|e| e.0);
+    entries.dedup_by(|later, first| {
+        if later.0 != first.0 {
+            return false;
+        }
+        if later.1.is_some() {
+            first.1 = later.1;
+        }
+        true
+    });
+    Ok((index, entries))
+}
+
 fn scan(
     root: &Path,
     cache: Option<&Cache>,
@@ -381,37 +430,30 @@ fn scan(
         root,
         &["ls-files", "-t", "-s", "-o", "-z", "--exclude-standard"],
     )?;
-    let mut index = String::new();
-    let mut entries = BTreeMap::new();
-    for row in rows.split_terminator('\0') {
-        if let Some(name) = row.strip_prefix("? ") {
-            entries.entry(name).or_insert(None);
-        } else {
-            let item = row.get(2..).ok_or("invalid_index")?;
-            index.push_str(item);
-            index.push('\0');
-            let (meta, name) = item.split_once('\t').ok_or("invalid_index")?;
-            let tracked = meta.starts_with("100") && meta.ends_with(" 0");
-            entries.insert(name, tracked.then_some(meta));
-        }
-    }
-    let mut files = Map::new();
+    let (index, entries) = index_entries(&rows)?;
+    let mut files = Vec::with_capacity(entries.len());
     let mut buf = vec![0; 131072];
     let mut parents = HashSet::new();
+    let mut scratch = String::new();
+    let mut path = PathBuf::new();
     for (name, stage) in entries {
+        let stage = cacheable_stage(stage);
         let rel = Path::new(name);
-        if EXCLUDE.iter().any(|d| rel.starts_with(d)) {
+        if name.starts_with('.') && EXCLUDE.iter().any(|d| rel.starts_with(d)) {
             continue;
         }
         if rel.is_absolute() || name.split('/').any(|p| matches!(p, "" | "." | "..")) {
             return Err("unsafe_path".into());
         }
-        let path = root.join(rel);
-        let parent = path.parent().ok_or("unsafe_path")?;
-        if !parents.contains(parent) {
+        path.clear();
+        path.push(root);
+        path.push(rel);
+        let directory = name.rsplit_once('/').map_or("", |p| p.0);
+        if !parents.contains(directory) {
+            let parent = path.parent().ok_or("unsafe_path")?;
             match parent.canonicalize() {
                 Ok(p) if p == parent => {
-                    parents.insert(p);
+                    parents.insert(directory);
                 }
                 Err(e) if e.kind() == io::ErrorKind::NotFound => continue,
                 _ => return Err(format!("symlink_parent:{name}")),
@@ -423,21 +465,21 @@ fn scan(
             Err(_) => return Err("stat_failed".into()),
         };
         if let (Some(cache), Some(record), Some(old)) = (cache, stage, previous[name].as_str()) {
-            if m.is_file() && cache.matches(&path, record, &m, old) {
-                files.insert(name.into(), Value::String(old.into()));
+            if m.is_file() && cache.matches(&path, record, &m, old, &mut scratch) {
+                files.push((name.into(), Value::String(old.into())));
                 continue;
             }
         }
         let hash = fingerprint(&path, &m, &mut buf)?;
         if let (Some(keys), Some(record)) = (capture.as_mut(), stage) {
             if m.is_file() {
-                keys.extend(cache_key(&path, record, &m, &hash));
+                keys.extend(cache_key(&path, record, &m, &hash, &mut scratch));
             }
         }
-        files.insert(name.into(), Value::String(hash));
+        files.push((name.into(), Value::String(hash)));
     }
     let mut result = json!({"head":head,"branch":branch,"index":digest(&Value::String(index))});
-    result["files"] = Value::Object(files);
+    result["files"] = Value::Object(files.into_iter().collect());
     Ok(result)
 }
 
@@ -529,4 +571,65 @@ fn diff_finds_same_size_edits_at_index_timestamp() {
         "product"
     );
     assert_eq!(index.metadata().unwrap().modified().unwrap(), time);
+}
+
+#[test]
+fn scan_sorts_paths_without_reordering_the_index_or_caching_unmerged_files() {
+    // ls-files emits untracked paths before staged paths and multiple stages for conflicts.
+    let rows = concat!(
+        "? z\0? a\0",
+        "H 100644 ac 0\tb\tname\0",
+        "M 100644 01 1\ta\0M 100644 02 2\ta\0M 100644 03 3\ta\0",
+        "H 100755 ff 0\tc\0? c\0? z\0"
+    );
+    let (index, entries) = index_entries(rows).unwrap();
+    assert_eq!(
+        index,
+        concat!(
+            "100644 ac 0\tb\tname\0",
+            "100644 01 1\ta\0",
+            "100644 02 2\ta\0",
+            "100644 03 3\ta\0",
+            "100755 ff 0\tc\0"
+        )
+    );
+    assert_eq!(cacheable_stage(entries[0].1), None);
+    assert_eq!(cacheable_stage(entries[1].1), Some("100644 ac 0"));
+    for meta in ["100644 01 1", "100755 02 2", "120000 bb 0", "160000 cc 0"] {
+        assert_eq!(cacheable_stage(Some(meta)), None);
+    }
+    assert_eq!(
+        entries,
+        vec![
+            ("a", Some("100644 03 3")),
+            ("b\tname", Some("100644 ac 0")),
+            ("c", Some("100755 ff 0")),
+            ("z", None),
+        ]
+    );
+    assert!(index_entries("H missing_separator\0").is_err());
+    assert_eq!(index_entries("").unwrap(), (String::new(), vec![]));
+}
+
+#[test]
+fn reused_buffer_keeps_the_exact_v2_cache_key() {
+    let path = std::env::current_exe().unwrap();
+    let m = path.metadata().unwrap();
+    let mut scratch = String::new();
+    for (record, old) in [("100644 000000abc 0", "420:проба"), ("100755 a 0", "1:a")] {
+        let expected = Sha256::digest(format!(
+            "{}\0{record}\0{}:{}:{}:{}:{}:{}:{old}",
+            path.display(),
+            m.dev(),
+            m.ino(),
+            m.mode(),
+            m.size(),
+            ns(m.ctime(), m.ctime_nsec()),
+            ns(m.mtime(), m.mtime_nsec())
+        ));
+        assert_eq!(
+            cache_key(&path, record, &m, old, &mut scratch)[..],
+            expected[..]
+        );
+    }
 }
