@@ -234,7 +234,7 @@ def edit_before_commit(self, args, reason, edit, target=store.STATE):
 def crash_binary():
     if "RUST_TEST_EXE" in os.environ:
         return Path(os.environ["RUST_TEST_EXE"]).resolve()
-    records = subprocess.check_output(["cargo","test","--features","legacy-compat","--no-run","--locked","--offline","--message-format=json"],
+    records = subprocess.check_output(["cargo","test","--features","legacy-compat","--bin","deliver-engine","--no-run","--locked","--offline","--message-format=json"],
                                       cwd=Path(__file__).parent, text=True)
     return next(Path(rec["executable"]) for rec in map(json.loads, records.splitlines())
                 if rec.get("executable") and rec["profile"]["test"])

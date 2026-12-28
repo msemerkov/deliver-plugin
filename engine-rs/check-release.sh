@@ -12,7 +12,7 @@ esac
 manifest=engine-rs/Cargo.toml
 cargo build --manifest-path "$manifest" --release --no-default-features --locked
 cargo test --manifest-path "$manifest" --release --no-default-features --locked
-helper=$(cargo test --manifest-path "$manifest" --release --no-default-features --locked --no-run --message-format=json |
+helper=$(cargo test --manifest-path "$manifest" --release --no-default-features --locked --bin deliver-engine --no-run --message-format=json |
     python3 -IB -c 'import json,sys; print(next(r["executable"] for r in map(json.loads,sys.stdin) if r.get("executable") and r["profile"]["test"]))')
 git archive 72239d5831256c8a9e9bacc83c49cdbfcff894c4 | tar -xf - -C "$tmp"
 mkdir -p "$tmp/engine-rs/target/debug" "$tmp/evals/portability" "$tmp/evals/rust/src"

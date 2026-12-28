@@ -177,19 +177,42 @@ fn check(name: &str, sid: &str, cwd: &str) -> Result<Option<String>> {
 // referring to the previous session after the state commit.
 fn active_state(root: &Path, sid: &str) -> Result<bool> {
     let err = "cannot verify deliver state";
-    let mut file = match workspace::regular_pinned(&root.join(".agents/deliver/state.json")) {
+    // A worker with a separate HOME must not infer that a reserved worktree
+    // is idle from the absence of the coordinator's private queue.
+    let (path, claim) = if let Some(id) = crate::ready::worktree_id(root) {
+        let (path, assignment) = crate::ready::recorded(root, id)?.ok_or(err)?;
+        match assignment["status"].as_str() {
+            Some("claimed") => (path, Some(assignment)),
+            Some("needs-human" | "pr-ready") => return Ok(false),
+            _ => return Err(err.into()),
+        }
+    } else {
+        (root.join(".agents/deliver/state.json"), None)
+    };
+    let mut file = match workspace::regular_pinned(&path) {
         Ok(f) => f,
-        Err(e) if e.kind() == ErrorKind::NotFound => return Ok(false),
+        Err(e) if claim.is_none() && e.kind() == ErrorKind::NotFound => return Ok(false),
         Err(_) => return Err(err.into()),
     };
     let mut raw = String::new();
     file.read_to_string(&mut raw).map_err(|_| err)?;
     let mut data = profile::strict(&raw).filter(Value::is_object).ok_or(err)?;
-    if data["version"] == 1 || (data.get("version").is_none() && data.get("current_step").is_some())
+    if claim.is_none()
+        && (data["version"] == 1
+            || (data.get("version").is_none() && data.get("current_step").is_some()))
     {
         return Ok(false);
     }
     crate::state::verify(&mut data).map_err(|_| err)?;
+    if let Some(a) = claim {
+        if data["claim"] != crate::ready::flow::binding(&a)
+            || data["branch"] != a["branch"]
+            || a.get("flow_id").is_some_and(|id| id != &data["flow_id"])
+            || data["session_id"].as_str().is_none_or(str::is_empty)
+        {
+            return Err(err.into());
+        }
+    }
     if data["worktree"] != json!(root) || data["mode"] != "enforce" {
         return Err(err.into());
     }

@@ -302,9 +302,9 @@ pub fn project(
                 out["publication_plan"] = gate::plan(s)?;
             }
             if step == "publish" {
-                out["auto_publish"] = json!(chat::authorized(s)?);
+                out["auto_publish"] = json!(s.get("claim").is_some() || chat::authorized(s)?);
             }
-            if gates && enforce {
+            if gates && enforce && s.get("claim").is_none() {
                 chat::offer(s, root, &mut out)?;
             }
         }
@@ -313,6 +313,26 @@ pub fn project(
         guidance::clean(&mut out);
     }
     out["instructions"] = instructions(s, root, &actions, &out)?;
+    if s.get("claim").is_some() {
+        out["claim_id"] = s["claim"]["claim_id"].clone();
+        if let (Some(repo), Some(id)) = (crate::ready::repository(), s["mr_id"].as_str()) {
+            out["pr_url"] = json!(format!("https://github.com/{repo}/pull/{id}"))
+        }
+        if gates || matches!(step, "publish" | "ci" | "done" | "blocked") {
+            let action = if gates {
+                "ready decide"
+            } else if matches!(step, "publish" | "ci") {
+                "ship"
+            } else if step == "blocked" {
+                "ready block"
+            } else {
+                "ready status"
+            };
+            out["reason"] = json!("policy_flow");
+            out["expected"] = json!([action]);
+            out["instructions"] = json!({"goal":action,"actions":[action],"required_roles":["orchestrator"],"required_evidence":[],"path":root.join("skills/deliver/references/ready.md"),"section":"Decisions"});
+        }
+    }
     Ok(if compact {
         compact_view(&out, gates)
     } else {
@@ -322,7 +342,7 @@ pub fn project(
 
 // Project the already sanitized view. Never read unfiltered state here.
 pub fn compact_view(view: &Value, gates: bool) -> Value {
-    let mut result=select(view,"instructions diagnostic flow_id step revision route mode reason expected owners
+    let mut result=select(view,"instructions diagnostic claim_id pr_url flow_id step revision route mode reason expected owners
         evidence evidence_blockers matrix task_budget decision last_checks reports report_fields
         ci_status pr_status delivery_status mr_id pushed_sha missing_checks candidate_since failure_kind
         failure_evidence merged_at auto_publish chat_replies chat_binding chat_prompts publication_plan

@@ -7,7 +7,8 @@ argument-hint: "[ticket-id or task description | resume]"
 # Deliver Skill
 
 - **Repo override:** Follow repo-root `.agents/skills/deliver/SKILL.md` or `.claude/skills/deliver/SKILL.md` exclusively if present.
-- **Gates:** Wait for explicit approval at each gate. Gate B is mandatory.
+- **Explicit GitHub queue only:** For an operator-authorized queue or claim resume, follow references/ready.md before interactive setup. Require isolation and independent reviews. Never grant authority or merge.
+- **Interactive gates:** Wait for explicit approval at each gate. Gate B is mandatory.
 - **User choices:** Recommend first in `ask_question` (Antigravity) / `AskUserQuestion` (Claude Code) for open questions, route ambiguity, `resume` worktree and `cycle-limit`. Intake uses plain text. Use exact v2 gate chat choices when available.
 - Edit only in `.agents/worktrees/<branch with / → +>` except Git info/exclude. Check both worktrees after dispatch.
 - **Plugin scripts:** Resolve `<plugin_root>` from this file's dir (`../..` in plugin installs; `.` in Codex/Kimi Code) → `<plugin_root>/bin/<script>.sh`.
@@ -43,7 +44,7 @@ the returned flow ID, revision and a unique request ID. Retry that same ID only
 for the identical request. Use the resulting step, never infer progression.
 
 For ordinary actions use `"$D" --compact event <action> --flow <flow_id> --rev <revision> --id <unique-id>`. Follow the current guide for checks, decisions and publication. After authorized late edits use invalidate to repeat checks. A changed light plan requires new intake.
-At every gate present the artifact and wait for the operator. Read evidence before Gate B and clear blockers. Never enter confirmation, invoke a decision hook or submit a chat reply yourself.
+In interactive flows, at every gate present the artifact and wait for the operator. Read evidence before Gate B and clear blockers. Never enter confirmation, invoke a decision hook or submit a chat reply yourself.
 
 ## Delegation & Review Policy
 

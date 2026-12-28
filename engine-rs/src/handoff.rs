@@ -117,7 +117,11 @@ fn orchestrator(s: &Value, out: &mut Value, root: &Path, roles: &[&str]) -> Resu
     out["role_path"] = json!(root.join("skills/deliver/SKILL.md"));
     let (actions, _) = view::actions(s, out)?;
     out["expected"] = json!(actions);
-    out["state_path"] = json!(absolute(".agents/deliver/state.json")?);
+    if let Some(claim) = s.get("claim") {
+        out["claim"] = claim.clone()
+    } else {
+        out["state_path"] = json!(absolute(".agents/deliver/state.json")?);
+    }
     out["owners"] = s.get("owners").cloned().unwrap_or(json!([]));
     out["reports"] = json!({});
     for agent in roles {

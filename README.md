@@ -128,6 +128,14 @@ disposable profiles and local model responses. Publication tests used local Git
 repositories and simulated forge responses. The external CI comparison pilot
 was cancelled. Testing on pristine macOS installations remains outstanding.
 
+## Experimental GitHub queue (development builds)
+
+The optional [ready queue](docs/autonomous.md) requires an explicit terminal grant.
+Each eligible issue gets a separate worktree, independent review and required CI.
+The coordinator can open a PR under that grant. Only a human can merge it.
+See the [host instructions](skills/deliver/references/ready.md). The published
+3.0.0 binaries predate this command. Ordinary tasks keep interactive gates.
+
 ## Developer verification
 
 The following checks use local test keys and disposable profiles. Python, OpenSSL and Rust

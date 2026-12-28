@@ -115,7 +115,7 @@ deliver-engine read: error: the following arguments are required: {missing}"
 
 fn bound_state(note: &mut Option<Value>) -> Result<Value> {
     let mut s = state::load(false)?;
-    require_budget(&mut s, Path::new(".agents/deliver/state.json"), note)?;
+    require_budget(&mut s, crate::ready::state_path(), note)?;
     if s["mode"] != "enforce"
         || !regex::Regex::new(r"^[A-Za-z0-9_-]{1,128}$")
             .unwrap()

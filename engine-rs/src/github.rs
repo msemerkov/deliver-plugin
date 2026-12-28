@@ -160,8 +160,22 @@ fn enforce(s: &Value, api: &mut Api, checks: &[&Value], out: &mut Value) -> Resu
         }
         missing.extend(pinned.into_iter().map(|(n, _)| n));
     }
+    // Only the selected checks reach enforce. A successful StatusContext
+    // cannot satisfy a skipped required CheckRun with the same name.
+    let mut skipped = false;
+    if s.get("claim").is_some() {
+        for check in checks {
+            let key = name(check);
+            if required.contains(key) && status(check) == "skipped" {
+                missing.insert(key.to_owned());
+                skipped |= !checks
+                    .iter()
+                    .any(|c| name(c) == key && status(c) == "running");
+            }
+        }
+    }
     if !missing.is_empty() {
-        out["status"] = json!("running");
+        out["status"] = json!(if skipped { "skipped" } else { "running" });
         out["missing_checks"] = json!(missing);
     } else if required.is_empty() {
         if let Some(last) = s["journal"].as_array().and_then(|a| a.last()) {
@@ -508,17 +522,42 @@ fn observation(s: &Value, api: &mut Api, checks: &[Value]) -> Result<Value> {
     Ok(out)
 }
 
+const CLAIM_FIELDS: &str = "headRefOid,headRefName,baseRefName,isCrossRepository,state,labels,url";
+
+fn claim_binding(s: &Value, id: &str, head: &str, pr: &Value) -> Result<()> {
+    let repo = crate::ready::repository().ok_or("claim_context_required")?;
+    if pr["headRefOid"] != head {
+        return Err("PR head changed".into());
+    }
+    if pr["state"] != "OPEN"
+        || pr["labels"] != json!([])
+        || pr["isCrossRepository"] != false
+        || pr["headRefName"] != s["branch"]
+        || pr["baseRefName"] != s["base"]
+        || pr["url"] != format!("https://github.com/{repo}/pull/{id}")
+    {
+        return Err("pr_binding_changed".into());
+    }
+    Ok(())
+}
+
+pub fn verify_claim_pr(s: &Value, id: &str, head: &str, api: &mut Api) -> Result<()> {
+    let pr = api(&["gh", "pr", "view", id, "--json", CLAIM_FIELDS])?;
+    claim_binding(s, id, head, &pr)
+}
+
 pub fn observe(s: &Value, api: &mut Api) -> Result<Value> {
     let id = field(s, "mr_id")?;
-    let pr = api(&[
-        "gh",
-        "pr",
-        "view",
-        id,
-        "--json",
-        "headRefOid,statusCheckRollup,state,mergedAt",
-    ])?;
-    if pr["headRefOid"] != s["pushed_sha"] {
+    let claimed = s.get("claim").is_some();
+    let fields = if claimed {
+        format!("{CLAIM_FIELDS},statusCheckRollup")
+    } else {
+        "headRefOid,statusCheckRollup,state,mergedAt".into()
+    };
+    let pr = api(&["gh", "pr", "view", id, "--json", &fields])?;
+    if claimed {
+        claim_binding(s, id, field(s, "pushed_sha")?, &pr)?;
+    } else if pr["headRefOid"] != s["pushed_sha"] {
         return Err("PR head changed".into());
     }
     let mut out = observation(
@@ -534,11 +573,18 @@ pub fn observe(s: &Value, api: &mut Api) -> Result<Value> {
             out["merged_at"] = pr["mergedAt"].clone()
         }
     }
-    if out.get("run_ids").is_some()
-        && out["status"] == "success"
-        && api(&["gh", "pr", "view", id, "--json", "headRefOid"])?["headRefOid"] != s["pushed_sha"]
-    {
-        return Err("PR head changed".into());
+    if out["status"] == "success" {
+        if claimed {
+            verify_claim_pr(s, id, field(s, "pushed_sha")?, api)?;
+            if crate::publish::remote(field(s, "branch")?)? != s["pushed_sha"] {
+                return Err("unexpected_remote_head".into());
+            }
+        } else if out.get("run_ids").is_some()
+            && api(&["gh", "pr", "view", id, "--json", "headRefOid"])?["headRefOid"]
+                != s["pushed_sha"]
+        {
+            return Err("PR head changed".into());
+        }
     }
     Ok(out)
 }

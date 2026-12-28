@@ -162,6 +162,10 @@ fn resolve(req: &Value, approve: bool) -> Result<(Value, Value)> {
         }
     })?;
     let task = profile::parse(std::str::from_utf8(&bytes).map_err(|_| "invalid_config")?)?;
+    resolve_task(req, task, approve)
+}
+
+pub fn resolve_task(req: &Value, task: Value, approve: bool) -> Result<(Value, Value)> {
     if !task.is_object() {
         return Err("invalid_config".into());
     }

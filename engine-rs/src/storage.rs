@@ -13,6 +13,10 @@ fn error(e: io::Error) -> String {
 pub fn lock() -> Result<File> {
     workspace::identity()?;
     fs::create_dir_all(".agents/deliver").map_err(error)?;
+    lock_path(Path::new(".agents/deliver/engine.lock"))
+}
+
+pub fn lock_path(path: &Path) -> Result<File> {
     let file = OpenOptions::new()
         .read(true)
         .write(true)
@@ -20,7 +24,7 @@ pub fn lock() -> Result<File> {
         .truncate(false)
         .mode(0o600)
         .custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK)
-        .open(".agents/deliver/engine.lock")
+        .open(path)
         .map_err(error)?;
     if !file.metadata().map_err(error)?.is_file() {
         return Err("unsafe_lock".into());
@@ -101,6 +105,11 @@ fn write(
     mode: Install,
     check: impl FnOnce() -> Result<()>,
 ) -> Result<()> {
+    let _grant = if target == crate::ready::state_path() {
+        crate::ready::write_lock()?
+    } else {
+        None
+    };
     let parent = target.parent().ok_or("unsafe_path")?;
     let dir = File::open(parent).map_err(error)?;
     let tmp = parent.join(format!(".deliver-{:032x}", nonce()?));

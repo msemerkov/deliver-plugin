@@ -47,7 +47,7 @@ const SIGNALS: &[(&str, &[&str])] = &[
     ),
 ];
 
-fn signals(path: &str) -> BTreeSet<&'static str> {
+pub fn signals(path: &str) -> BTreeSet<&'static str> {
     let lower = path.to_lowercase();
     let mut hits = BTreeSet::new();
     for word in lower.split(|c: char| !c.is_ascii_alphanumeric()) {
@@ -67,7 +67,7 @@ fn signals(path: &str) -> BTreeSet<&'static str> {
 }
 
 // Like fnmatchcase, '*' and '?' also match directory separators.
-fn pattern(raw: &str) -> Result<Regex> {
+pub fn pattern(raw: &str) -> Result<Regex> {
     let mut source = String::from("(?s)^");
     let mut chars = raw.chars().peekable();
     while let Some(c) = chars.next() {

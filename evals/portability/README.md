@@ -1,7 +1,7 @@
 # №120. Зависимости Deliver 2.8.0
 
 Контрольная версия [72239d5](https://github.com/msemerkov/deliver-plugin/tree/72239d5831256c8a9e9bacc83c49cdbfcff894c4).
-[План 2.9](../../BACKLOG.md#этап-19-автономная-поставка-deliver--29).
+[План 2.9](../../BACKLOG.archive.md#этап-19-автономная-поставка-deliver--29).
 
 **Первый барьер — выбор режима.** [Инструкция](../../skills/deliver/SKILL.md)
 вызывает `deliver-engine mode` до выбора legacy или v2. Без доступного

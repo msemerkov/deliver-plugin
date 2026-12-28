@@ -115,7 +115,23 @@ fn simulate(s: &mut Value, req: &Value, step: &str, kind: &str) -> Result<Value>
     Ok(observed)
 }
 
+pub fn policy_decision(
+    s: Value,
+    req: &Value,
+    compact: bool,
+    note: &mut Option<Value>,
+) -> Result<Value> {
+    commit(
+        s,
+        req,
+        Origin::Policy,
+        &crate::plugin_root()?,
+        compact,
+        note,
+    )
+}
 enum Origin<'a> {
+    Policy,
     Direct,
     Run,
     Chat(&'a chat::Reply),
@@ -189,7 +205,9 @@ fn execute(
         if gate_b {
             require_gate(s)?
         }
-        if let Origin::Chat(reply) = origin {
+        if matches!(origin, Origin::Policy) {
+            e["policy"] = crate::ready::flow::evidence(s)?;
+        } else if let Origin::Chat(reply) = origin {
             reply.witness(s, &mut e)?;
         } else {
             confirm(s, kind)?;
@@ -199,6 +217,9 @@ fn execute(
         e["flow_id"] = s["flow_id"].clone();
     }
     if kind == "ci" {
+        if s.get("claim").is_some() {
+            crate::ready::recheck_ci(s)?;
+        }
         e["sha"] = s["pushed_sha"].clone();
         let observed = crate::ci::observe(s)?;
         e.as_object_mut()
@@ -596,11 +617,11 @@ fn commit_from(
 ) -> Result<Value> {
     let shadow = req["shadow"] == true;
     let request = digest(req);
-    let path = Path::new(if shadow {
-        ".agents/deliver/shadow.json"
+    let path = if shadow {
+        Path::new(".agents/deliver/shadow.json")
     } else {
-        ".agents/deliver/state.json"
-    });
+        crate::ready::state_path()
+    };
     let id = field(req, "id")?;
     let kind = field(req, "type")?;
     if kind != "abort" {
@@ -609,6 +630,14 @@ fn commit_from(
 
     let step = field(&s, "step")?.to_owned();
     let mut git = None;
+    let policy = matches!(origin, Origin::Policy);
+    if s.get("claim").is_some()
+        && ((matches!(kind, "approve" | "reject") && !policy)
+            || (kind == "published" && req["command"] != "ship")
+            || matches!(kind, "fix_ci" | "abort"))
+    {
+        return Err("policy_decision_required".into());
+    }
     let from_chat = matches!(origin, Origin::Chat(..));
     let e = if shadow {
         simulate(&mut s, req, &step, kind)?
@@ -625,7 +654,9 @@ fn commit_from(
     if let Some(checks) = e.get("checks") {
         s["last_checks"] = checks.clone()
     }
-    let source = if from_chat {
+    let source = if policy || e["authorization"] == "policy" {
+        "policy"
+    } else if from_chat {
         "chat_hook"
     } else if shadow {
         "shadow"
@@ -680,11 +711,11 @@ fn commit_from(
 
 fn finish(s: &mut Value, original: &str, root: &Path, compact: bool) -> Result<Value> {
     let shadow = s["mode"] == "shadow";
-    let path = Path::new(if shadow {
-        ".agents/deliver/shadow.json"
+    let path = if shadow {
+        Path::new(".agents/deliver/shadow.json")
     } else {
-        ".agents/deliver/state.json"
-    });
+        crate::ready::state_path()
+    };
     s["delivery_status"] = json!(status(s));
     let budget_status = if s["config"].get("task_budget").is_some() {
         let mut sample = None;

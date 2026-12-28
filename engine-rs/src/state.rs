@@ -110,11 +110,11 @@ pub fn migration_source() -> Result<(Value, Vec<u8>)> {
 
 fn read_state(shadow: bool, allow_legacy: bool) -> Result<(Value, Vec<u8>)> {
     let location = workspace::identity()?;
-    let path = Path::new(if shadow {
-        ".agents/deliver/shadow.json"
+    let path = if shadow {
+        Path::new(".agents/deliver/shadow.json")
     } else {
-        STATE
-    });
+        crate::ready::state_path()
+    };
     if path.is_symlink() {
         return Err("unsafe_state_file".into());
     }
@@ -134,6 +134,17 @@ fn read_state(shadow: bool, allow_legacy: bool) -> Result<(Value, Vec<u8>)> {
         return Err("unsupported_state_use_migrate_for_v1".into());
     }
     verify(&mut s)?;
+    // Queue resume is read-only. A different client session cannot silently
+    // take over a claim whose main-checkout guard is bound to the original ID.
+    if s.get("claim").is_some() {
+        let session = crate::budget::session(&s);
+        if session.trim().is_empty() {
+            return Err("claim_session_required".into());
+        }
+        if s["session_id"] != session {
+            return Err("claim_session_changed".into());
+        }
+    }
     if (s["mode"] == "shadow") != shadow {
         return Err("wrong_mode".into());
     }

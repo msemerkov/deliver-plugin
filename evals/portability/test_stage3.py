@@ -77,6 +77,13 @@ class Package(unittest.TestCase):
         cls.payload = update.pack(cls.binary, 1)
         cls.files = {p: base64.b64decode(v) for p, v in cls.payload["files"].items()}
 
+    def test_ready_instructions(self):
+        self.assertIn(b"ready authorize", self.files["plugin/docs/autonomous.md"])
+        for host in ("plugin", "codex", "kimi"):
+            skill = f"{host}/skills/deliver"
+            self.assertIn(b"references/ready.md", self.files[f"{skill}/SKILL.md"])
+            self.assertIn(b"ready decide", self.files[f"{skill}/references/ready.md"])
+
     def test_native_manifests(self):
         claude = "plugin/.claude-plugin/plugin.json"
         self.assertEqual(json.loads(self.files[claude])["version"], "3.0.0+1")
@@ -114,6 +121,10 @@ class Package(unittest.TestCase):
         self.assertEqual(engine.read_bytes(), self.binary.read_bytes())
         self.assertEqual(json.loads(subprocess.check_output([engine, "mode"], cwd=self.root, env=env)),
                          {"mode": "enforce"})
+        commands = json.loads(subprocess.check_output(
+            [engine, "ready", "--help"], cwd=self.root, env=env))["ready"]
+        self.assertIn("authorize --policy FILE", commands)
+        self.assertFalse((self.root / ".config/deliver/ready").exists())
         for item in release.rglob("*"):
             if item.is_symlink():
                 self.assertTrue(item.resolve(strict=True).is_relative_to(release / "plugin"))

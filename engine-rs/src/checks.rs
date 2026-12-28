@@ -313,6 +313,9 @@ impl<'a> Checks<'a> {
         e["passed"] = json!(true);
         e["checks"] = results;
         if let Some(trace) = self.trace.take() {
+            if s.get("claim").is_some() {
+                e["mapping_hash"] = json!(digest(self.mapping.as_ref().ok_or("missing_matrix")?));
+            }
             e["matrix"] = trace
         }
         Ok(())
@@ -373,7 +376,8 @@ impl<'a> Checks<'a> {
                     .join(&report),
             );
         }
-        let (code, output, mut reason) = match runner::run(cmd, self.timeout) {
+        let grant = crate::ready::write_lock()?;
+        let (code, output, mut reason) = match runner::run_check(cmd, self.timeout, grant) {
             Ok(out) => (
                 out.code,
                 out.data,

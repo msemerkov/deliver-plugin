@@ -7,9 +7,8 @@ use crate::{
     storage, transition, workspace, Result,
 };
 use serde_json::{json, Value};
-use std::{path::Path, time::Duration};
+use std::time::Duration;
 
-const STATE: &str = ".agents/deliver/state.json";
 const PATHS: [&str; 4] = [
     ".",
     ":(exclude,glob)[.]agents/deliver/**",
@@ -18,6 +17,14 @@ const PATHS: [&str; 4] = [
 ];
 
 fn run(args: &[&str]) -> Result<String> {
+    let _grant = if matches!(
+        args,
+        ["git", "commit" | "push" | "add", ..] | ["gh", "pr", "create", ..]
+    ) {
+        crate::ready::write_lock()?
+    } else {
+        None
+    };
     let failed = || format!("{} {} failed; verify remote state", args[0], args[1]);
     let cmd = runner::remote_command(args);
     let (out, _) = runner::separate(cmd, Duration::from_secs(90)).map_err(|_| failed())?;
@@ -32,7 +39,7 @@ fn run(args: &[&str]) -> Result<String> {
 fn git(args: &[&str]) -> Result<String> {
     run(&[&["git"][..], args].concat())
 }
-fn remote(branch: &str) -> Result<String> {
+pub fn remote(branch: &str) -> Result<String> {
     let name = format!("refs/heads/{branch}");
     let line = git(&["ls-remote", "--refs", "origin", &name])?;
     if line.is_empty() {
@@ -186,6 +193,9 @@ fn verify(s: &Value, head: &str, id: &str) -> Result<()> {
     if lookup(s, head)?.as_deref() != Some(id) {
         return Err("unexpected request".into());
     }
+    if s.get("claim").is_some() {
+        return github::verify_claim_pr(s, id, head, &mut ci::read);
+    }
     let wanted = labels(s)?;
     if wanted.is_empty() {
         return Ok(());
@@ -233,7 +243,7 @@ fn save(s: &mut Value, stamp: &mut String, patch: Value) -> Result<()> {
     state::validate(s)?;
     let next = digest(s);
     s["checksum"] = json!(next);
-    storage::atomic_checked(Path::new(STATE), s, || unchanged(stamp))?;
+    storage::atomic_checked(crate::ready::state_path(), s, || unchanged(stamp))?;
     s.as_object_mut().unwrap().remove("checksum");
     *stamp = next;
     Ok(())
@@ -241,6 +251,7 @@ fn save(s: &mut Value, stamp: &mut String, patch: Value) -> Result<()> {
 fn check(s: &Value, e: &Value, stamp: &str) -> Result<()> {
     unchanged(stamp)?;
     local(s)?;
+    crate::ready::recheck(s)?;
     if e["authorization"] == "chat_gate_b" && !chat::authorized(s)? {
         return Err("publication_plan_changed".into());
     }
@@ -251,6 +262,50 @@ fn check(s: &Value, e: &Value, stamp: &str) -> Result<()> {
     }
     Ok(())
 }
+// Verify unfiltered blob bytes as well as paths. A clean filter, an ignored
+// file, or a staged change must not substitute a different tree after review.
+fn reviewed_tree(s: &Value, tree: &str) -> Result<()> {
+    use std::os::unix::fs::PermissionsExt;
+    let base = field(s, "diff_base")?;
+    let files = gate::git(&[
+        "diff",
+        "--no-ext-diff",
+        "--no-renames",
+        "--name-only",
+        "-z",
+        base,
+        tree,
+        "--",
+    ])?;
+    let paths = files
+        .split_terminator('\0')
+        .collect::<std::collections::BTreeSet<_>>();
+    if json!(paths) != gate::files(s)? {
+        return Err("unexpected_commit_paths".into());
+    }
+    for path in paths {
+        let staged = gate::git(&["ls-tree", "-z", tree, "--", path])?;
+        let file = workspace::safe_relative(path)?;
+        match file.symlink_metadata() {
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound && staged.is_empty() => continue,
+            Ok(m) if m.is_file() => {
+                let mode = if m.permissions().mode() & 0o111 != 0 {
+                    "100755"
+                } else {
+                    "100644"
+                };
+                let blob = gate::git(&["hash-object", "--no-filters", "--", path])?;
+                if staged == format!("{mode} blob {blob}\t{path}\0") {
+                    continue;
+                }
+            }
+            _ => (),
+        }
+        return Err("unreviewed_blob".into());
+    }
+    Ok(())
+}
+
 fn reconcile(
     s: &mut Value,
     e: &Value,
@@ -319,6 +374,9 @@ fn reconcile(
         if git(&["write-tree"])? != tree || git(&["rev-parse", "HEAD"])? != head {
             return Err("index changed".into());
         }
+        if s.get("claim").is_some() {
+            reviewed_tree(s, &tree)?
+        }
         git(&["commit", "-m", &message])?;
         head = git(&["rev-parse", "HEAD"])?;
     }
@@ -328,18 +386,57 @@ fn reconcile(
     {
         return Err("commit not confirmed; inspect local history".into());
     }
+    if s.get("claim").is_some()
+        && gate::git(&["show", "-s", "--format=%B", &head])?.trim_end() != message.trim_end()
+    {
+        return Err("unexpected_commit_message".into());
+    }
     if s["publication"].get("commit").is_none() {
         save(s, stamp, json!({"commit":head,"intent":null}))?
     }
     check(s, e, stamp)?;
-    if remote(&branch)? != head {
+    let upstream = remote(&branch)?;
+    let claimed = s.get("claim").is_some();
+    if claimed
+        && upstream == head
+        && s["publication"]["intent"] != "push"
+        && s["publication"]["pushed"] != head
+    {
+        return Err("unexpected_remote_head".into());
+    }
+    if upstream != head {
         if !s["publication"]["intent"].is_null() || !s["publication"]["pushed"].is_null() {
             return Err("push not confirmed; inspect origin before retry".into());
+        }
+        if claimed {
+            // Only create an absent ref or advance the exact parent of a
+            // reviewed follow-up. A lease alone would allow a non-fast-forward.
+            if s.get("mr_id").is_some() || s.get("pushed_sha").is_some() {
+                if upstream != field(s, "pushed_sha")? || upstream != s["publication"]["parent"] {
+                    return Err("unexpected_remote_head".into());
+                }
+                github::verify_claim_pr(s, field(s, "mr_id")?, &upstream, &mut ci::read)?;
+            } else if !upstream.is_empty() {
+                return Err("unexpected_remote_head".into());
+            }
         }
         save(s, stamp, json!({"intent":"push"}))?;
         check(s, e, stamp)?;
         ci::verify_origin(s)?;
-        git(&["push", "origin", &format!("{head}:refs/heads/{branch}")])?;
+        let target = format!("{head}:refs/heads/{branch}");
+        if claimed {
+            let lease = format!("--force-with-lease=refs/heads/{branch}:{upstream}");
+            git(&[
+                "push",
+                "origin",
+                &target,
+                "--no-follow-tags",
+                "--no-recurse-submodules",
+                &lease,
+            ])?;
+        } else {
+            git(&["push", "origin", &target])?;
+        }
         if remote(&branch)? != head {
             return Err("push not visible".into());
         }
@@ -349,6 +446,12 @@ fn reconcile(
     }
     check(s, e, stamp)?;
     let mut number = lookup(s, &head)?;
+    if s.get("claim").is_some()
+        && s.get("mr_id").is_some()
+        && s["mr_id"].as_str() != number.as_deref()
+    {
+        return Err("existing_request_changed".into());
+    }
     if number.is_none() {
         if !s["publication"]["intent"].is_null() || !s["publication"]["mr_id"].is_null() {
             return Err("request creation not confirmed; inspect forge".into());
@@ -397,7 +500,10 @@ pub fn execute(
         // The first terminal approval has no persisted publication binding yet.
         // Keep the pre-prompt destination through the checkpoint and all writes.
         let origin = gate::origin_hash()?;
-        if chat::authorized(s)? {
+        if s.get("claim").is_some() {
+            crate::ready::recheck(s)?;
+            e["authorization"] = json!("policy");
+        } else if chat::authorized(s)? {
             e["authorization"] = json!("chat_gate_b")
         } else if req["command"] == "ship" {
             return Err("chat_publication_not_authorized".into());
@@ -408,7 +514,7 @@ pub fn execute(
         if gate::origin_hash()? != origin {
             return Err("publication_origin_changed".into());
         }
-        context::checkpoint(s, Path::new(STATE), note, stamp)?;
+        context::checkpoint(s, crate::ready::state_path(), note, stamp)?;
         reconcile(s, &e, stamp, &origin)?
     };
     let after = workspace::inspect(s)?;

@@ -43,6 +43,7 @@ mod operator;
 mod profile;
 mod projection;
 mod publish;
+mod ready;
 mod reconcile;
 mod regression;
 mod reports;
@@ -104,6 +105,7 @@ fn run(args: &[String], note: &mut Option<Value>) -> Result<Value> {
         args,
         [
             "status"
+                | "ready"
                 | "event"
                 | "sync-chat"
                 | "prune-logs"
@@ -144,69 +146,73 @@ fn run(args: &[String], note: &mut Option<Value>) -> Result<Value> {
     } else if compact {
         return Err("unsupported_command".into());
     }
-    let result = match args {
-        ["steps", route] => routes::labels(route, "code-first"),
-        ["steps", route, order] => routes::labels(route, order),
-        ["init" | "profile" | "migrate", _, ..] => {
-            intake::run(args, shadow, compact, &plugin_root()?)
-        }
-        ["extend-budget" | "review-main", ..] => {
-            operator::run(args, shadow, compact, &plugin_root()?, note)
-        }
-        ["ship", _, ..] => event::ship(&args[1..], shadow, compact, &plugin_root()?, note),
-        ["event" | "run", _, ..] => event::run(args, shadow, compact, &plugin_root()?, note),
-        ["resume"] => event::resume(shadow, compact, &plugin_root()?, note),
-        ["reconcile", "--all"]
-        | ["reconcile", "--dry-run", "--all"]
-        | ["reconcile", "--all", "--dry-run"] => batch::run(shadow, args.len() == 3),
-        ["reconcile" | "sync-ci"] | ["reconcile" | "sync-ci", "--dry-run"] => {
-            reconcile::run(shadow, args.len() == 2, note)
-        }
-        ["sync-chat"] => event::sync_chat(shadow, compact, &plugin_root()?, note),
-        ["mode"] => state::engine_mode(),
-        ["status"] => reports::status(state::load(shadow)?, compact),
-        ["prune-logs"] => maintenance::prune(shadow),
-        ["watchdog", rest @ ..] => maintenance::watchdog(rest, shadow),
-        ["status", "--all"] => reports::status_all(),
-        ["analyze"] => analysis::analyze(&state::load(shadow)?),
-        ["recommend-route", rest @ ..] => advice::recommend(rest),
-        ["doctor"] => doctor::doctor(&plugin_root()?, !cfg!(feature = "legacy-compat"), None),
-        ["doctor", "--native"] => doctor::doctor(&plugin_root()?, true, None),
-        ["doctor", "--host", host] => doctor::doctor(&plugin_root()?, true, Some(host)),
-        ["preflight"] => guards::preflight(&state::load(shadow)?, &plugin_root()?, compact, note),
-        ["matrix" | "git-check" | "evidence" | "read" | "handoff", ..] if shadow => {
-            Err("enforce_only".into())
-        }
-        ["handoff" | "read", ..] => context::run(args, &plugin_root()?, compact, note),
-        ["git-check"] => guards::git_check(),
-        ["matrix"] | ["matrix", "--template"] => {
-            reports::matrix(&state::load(false)?, args.len() == 2)
-        }
-        ["evidence"] => reports::evidence(&state::load(false)?),
-        ["snapshot"] if !shadow => workspace::snapshot(None),
-        ["snapshot", "--inspect"] => workspace::snapshot(Some(&state::load(shadow)?)),
-        ["validate-state"] => {
-            let s = state::load(shadow)?;
-            Ok(json!({"version":2, "mode":s["mode"],"flow_id":s["flow_id"],
+    ready::dispatch(args, shadow, compact, note, |note| {
+        let result = match args {
+            ["steps", route] => routes::labels(route, "code-first"),
+            ["steps", route, order] => routes::labels(route, order),
+            ["init" | "profile" | "migrate", _, ..] => {
+                intake::run(args, shadow, compact, &plugin_root()?)
+            }
+            ["extend-budget" | "review-main", ..] => {
+                operator::run(args, shadow, compact, &plugin_root()?, note)
+            }
+            ["ship", _, ..] => event::ship(&args[1..], shadow, compact, &plugin_root()?, note),
+            ["event" | "run", _, ..] => event::run(args, shadow, compact, &plugin_root()?, note),
+            ["resume"] => event::resume(shadow, compact, &plugin_root()?, note),
+            ["reconcile", "--all"]
+            | ["reconcile", "--dry-run", "--all"]
+            | ["reconcile", "--all", "--dry-run"] => batch::run(shadow, args.len() == 3),
+            ["reconcile" | "sync-ci"] | ["reconcile" | "sync-ci", "--dry-run"] => {
+                reconcile::run(shadow, args.len() == 2, note)
+            }
+            ["sync-chat"] => event::sync_chat(shadow, compact, &plugin_root()?, note),
+            ["mode"] => state::engine_mode(),
+            ["status"] => reports::status(state::load(shadow)?, compact),
+            ["prune-logs"] => maintenance::prune(shadow),
+            ["watchdog", rest @ ..] => maintenance::watchdog(rest, shadow),
+            ["status", "--all"] => reports::status_all(),
+            ["analyze"] => analysis::analyze(&state::load(shadow)?),
+            ["recommend-route", rest @ ..] => advice::recommend(rest),
+            ["doctor"] => doctor::doctor(&plugin_root()?, !cfg!(feature = "legacy-compat"), None),
+            ["doctor", "--native"] => doctor::doctor(&plugin_root()?, true, None),
+            ["doctor", "--host", host] => doctor::doctor(&plugin_root()?, true, Some(host)),
+            ["preflight"] => {
+                guards::preflight(&state::load(shadow)?, &plugin_root()?, compact, note)
+            }
+            ["matrix" | "git-check" | "evidence" | "read" | "handoff", ..] if shadow => {
+                Err("enforce_only".into())
+            }
+            ["handoff" | "read", ..] => context::run(args, &plugin_root()?, compact, note),
+            ["git-check"] => guards::git_check(),
+            ["matrix"] | ["matrix", "--template"] => {
+                reports::matrix(&state::load(false)?, args.len() == 2)
+            }
+            ["evidence"] => reports::evidence(&state::load(false)?),
+            ["snapshot"] if !shadow => workspace::snapshot(None),
+            ["snapshot", "--inspect"] => workspace::snapshot(Some(&state::load(shadow)?)),
+            ["validate-state"] => {
+                let s = state::load(shadow)?;
+                Ok(json!({"version":2, "mode":s["mode"],"flow_id":s["flow_id"],
                       "revision":s["revision"],"step":s["step"]}))
+            }
+            ["next"] => view::next(&state::load(shadow)?, &plugin_root()?, compact),
+            ["next", "--plugin-root", root] if Path::new(root).is_absolute() => {
+                view::next(&state::load(shadow)?, Path::new(root), compact)
+            }
+            _ => Err("unsupported_command".into()),
+        };
+        if !shadow
+            && matches!(args, ["ship" | "event" | "run", _, ..] | ["resume"])
+            && result
+                .as_ref()
+                .is_err_and(|e| !e.starts_with("usage:") && e != "invalid_argument")
+        {
+            if let Ok(s) = state::load(false) {
+                alerts::notify(&s, true);
+            }
         }
-        ["next"] => view::next(&state::load(shadow)?, &plugin_root()?, compact),
-        ["next", "--plugin-root", root] if Path::new(root).is_absolute() => {
-            view::next(&state::load(shadow)?, Path::new(root), compact)
-        }
-        _ => Err("unsupported_command".into()),
-    };
-    if !shadow
-        && matches!(args, ["ship" | "event" | "run", _, ..] | ["resume"])
-        && result
-            .as_ref()
-            .is_err_and(|e| !e.starts_with("usage:") && e != "invalid_argument")
-    {
-        if let Ok(s) = state::load(false) {
-            alerts::notify(&s, true);
-        }
-    }
-    result
+        result
+    })
 }
 
 fn main() {

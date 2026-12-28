@@ -19,9 +19,9 @@ MANIFESTS = {
     "antigravity/plugin.json": "adapters/antigravity/plugin.json",
 }
 SCHEMAS = ("flow-state-v2", "flow-event-v2", "repository-profile", "review-report")
-DOCS = ("ci", "context", "engine", "engine-routes", "admission", "operations", "publication", "hosts")
+DOCS = ("autonomous", "ci", "context", "engine", "engine-routes", "admission", "operations", "publication", "hosts")
 ROLES = ("code-reviewer", "correctness-reviewer", "spec-reviewer", "implementer", "tester")
-REFERENCES = ("ci", "completion", "design", "gates", "intake", "publication", "recovery", "review", "setup", "work")
+REFERENCES = ("ready", "ci", "completion", "design", "gates", "intake", "publication", "recovery", "review", "setup", "work")
 SKILL_FILES = ("SKILL.md", "templates/spec.md", *(f"references/{name}.md" for name in REFERENCES))
 LINKS = {
     f"{host}/skills/deliver/{item}": "../../../plugin/" + item

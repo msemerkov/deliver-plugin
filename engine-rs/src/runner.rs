@@ -40,6 +40,11 @@ pub fn remote_command(args: &[&str]) -> Command {
         .env("GLAB_PROMPT_DISABLED", "1")
         .env("GIT_TERMINAL_PROMPT", "0")
         .env("GIT_NO_LAZY_FETCH", "1");
+    if args[0] == "gh" {
+        if let Some(repo) = crate::ready::repository() {
+            cmd.env("GH_REPO", repo).env("GH_HOST", "github.com");
+        }
+    }
     cmd
 }
 
@@ -48,7 +53,15 @@ pub struct Output {
     pub data: Vec<u8>,
 }
 pub fn run(cmd: Command, timeout: Duration) -> io::Result<Output> {
-    capture(cmd, timeout, None, Stdio::null())
+    capture(cmd, timeout, None, Stdio::null(), None)
+}
+
+pub fn run_check(
+    cmd: Command,
+    timeout: Duration,
+    grant: Option<std::fs::File>,
+) -> io::Result<Output> {
+    capture(cmd, timeout, None, Stdio::null(), grant)
 }
 
 // Forge diagnostics must never be parsed as evidence or returned in errors.
@@ -78,7 +91,7 @@ pub fn separate(cmd: Command, timeout: Duration) -> io::Result<(Output, Vec<u8>)
         }
         data
     });
-    let result = capture(cmd, timeout, Some(writer), Stdio::null());
+    let result = capture(cmd, timeout, Some(writer), Stdio::null(), None);
     Ok((
         result?,
         diagnostics
@@ -87,13 +100,20 @@ pub fn separate(cmd: Command, timeout: Duration) -> io::Result<(Output, Vec<u8>)
     ))
 }
 pub fn consume(cmd: Command, bundle: std::fs::File) -> io::Result<Output> {
-    capture(cmd, Duration::from_secs(10), None, Stdio::from(bundle))
+    capture(
+        cmd,
+        Duration::from_secs(10),
+        None,
+        Stdio::from(bundle),
+        None,
+    )
 }
 fn capture(
     mut cmd: Command,
     timeout: Duration,
     stderr: Option<UnixStream>,
     stdin: Stdio,
+    grant: Option<std::fs::File>,
 ) -> io::Result<Output> {
     let (mut reader, writer) = UnixStream::pair()?;
     let other = match stderr {
@@ -107,6 +127,9 @@ fn capture(
         .stderr(OwnedFd::from(other))
         .stdin(stdin)
         .spawn()?;
+    // Serialize the launch with revoke, without delaying revoke for the
+    // duration of an already running build or test.
+    drop(grant);
     drop(cmd);
     let start = Instant::now();
     let mut data = Vec::new();

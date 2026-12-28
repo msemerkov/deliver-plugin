@@ -353,6 +353,7 @@ pub fn merge_cli(args: &[String]) -> Result<()> {
 pub fn collect(s: &Value, e: &mut Value) -> Result<()> {
     let step = field(s, "step")?;
     let roles = view::reviewers(step, s["class"] == "major");
+    let mut artifacts = json!({});
     let mut docs = vec![];
     let mut notes = vec![];
     let flow = field(s, "flow_id")?;
@@ -370,7 +371,16 @@ pub fn collect(s: &Value, e: &mut Value) -> Result<()> {
         );
         let file = workspace::safe_relative(&name)?;
         if *role == crate::lint::ROLE {
-            docs.extend(crate::lint::reports(s, &file)?);
+            let lint = crate::lint::reports(s, &file)?;
+            for (i, doc) in lint.iter().enumerate() {
+                let path = if i == 0 {
+                    file.clone()
+                } else {
+                    file.with_extension(format!("{i}.json"))
+                };
+                artifacts[path.to_str().ok_or("invalid_report_path")?] = json!(digest(doc));
+            }
+            docs.extend(lint);
             continue;
         }
         let doc = read_report(&file).map_err(|_| format!("missing_or_invalid_report:{name}"))?;
@@ -387,6 +397,7 @@ pub fn collect(s: &Value, e: &mut Value) -> Result<()> {
         if let Some(list) = doc["deviations"].as_array() {
             notes.extend_from_slice(list)
         }
+        artifacts[&name] = json!(digest(&doc));
         docs.push(doc);
     }
     if step == "review" && docs.len() > 1 {
@@ -396,6 +407,7 @@ pub fn collect(s: &Value, e: &mut Value) -> Result<()> {
             s["revision"]
         ))?;
         storage::atomic(&file, &merged)?;
+        artifacts[file.to_str().ok_or("invalid_report_path")?] = json!(digest(&merged));
         docs = vec![merged];
     }
     let issues: Vec<_> = docs
@@ -407,6 +419,9 @@ pub fn collect(s: &Value, e: &mut Value) -> Result<()> {
         .filter(|i| i["severity"] != "MINOR")
         .map(|i| i["owner"].as_str().unwrap())
         .collect::<BTreeSet<_>>();
+    if s.get("claim").is_some() {
+        e["report_artifacts"] = artifacts;
+    }
     e["reviewers"] = json!(roles);
     e["owners"] = json!(owners);
     e["reports_hash"] = json!(digest(&json!(&docs)));
