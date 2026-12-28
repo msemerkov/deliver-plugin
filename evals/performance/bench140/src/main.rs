@@ -116,11 +116,11 @@ fn main() {
         Some("adapter") if args.len() == 1 => fixture::adapter(),
         Some("run") if args.len() == 5 => run(&args[1], &args[2], Some((&args[3], &args[4]))),
         Some("smoke") if args.len() == 3 => run(&args[1], &args[2], None),
-        Some("report") if args.len() == 2 => {
-            if !report::print(Path::new(&args[1])) {
+        Some("report") if matches!(args.len(), 2 | 3) => {
+            if !report::print(Path::new(&args[1]), args.get(2).map(String::as_str)) {
                 std::process::exit(1)
             }
         }
-        _ => panic!("expected run BASE EXE SHA DIR, smoke BASE EXE or report DIR"),
+        _ => panic!("expected run BASE EXE SHA DIR, smoke BASE EXE or report DIR [EXPECTED_SHA]"),
     }
 }

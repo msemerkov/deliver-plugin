@@ -65,3 +65,8 @@ class Run(unittest.TestCase):
             for runner in ci.RUNNERS:
                 job = job.replace(runner, "${{ matrix.runner }}")
             self.assertIn("name: " + job + "\n", source)
+
+    def test_performance_bound_to_workflow_commit(self):
+        source = (Path(__file__).resolve().parents[2] / ".github/workflows/performance.yml").read_text()
+        self.assertIn('"$bench" run "$a" "$b" "$GITHUB_SHA" "$work/raw"', source)
+        self.assertIn('-- report samples "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"', source)

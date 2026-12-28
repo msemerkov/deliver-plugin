@@ -119,9 +119,9 @@ fn matrix() -> BTreeMap<String, Vec<Vec<Stat>>> {
 fn repeat(trials: &[Vec<Stat>]) -> bool {
     trials.len() == 1 && trials[0].iter().any(Stat::noisy)
 }
-pub fn print(dir: &Path) -> bool {
+pub fn print(dir: &Path, expected: Option<&str>) -> bool {
     let mut complete = true;
-    let mut commit = None;
+    let mut commit = expected.map(Value::from);
     for platform in PLATFORMS {
         let mut m = matrix();
         println!("## {platform}\n");
@@ -136,8 +136,9 @@ pub fn print(dir: &Path) -> bool {
             let meta = docs.next().unwrap();
             metadata(&meta, platform);
             assert_eq!(
-                *commit.get_or_insert(meta["candidate"].clone()),
-                meta["candidate"]
+                *commit.get_or_insert_with(|| meta["candidate"].clone()),
+                meta["candidate"],
+                "unexpected candidate SHA for {platform}"
             );
             println!(
                 "Кандидат {}. База {BASE}.\n",
@@ -245,7 +246,7 @@ mod tests {
     fn empty_directory_leaves_all_conditions_unmeasured() {
         assert_eq!(matrix().len(), 17);
         let s = sandbox::Sandbox::new();
-        assert!(!print(&s.root));
+        assert!(!print(&s.root, None));
     }
 
     #[test]
@@ -272,8 +273,13 @@ mod tests {
         for platform in PLATFORMS {
             populate(platform, &commit);
         }
-        assert!(print(&s.root));
-        populate(PLATFORMS[2], &"c".repeat(40));
-        assert!(std::panic::catch_unwind(|| print(&s.root)).is_err());
+        assert!(print(&s.root, None));
+        assert!(print(&s.root, Some(&commit)));
+        // All three series agree with one another but belong to another run.
+        let other = "c".repeat(40);
+        assert!(std::panic::catch_unwind(|| print(&s.root, Some(&other))).is_err());
+        assert!(std::panic::catch_unwind(|| print(&s.root, Some(&commit[..7]))).is_err());
+        populate(PLATFORMS[2], &other);
+        assert!(std::panic::catch_unwind(|| print(&s.root, None)).is_err());
     }
 }

@@ -68,4 +68,4 @@ jobs:
             test -n "$latest"
             cp "$latest"/*.jsonl samples/
           done
-          cargo run --release --locked --manifest-path evals/performance/bench140/Cargo.toml -- report samples >> "$GITHUB_STEP_SUMMARY"
+          cargo run --release --locked --manifest-path evals/performance/bench140/Cargo.toml -- report samples "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
