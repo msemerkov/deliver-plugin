@@ -29,6 +29,17 @@ fn check(root: &Sandbox, doc: Value, why: &str) {
 }
 
 #[test]
+fn absolute_report_rejects_linked_ancestors() {
+    let root = Sandbox::new();
+    check(&root, clean(), "");
+    let alias = root.0.join("alias");
+    symlink(root.0.join("My Project"), &alias).unwrap();
+    let linked = alias.join(".agents/deliver/reports/check one.json");
+    root.run(VALIDATE, &[linked.to_str().unwrap()], 1);
+    check(&root, clean(), "");
+}
+
+#[test]
 fn metadata() {
     let root = Sandbox::new();
     for doc in [Value::Null, json!(false), json!([])] {

@@ -101,6 +101,7 @@ impl Sandbox {
             .current_dir(&self.wt)
             .stdin(Stdio::null())
             .env("HOME", &self.root)
+            .env("TMPDIR", &self.root)
             .env("PATH", self.root.join("tools"))
             .env("DELIVER_SESSION_ID", "primary")
             .env("GIT_CONFIG_NOSYSTEM", "1")

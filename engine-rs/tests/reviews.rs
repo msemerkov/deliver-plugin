@@ -39,6 +39,7 @@ impl Sandbox {
             .env_clear()
             .env("PATH", self.0.join("tools"))
             .env("HOME", &self.0)
+            .env("TMPDIR", &self.0)
             .arg(name);
         cmd
     }
