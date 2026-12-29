@@ -107,6 +107,7 @@ done
         cmd.env_clear()
             .current_dir(&self.s.main)
             .env("HOME", &self.s.root)
+            .env("TMPDIR", &self.s.root)
             .env("PATH", self.s.root.join("tools"))
             .env("CODEX_HOME", self.config.parent().unwrap())
             .env("GIT_CONFIG_NOSYSTEM", "1")

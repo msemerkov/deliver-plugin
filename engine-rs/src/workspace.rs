@@ -239,6 +239,15 @@ fn open_child(dir: &File, name: &std::ffi::OsStr, flags: i32) -> io::Result<File
 }
 
 pub fn pinned(folder: &Path) -> io::Result<File> {
+    // Seatbelt may allow the snapshot but deny reading /private and /private/tmp.
+    // Ask the kernel to reject symlinks in every component in one open.
+    #[cfg(target_os = "macos")]
+    if folder.is_absolute() {
+        return OpenOptions::new()
+            .read(true)
+            .custom_flags(libc::O_DIRECTORY | libc::O_NOFOLLOW_ANY)
+            .open(folder);
+    }
     let mut parent = File::open(".")?;
     for part in folder {
         parent = open_child(&parent, part, libc::O_DIRECTORY)?;

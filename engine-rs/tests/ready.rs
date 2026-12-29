@@ -71,6 +71,7 @@ impl Fixture {
         let mut c = Command::new(program);
         c.env_clear()
             .env("HOME", &self.0)
+            .env("TMPDIR", &self.0)
             .env("PATH", self.0.join("bin"))
             .env("GIT_CONFIG_NOSYSTEM", "1")
             .env("GIT_ALLOW_PROTOCOL", "file")
