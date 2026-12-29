@@ -48,3 +48,23 @@ fn compare(s: &Sandbox, args: &[&str], name: &str, index: usize) -> Value {
 fn reject(s: &Sandbox, args: &[&str], reason: &str) {
     run(s, args, Some(reason));
 }
+
+#[test]
+fn duplicate_period_bounds() {
+    let s = Sandbox::new();
+    for flag in ["--since", "--until"] {
+        let first = format!("{flag}=2026-01-01");
+        let second = format!("{flag}=2026-01-02");
+        let date = "2026-01-01";
+        reject(&s, &[flag, date, flag, date], "invalid argument");
+        reject(&s, &[&first, &second], "invalid argument");
+        reject(&s, &[flag, date, &second], "invalid argument");
+        reject(&s, &[&first, flag, "2026-01-02"], "invalid argument");
+    }
+    compare(
+        &s,
+        &["--since=2026-01-01", "--until", "2026-01-02"],
+        "empty",
+        0,
+    );
+}
