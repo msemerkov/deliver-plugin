@@ -4,9 +4,13 @@ End-to-end ticket delivery workflow for any git repository: worktree isolation (
 
 Works from a single source of truth across **Claude Code**, **Antigravity**, **Codex**, and **Kimi Code**.
 
-## Deliver 3.1.0
+## Deliver 3.1.1
 
-[Stable release](https://github.com/msemerkov/deliver-plugin/releases/tag/deliver--v3.1.0) · [Product specification](SPEC.md) · [Release results](BACKLOG.archive.md#итоги-310)
+This patch accepts pytest's plain JUnit assertion messages, explains rejected
+RED checks in `diagnostic.detail`, and lets the tester resume with unchanged
+tests from the latest rejected RED attempt. See [RED recovery](docs/operations.md).
+
+[Stable release](https://github.com/msemerkov/deliver-plugin/releases/tag/deliver--v3.1.1) · [Product specification](SPEC.md) · [3.1.0 release results](BACKLOG.archive.md#итоги-310)
 
 Deliver 3.1 is in maintenance mode. Use the [deliver CLI](docs/deliver-cli.md)
 for installation, signed local updates, client diagnostics and rollback.
@@ -38,8 +42,8 @@ manual publication has no recorded origin, verify the remote before resuming CI.
 
 ## Installation
 
-For **3.1.0**, follow the [installation and update guide](docs/deliver-cli.md)
-with the [signed release files](https://github.com/msemerkov/deliver-plugin/releases/tag/deliver--v3.1.0).
+For **3.1.1**, follow the [installation and update guide](docs/deliver-cli.md)
+with the [signed release files](https://github.com/msemerkov/deliver-plugin/releases/tag/deliver--v3.1.1).
 
 ### Previous release (3.0.0)
 

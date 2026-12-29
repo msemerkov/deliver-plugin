@@ -110,6 +110,42 @@ fn files(cfg: &Value, now: &Value) -> Result<Value> {
     files.retain(|name, _| under(cfg, name));
     Ok(Value::Object(files))
 }
+// A rejected check never advances state. Only the newest attempt in this
+// flow and revision can bind a retry to the exact set of test files.
+pub fn retry_tests(s: &Value, now: &Value) -> Result<()> {
+    let (number, folder) = guidance::latest(s).ok_or("red_attempt_missing")?;
+    let rejection =
+        guidance::metadata(&folder.join("rejected.json")).ok_or("red_attempt_missing")?;
+    let test = guidance::metadata(&folder.join("test.json")).ok_or("red_attempt_missing")?;
+    let spec = &s["config"]["regression"];
+    let log = format!(
+        ".agents/deliver/checks/{}/{}/{number}/test.log",
+        field(s, "flow_id")?,
+        s["revision"]
+    );
+    if test["log"] != log
+        || rejection["step"] != "red"
+        || rejection["reason"] != "expected_failure_missing"
+        || test["reason"] != rejection["reason"]
+        || test["test_id"] != spec["id"]
+        || test["test_path"] != spec["path"]
+        || !sha(&test["test_sha256"], false)
+    {
+        return Err("red_attempt_mismatch".into());
+    }
+    let tests = files(&s["config"], now)?;
+    let path = field(spec, "path")?;
+    if test["test_hash"] != digest(&tests)
+        || tests[path]
+            .as_str()
+            .and_then(|v| v.split_once(':'))
+            .map(|(_, hash)| hash)
+            != test["test_sha256"].as_str()
+    {
+        return Err("red_test_hash_mismatch".into());
+    }
+    Ok(())
+}
 struct Base(PathBuf);
 impl Drop for Base {
     fn drop(&mut self) {
@@ -387,27 +423,42 @@ impl<'a> Checks<'a> {
         }
         if let (Some(exit), Some(b)) = (code, binding) {
             let spec = &self.cfg["regression"];
-            let parsed = regression::parse(spec["format"].as_str().unwrap_or(""), &data);
+            let parsed = regression::diagnose(spec["format"].as_str().unwrap_or(""), &data);
             let mut complete = true;
             if targeted {
                 meta["phase"] = json!(phase);
                 meta["discovered"] = parsed
                     .as_ref()
-                    .map_or_else(|| json!([]), |r| r.inventory(b, red, &self.previous));
+                    .map_or_else(|_| json!([]), |r| r.inventory(b, red, &self.previous));
                 complete = meta["discovered"] != json!([]);
             }
-            let verified = || {
-                complete
-                    && b["test_sha256"] != ""
-                    && parsed.is_some_and(|r| r.verified(self.cfg, cwd, red))
-            };
+            let verified = parsed.and_then(|r| {
+                r.verify(self.cfg, cwd, red)?;
+                if !complete {
+                    return Err("inventory_mismatch");
+                }
+                if b["test_sha256"] == "" {
+                    return Err("test_file_missing");
+                }
+                Ok(())
+            });
             if red {
-                reason = if exit == 1 && verified() {
-                    "expected_failure"
+                // Pytest exits 2 on collection errors. Preserve the more specific
+                // report diagnostic while still requiring exit 1 for acceptance.
+                let proof = if exit != 1 && !matches!(verified, Err("import_error" | "test_error"))
+                {
+                    Err("wrong_exit")
                 } else {
-                    "expected_failure_missing"
+                    verified
                 };
-            } else if exit == 0 && !verified() {
+                reason = match proof {
+                    Ok(()) => "expected_failure",
+                    Err(detail) => {
+                        meta["detail"] = json!(detail);
+                        "expected_failure_missing"
+                    }
+                };
+            } else if exit == 0 && verified.is_err() {
                 reason = "target_not_passed"
             }
         }

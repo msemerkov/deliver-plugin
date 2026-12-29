@@ -15,6 +15,12 @@ fn test_migrated_project() {
         include_str!("fixtures/project/test_migrated_project.json"),
         "5477fecb1d4a80a6ec962735d63838e8f7ecebd2643d515d5fceb74074457344",
         7,
+        &[
+            "report_missing",
+            "marker_missing",
+            "wrong_exit",
+            "report_missing",
+        ],
     );
     let state = f.load();
     assert_eq!(state["step"], "review");

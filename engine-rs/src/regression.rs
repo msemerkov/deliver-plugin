@@ -25,11 +25,12 @@ static FAILURE: LazyLock<Regex> =
 fn tag(node: &roxmltree::Node<'_, '_>, name: &str) -> bool {
     node.tag_name().namespace().is_none() && node.has_tag_name(name)
 }
-fn junit(data: &[u8]) -> Option<Report> {
-    let doc = roxmltree::Document::parse(std::str::from_utf8(data).ok()?).ok()?;
+fn junit(data: &[u8]) -> Result<Report, &'static str> {
+    let doc = roxmltree::Document::parse(std::str::from_utf8(data).map_err(|_| "invalid_report")?)
+        .map_err(|_| "invalid_report")?;
     let root = doc.root_element();
     if !tag(&root, "testsuite") && !tag(&root, "testsuites") {
-        return None;
+        return Err("invalid_report");
     }
     let mut report = Report::default();
     for discovery in root.children().filter(|n| tag(n, "discovery")) {
@@ -37,6 +38,34 @@ fn junit(data: &[u8]) -> Option<Report> {
             report
                 .discovery
                 .push(child.attribute("id").unwrap_or("").into());
+        }
+    }
+    // Detect runner errors before checking suite totals, including errors="1".
+    for node in root
+        .descendants()
+        .filter(|n| tag(n, "error") || tag(n, "failure"))
+    {
+        let kind = node
+            .attribute("type")
+            .unwrap_or("")
+            .rsplit('.')
+            .next()
+            .unwrap_or("");
+        let msg = node.attribute("message").unwrap_or("");
+        if matches!(kind, "ImportError" | "ModuleNotFoundError")
+            || msg.starts_with("ImportError")
+            || msg.starts_with("ModuleNotFoundError")
+            || (tag(&node, "error")
+                && msg == "collection failure"
+                && node.text().is_some_and(|body| {
+                    body.trim_start()
+                        .starts_with("ImportError while importing test module")
+                }))
+        {
+            return Err("import_error");
+        }
+        if tag(&node, "error") {
+            return Err("test_error");
         }
     }
     // Each nested suite declares totals for all descendants.
@@ -58,8 +87,13 @@ fn junit(data: &[u8]) -> Option<Report> {
             .zip(counts)
         {
             if let Some(value) = suite.attribute(key) {
-                if value.trim().parse::<usize>().ok()? != n {
-                    return None;
+                if value
+                    .trim()
+                    .parse::<usize>()
+                    .map_err(|_| "invalid_report")?
+                    != n
+                {
+                    return Err("invalid_report");
                 }
             }
         }
@@ -67,7 +101,7 @@ fn junit(data: &[u8]) -> Option<Report> {
     for test in root.descendants().filter(|n| tag(n, "testcase")) {
         let name = [
             test.attribute("classname").unwrap_or(""),
-            test.attribute("name")?,
+            test.attribute("name").ok_or("invalid_report")?,
         ]
         .into_iter()
         .filter(|s| !s.is_empty())
@@ -77,8 +111,8 @@ fn junit(data: &[u8]) -> Option<Report> {
         let status = test.attribute("status").unwrap_or("run");
         let mut failures = test.children().filter(|n| tag(n, "failure"));
         let failure = failures.next();
-        if failures.next().is_some() || test.children().any(|n| tag(&n, "error")) {
-            return None;
+        if failures.next().is_some() {
+            return Err("invalid_report");
         }
         let skip = test.children().any(|n| tag(&n, "skipped"));
 
@@ -86,30 +120,35 @@ fn junit(data: &[u8]) -> Option<Report> {
         let mut message = String::new();
         let status = if let Some(f) = failure {
             if skipped || status == "passed" {
-                return None;
+                return Err("invalid_report");
             }
             let msg = f.attribute("message").unwrap_or("");
             let text = f.text().unwrap_or("");
-            if let Some(kind) = f.attribute("type") {
-                if !EXACT.is_match(kind) {
-                    return None;
+            // Pytest assertion rewriting can omit both type and AssertionError.
+            // Only the message may supply a bare assert, never a traceback line.
+            let assertion = match f.attribute("type") {
+                Some(kind) => EXACT.is_match(kind),
+                None if msg.trim().is_empty() => PREFIX.is_match(text.trim()),
+                None => {
+                    PREFIX.is_match(msg.trim())
+                        || msg
+                            .trim()
+                            .strip_prefix("assert ")
+                            .is_some_and(|expr| !expr.trim().is_empty())
                 }
-            } else if !PREFIX.is_match(if msg.trim().is_empty() {
-                text.trim()
-            } else {
-                msg.trim()
-            }) {
-                return None;
+            };
+            if !assertion {
+                return Err("not_assertion");
             }
             message = [f.attribute("type").unwrap_or(""), msg, text].join("\n");
             "failed"
         } else if skipped {
             if matches!(status, "passed" | "failed") {
-                return None;
+                return Err("invalid_report");
             }
             "skipped"
         } else if status == "failed" {
-            return None;
+            return Err("invalid_report");
         } else {
             "passed"
         };
@@ -120,7 +159,7 @@ fn junit(data: &[u8]) -> Option<Report> {
             source,
         });
     }
-    Some(report)
+    Ok(report)
 }
 fn truth(v: &Value) -> bool {
     match v {
@@ -133,9 +172,18 @@ fn truth(v: &Value) -> bool {
     }
 }
 pub fn parse(fmt: &str, data: &[u8]) -> Option<Report> {
+    diagnose(fmt, data).ok()
+}
+pub fn diagnose(fmt: &str, data: &[u8]) -> Result<Report, &'static str> {
+    if data.is_empty() {
+        return Err("report_missing");
+    }
     if fmt == "junit" {
         return junit(data);
     }
+    parse_json(fmt, data).ok_or("invalid_report")
+}
+fn parse_json(fmt: &str, data: &[u8]) -> Option<Report> {
     let doc: Value = serde_json::from_slice(data).ok()?;
     let mut out = Report::default();
     match fmt {
@@ -240,9 +288,20 @@ impl Report {
         }
         json!(ids)
     }
-    pub fn verified(&self, cfg: &Value, cwd: &Path, red: bool) -> bool {
+    pub fn verify(&self, cfg: &Value, cwd: &Path, red: bool) -> Result<(), &'static str> {
         let spec = &cfg["regression"];
-        let mut found = false;
+        let mut targets = self.cases.iter().filter(|t| spec["id"] == t.name);
+        let target = targets.next().ok_or("target_missing")?;
+        if targets.next().is_some() {
+            return Err("duplicate_target");
+        }
+        if let Some(path) = target.source.as_ref().filter(|p| !p.is_empty()) {
+            if cwd.join(path).canonicalize().ok()
+                != Some(cwd.join(spec["path"].as_str().unwrap_or("")))
+            {
+                return Err("target_path_mismatch");
+            }
+        }
         for t in &self.cases {
             if spec["targeted"] == true
                 && t.status == "skipped"
@@ -250,41 +309,38 @@ impl Report {
                     .as_array()
                     .is_some_and(|a| a.iter().any(|v| v == &t.name))
             {
-                return false;
+                return Err("unexpected_skip");
             }
-            if spec["id"] != t.name {
-                if !matches!(
+            if spec["id"] != t.name
+                && !matches!(
                     t.status.as_str(),
                     "passed" | "skipped" | "pending" | "todo" | "disabled"
-                ) {
-                    return false;
-                }
-                continue;
-            }
-            if found {
-                return false;
-            }
-            found = true;
-            if let Some(path) = t.source.as_ref().filter(|p| !p.is_empty()) {
-                if cwd.join(path).canonicalize().ok()
-                    != Some(cwd.join(spec["path"].as_str().unwrap_or("")))
-                {
-                    return false;
-                }
-            }
-            if red {
-                if t.status != "failed"
-                    || !cfg["expected_failure"]
-                        .as_str()
-                        .is_some_and(|m| t.message.contains(m))
-                    || !FAILURE.is_match(&t.message)
-                {
-                    return false;
-                }
-            } else if t.status != "passed" {
-                return false;
+                )
+            {
+                return Err(if target.status == "failed" {
+                    "multiple_failures"
+                } else {
+                    "wrong_failure_target"
+                });
             }
         }
-        found
+        if red {
+            if target.status != "failed" {
+                return Err("target_not_failed");
+            }
+            // JUnit has already validated type or diagnostic at the failure node.
+            if spec["format"] != "junit" && !FAILURE.is_match(&target.message) {
+                return Err("not_assertion");
+            }
+            if !cfg["expected_failure"]
+                .as_str()
+                .is_some_and(|m| target.message.contains(m))
+            {
+                return Err("marker_missing");
+            }
+        } else if target.status != "passed" {
+            return Err("target_not_passed");
+        }
+        Ok(())
     }
 }

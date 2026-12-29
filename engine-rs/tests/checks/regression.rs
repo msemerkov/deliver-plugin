@@ -238,3 +238,94 @@ case "$value" in *failure*|*error*) exit 1 ;; esac"#,
     f.write("case", &test(""));
     assert_eq!(f.advance(&green)["step"], "review");
 }
+
+#[test]
+fn pytest_junit_red() {
+    for message in [
+        "assert (500, 201) == (400, 400)",
+        "AssertionError: invalid status&#10;assert (500, 201) == (400, 400)",
+    ] {
+        let f = Flow::new();
+        let runner = shell(&format!(
+            r#"printf '%s' '<testsuite tests="4" failures="1" errors="0"><testcase name="test.py"><failure message="{message}">E       assert (500, 201) == (400, 400)</failure></testcase><testcase name="a"/><testcase name="b"/><testcase name="c"/></testsuite>' > "$DELIVER_TEST_REPORT"; exit 1"#
+        ));
+        let init = f.start(json!({"test":runner,"regression":target(),"expected_failure":"assert (500, 201) == (400, 400)"}),"tests-first","light");
+        f.put("test.py", "test");
+        assert_eq!(f.advance(&init)["step"], "implement");
+    }
+}
+
+#[test]
+fn retry_red_handoff() {
+    let f = Flow::new();
+    let init = f.start(
+        json!({"test":shell(RUNNER), "tests":["test.py","helper.py"],"regression":target()}),
+        "tests-first",
+        "light",
+    );
+    let args = ["handoff", "--role", "tester"];
+    f.put("test.py", "other");
+    f.call(&args, Some("outside_scope"));
+    let bad = f.event(&init, "red", Some("expected_failure_missing"));
+    let state = f.load();
+    f.cmd(&args);
+    assert_eq!(f.load(), state);
+    assert_eq!(read(f.s.wt.join("test.py")), "other");
+    f.call(&["preflight"], Some("outside_scope"));
+    f.put("helper.py", "changed");
+    f.call(&args, Some("red_test_hash_mismatch"));
+    fs::remove_file(f.s.wt.join("helper.py")).unwrap();
+    f.put("product", "unexpected");
+    f.call(&args, Some("outside_scope:product"));
+    f.put("product", "initial");
+    f.put("test.py", "import");
+    f.call(&args, Some("red_test_hash_mismatch"));
+    let second = f.event(&init, "red", Some("expected_failure_missing"));
+    f.cmd(&args);
+    f.put("test.py", "other");
+    f.call(&args, Some("red_test_hash_mismatch"));
+    f.put("test.py", "import");
+    let latest =
+        f.s.wt
+            .join(second["log"].as_str().unwrap())
+            .with_extension("json");
+    fs::remove_file(latest).unwrap();
+    f.call(&args, Some("outside_scope"));
+    f.s.git(&["add", "test.py"]);
+    f.call(&args, Some("HEAD_or_index_changed"));
+    assert_eq!(bad["diagnostic"]["detail"], "marker_missing");
+}
+
+#[test]
+fn red_reports_specific_rejections() {
+    let f = Flow::new();
+    let runner = shell(
+        r#"echo broken; IFS= read -r value < .agents/deliver/case; printf '%s' "$value" > "$DELIVER_TEST_REPORT"
+case "$value" in *collection*) exit 2 ;; *) exit 1 ;; esac"#,
+    );
+    let init = f.start(
+        json!({"test":runner,"regression":target()}),
+        "tests-first",
+        "light",
+    );
+    f.put("test.py", "test");
+    for (body, detail) in [
+        ("<error type='ModuleNotFoundError'/>","import_error"),
+        ("<error message='collection failure'>ImportError while importing test module 'test.py'.</error>", "import_error"),
+        ("<error message='failed on setup'/>","test_error"),
+        ("<failure type='RuntimeError' message='assert broken'/>","not_assertion"),
+        ("<failure message='runtime'>assert broken</failure>","not_assertion"),
+        ("<failure message='assertion broken'/>","not_assertion"),
+        ("<failure message='assert false'/>","marker_missing"),
+        ("<failure>assert broken</failure>", "not_assertion"),
+        ("<failure message='assert broken'/></testcase><testcase name='other'><failure message='assert broken'/>","multiple_failures"),
+        ("</testcase><testcase name='other'><failure message='assert broken'/>","wrong_failure_target"),
+    ] {
+        f.write("case",&format!("<testsuite><testcase name='test.py'>{body}</testcase></testsuite>"));
+        let bad = f.event(&init,"red",Some("expected_failure_missing"));
+        assert_eq!(bad["diagnostic"]["detail"],detail,"{bad}");
+        let proof = f.cmd(&["evidence"]);
+        let last = proof["attempts"].as_array().unwrap().last().unwrap();
+        assert_eq!(last["checks"]["test"]["detail"], detail);
+    }
+}

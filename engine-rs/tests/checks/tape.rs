@@ -24,7 +24,7 @@ fn inventory(root: &Path, dir: &Path, result: &mut Value) {
     }
 }
 
-pub(super) fn replay(tape: &str, config_digest: &str, count: usize) -> Flow {
+pub(super) fn replay(tape: &str, config_digest: &str, count: usize, details: &[&str]) -> Flow {
     let mut f = Flow::new();
     f.oracle_modes = true;
     let mut record: Value = serde_json::from_str(tape).unwrap();
@@ -50,6 +50,10 @@ pub(super) fn replay(tape: &str, config_digest: &str, count: usize) -> Flow {
         .find(|p| p.ends_with("engine-rs"))
         .and_then(Path::parent)
         .unwrap_or(Path::new(""));
+    // Retain the original 2.8 recordings. Add only the expected 3.1.1
+    // diagnostic to the reply and the matching attempt file in later views.
+    let mut details = details.iter();
+    let mut rejected = std::collections::BTreeMap::new();
     for event in record["events"].as_array_mut().unwrap() {
         for (name, data) in event["edits"].as_object().unwrap() {
             assert!(matches!(
@@ -74,6 +78,17 @@ pub(super) fn replay(tape: &str, config_digest: &str, count: usize) -> Flow {
                 .join(expected["revision"].to_string());
         let before = read(&f.state);
         let mut view = event["view"].take();
+        if view["diagnostic"]["reason"] == "expected_failure_missing" {
+            let code = details.next().expect("expected RED detail");
+            view["diagnostic"]["detail"] = json!(code);
+            let log = Path::new(view["log"].as_str().unwrap()).with_extension("json");
+            rejected.insert(log, code);
+        }
+        for (name, file) in event["files"].as_object_mut().unwrap() {
+            if let Some(code) = rejected.get(folder.join(name).strip_prefix(&f.s.wt).unwrap()) {
+                file["detail"] = json!(code);
+            }
+        }
         if let Some(path) = view["instructions"]["path"].as_str() {
             view["instructions"]["path"] =
                 json!(plugin.join(path.strip_prefix("$PLUGIN/").unwrap()));
@@ -143,6 +158,7 @@ pub(super) fn replay(tape: &str, config_digest: &str, count: usize) -> Flow {
         assert_eq!(files, event["files"], "{args:?}");
         f.s.assert_main_intact();
     }
+    assert_eq!(details.next(), None);
     if expected["config"]["test"][2] == "echo check >> .agents/deliver/count" {
         assert_eq!(read(f.s.data.join("count")), "check\n");
     }

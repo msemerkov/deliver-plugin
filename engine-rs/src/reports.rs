@@ -237,6 +237,9 @@ fn history(s: &Value, rows: &[Value]) -> Result<Vec<Value>> {
                     _ => "unknown",
                 };
                 records[key] = json!({"exit":doc["exit"].as_i64(),"reason":reason});
+                if let Some(detail) = guidance::detail(&doc) {
+                    records[key]["detail"] = json!(detail);
+                }
             }
             result.push(json!({"revision":revision,"attempt":attempt,"accepted":linked,"rejected":folder.join("rejected.json").is_file(),"checks":records}));
         }

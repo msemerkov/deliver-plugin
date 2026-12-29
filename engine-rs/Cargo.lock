@@ -81,7 +81,7 @@ dependencies = [
 
 [[package]]
 name = "deliver-engine"
-version = "3.1.0"
+version = "3.1.1"
 dependencies = [
  "base64",
  "bigdecimal",

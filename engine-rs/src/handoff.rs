@@ -41,7 +41,22 @@ fn worker(s: &Value, root: &Path, agent: &str, reviewer: bool) -> Result<Value> 
     if !reviewer {
         guards::writer_scopes(&s["config"])?
     }
-    guards::validate(s, &workspace::inspect(s)?)?;
+    let now = workspace::inspect(s)?;
+    if let Err(reason) = guards::validate(s, &now) {
+        if step != "red" || agent != "deliver-tester" || !reason.starts_with("outside_scope:") {
+            return Err(reason);
+        }
+        guards::guard(s, &now, "red")?;
+        match crate::checks::retry_tests(s, &now) {
+            Err(why) if why == "red_attempt_missing" => return Err(reason),
+            result => result?,
+        }
+        let binding = workspace::evidence(s, &now)?;
+        if binding["spec_hash"] != s["spec_hash"] || binding["contract_hash"] != s["contract_hash"]
+        {
+            return Err("stale_evidence".into());
+        }
+    }
     Ok(
         json!({"goal":goal,"path":root.join(format!("agents/{agent}.md")),"required_roles":[agent],"required_evidence":proof,"actions":[]}),
     )

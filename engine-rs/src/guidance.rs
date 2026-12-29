@@ -52,28 +52,52 @@ pub fn metadata(path: &Path) -> Option<Value> {
     serde_json::from_slice(&workspace::read_regular(path).ok()?).ok()
 }
 
-pub fn attempt(s: &Value) -> Option<Value> {
+pub fn latest(s: &Value) -> Option<(u64, std::path::PathBuf)> {
     let folder = workspace::safe(&format!(
         ".agents/deliver/checks/{}/{}",
         s["flow_id"].as_str()?,
         s["revision"]
     ))?;
-    let (n, path) = folder
-        .read_dir()
-        .ok()?
-        .filter_map(|entry| {
-            let e = entry.ok()?;
-            let name = e.file_name();
-            let name = name.to_str()?;
-            if !e.file_type().ok()?.is_dir()
-                || name.len() > 16
-                || !name.bytes().all(|c| c.is_ascii_digit())
-            {
-                return None;
-            }
-            Some((name.parse::<u64>().ok()?, e.path()))
-        })
-        .max_by_key(|x| x.0)?;
+    let mut newest = 0;
+    for entry in folder.read_dir().ok()? {
+        let name = entry.ok()?.file_name();
+        let name = name.to_str()?;
+        if name.bytes().all(|c| c.is_ascii_digit()) {
+            newest = newest.max(name.parse::<u64>().ok()?);
+        }
+    }
+    let path = folder.join(newest.to_string());
+    (newest > 0 && path.symlink_metadata().ok()?.is_dir()).then_some((newest, path))
+}
+
+pub fn detail(doc: &Value) -> Option<&str> {
+    if doc["reason"] != "expected_failure_missing" {
+        return None;
+    }
+    // Attempt files are local input. Never echo arbitrary report content.
+    match doc["detail"].as_str()? {
+        code @ ("wrong_exit"
+        | "report_missing"
+        | "invalid_report"
+        | "import_error"
+        | "test_error"
+        | "not_assertion"
+        | "marker_missing"
+        | "target_missing"
+        | "duplicate_target"
+        | "target_path_mismatch"
+        | "target_not_failed"
+        | "unexpected_skip"
+        | "wrong_failure_target"
+        | "multiple_failures"
+        | "inventory_mismatch"
+        | "test_file_missing") => Some(code),
+        _ => None,
+    }
+}
+
+pub fn attempt(s: &Value) -> Option<Value> {
+    let (n, path) = latest(s)?;
     let doc = metadata(&path.join("rejected.json"))?;
     if doc["step"] != s["step"] {
         return None;
@@ -85,10 +109,13 @@ pub fn attempt(s: &Value) -> Option<Value> {
     }
     if reason == "expected_failure_missing" {
         for name in ["test.json", "recheck.json"] {
-            if let Some(code) = metadata(&path.join(name))
-                .filter(|v| v["reason"] == reason)
-                .and_then(|v| v["exit"].as_i64())
-            {
+            if let Some(check) = metadata(&path.join(name)).filter(|v| v["reason"] == reason) {
+                let Some(code) = check["exit"].as_i64() else {
+                    continue;
+                };
+                if let Some(detail) = detail(&check) {
+                    note["detail"] = json!(detail);
+                }
                 note["exit"] = json!(code);
                 note["hint"] = TABLE["red"][match code {
                     0 => 0,

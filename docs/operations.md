@@ -117,8 +117,25 @@ A suite with other failing tests cannot establish the target failure.
 For JUnit, declared tests, failures, errors and skipped counts must agree
 with the test cases in each suite. An explicit failure type must identify
 an assertion. Without a type, the message (or body if no message was
-provided) must start with an assertion diagnostic. A nested traceback
-alone cannot establish RED.
+provided) must start with an assertion diagnostic. Deliver 3.1.1 also
+accepts a pytest message starting with `assert ` followed by an expression
+when the type is absent. A bare assert in a traceback or stdout alone
+cannot establish RED.
+
+For `expected_failure_missing`, read `diagnostic.detail` in the refusal or
+`next`, or inspect the check's `detail` under `evidence.attempts`. For example,
+`import_error` and `test_error` indicate runner errors, `target_missing` and
+`wrong_failure_target` identify selection problems, and `multiple_failures`,
+`not_assertion` and `marker_missing` distinguish failed proof conditions.
+The exit code is reported separately.
+
+After this refusal at RED, retry `handoff --role tester` directly. The engine
+checks the latest attempt for this flow and revision, the target file and
+the digest of all test paths. HEAD, index, non-test files, specification and
+contracts must still match the recorded state. If `red_test_hash_mismatch`
+appears, inspect the diff before continuing. Preserve the edits. A handoff
+does not accept RED or advance the revision. Run RED again after corrections.
+Standalone `preflight` still requires a clean snapshot.
 With `regression.targeted: true` (tests-first JUnit), report the full list of
 IDs in `<discovery><test id="..."/></discovery>` on every run. RED runs only
 the target. GREEN runs every discovered test, including all IDs retained
