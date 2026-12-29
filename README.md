@@ -4,7 +4,12 @@ End-to-end ticket delivery workflow for any git repository: worktree isolation (
 
 Works from a single source of truth across **Claude Code**, **Antigravity**, **Codex**, and **Kimi Code**.
 
-## Deliver 3.0.0
+## Deliver 3.1.0
+
+[Stable release](https://github.com/msemerkov/deliver-plugin/releases/tag/deliver--v3.1.0) · [Product specification](SPEC.md) · [Release results](BACKLOG.archive.md#итоги-310)
+
+Deliver 3.1 is in maintenance mode. Use the [deliver CLI](docs/deliver-cli.md)
+for installation, signed local updates, client diagnostics and rollback.
 
 Deliver 3 uses the Rust engine and the v2 state format. `enforce` is the only working
 mode. Gate B remains mandatory. The legacy workflow and `set-default` have been removed.
@@ -13,8 +18,8 @@ hooks. Installation and normal use require no Python interpreter or Rust toolcha
 Bring Git, your AI client and your project's own build and test tools. Publication also
 requires the appropriate forge CLI and credentials.
 
-The signed package is the installation source. The checkout still contains the 2.8
-reference implementation for compatibility testing. Loading this checkout directly as
+The signed package is the installation source. Compatibility checks load the
+[isolated 2.8 reference](evals/oracle28/README.md). Loading this checkout directly as
 a plugin would bypass the native package.
 
 **Upgrading from 2.8.0?** Check `status --all` in each repository and finish unpinned
@@ -32,6 +37,11 @@ manual publication has no recorded origin, verify the remote before resuming CI.
 | `major` | `deliver-implementer` + `deliver-tester` | `deliver-engine lint-spec` + `deliver-spec-reviewer` + Gate A | 2 parallel reviewers (`deliver-code-reviewer` + `deliver-correctness-reviewer`) + engine merge |
 
 ## Installation
+
+For **3.1.0**, follow the [installation and update guide](docs/deliver-cli.md)
+with the [signed release files](https://github.com/msemerkov/deliver-plugin/releases/tag/deliver--v3.1.0).
+
+### Previous release (3.0.0)
 
 Download the archive for your system from [Deliver 3.0.0](https://github.com/msemerkov/deliver-plugin/releases/tag/deliver--v3.0.0).
 
@@ -86,7 +96,7 @@ release binary directly, use `doctor --host kimi-code` or `doctor --host antigra
 for those clients. Run Claude diagnostics inside a plugin session. Codex supports
 terminal approvals without the optional chat hook.
 
-### Updates and rollback
+### Updates and rollback (3.0.0)
 
 Keep the verified updater and trust material. Verify the updater independently before
 invoking it directly. Before switching a shared client, inspect `status --all` in
@@ -119,7 +129,7 @@ Restart the affected client. The [updater guide](https://github.com/msemerkov/de
 recovery, task profiles and local package preparation. The [migration record](https://github.com/msemerkov/deliver-plugin/blob/deliver--v3.0.0/docs/rust-migration.md)
 documents the compatibility checks and limitations.
 
-### Verification scope
+### Verification scope (3.0.0)
 
 The [3.0.0 test report](https://github.com/msemerkov/deliver-plugin/blob/deliver--v3.0.0/evals/portability/native3.md) covers native installation
 on all four platforms. The macOS arm64 run used a local Mac. GitHub Actions covered
@@ -128,20 +138,13 @@ disposable profiles and local model responses. Publication tests used local Git
 repositories and simulated forge responses. The external CI comparison pilot
 was cancelled. Testing on pristine macOS installations remains outstanding.
 
-## Experimental GitHub queue (development builds)
+## Experimental GitHub queue (3.1.0)
 
 The optional [ready queue](docs/autonomous.md) requires an explicit terminal grant.
 Each eligible issue gets a separate worktree, independent review and required CI.
 The coordinator can open a PR under that grant. Only a human can merge it.
 See the [host instructions](skills/deliver/references/ready.md). The published
 3.0.0 binaries predate this command. Ordinary tasks keep interactive gates.
-
-## Deliver 3.1 release candidate
-
-Development builds include the [deliver CLI](docs/deliver-cli.md) for installing,
-checking signed local updates, inspecting client health and rolling back.
-The release procedures below use disposable profiles. For the published
-3.0.0 binaries follow the installation guide above.
 
 ## Developer verification
 

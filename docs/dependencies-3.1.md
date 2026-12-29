@@ -1,6 +1,6 @@
 # №124 · Зависимости Deliver от Python, Bash и jq
 
-Срез [c040edc](https://github.com/msemerkov/deliver-plugin/tree/c040edcc92287ecdc5b69946277cacbecb33a68e) после адаптации PR №1. Проверено 28 декабря 2026 года на macOS arm64. [План 3.1](../BACKLOG.md) · [Аудит 2.8](../evals/portability/README.md)
+Срез [c040edc](https://github.com/msemerkov/deliver-plugin/tree/c040edcc92287ecdc5b69946277cacbecb33a68e) после адаптации PR №1. Проверено 28 декабря 2026 года на macOS arm64. [Этап 3.1](../BACKLOG.archive.md#этап-21--31) · [Аудит 2.8](../evals/portability/README.md)
 
 **Главное препятствие для удаления Python из репозитория — подготовка пакета и проверки.** Обе программы Rust собираются без этих трёх инструментов. Для выпуска полного комплекта нужны Python и Bash. Все десять заданий действующего CI используют Python.
 
