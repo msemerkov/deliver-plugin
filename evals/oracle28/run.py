@@ -51,6 +51,28 @@ def prepare(dest):
     if source.count(marker) != 1:
         raise ValueError("unexpected version check in frozen harness")
     fixture.write_text(source.replace(marker, f"{version!r} if native"))
+    # 3.1.1 adds one diagnostic to the refusal and the rejected check.
+    # Extend the expected tuple only. Compare the entire native result as before.
+    checks = work / "checks_contract.py"
+    source = checks.read_text()
+    marker = "        expected = invoke(PY)\n"
+    if source.count(marker) != 1:
+        raise ValueError("unexpected paired check driver")
+    checks.write_text(source.replace(marker, marker + '''
+        if error == "expected_failure_missing":
+            details = {
+                "test_migrated_project": ["report_missing", "marker_missing", "wrong_exit", "report_missing"],
+                "test_pytest": ["invalid_report"],
+                "test_jest": ["target_path_mismatch"],
+                "test_conflicting_junit": ["invalid_report"] * 3 + ["import_error"],
+                "test_inventory_survives_invalidation": ["inventory_mismatch"],
+            }
+            diagnostic = expected[0]["diagnostic"]
+            attempt = diagnostic["attempt"]
+            detail = details[self._testMethodName][attempt - 1]
+            diagnostic["detail"] = detail
+            expected[2][Path(str(attempt)) / "test.json"]["detail"] = detail
+'''))
     doctor = work / "read_contract.py"
     source = doctor.read_text()
     changes = {
