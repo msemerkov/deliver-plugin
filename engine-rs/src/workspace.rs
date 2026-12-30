@@ -412,7 +412,7 @@ pub fn inspect(s: &Value) -> Result<Value> {
     {
         return Err("wrong_worktree_or_branch".into());
     }
-    inspect_tree(Some(s))
+    inspect_tree(s)
 }
 
 pub fn safe_relative(name: &str) -> Result<PathBuf> {
@@ -511,7 +511,7 @@ fn scan(
     root: &Path,
     cache: Option<&Cache>,
     previous: &Value,
-    mut capture: Option<&mut Vec<u8>>,
+    capture: Option<&mut Vec<u8>>,
 ) -> Result<Value> {
     let head = git(root, &["rev-parse", "HEAD", "--symbolic-full-name", "HEAD"])?;
     let (head, reference) = head.split_once('\n').ok_or("git_rev-parse_failed")?;
@@ -521,6 +521,37 @@ fn scan(
         &["ls-files", "-t", "-s", "-o", "-z", "--exclude-standard"],
     )?;
     let (index, entries) = index_entries(&rows)?;
+    let files = scan_files(root, entries, cache, previous, capture)?;
+    let mut result = json!({"head":head,"branch":branch,"index":digest(&Value::String(index))});
+    result["files"] = files;
+    Ok(result)
+}
+
+// A standalone snapshot needs the file map only. Verify HEAD and the root
+// together and avoid formatting, copying and hashing unused index records.
+fn plain_files(root: &Path) -> Result<Value> {
+    let identity = git(root, &["rev-parse", "--show-toplevel", "--verify", "HEAD"])?;
+    let (top, _) = identity.rsplit_once('\n').ok_or("git_rev-parse_failed")?;
+    if Path::new(top) != root {
+        return Err("run_from_worktree_root".into());
+    }
+    let rows = git(root, &["ls-files", "-c", "-o", "-z", "--exclude-standard"])?;
+    let mut entries: Vec<Entry<'_>> = rows
+        .split_terminator('\0')
+        .map(|name| (name, None))
+        .collect();
+    entries.sort_unstable_by_key(|e| e.0);
+    entries.dedup();
+    scan_files(root, entries, None, &Value::Null, None)
+}
+
+fn scan_files(
+    root: &Path,
+    entries: Vec<Entry<'_>>,
+    cache: Option<&Cache>,
+    previous: &Value,
+    mut capture: Option<&mut Vec<u8>>,
+) -> Result<Value> {
     let mut files = Vec::with_capacity(entries.len());
     let mut buf = vec![0; 131072];
     let mut parents = HashSet::new();
@@ -568,9 +599,7 @@ fn scan(
         }
         files.push((name.into(), Value::String(hash)));
     }
-    let mut result = json!({"head":head,"branch":branch,"index":digest(&Value::String(index))});
-    result["files"] = Value::Object(files.into_iter().collect());
-    Ok(result)
+    Ok(Value::Object(files.into_iter().collect()))
 }
 
 pub fn main_changed(s: &Value) -> Result<bool> {
@@ -578,51 +607,43 @@ pub fn main_changed(s: &Value) -> Result<bool> {
     Ok(checkout(root, None, &Value::Null)? != s["main_before"])
 }
 
-fn inspect_tree(state: Option<&Value>) -> Result<Value> {
-    let cache = state.and_then(Cache::load);
-    let agent = if let Some(s) = state {
-        let main = checkout(
-            Path::new(crate::state::field(s, "main")?),
-            cache.as_ref(),
-            &s["main_before"]["files"],
-        )?;
-        if main != s["main_before"] {
-            if interactive(s) {
-                return Err("main_confirmation_required".into());
-            }
-            let old = s["main_before"]["files"]
-                .as_object()
-                .ok_or("invalid_state")?;
-            let new = main["files"].as_object().ok_or("invalid_state")?;
-            let mut changed: Vec<_> = old
-                .keys()
-                .chain(new.keys())
-                .filter(|k| old.get(*k) != new.get(*k))
-                .map(String::as_str)
-                .collect();
-            changed.sort_unstable();
-            changed.dedup();
-            if changed.is_empty() {
-                changed.push("HEAD/index");
-            }
-            return Err(format!("main_checkout_changed:{}", changed.join(",")));
+fn inspect_tree(s: &Value) -> Result<Value> {
+    let cache = Cache::load(s);
+    let main = checkout(
+        Path::new(crate::state::field(s, "main")?),
+        cache.as_ref(),
+        &s["main_before"]["files"],
+    )?;
+    if main != s["main_before"] {
+        if interactive(s) {
+            return Err("main_confirmation_required".into());
         }
-        checkout(&cwd()?, cache.as_ref(), &s["before"]["files"])?
-    } else {
-        let root = cwd()?;
-        if Path::new(&git(&root, &["rev-parse", "--show-toplevel"])?) != root {
-            return Err("run_from_worktree_root".into());
+        let old = s["main_before"]["files"]
+            .as_object()
+            .ok_or("invalid_state")?;
+        let new = main["files"].as_object().ok_or("invalid_state")?;
+        let mut changed: Vec<_> = old
+            .keys()
+            .chain(new.keys())
+            .filter(|k| old.get(*k) != new.get(*k))
+            .map(String::as_str)
+            .collect();
+        changed.sort_unstable();
+        changed.dedup();
+        if changed.is_empty() {
+            changed.push("HEAD/index");
         }
-        checkout(&root, None, &Value::Null)?
-    };
-    Ok(agent)
+        return Err(format!("main_checkout_changed:{}", changed.join(",")));
+    }
+    checkout(&cwd()?, cache.as_ref(), &s["before"]["files"])
 }
 
 pub fn snapshot(state: Option<&Value>) -> Result<Value> {
-    let agent = inspect_tree(state)?;
-    Ok(
-        json!({"snapshot":digest(&agent["files"]),"count":agent["files"].as_object().unwrap().len()}),
-    )
+    let files = match state {
+        Some(s) => inspect_tree(s)?["files"].take(),
+        None => plain_files(&cwd()?)?,
+    };
+    Ok(json!({"snapshot":digest(&files),"count":files.as_object().unwrap().len()}))
 }
 
 pub fn interactive(s: &Value) -> bool {

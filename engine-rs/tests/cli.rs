@@ -388,6 +388,27 @@ fn initial_files() -> Value {
 }
 
 #[test]
+fn plain_snapshot_checks_root_and_head_and_reads_unstaged_content() {
+    let s = Sandbox::new();
+    s.git(&["checkout", "--detach"]);
+    fs::write(s.wt.join("product"), "staged").unwrap();
+    s.git(&["add", "product"]);
+    fs::write(s.wt.join("product"), "working").unwrap();
+    let mut files = initial_files();
+    files["product"] = json!(file(0o644, b"working"));
+    assert_eq!(
+        s.read(&["snapshot"]),
+        json!({"snapshot":checksum(&files),"count":2})
+    );
+    s.read_cmd(
+        s.command(&["snapshot"]).current_dir(&s.data),
+        Some("run_from_worktree_root"),
+    );
+    s.git(&["symbolic-ref", "HEAD", "refs/heads/unborn"]);
+    s.reject(&["snapshot"], "git_rev-parse_failed");
+}
+
+#[test]
 fn snapshot_and_cache() {
     let s = Sandbox::new();
     s.start("default");
