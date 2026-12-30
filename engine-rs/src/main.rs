@@ -295,6 +295,10 @@ fn main() {
                 }
                 return;
             }
+            Some("codex-chat-followup") if words.len() == 1 => {
+                let _ = chat::hook::followup();
+                return;
+            }
             Some("notify-gate") => {
                 if let Err(reason) = alerts::cli(&words[1..]) {
                     eprintln!("{reason}");

@@ -136,7 +136,7 @@ class Install(unittest.TestCase):
             self.assertFalse(os.path.lexists(dest / "lib"))
         group, = json.loads(self.hooks.read_bytes())["hooks"]["UserPromptSubmit"]
         self.assertEqual(shlex.split(group["hooks"][0]["command"]),
-                         [str(release / "bin/deliver-engine"), "chat-gate", "codex"])
+                         [str(self.skill / "bin/deliver-engine"), "chat-gate", "codex"])
         for root in [self.home / ".codex", self.home / ".kimi", self.home / ".gemini/config"]:
             backup, = (root / ".deliver-backups").glob("*/bin")
             self.assertTrue(backup.samefile(old / "bin"))
@@ -433,8 +433,10 @@ for raw in sys.stdin:
         other = {"type": "command", "command": "/other/program chat-gate codex"}
         self.hooks.write_text(json.dumps({"hooks": {"UserPromptSubmit": [{"hooks": [other]}]}, "other": 1}))
         self.install(chat=True)
+        original = self.hooks.read_bytes()
         self.invoke(UPDATE, "pin", self.store, "active")
         self.install(version=2)
+        self.assertEqual(self.hooks.read_bytes(), original)
         for i in (2, 1):
             self.invoke(UPDATE, "select", self.store, str(i))
             self.invoke(UPDATE, "register", self.store, "codex", "--chat-approvals")
@@ -444,7 +446,14 @@ for raw in sys.stdin:
             self.assertEqual(data["other"], 1)
             keep, new = data["hooks"]["UserPromptSubmit"]
             self.assertEqual(keep["hooks"], [other])
-            self.assertEqual(shlex.split(new["hooks"][0]["command"]), [str(binary), "chat-gate", "codex"])
+            self.assertEqual(self.hooks.read_bytes(), original)
+            self.assertEqual(shlex.split(new["hooks"][0]["command"]),
+                             [str(self.skill / "bin/deliver-engine"), "chat-gate", "codex"])
+            report = json.loads(self.invoke(binary, "doctor", "--host", "codex").stdout)
+            self.assertEqual(report["codex_hook"]["expected_command"], new["hooks"][0]["command"])
+            previous = self.store / f"releases/{3-i}/plugin/bin/deliver-engine"
+            stale = json.loads(self.invoke(previous, "doctor", "--host", "codex").stdout)
+            self.assertEqual(stale["codex_hook"]["reason"], "command_mismatch")
             self.assertEqual((self.store / "pins/active").resolve(), self.store / "releases/1")
 
     def test_interrupted_switch_before_skill_mount(self):
@@ -454,7 +463,11 @@ for raw in sys.stdin:
         second = {p: p.read_bytes() for p in first}
         self.invoke(UPDATE, "select", self.store, "1")
         self.invoke(UPDATE, "register", self.store, "all")
-        # Crash after settings were updated to 2, while skill markers still say 1.
+        # Simulate an interrupted older updater with a release-specific command.
+        legacy = json.loads(second[self.hooks])
+        legacy["hooks"]["UserPromptSubmit"][0]["hooks"][0]["command"] = (
+            shlex.quote(str(self.store / "releases/2/plugin/bin/deliver-engine")) + " chat-gate codex")
+        second[self.hooks] = json.dumps(legacy).encode()
         for chat in ([], ["--chat-approvals"]):
             with self.subTest(chat=chat):
                 self.hooks.write_bytes(second[self.hooks])

@@ -72,7 +72,7 @@ not verify its dependencies or guarantee a successful build.
    The doctor never starts a Codex binary merely because it appears on PATH.
 2. Run `"$D" doctor --host codex`. In Codex open `/hooks`, find the
    `UserPromptSubmit` entry for `codex_hook.source` and compare the entire
-   command with `codex_hook.expected_command`, including the release path.
+   command with `codex_hook.expected_command`, including the absolute skill path (release path for pinned profiles).
    Resolve discrepancies before deciding whether to approve the hook.
    Only the user decides. Doctor never grants trust or enables a hook.
 3. Restart Codex, then repeat the command from the same directory. Each

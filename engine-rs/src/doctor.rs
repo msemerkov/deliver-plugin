@@ -365,7 +365,7 @@ pub fn doctor(root: &Path, requested: Option<&str>) -> Result<Value> {
             return Err("invalid_host".into());
         }
         (report["codex_hook"], report["model_login"]) =
-            trust::diagnose(&format!("{cmd} chat-gate codex"));
+            trust::diagnose(&chat::codex_command(&binary).ok_or("invalid hook path")?);
         checks["codex_hook_registered"] = json!(report["codex_hook"]["status"] != "not_registered");
         checks["codex_hook_trusted"] = json!(report["codex_hook"]["status"] == "trusted");
         report["codex_skill"] = skill(&binary, &source);

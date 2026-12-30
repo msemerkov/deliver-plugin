@@ -6,6 +6,8 @@ use serde_json::{json, Value};
 use std::{
     env,
     path::{Path, PathBuf},
+    process::{Command, Stdio},
+    time::{Duration, Instant},
 };
 
 const RETRY: &str = "Deliver: no verified transition. Read deliver-engine next. If still waiting for this reply, run deliver-engine sync-chat after the host records the message.";
@@ -58,6 +60,89 @@ fn candidate(cwd: &Path, host: &str, sid: &str, answer: &Answer) -> Option<(Path
     found
 }
 
+// Codex can withhold the user turn until UserPromptSubmit closes its pipes.
+// Pass only the expected decision and identifiers, never transcript contents.
+// The child has no host pipes and cannot schedule another child.
+fn defer(s: &Value, turn: &str, answer: &Answer) -> Result<()> {
+    let request = json!({"state":digest(s),"turn":turn,"kind":answer.kind,"code":answer.code});
+    let mut cmd = Command::new(crate::engine_path().map_err(|_| "missing_engine")?);
+    #[cfg(not(test))]
+    cmd.arg("codex-chat-followup");
+    #[cfg(test)]
+    cmd.args(["--ignored", "--exact", "chat::hook::followup_replay"]);
+    let mut child = cmd
+        .stdin(Stdio::piped())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn()
+        .map_err(|_| "followup_unavailable")?;
+    serde_json::to_writer(child.stdin.take().ok_or("missing_pipe")?, &request)
+        .map_err(|_| "followup_unavailable".into())
+}
+
+pub(crate) fn followup() -> Result<()> {
+    let req: Value =
+        serde_json::from_reader(std::io::stdin().lock()).map_err(|_| "invalid_json")?;
+    let turn = state::field(&req, "turn")?;
+    let before = state::load(false)?;
+    let sid = state::field(&before, "session_id")?;
+    let answer = parse(state::field(&req, "kind")?).ok_or("invalid_answer")?;
+    let answer = Answer {
+        code: req["code"].as_str().map(str::to_owned),
+        ..answer
+    };
+    if turn.is_empty()
+        || req["state"] != digest(&before)
+        || !matches(&before, "codex", sid, &answer)
+    {
+        return Err("stale_chat_decision".into());
+    }
+    // Never hold the workflow lock while waiting for disk I/O. The normal
+    // commit path re-reads the receipt and checks the snapshot under lock.
+    let deadline = Instant::now() + Duration::from_secs(3);
+    for delay in [40, 80, 160, 240, 320, 400, 500, 500, 500] {
+        std::thread::sleep(Duration::from_millis(delay));
+        if Instant::now() >= deadline {
+            break;
+        }
+        let Ok(reply) = read_latest(&before) else {
+            continue;
+        };
+        if reply.turn_id.as_deref() != Some(turn) {
+            continue;
+        }
+        if reply.answer != answer
+            || !reply.valid
+            || reply.stale
+            || super::registered() != Some(true)
+        {
+            break;
+        }
+        let tree = env::current_dir().map_err(|_| "invalid_worktree")?;
+        let Some((selected, current)) = candidate(&tree, "codex", sid, &answer) else {
+            break;
+        };
+        if selected != tree || current != before {
+            break;
+        }
+        env::set_current_dir(tree).map_err(|_| "invalid_worktree")?;
+        let _lock = storage::lock()?;
+        let s = state::load(false)?;
+        if s != before {
+            break;
+        }
+        event::record_chat_locked(s, reply, &plugin_root()?, false, &mut None)?;
+        return Ok(());
+    }
+    Err("host_message_not_verified".into())
+}
+
+#[test]
+#[ignore = "spawned by the Codex hook replay"]
+fn followup_replay() {
+    let _ = followup();
+}
+
 fn handle(host: &str, payload: Value) -> Result<Option<String>> {
     if !matches!(host, "claude" | "codex")
         || payload["hook_event_name"] != "UserPromptSubmit"
@@ -89,7 +174,19 @@ fn handle(host: &str, payload: Value) -> Result<Option<String>> {
     if s != before || !matches(&s, host, sid, &answer) {
         return Ok(None);
     }
-    let reply = read_latest(&s)?;
+    let reply = read_latest(&s);
+    if host == "codex" {
+        if let Some(turn) = payload["turn_id"]
+            .as_str()
+            .filter(|v| !v.is_empty() && v.len() <= 128)
+        {
+            if reply.as_ref().ok().and_then(|r| r.turn_id.as_deref()) != Some(turn) {
+                defer(&s, turn, &answer)?;
+                return Ok(Some("Deliver: chat verification pending. Read deliver-engine next in the linked worktree. Only if still waiting after 3 seconds, run sync-chat once.".into()));
+            }
+        }
+    }
+    let reply = reply?;
     if reply.answer != answer {
         return Err("host_message_not_verified".into());
     }

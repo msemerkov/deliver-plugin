@@ -151,6 +151,7 @@ impl Gate {
                 ));
                 rows.push(item(json!({"type":"message","role":"assistant","content":[{"type":"output_text","text":q}]})));
             }
+            rows.push(json!({"type":"turn_context","payload":{"turn_id":"turn-1"}}));
             rows.push(item(json!({"type":"message","role":"user","content":[{"type":"input_text","text":message}]})));
             self.s.root.join(format!(
                 ".codex/sessions/2026/01/01/rollout-demo-{}.jsonl",

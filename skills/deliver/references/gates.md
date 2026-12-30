@@ -17,7 +17,8 @@ in plain text. Hide internal bindings and codes. Wait for a standalone
 reply. After a clarification, read next and repeat the question. Never submit
 a reply yourself, invoke the prompt hook or treat free text as a decision.
 After a reply read next and confirm the same flow advanced from the displayed
-revision. If unchanged after a standalone reply, run `deliver-engine sync-chat`
+revision. If Codex reports pending verification, allow three seconds from
+submission and recheck next. If unchanged after a standalone reply, run `deliver-engine sync-chat`
 once in the bound worktree. It reads the host record, accepts no text input
 and can finish a delayed hook decision. Read next again. If still waiting,
 show current choices and offer the operator terminal

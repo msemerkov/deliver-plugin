@@ -182,7 +182,8 @@ def registrations(prefix):
             ("SubagentStop", "subagent-stop", 10),
             ("UserPromptSubmit", "chat-gate claude", 20),
         ]),
-        "codex/hooks.json": manifest([("UserPromptSubmit", "chat-gate codex", 20)]),
+        "codex/hooks.json": dict(manifest([("UserPromptSubmit", "chat-gate codex", 20)]),
+                                 deliverStableSkillHook=True),
         "statusline.json": dict(statusLine=dict(type="command", command=command + " statusline")),
         "kimi/guard.json": command + " guard-main-checkout kimi || exit 2",
     }

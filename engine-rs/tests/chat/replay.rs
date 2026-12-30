@@ -345,3 +345,49 @@ mod codex {
     const HOST: &str = "codex";
     include!("hooks.rs");
 }
+
+#[test]
+fn codex_records_after_prompt_hook_returns() {
+    for (prompt, kind) in [("да", "approve"), ("нет", "reject")] {
+        let t = start("codex", json!({}));
+        let before = t.raw();
+        let out = hook(&t, prompt, json!({"turn_id":"turn-1"}));
+        assert_eq!(t.raw(), before);
+        assert!(context(&out).contains("pending"), "{out}");
+        // Codex waits for the hook's pipes to close before appending the user turn.
+        std::thread::sleep(std::time::Duration::from_millis(100));
+        t.record(prompt, "ru");
+        for _ in 0..100 {
+            if t.raw() != before {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(50));
+        }
+        accepted(&t, kind);
+    }
+}
+
+#[test]
+fn codex_pending_hook_rejects_another_turn_or_decision() {
+    let t = start("codex", json!({}));
+    let before = t.raw();
+    let mut processes = Vec::new();
+    for (turn, kind) in [("turn-2", "approve"), ("turn-1", "reject")] {
+        let mut cmd = command(&t);
+        let mut input = bounded::capture();
+        let request = json!({"state":digest(&state(&t)),"turn":turn,"kind":kind,"code":null});
+        write!(input, "{request}").unwrap();
+        input.rewind().unwrap();
+        cmd.stdin(input);
+        processes.push(cmd);
+    }
+    t.record("да", "ru");
+    for mut cmd in processes {
+        let output = bounded::output(
+            cmd.args(["--ignored", "--exact", "chat::hook::followup_replay"]),
+            12,
+        );
+        assert!(output.status.success(), "{output:?}");
+        assert_eq!(t.raw(), before);
+    }
+}

@@ -58,13 +58,25 @@ pub(crate) fn registered_command(path: &Path, command: &str) -> Option<bool> {
     Some(count == 1)
 }
 
+// Pinned profiles and older registrations use the physical release path.
+// Only accept the stable skill command when it resolves to this exact engine.
+pub(crate) fn codex_command(binary: &Path) -> Option<String> {
+    let direct = format!("{} chat-gate codex", quote(binary.to_str()?));
+    if let Some(home) = codex_home() {
+        let link = home.join("skills/deliver/bin/deliver-engine");
+        if link.is_absolute()
+            && link.canonicalize().ok().as_deref() == Some(binary)
+            && registered_command(&home.join("hooks.json"), &direct) != Some(true)
+        {
+            return Some(format!("{} chat-gate codex", quote(link.to_str()?)));
+        }
+    }
+    Some(direct)
+}
+
 fn registered() -> Option<bool> {
-    let path = codex_home()?.join("hooks.json");
-    let native = format!(
-        "{} chat-gate codex",
-        quote(crate::engine_path().ok()?.to_str()?)
-    );
-    registered_command(&path, &native)
+    let command = codex_command(&crate::engine_path().ok()?)?;
+    registered_command(&codex_home()?.join("hooks.json"), &command)
 }
 
 pub fn fields(s: &Value, p: &Value) -> Value {
@@ -296,6 +308,7 @@ fn parse(text: &str) -> Option<Answer> {
 
 #[derive(PartialEq)]
 pub struct Reply {
+    turn_id: Option<String>,
     answer: Answer,
     sync_root: Option<PathBuf>,
     receipt: String,
@@ -329,6 +342,7 @@ fn message(
     let scope = |cwd: &Value| cwd == &s["main"] || cwd == &s["worktree"];
     let (mut seen, mut local, mut offered, mut question, mut found) =
         (!codex, !codex, false, false, None);
+    let mut turn_id = None;
     let mut reader = BufReader::new(file);
     let mut line = String::new();
     loop {
@@ -346,6 +360,11 @@ fn message(
                 seen = true;
                 local = scope(&item["cwd"]);
                 continue;
+            }
+            if row["type"] == "turn_context"
+                || (row["type"] == "event_msg" && item["type"] == "task_started")
+            {
+                turn_id = item["turn_id"].as_str().map(str::to_owned);
             }
             if row["type"] != "response_item" || !seen {
                 continue;
@@ -424,6 +443,7 @@ fn message(
             found = None;
             if local || offered {
                 found = parse(message).map(|answer| Reply {
+                    turn_id: turn_id.clone(),
                     receipt: key,
                     plan: p.clone(),
                     stale: answer.code.as_deref().is_some_and(|v| v != &code[..6]),

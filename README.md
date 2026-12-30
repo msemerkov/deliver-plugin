@@ -85,7 +85,7 @@ The first release sequence is `1`. Claude displays the plugin version as `3.0.0+
 
 | Target | Registration |
 |---|---|
-| `codex` | `$CODEX_HOME/skills/deliver` or `~/.codex/skills/deliver`. Add `--chat-approvals` for the optional hook. Review hook trust in Codex after each change. |
+| `codex` | `$CODEX_HOME/skills/deliver` or `~/.codex/skills/deliver`. Add `--chat-approvals` for the optional hook. Review trust in Codex once when switching to the stable skill command. |
 | `kimi-code` | `~/.kimi-code/skills/deliver` and the main checkout guard in `~/.kimi-code/config.toml`. Existing custom hook lists require manual review. |
 | `antigravity` | `~/.gemini/config/plugins/deliver` with native agents. |
 | `claude` | The Claude CLI registers `deliver@deliver-local` from the signed release. |

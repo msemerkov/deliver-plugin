@@ -258,10 +258,23 @@ fn codex(store: &Store, base: &Path, release: &Path, chat: bool) -> Result<()> {
             .ok_or("invalid UserPromptSubmit")?;
         let signed: Value =
             serde_json::from_slice(&read(&release.join("codex/hooks.json"), LIMIT)?)?;
-        let group = &signed["hooks"]["UserPromptSubmit"][0];
-        let cmd = group["hooks"][0]["command"]
+        let mut group = signed["hooks"]["UserPromptSubmit"][0].clone();
+        let direct = group["hooks"][0]["command"]
             .as_str()
             .ok_or("missing signed hook")?;
+        let direct = direct.to_owned();
+        // Keep the command (and Codex trust) unchanged across atomic skill swaps.
+        // Old engines and isolated profiles still require release-specific commands.
+        let stable = format!(
+            "{} chat-gate codex",
+            package::quote(&dest.join("bin/deliver-engine"))?
+        );
+        let cmd = if signed["deliverStableSkillHook"] == true {
+            &stable
+        } else {
+            &direct
+        };
+        group["hooks"][0]["command"] = json!(cmd);
         let old = prior_codex(&dest)?;
         let mut found = false;
         let mut conflict = false;
@@ -275,7 +288,11 @@ fn codex(store: &Store, base: &Path, release: &Path, chat: bool) -> Result<()> {
                 let Some(c) = h["command"].as_str() else {
                     continue;
                 };
-                if c == cmd || Some(c) == old.as_deref() || interrupted_hook(store, c, false)? {
+                if c == stable
+                    || c == direct
+                    || Some(c) == old.as_deref()
+                    || interrupted_hook(store, c, false)?
+                {
                     if found || h["type"] != "command" {
                         return Err("ambiguous Codex registration".into());
                     }
@@ -293,7 +310,7 @@ fn codex(store: &Store, base: &Path, release: &Path, chat: bool) -> Result<()> {
             return Err("conflicting Codex chat registration".into());
         }
         if chat && !found {
-            groups.push(group.clone());
+            groups.push(group);
             changed = true;
         }
     }

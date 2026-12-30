@@ -293,7 +293,7 @@ exec /usr/bin/git "$@"
         self.assertEqual(hook["status"], "unknown")
         self.assertEqual(hook["reason"], "cli_missing")
         self.assertEqual(hook["source"], str(hooks))
-        self.assertEqual(shlex.split(hook["expected_command"]), [str(link.resolve()), "chat-gate", "codex"])
+        self.assertEqual(shlex.split(hook["expected_command"]), [str(link), "chat-gate", "codex"])
         hooks.unlink()
         self.assertTrue(doctor(link)["client_ready"])
         for value in (None, 42, "  "):

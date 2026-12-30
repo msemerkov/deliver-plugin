@@ -87,7 +87,12 @@ This registers a single UserPromptSubmit command in `$CODEX_HOME/hooks.json`.
 Keep the backup path printed by the updater. Remove only the hook whose command
 invokes the selected Deliver binary with `chat-gate codex` to disable it.
 Use the Codex CLI `/hooks` screen to review and trust the new command, then start a fresh session. A first skill-only install leaves chat disabled.
-Updates keep an existing Deliver hook on the selected version. The adapter uses CODEX_THREAD_ID
+The updater registers the absolute path to `$CODEX_HOME/skills/deliver/bin/deliver-engine chat-gate codex`.
+Migrating from a release path changes the command once. Review it in `/hooks`.
+Compatible updates and rollbacks swap the skill directory without rewriting the hook.
+The engine accepts this path only if it resolves to its own executable. Pinned profiles
+retain their release paths. Rolling back to an older engine without stable hook support
+restores a release path and can require a new trust review. The adapter uses CODEX_THREAD_ID
 or CODEX_SESSION_ID and requires a matching session_id in the host event.
 Cloud orchestration and clients without local prompt hooks need the fallback.
 
@@ -102,6 +107,15 @@ Previously displayed coded replies still work for their original gate.
 The journal records the decision and source, not the original chat text.
 
 ### Verifying a reply
+
+Codex can write the user turn only after `UserPromptSubmit` exits. If the
+turn is missing, the hook starts one background check for up to three seconds
+and returns immediately. It requires the same turn ID, session, worktree,
+gate state and decision in the account transcript. A pending notification
+does not confirm approval. Check `next` in the linked worktree. If the gate
+is still waiting after three seconds, run `sync-chat` once. Older clients
+without a turn ID retain the synchronous check and manual fallback.
+
 
 A hook payload alone cannot grant approval. Deliver reads the OS account's
 local Codex session or Claude project JSONL file for the bound session and
