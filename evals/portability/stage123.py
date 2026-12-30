@@ -183,7 +183,7 @@ def registrations(prefix):
             ("UserPromptSubmit", "chat-gate claude", 20),
         ]),
         "codex/hooks.json": dict(manifest([("UserPromptSubmit", "chat-gate codex", 20)]),
-                                 deliverStableSkillHook=True),
+                                 description="Deliver supports the stable Codex skill path (v1)."),
         "statusline.json": dict(statusLine=dict(type="command", command=command + " statusline")),
         "kimi/guard.json": command + " guard-main-checkout kimi || exit 2",
     }

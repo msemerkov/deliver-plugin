@@ -269,7 +269,9 @@ fn codex(store: &Store, base: &Path, release: &Path, chat: bool) -> Result<()> {
             "{} chat-gate codex",
             package::quote(&dest.join("bin/deliver-engine"))?
         );
-        let cmd = if signed["deliverStableSkillHook"] == true {
+        // Pinned profiles load this file verbatim. Codex accepts only
+        // description and hooks, so use a fixed, signed description as the marker.
+        let cmd = if signed["description"] == "Deliver supports the stable Codex skill path (v1)." {
             &stable
         } else {
             &direct

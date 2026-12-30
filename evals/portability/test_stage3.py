@@ -26,6 +26,9 @@ class ReleaseMetadata(unittest.TestCase):
             source = home / ".codex/hooks.json"
             source.parent.mkdir()
             manifest = stage.registrations(release)["codex/hooks.json"]
+            # Pinned profiles present the signed file directly to Codex.
+            self.assertEqual(set(manifest), {"description", "hooks"})
+            self.assertIsInstance(manifest["description"], str)
             source.write_text(json.dumps(manifest))
             command = manifest["hooks"]["UserPromptSubmit"][0]["hooks"][0]["command"]
             hook = dict(enabled=True, eventName="userPromptSubmit", sourcePath=str(source),
