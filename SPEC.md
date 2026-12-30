@@ -1,6 +1,6 @@
-# Спецификация Deliver 3.1.1
+# Спецификация Deliver 3.1.2
 
-**Статус — эксплуатация.** [Стабильный выпуск](https://github.com/msemerkov/deliver-plugin/releases/tag/deliver--v3.1.1) · [Результаты проверок 3.1.0](BACKLOG.archive.md#итоги-310) · [Установка и обновление](docs/deliver-cli.md)
+**Статус — эксплуатация.** [Стабильный выпуск](https://github.com/msemerkov/deliver-plugin/releases/tag/deliver--v3.1.2) · [Результаты проверок 3.1.0](BACKLOG.archive.md#итоги-310) · [Установка и обновление](docs/deliver-cli.md)
 
 ## 1. Назначение и границы
 

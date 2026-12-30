@@ -12,7 +12,7 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
-VERSION = "3.1.1"
+VERSION = "3.1.2"
 ENGINE = "plugin/bin/deliver-engine"
 MANIFESTS = {
     "plugin/.claude-plugin/plugin.json": ".claude-plugin/plugin.json.in",
