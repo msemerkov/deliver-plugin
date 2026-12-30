@@ -58,6 +58,10 @@ At each gate inspect evidence. Submit only
 Use a unique ID for each request and repeat only identical retries.
 At publish or ci use `"$R" ship --flow "$flow" --rev "$rev" --polls 1`.
 Refresh the revision and wait at least 15 seconds between pending samples.
+A granted `retry-ci-capacity` lets ship request failed jobs again for a
+verified hosted runner shortage. Keep polling while CI is running, including
+during the eight-sample wait for a new attempt. Inspect `publication.ci_retries`
+in ready status. Never rerun jobs yourself or reactivate a blocked claim.
 On interruption check status and resume the same ID. Inspect any pending
 intent. Only ship can reconcile an interrupted publication. Never repeat an
 uncertain write. A verified mechanical CI correction must repeat checks,

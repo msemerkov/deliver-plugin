@@ -341,7 +341,7 @@ fn resolve(p: &Value, repo: &str, previous: Option<&Value>) -> Result<Value> {
     }
     let (binary, hash) = binary()?;
     Ok(
-        json!({"policy":p,"resolved":resolved,"project":profile::load()?,"engine":binary,"binary_digest":hash,"base_sha":sha,"origin_hash":gate::origin_hash()?,"permissions":["needs-human","commit","push","open-pr","observe-ci"]}),
+        json!({"policy":p,"resolved":resolved,"project":profile::load()?,"engine":binary,"binary_digest":hash,"base_sha":sha,"origin_hash":gate::origin_hash()?,"permissions":["needs-human","commit","push","open-pr","observe-ci","retry-ci-capacity"]}),
     )
 }
 

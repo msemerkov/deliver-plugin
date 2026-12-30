@@ -98,5 +98,38 @@ SHA, the sibling covers the canceled jobs, the PR lists the sibling's jobs
 and excludes the canceled ones, and GitHub reports a higher-priority
 pending request in a cancellation annotation. The engine checks up to five
 canceled jobs. It records the excluded run in `superseded_run_ids`.
+If ship retries that sibling for runner capacity, the retry record binds
+the two run IDs. Later attempts of that sibling must still satisfy the same
+timing, job coverage, active check and cancellation annotation checks.
 An unrecognized annotation or insufficient evidence leaves the cancellation
 in effect. A failed or pending replacement cannot pass.
+
+## Hosted runner capacity
+
+Only native GitHub ready assignments with `retry-ci-capacity` can request
+a retry, and only through `ship`. A failed or cancelled push or pull request
+run must match the repository, claim branch and published SHA of the open PR.
+The engine compares current PR checks and Actions jobs for the same attempt.
+It requires a complete jobs response (up to 100 jobs). Every unsuccessful job
+must be a cancelled template-required job without an assigned runner and with
+the GitHub failure annotation “The job was not acquired by Runner of type
+hosted even after multiple attempts”. Other jobs in that run must pass.
+GitHub can retain successful jobs from an earlier attempt when rerunning
+failed jobs only. Their job URLs and commit must still match. Every
+cancellation must belong to the current attempt, and a green result needs
+new job evidence from that attempt.
+Manual cancellations and test failures retain normal failure handling.
+
+Ship records intent before requesting failed jobs only. It makes at most
+one request per attempt and three per run on the published commit. The
+claim stays active while waiting for a newer attempt. After eight unchanged
+observations the next unchanged sample requires intervention. Independent
+failures and manual checks still take precedence over waiting. A green
+rollup from an old attempt cannot release the slot. The engine still verifies
+the latest jobs, required checks, PR and remote head before marking pr-ready.
+
+Inspect `publication.ci_retries` in `ready status` for attempts, cancelled
+job IDs, request counts and waiting polls. An unresolved intent means the
+request may have reached GitHub. Check the run history before taking action.
+Never repeat an uncertain write. Exhausted retries, uncertain outcomes and
+unsafe evidence require human investigation.
