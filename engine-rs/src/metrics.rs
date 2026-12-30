@@ -222,6 +222,7 @@ pub fn run(args: &[String]) -> Result<Value> {
             key,
             "--since" | "--until" | "--usage" | "--labels" | "--codex-rollout" | "--token-manifest"
         ) || value.starts_with("--")
+            || (matches!(key, "--since" | "--until") && options.contains_key(key))
         {
             return Err("invalid argument".into());
         }
