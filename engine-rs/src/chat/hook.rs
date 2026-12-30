@@ -69,7 +69,8 @@ fn defer(s: &Value, turn: &str, answer: &Answer) -> Result<()> {
     #[cfg(not(test))]
     cmd.arg("codex-chat-followup");
     #[cfg(test)]
-    cmd.args(["--ignored", "--exact", "chat::hook::followup_replay"]);
+    cmd.env("TEST_CODEX_FOLLOWUP", "1")
+        .args(["--ignored", "--exact", "chat::hook::replay"]);
     let mut child = cmd
         .stdin(Stdio::piped())
         .stdout(Stdio::null())
@@ -135,12 +136,6 @@ pub(crate) fn followup() -> Result<()> {
         return Ok(());
     }
     Err("host_message_not_verified".into())
-}
-
-#[test]
-#[ignore = "spawned by the Codex hook replay"]
-fn followup_replay() {
-    let _ = followup();
 }
 
 fn handle(host: &str, payload: Value) -> Result<Option<String>> {
@@ -212,6 +207,10 @@ pub fn run(host: &str) -> Option<Value> {
 #[test]
 #[ignore = "isolated host replay in hook_contract.py"]
 fn replay() {
+    if env::var_os("TEST_CODEX_FOLLOWUP").is_some() {
+        let _ = followup();
+        return;
+    }
     let result = run(&env::var("TEST_HOST").unwrap());
     println!("HOOK {}", json!(result));
 }

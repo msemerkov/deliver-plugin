@@ -379,14 +379,12 @@ fn codex_pending_hook_rejects_another_turn_or_decision() {
         write!(input, "{request}").unwrap();
         input.rewind().unwrap();
         cmd.stdin(input);
+        cmd.env("TEST_CODEX_FOLLOWUP", "1");
         processes.push(cmd);
     }
     t.record("да", "ru");
     for mut cmd in processes {
-        let output = bounded::output(
-            cmd.args(["--ignored", "--exact", "chat::hook::followup_replay"]),
-            12,
-        );
+        let output = bounded::output(cmd.args(["--ignored", "--exact", "chat::hook::replay"]), 12);
         assert!(output.status.success(), "{output:?}");
         assert_eq!(t.raw(), before);
     }
