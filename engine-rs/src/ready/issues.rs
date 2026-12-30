@@ -13,7 +13,7 @@ pub fn stamp(v: &Value) -> Result<DateTime<Utc>> {
         .map_err(|_| "invalid_timestamp".into())
 }
 
-fn api(args: &[&str]) -> Result<Value> {
+pub(super) fn api(args: &[&str]) -> Result<Value> {
     let cmd =
         runner::remote_command(&[&["gh", "api", "--hostname", "github.com"][..], args].concat());
     let (out, _) =
@@ -141,6 +141,54 @@ fn edited(repo: &str, number: u64) -> Result<Option<DateTime<Utc>>> {
 }
 
 pub fn eligible(p: &Value, n: u64) -> Result<Value> {
+    ticket(p, n, None)
+}
+
+pub fn before_label(repo: &str, n: u64) -> Result<String> {
+    let issue = api(&[&format!("repos/{repo}/issues/{n}")])?;
+    if issue["labels"]
+        .as_array()
+        .ok_or("missing_labels")?
+        .iter()
+        .any(|r| r["name"] == "needs-human")
+    {
+        return Err("preexisting_label".into());
+    }
+    Ok(field(&api(&["user"])?, "login")?.to_owned())
+}
+
+fn last_label(events: &[Value]) -> Option<&Value> {
+    events.iter().rev().find(|e| {
+        matches!(e["event"].as_str(), Some("labeled" | "unlabeled"))
+            && e["label"]["name"] == "needs-human"
+    })
+}
+
+pub fn label_event(repo: &str, n: u64, owner: &str) -> Result<u64> {
+    let events = pages(&format!("repos/{repo}/issues/{n}/events?per_page=100"))?;
+    last_label(&events)
+        .filter(|e| e["event"] == "labeled" && e["actor"]["login"] == owner)
+        .and_then(|e| e["id"].as_u64())
+        .ok_or("unconfirmed_label_owner".into())
+}
+
+pub fn remove_label(repo: &str, n: u64) -> Result<()> {
+    let labels = api(&[
+        &format!("repos/{repo}/issues/{n}/labels/needs-human"),
+        "-X",
+        "DELETE",
+    ])?;
+    if labels
+        .as_array()
+        .is_some_and(|rows| rows.iter().all(|r| r["name"] != "needs-human"))
+    {
+        Ok(())
+    } else {
+        Err("label_unconfirmed".into())
+    }
+}
+
+pub fn ticket(p: &Value, n: u64, owned: Option<u64>) -> Result<Value> {
     let repo = field(p, "repository")?;
     let endpoint = format!("repos/{repo}/issues/{n}");
     let issue = api(&[&endpoint])?;
@@ -154,12 +202,16 @@ pub fn eligible(p: &Value, n: u64) -> Result<Value> {
     {
         return Err("ineligible_issue".into());
     }
+    let mut human = false;
     let mut template = None;
     let mut ready = false;
     for row in issue["labels"].as_array().ok_or("missing_labels")? {
         let label = field(row, "name")?;
         if label.eq_ignore_ascii_case("needs-human") {
-            return Err("needs-human".into());
+            if owned.is_none() {
+                return Err("needs-human".into());
+            }
+            human = true;
         }
         ready |= label == "agent-ready";
         if let Some(name) = label.strip_prefix("deliver-template:") {
@@ -177,6 +229,12 @@ pub fn eligible(p: &Value, n: u64) -> Result<Value> {
     let mut template_set = false;
     let mut prior = None;
     let events = pages(&format!("{endpoint}/events?per_page=100"))?;
+    if let Some(id) = owned {
+        if !human || !last_label(&events).is_some_and(|e| e["id"] == id && e["event"] == "labeled")
+        {
+            return Err("label_changed".into());
+        }
+    }
     for row in &events {
         let event = field(row, "event")?;
         let at = stamp(&row["created_at"])?;

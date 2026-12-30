@@ -37,7 +37,7 @@ binary or independent reviewers are unavailable.
 
 Create a private JSON file outside the repository. This illustrative policy
 requires the repository's existing Make targets and a GitHub check named unit.
-Replace all values with the reviewed project settings. Use a short UTC expiry.
+Replace all values with the reviewed project settings. Choose an explicit expiry.
 Never include credentials in a policy, issue, command argument or reason.
 
 ```json
@@ -45,7 +45,8 @@ Never include credentials in a policy, issue, command argument or reason.
   "version": 1,
   "repository": "example/widgets",
   "base": "main",
-  "expires_at": "2027-01-02T00:00:00Z",
+  "base_mode": "rolling",
+  "expires_at": "never",
   "max_parallel_tasks": 2,
   "trusted_labelers": ["maintainer"],
   "templates": {
@@ -96,8 +97,9 @@ Then run these commands at the coordinator root.
 
 Read the entire resolved plan and enter the exact terminal challenge only
 if it matches your intent. Only the operator does this. A failed authorization
-leaves the previous grant intact. The binary, profile, commands, origin and
-base SHA are bound to the grant. After a change, review and authorize again.
+leaves the previous grant intact. The grant binds the engine, repository,
+profile, commands, permissions and initial base SHA. Review and authorize again when these inputs change.
+The optional `base_mode` controls how subsequent base commits are handled.
 A replacement grant retires active assignments even for identical policy.
 Run `"$R" ready revoke` from the authorized clone with the original origin.
 Check the repository in the response. `no_active_grant_for_origin` means
@@ -105,6 +107,73 @@ that this origin has no grant. A grant for another origin may still be active.
 Restore the authorized origin and revoke there. Revocation invalidates pending
 authorization prompts. An already running check can finish, but the coordinator
 will not launch the next check or publish under the revoked grant.
+
+## Grant lifetime
+
+Deliver Go prepares new profiles with `"base_mode": "rolling"` and
+`"expires_at": "never"`. The operator must authorize each clone in a terminal.
+Existing grants keep their original terms. To set a deadline use a future
+RFC 3339 timestamp instead, for example `"expires_at": "2030-01-01T00:00:00Z"`.
+The native engine requires the field and accepts only the exact lowercase
+string `never` for unlimited duration with rolling mode. Revocation, replacement, branch and
+policy checks still apply. Revoke unused grants with `"$R" ready revoke`.
+
+## Base branch updates
+
+Omit `base_mode` or set it to `"pinned"` to require a new grant whenever the
+remote tip changes. To accept routine merges during the grant's lifetime,
+set `"base_mode": "rolling"` at the top level **before** authorization.
+Confirm the mode and starting SHA in the terminal. Finish active assignments
+before switching modes. An existing grant cannot be upgraded in place.
+
+On a claim or a worker's authorization check, the coordinator reads the
+remote tip and fetches missing objects without moving local branches.
+Leave the primary checkout untouched while claims are active. A local
+`git pull` can still trigger the main checkout guard.
+It compares the new tree with the last accepted tip under the queue lock.
+A merge, squash or direct push can qualify if the last accepted commit is an
+ancestor. Protect the base branch on GitHub if you require reviewed PRs.
+The engine checks observed tips and cannot detect a temporary branch change
+between checks.
+
+### Agent writes and incoming changes
+
+Template `allowed_paths` and all denials apply to every agent write. Each
+active claim keeps its original base. The following rules only govern the
+base for future claims.
+
+* Ordinary non-executable files inside the permitted paths can advance
+  automatically. A file outside them qualifies only for a single step from
+  the prior first parent where GitHub confirms a merged PR for the exact
+  repository, base and SHA, merged by a User in `trusted_labelers`. An
+  ambiguous PR, missing evidence or a direct push requires explicit review.
+* Denied or sensitive paths, dotfiles, CI, project rules, build manifests
+  and lockfiles require explicit review even after a trusted merge. Include
+  project-specific check scripts in `forbidden_paths`.
+* Executable mode changes, symlinks, submodules and changes to
+  `.deliver.yaml` cannot be accepted by this command. A rollback or
+  divergent history returns `rolling_history_changed`. A changed grant,
+  profile, command or permission also stops advancement.
+
+### Review a base once
+
+On `rolling_policy_changed`, finish active assignments, update the main
+checkout and run `"$R" ready accept-base` there. Preview does not update
+the queue. Review the reported files and the actual diff between the two
+full SHAs. To accept only this change use the returned values explicitly.
+
+```sh
+"$R" ready accept-base --from "$from" --to "$to" --review "$review"
+```
+
+Only run the write form on an explicit operator decision. Never apply
+preview output automatically. The review digest identifies the reviewed
+repository, base, grant generation, policy and diff. It is not a credential.
+The command checks the remote again and requires a clean base checkout.
+It records the decision in `base_acceptances` and advances `rolling_head`
+atomically without changing the grant or claiming work. A repeat preview
+returns `current` when the checkpoint matches. Recheck after any interruption.
+Expiry, revocation, issue eligibility and subsequent drift checks still apply.
 
 ## Run and recover
 
@@ -131,6 +200,24 @@ onward. Codex supplies `CODEX_THREAD_ID` or `CODEX_SESSION_ID`, Kimi uses
 Resume in the original host session. Reading the assignment does not
 transfer its authority to a new session. If the original session is
 unavailable, block the claim and reconcile it before reassigning it.
+
+### Recover after a CI rerun
+
+After a failed, canceled, timed-out or skipped check, rerun CI on GitHub
+for the same commit. The next `ready status` in the main checkout (including
+the one at the start of a ready pass) checks the original open PR. Keep the
+worktree, issue, `agent-ready` and `needs-human` labels intact. There is no
+background poller.
+
+With a valid grant and successful required checks, the engine records
+`sync_ci` on the existing flow, marks the claim `pr-ready` and removes its
+own `needs-human` label. It never republishes or allocates another slot.
+A changed issue, branch, worktree, PR or label can prevent recovery. Inspect
+`ci_recovery_error` and `sync` in the claim. Manual blocks and older blocks
+without a recorded label event require operator review. If the label write
+is uncertain, verify the label on GitHub before making any manual change.
+
+### Other blocks
 
 Use `"$R" ready block --claim ID --reason ambiguous` to release a slot.
 Resolve any label sync failure manually. If the grant no longer matches the

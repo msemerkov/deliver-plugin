@@ -39,6 +39,19 @@ fn run(args: &[&str]) -> Result<String> {
 fn git(args: &[&str]) -> Result<String> {
     run(&[&["git"][..], args].concat())
 }
+pub(crate) fn fetch_commit(sha: &str) -> Result<()> {
+    git(&[
+        "fetch",
+        "--no-tags",
+        "--no-write-fetch-head",
+        "--no-recurse-submodules",
+        "--no-auto-maintenance",
+        "--refmap=",
+        "origin",
+        sha,
+    ])?;
+    Ok(())
+}
 pub fn remote(branch: &str) -> Result<String> {
     let name = format!("refs/heads/{branch}");
     let line = git(&["ls-remote", "--refs", "origin", &name])?;

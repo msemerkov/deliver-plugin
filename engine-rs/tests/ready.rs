@@ -136,6 +136,10 @@ impl Fixture {
             &git,
             r#"#!/bin/sh
 case "$1" in
+fetch)
+  [ -f "$HOME/allow-fetch" ] || exit 1
+  for ref do :; done
+  exec /usr/bin/git fetch --no-tags --no-write-fetch-head --no-recurse-submodules --no-auto-maintenance --refmap= "$HOME/bare" "$ref";;
 ls-remote) for ref do :; done; exec /usr/bin/git ls-remote --refs "$HOME/bare" "$ref";;
 push)
   [ "$2" = origin ] || exit 1
@@ -921,3 +925,6 @@ mod publication;
 
 #[path = "ready/concurrency.rs"]
 mod concurrency;
+
+#[path = "ready/rolling.rs"]
+mod rolling;

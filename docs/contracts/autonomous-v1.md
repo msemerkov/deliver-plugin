@@ -51,6 +51,10 @@ labels and any merge option. No task-supplied commands, credentials or permissio
   Never reclaim by timeout or repeat an uncertain external write. Reconcile
   first. A blocked task releases capacity and cannot be selected again until
   explicitly rearmed by the operator.
+  On the main checkout, status may finish an existing CI-only block by
+  observing successful required checks for the same open PR and SHA under
+  the original grant. Preserve the claim and flow IDs. Remove only the
+  recorded automation label after saving readiness. Keep manual blocks intact.
 
 ## Decisions and publication
 

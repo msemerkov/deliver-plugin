@@ -21,7 +21,15 @@ pub fn verify(grant: &Value, a: &Value) -> Result<()> {
     {
         return Err("wrong_assignment".into());
     }
-    policy::live(grant, &policy::origin()?)?;
+    if grant["policy"]["base_mode"] == "rolling" {
+        let mut queue = Queue::open()?;
+        if queue.data["grant"] != *grant {
+            return Err("revoked_claim".into());
+        }
+        queue.live()?;
+    } else {
+        policy::live(grant, &policy::origin()?, None)?;
+    }
     let ticket = issues::eligible(
         &grant["policy"],
         a["number"].as_u64().ok_or("invalid_issue")?,
@@ -51,7 +59,7 @@ fn init(grant: &Value, a: &Value, host: &str, compact: bool) -> Result<Value> {
     if gate::git(&["rev-parse", "HEAD"])? != a["base_sha"] {
         return Err("wrong_claim_base".into());
     }
-    let mut s = grant["resolved"][field(a, "template")?]["state"].clone();
+    let mut s = policy::claim_state(grant, a)?;
     s["claim"] = binding(a);
     crate::initialize::create(s, &req, false, path, &crate::plugin_root()?, compact, None)
 }

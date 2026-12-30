@@ -102,15 +102,21 @@ fn sensitive(p: &str) -> bool {
 }
 
 fn path(template: &Value, plan: &Value, p: &str) -> Result<()> {
+    if !within(&template["allowed_paths"], p) {
+        return Err("forbidden_or_sensitive_change".into());
+    }
+    check_denials(template, plan, p)
+}
+
+fn check_denials(template: &Value, plan: &Value, p: &str) -> Result<()> {
     clean(p)?;
     let lower = p.to_lowercase();
-    if !within(&template["allowed_paths"], p)
-        || template["forbidden_paths"]
-            .as_array()
-            .into_iter()
-            .flatten()
-            .filter_map(Value::as_str)
-            .any(|root| Path::new(&lower).starts_with(root.to_lowercase()))
+    if template["forbidden_paths"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .any(|root| Path::new(&lower).starts_with(root.to_lowercase()))
         || sensitive(p)
         || [
             ".agents",
@@ -144,7 +150,7 @@ fn path(template: &Value, plan: &Value, p: &str) -> Result<()> {
 pub fn scope(grant: &Value, a: &Value) -> Result<()> {
     let name = field(a, "template")?;
     let resolution = &grant["resolved"][name];
-    let state = &resolution["state"];
+    let state = &claim_state(grant, a)?;
     for file in gate::files(state)?.as_array().unwrap() {
         path(
             &grant["policy"]["templates"][name],
@@ -251,10 +257,17 @@ fn template(t: &Value, p: &Value, sha: &str) -> Result<Value> {
 }
 
 pub fn fresh(p: &Value) -> Result<()> {
-    if issues::stamp(&p["expires_at"])?
-        <= chrono::DateTime::<chrono::Utc>::from(std::time::SystemTime::now())
-    {
-        return Err("expired_policy".into());
+    // Only the deadline is optional. Authorization always requires the
+    // operator's terminal challenge and the complete reviewed policy digest.
+    match p["expires_at"].as_str() {
+        Some("never") if p["base_mode"] == "rolling" => (),
+        Some("never") => return Err("never_requires_rolling".into()),
+        _ => {
+            let deadline = issues::stamp(&p["expires_at"])?;
+            if deadline <= chrono::DateTime::<chrono::Utc>::from(std::time::SystemTime::now()) {
+                return Err("expired_policy".into());
+            }
+        }
     }
     Ok(())
 }
@@ -265,19 +278,34 @@ pub fn binary() -> Result<(PathBuf, String)> {
     Ok((binary, hash))
 }
 
-fn resolve(p: &Value, repo: &str) -> Result<Value> {
-    exact(
-        p,
-        &[
-            "version",
-            "repository",
-            "base",
-            "expires_at",
-            "max_parallel_tasks",
-            "trusted_labelers",
-            "templates",
-        ],
-    )?;
+pub fn claim_state(grant: &Value, a: &Value) -> Result<Value> {
+    let mut state = grant["resolved"][field(a, "template")?]["state"].clone();
+    if !crate::state::sha(&a["base_sha"], true)
+        || (grant["policy"]["base_mode"] != "rolling" && a["base_sha"] != grant["base_sha"])
+    {
+        return Err("wrong_claim_base".into());
+    }
+    state["diff_base"] = a["base_sha"].clone();
+    Ok(state)
+}
+
+fn resolve(p: &Value, repo: &str, previous: Option<&Value>) -> Result<Value> {
+    let mut fields = vec![
+        "version",
+        "repository",
+        "base",
+        "expires_at",
+        "max_parallel_tasks",
+        "trusted_labelers",
+        "templates",
+    ];
+    if let Some(mode) = p.get("base_mode") {
+        if !matches!(mode.as_str(), Some("rolling" | "pinned")) {
+            return Err("invalid_base_mode".into());
+        }
+        fields.push("base_mode");
+    }
+    exact(p, &fields)?;
     if p["version"] != 1
         || p["repository"] != repo
         || p["max_parallel_tasks"].as_u64().unwrap_or(0) == 0
@@ -297,6 +325,9 @@ fn resolve(p: &Value, repo: &str) -> Result<Value> {
     if !crate::state::sha(&json!(sha), true) {
         return Err("base_unavailable".into());
     }
+    if let Some(old) = previous {
+        rolling::advance(old, p, &sha)?;
+    }
     let mut resolved = json!({});
     for (name, t) in p["templates"]
         .as_object()
@@ -314,23 +345,65 @@ fn resolve(p: &Value, repo: &str) -> Result<Value> {
     )
 }
 
-pub fn live(grant: &Value, repo: &str) -> Result<()> {
+mod rolling;
+
+pub fn live(grant: &Value, repo: &str, previous: Option<&Value>) -> Result<Value> {
     if grant.is_null() {
         return Err("authorization_required".into());
     }
-    let current = resolve(&grant["policy"], repo)?;
-    if digest(&current) != grant["digest"] {
+    let mut current = resolve(&grant["policy"], repo, previous)?;
+    verify_plan(grant, &mut current, previous.is_some())
+}
+
+fn verify_plan(grant: &Value, current: &mut Value, rolling: bool) -> Result<Value> {
+    let head = current["base_sha"].clone();
+    if rolling {
+        // Only these three fields vary with the tip. Compare all other
+        // resolved inputs, including check provenance, against the grant.
+        current["base_sha"] = grant["base_sha"].clone();
+        for r in current["resolved"].as_object_mut().unwrap().values_mut() {
+            for k in ["state", "plan"] {
+                r[k]["diff_base"] = grant["base_sha"].clone();
+            }
+        }
+    }
+    if digest(current) != grant["digest"] {
         return Err("grant_binding_changed".into());
     }
-    Ok(())
+    Ok(head)
+}
+
+pub(super) fn review_base(grant: &Value, repo: &str, old: &Value) -> Result<Value> {
+    if grant["policy"]["base_mode"] != "rolling" {
+        return Err("rolling_required".into());
+    }
+    let mut current = resolve(&grant["policy"], repo, None)?;
+    let head = verify_plan(grant, &mut current, true)?;
+    let files = rolling::changes(
+        old,
+        &grant["policy"],
+        head.as_str().ok_or("base_unavailable")?,
+    )?;
+    let mut plan = json!({"repository":repo,"base":grant["policy"]["base"],"from":old,"to":head,"changes":files,
+        "generation":grant["generation"],"policy_digest":grant["digest"]});
+    plan["review"] = json!(digest(&plan));
+    plan["status"] = json!(if *old == head { "current" } else { "review" });
+    Ok(plan)
 }
 
 pub fn authorize(file: &str, repo: &str) -> Result<Value> {
     let raw = fs::read_to_string(file).map_err(|_| "policy_unreadable")?;
     let p = profile::strict(&raw).ok_or("invalid_policy_json")?;
-    let mut grant = resolve(&p, repo)?;
+    let mut grant = resolve(&p, repo, None)?;
     if !io::stdin().is_terminal() || !io::stderr().is_terminal() {
         return Err("operator_terminal_required".into());
+    }
+    if p["expires_at"] == "never" {
+        writeln!(
+            io::stderr().lock(),
+            "No expiry. Revoke this grant with ready revoke in the authorized clone."
+        )
+        .map_err(|_| "terminal_error")?;
     }
     let challenge = format!("approve {}", storage::uuid4()?);
     writeln!(
@@ -348,6 +421,6 @@ pub fn authorize(file: &str, repo: &str) -> Result<Value> {
     }
     grant["digest"] = json!(digest(&grant));
     grant["generation"] = json!(storage::uuid4()?);
-    live(&grant, repo)?;
+    live(&grant, repo, None)?;
     Ok(grant)
 }

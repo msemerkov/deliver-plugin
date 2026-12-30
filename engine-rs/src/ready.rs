@@ -1,8 +1,10 @@
 //! Native-only queue. The coordinator lock serializes grant changes and assignments.
 //! Flow files are private siblings of the queue, never a checkout's interactive state.
+mod base;
 pub mod flow;
 mod issues;
 mod policy;
+mod recovery;
 use crate::{canonical::digest, gate, profile, state::field, storage, workspace, Result};
 use serde_json::{json, Value};
 use std::{
@@ -26,7 +28,10 @@ pub fn state_path() -> &'static Path {
         })
 }
 pub fn repository() -> Option<&'static str> {
-    SESSION.get()?.grant["policy"]["repository"].as_str()
+    SESSION
+        .get()
+        .and_then(|ctx| ctx.grant["policy"]["repository"].as_str())
+        .or_else(|| recovery::STATUS_REPO.get().map(String::as_str))
 }
 
 pub fn recheck_ci(s: &Value) -> Result<()> {
@@ -288,6 +293,15 @@ impl Queue {
                 } else {
                     s["reason"].as_str().unwrap_or("ci_intervention")
                 };
+                if matches!(reason, "ci_intervention" | "required_check_skipped")
+                    && s["step"] == "ci"
+                    && matches!(
+                        s["ci_status"].as_str(),
+                        Some("failed" | "canceled" | "timeout" | "skipped")
+                    )
+                {
+                    a["ci_block_revision"] = s["revision"].clone();
+                }
                 self.block(&id, reason)?;
             }
         }
@@ -302,9 +316,9 @@ impl Queue {
         let grant = &self.data["grant"];
         let authorized = grant["generation"] == a["generation"]
             && grant["digest"] == a["policy_digest"]
-            && policy::live(grant, &self.repo).is_ok()
             && policy::fresh(&grant["policy"]).is_ok()
-            && gate::origin_hash().is_ok_and(|hash| hash == grant["origin_hash"]);
+            && gate::origin_hash().is_ok_and(|hash| hash == grant["origin_hash"])
+            && self.live().is_ok();
         let a = &mut self.data["claims"][id];
         a["status"] = json!("needs-human");
         a["blocked_at"] = json!(crate::projection::now());
@@ -316,7 +330,17 @@ impl Queue {
         });
         self.save()?;
         if authorized {
-            self.data["claims"][id]["sync"] = json!(if issues::label(&self.repo, n).is_ok() {
+            let recoverable = self.assignment(id)?.get("ci_block_revision").is_some();
+            let owner = recoverable
+                .then(|| issues::before_label(&self.repo, n).ok())
+                .flatten();
+            let labeled = issues::label(&self.repo, n).is_ok();
+            if let Some(owner) = owner.filter(|_| labeled) {
+                if let Ok(event) = issues::label_event(&self.repo, n, &owner) {
+                    self.data["claims"][id]["ci_label_event"] = json!(event);
+                }
+            }
+            self.data["claims"][id]["sync"] = json!(if labeled {
                 "confirmed"
             } else {
                 "failed_or_uncertain"
@@ -325,9 +349,23 @@ impl Queue {
         }
         Ok(self.assignment(id)?.clone())
     }
-    fn claim(&mut self) -> Result<Value> {
+    fn live(&mut self) -> Result<Value> {
         let grant = &self.data["grant"];
-        policy::live(grant, &self.repo)?;
+        let rolling = grant["policy"]["base_mode"] == "rolling";
+        let head = policy::live(
+            grant,
+            &self.repo,
+            rolling.then_some(&self.data["rolling_head"]),
+        )?;
+        if rolling && self.data["rolling_head"] != head {
+            self.data["rolling_head"] = head.clone();
+            self.save()?;
+        }
+        Ok(head)
+    }
+    fn claim(&mut self) -> Result<Value> {
+        let head = self.live()?;
+        let grant = &self.data["grant"];
         let p = &grant["policy"];
         let claims = self.data["claims"].as_object().ok_or("invalid_queue")?;
         if (claims.values().filter(|a| a["status"] == "claimed").count() as u64)
@@ -380,7 +418,7 @@ impl Queue {
             a["status"] = json!("claimed");
             a["generation"] = grant["generation"].clone();
             a["policy_digest"] = grant["digest"].clone();
-            a["base_sha"] = grant["base_sha"].clone();
+            a["base_sha"] = head;
             policy::fresh(p)?;
             self.data["claims"][&id] = a.clone();
             self.save()?;
@@ -407,6 +445,7 @@ impl Queue {
             a["blocked_at"] = json!(crate::projection::now());
             a["sync"] = json!("unauthorized");
         }
+        self.data["rolling_head"] = grant["base_sha"].clone();
         self.data["grant"] = grant;
         self.save()?;
         Ok(
@@ -482,7 +521,7 @@ pub fn dispatch(
     }
     if args == ["ready", "--help"] {
         return Ok(
-            json!({"ready":["authorize --policy FILE","revoke","claim","status","resume --claim ID","block --claim ID --reason CODE","decide --flow FLOW --rev REV --id REQUEST"]}),
+            json!({"expires_at":["RFC3339","never"],"base_modes":["pinned","rolling"],"ready":["accept-base [--from SHA --to SHA --review DIGEST]","authorize --policy FILE","revoke","claim","status","resume --claim ID","block --claim ID --reason CODE","decide --flow FLOW --rev REV --id REQUEST"]}),
         );
     }
     let mut q = Queue::open()?;
@@ -490,6 +529,12 @@ pub fn dispatch(
     // that flow or synchronize labels using the grant being withdrawn.
     if args == ["ready", "revoke"] {
         return q.rotate(Value::Null);
+    }
+    if let ["ready", "accept-base", rest @ ..] = args {
+        return q.accept_base(&here, rest);
+    }
+    if args == ["ready", "status"] && here == q.main {
+        q.recover_ci()?;
     }
     q.refresh()?;
     q.save()?;
