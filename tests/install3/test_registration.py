@@ -5,6 +5,7 @@ import io
 import json
 import os
 from pathlib import Path
+import re
 import shlex
 import shutil
 import subprocess
@@ -25,6 +26,33 @@ REFERENCE = "72239d5831256c8a9e9bacc83c49cdbfcff894c4"  # deliver--v2.8.0
 
 def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+class DeltaReview(unittest.TestCase):
+    def test_unchanged_major(self):
+        with tempfile.TemporaryDirectory() as temp:
+            stage = Path(temp).resolve() / "stage"
+            stage123.stage(ENGINE, stage)
+            for root in (ROOT, stage / "plugin", stage / "antigravity"):
+                for role in ("code", "correctness", "spec"):
+                    path = root / f"agents/deliver-{role}-reviewer.md"
+                    text = " ".join(path.read_text().replace("`", "").replace("*", "").split())
+                    delta = text.partition("## Delta review")[2].partition("## Report format")[0]
+                    unchanged = delta.partition("Unchanged lines:")[2]
+                    # Require an affirmative rule. A ban on new MAJORs names both severities too.
+                    self.assertRegex(
+                        unchanged,
+                        r"(?i)\b(?:report|raise|flag|surface)\b[^.]*\bconfirmed\b[^.]*"
+                        r"(?:MAJOR (?:or|and) BLOCKER|BLOCKER (?:or|and) MAJOR)\b",
+                        f"unchanged MAJOR suppressed in {path}",
+                    )
+                    self.assertNotRegex(unchanged, r"(?i)only BLOCKER|never add new MAJOR", path)
+                    self.assertRegex(unchanged, r"(?i)(?:never|do not|no|exclude|skip)\b[^.]*\bMINOR\b", path)
+                    self.assertIn("re-open only those still unresolved", delta, path)
+                    self.assertIn("issues of any severity", delta, path)
+                    self.assertRegex(text, r'zero BLOCKER and zero MAJOR issues[^.]*otherwise "OBJECTIONS"', path)
+                    if role == "correctness":
+                        self.assertIn("Never emit PLAUSIBLE with severity BLOCKER or MAJOR", text, path)
 
 
 class Install(unittest.TestCase):

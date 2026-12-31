@@ -88,8 +88,9 @@ Read `prior_report_path` (and compare current `git diff <diff_base>` against
    re-open only those still unresolved.
 2. **Changed lines since prior cycle:** on lines modified since the prior cycle, you may
    raise new verified issues of any severity (fixes can introduce regressions).
-3. **Unchanged lines:** outside lines modified since the prior cycle, raise **only `BLOCKER`**
-   (`CONFIRMED`) issues.
+3. **Unchanged lines:** within the reviewed diff, report every newly `CONFIRMED`
+   `MAJOR` or `BLOCKER` issue even on lines unchanged since the prior cycle.
+   Do not add new `MINOR` issues on those lines or duplicate prior findings.
 
 ## Report format (JSON only)
 

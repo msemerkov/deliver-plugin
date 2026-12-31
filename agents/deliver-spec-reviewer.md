@@ -79,8 +79,9 @@ Read `prior_report_path` (and diff against `prior_snapshot_path` if provided) be
    re-open only those still unresolved.
 2. **Changed lines since prior cycle:** on lines modified since the prior cycle, you may
    raise new issues of any severity (edits can introduce regressions or new gaps).
-3. **Unchanged lines:** outside lines modified since the prior cycle, raise **only `BLOCKER`**
-   issues — do not add new `MAJOR` or `MINOR` issues on previously reviewed unchanged text.
+3. **Unchanged lines:** within the reviewed spec, report every newly confirmed
+   `MAJOR` or `BLOCKER` issue even on lines unchanged since the prior cycle.
+   Do not add new `MINOR` issues on those lines or duplicate prior findings.
 
 ## Report format (JSON only)
 
