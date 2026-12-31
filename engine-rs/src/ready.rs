@@ -1,6 +1,7 @@
 //! Native-only queue. The coordinator lock serializes grant changes and assignments.
 //! Flow files are private siblings of the queue, never a checkout's interactive state.
 mod base;
+pub mod ci_retry;
 pub mod flow;
 mod issues;
 mod policy;
@@ -36,6 +37,15 @@ pub fn repository() -> Option<&'static str> {
 
 pub fn recheck_ci(s: &Value) -> Result<()> {
     let ctx = SESSION.get().ok_or("claim_context_required")?;
+    if s["claim"] != flow::binding(&ctx.claim)
+        || s["branch"] != ctx.claim["branch"]
+        || s["gates"]["gate_b"] != "approved"
+        || s["publication"]["commit"] != s["pushed_sha"]
+        || s["publication"]["mr_id"] != s["mr_id"]
+        || !s["publication"]["intent"].is_null()
+    {
+        return Err("publication_changed".into());
+    }
     drop(write_lock()?);
     if crate::publish::remote(field(s, "branch")?)? != s["pushed_sha"] {
         return Err("unexpected_remote_head".into());
@@ -72,6 +82,7 @@ pub fn write_lock() -> Result<Option<File>> {
     if q.file(id) != ctx.path
         || q.data["grant"] != ctx.grant
         || q.assignment(id)?["status"] != "claimed"
+        || flow::binding(q.assignment(id)?) != flow::binding(&ctx.claim)
         || gate::origin_hash()? != ctx.grant["origin_hash"]
     {
         return Err("revoked_claim".into());

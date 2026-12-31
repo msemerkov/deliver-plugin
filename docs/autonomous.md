@@ -10,7 +10,8 @@ Installation alone grants no authority and starts no scheduler.
 Use one Unix clone per repository with Git and GitHub CLI.
 Use one matching GitHub.com fetch and push URL on origin. Authenticate the
 trusted host for issue reads and label writes, branch push, PR creation and
-CI and branch rule reads. Ensure that the remote base commit is available
+CI and branch rule reads. To recover from GitHub-hosted runner shortages,
+the host also needs Actions write access. Ensure that the remote base commit is available
 locally. Run from a clean checkout of that base with .agents/ excluded.
 
 Use a trusted native installation outside the target working trees.
@@ -100,6 +101,10 @@ if it matches your intent. Only the operator does this. A failed authorization
 leaves the previous grant intact. The grant binds the engine, repository,
 profile, commands, permissions and initial base SHA. Review and authorize again when these inputs change.
 The optional `base_mode` controls how subsequent base commits are handled.
+New grants display and bind the separate `retry-ci-capacity` permission.
+It allows ship to request failed jobs again only for [verified capacity
+cancellations](ci.md#hosted-runner-capacity). Decline the challenge if
+this permission is inappropriate. Existing grants gain no new authority.
 A replacement grant retires active assignments even for identical policy.
 Run `"$R" ready revoke` from the authorized clone with the original origin.
 Check the repository in the response. `no_active_grant_for_origin` means

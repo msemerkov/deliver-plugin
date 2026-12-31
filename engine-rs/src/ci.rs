@@ -55,12 +55,32 @@ pub fn verify_origin(s: &Value) -> Result<()> {
     Ok(())
 }
 pub fn observe(s: &Value) -> Result<Value> {
+    let mut actions = github::Actions::default();
+    let mut result = observe_actions(s, &mut actions)?;
+    if s.get("claim").is_some()
+        && result["status"] == "success"
+        && crate::ready::ci_retry::check_history(
+            s,
+            &actions,
+            &result,
+            &mut s["publication"]["ci_retries"].clone(),
+        )?
+    {
+        result["status"] = Value::from("running");
+    }
+    Ok(result)
+}
+#[cfg(test)]
+fn query(s: &Value, api: &mut Api) -> Result<Value> {
+    query_actions(s, api, &mut github::Actions::default())
+}
+pub fn observe_actions(s: &Value, actions: &mut github::Actions) -> Result<Value> {
     verify_origin(s)?;
-    let result = query(s, &mut read)?;
+    let result = query_actions(s, &mut read, actions)?;
     verify_origin(s)?;
     Ok(result)
 }
-fn query(s: &Value, api: &mut Api) -> Result<Value> {
+fn query_actions(s: &Value, api: &mut Api, actions: &mut github::Actions) -> Result<Value> {
     if !sha(&s["pushed_sha"], true)
         || field(s, "mr_id")?.is_empty()
         || !field(s, "mr_id")?.bytes().all(|c| c.is_ascii_digit())
@@ -68,7 +88,7 @@ fn query(s: &Value, api: &mut Api) -> Result<Value> {
         return Err("invalid publication reference".into());
     }
     match s["forge"].as_str() {
-        Some("github") => github::observe(s, api),
+        Some("github") => github::observe(s, api, actions),
         Some("gitlab") => gitlab::observe(s, api),
         _ => Err("unsupported forge".into()),
     }

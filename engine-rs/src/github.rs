@@ -278,7 +278,8 @@ fn select<'a>(
     group: &[&'a Value],
     visible: &Jobs,
     active: &BTreeSet<Key>,
-    superseded: &mut Vec<u64>,
+    retries: &Value,
+    superseded: &mut BTreeMap<u64, u64>,
 ) -> Result<&'a Value> {
     let mut sorted = Vec::new();
     for r in group.iter() {
@@ -294,13 +295,15 @@ fn select<'a>(
     {
         let prior = sorted[1].1;
         let id = number(&last["databaseId"])?;
-        if let (Some(loser), Some(winner)) = (
-            visible.get(&id),
-            visible.get(&number(&prior["databaseId"])?),
-        ) {
+        let winner_id = number(&prior["databaseId"])?;
+        let retry = &retries[winner_id.to_string()];
+        if let (Some(loser), Some(winner)) = (visible.get(&id), visible.get(&winner_id)) {
             if prior["createdAt"] == last["createdAt"]
                 && prior["number"] != last["number"]
-                && prior["attempt"] == 1
+                && (prior["attempt"] == 1
+                    || (number(&prior["attempt"])? > 1
+                        && retry["state"] == "requested"
+                        && retry["superseded_run_id"] == id))
                 && loser
                     .iter()
                     .all(|l| l["name"].is_string() && winner.iter().any(|w| w["name"] == l["name"]))
@@ -308,7 +311,7 @@ fn select<'a>(
                 && !loser.iter().any(|c| active.contains(&key(c, false)))
                 && cancelled(api, loser)?
             {
-                superseded.push(id);
+                superseded.insert(winner_id, id);
                 return Ok(prior);
             }
         }
@@ -339,7 +342,15 @@ fn classify(s: &Value, failures: Vec<Value>, out: &mut Value) {
     });
 }
 
-fn observation(s: &Value, api: &mut Api, checks: &[Value]) -> Result<Value> {
+#[derive(Default)]
+pub struct Actions {
+    pub selected: Vec<Value>,
+    pub checks: Vec<Value>,
+    pub consistent: bool,
+    pub superseded: BTreeMap<u64, u64>,
+}
+
+fn observation(s: &Value, api: &mut Api, checks: &[Value], actions: &mut Actions) -> Result<Value> {
     static RUN: LazyLock<Regex> =
         LazyLock::new(|| Regex::new(r"/actions/runs/(\d+)(?:/|$)").unwrap());
     let mut visible = Jobs::new();
@@ -362,14 +373,17 @@ fn observation(s: &Value, api: &mut Api, checks: &[Value]) -> Result<Value> {
             current.push(c)
         }
     }
-    let mut groups: Vec<(u64, Vec<&Value>)> = vec![];
+    let claimed = s.get("claim").is_some();
+    let mut groups: Vec<((u64, &str), Vec<&Value>)> = vec![];
+    let mut seen = BTreeSet::new();
+    let mut numbers = BTreeSet::new();
     let runs;
-    if !visible.is_empty() {
+    if !visible.is_empty() || claimed && s["publication"].get("ci_retries").is_some() {
         let fields = concat!(
             "databaseId,workflowDatabaseId,number,attempt,headSha,headBranch,",
             "event,status,conclusion,createdAt,updatedAt"
         );
-        runs = api(&[
+        let mut args = vec![
             "gh",
             "run",
             "list",
@@ -377,13 +391,12 @@ fn observation(s: &Value, api: &mut Api, checks: &[Value]) -> Result<Value> {
             field(s, "pushed_sha")?,
             "--branch",
             field(s, "branch")?,
-            "--event",
-            "pull_request",
-            "--limit",
-            "100",
-            "--json",
-            fields,
-        ])?;
+        ];
+        if !claimed {
+            args.extend(["--event", "pull_request"]);
+        }
+        args.extend(["--limit", "100", "--json", fields]);
+        runs = api(&args)?;
         for run in runs
             .as_array()
             .filter(|a| a.len() < 100)
@@ -391,12 +404,16 @@ fn observation(s: &Value, api: &mut Api, checks: &[Value]) -> Result<Value> {
         {
             if field(run, "headSha")? != s["pushed_sha"]
                 || field(run, "headBranch")? != s["branch"]
-                || field(run, "event")? != "pull_request"
+                || !(field(run, "event")? == "pull_request" || claimed && run["event"] == "push")
             {
                 continue;
             }
-            let workflow = number(&run["workflowDatabaseId"])?;
+            let workflow = (number(&run["workflowDatabaseId"])?, field(run, "event")?);
             let id = number(&run["databaseId"])?;
+            if claimed && (!seen.insert(id) || !numbers.insert((workflow, number(&run["number"])?)))
+            {
+                return Err("duplicate Actions run".into());
+            }
             order.retain(|n| *n != id);
             if let Some((_, g)) = groups.iter_mut().find(|(k, _)| *k == workflow) {
                 g.push(run)
@@ -405,6 +422,10 @@ fn observation(s: &Value, api: &mut Api, checks: &[Value]) -> Result<Value> {
             }
         }
     }
+    actions.consistent = order.is_empty()
+        && current
+            .iter()
+            .all(|c| matches!(status(c), "success" | "running" | "skipped"));
     for id in order {
         current.extend(&visible[&id]);
     }
@@ -441,18 +462,52 @@ fn observation(s: &Value, api: &mut Api, checks: &[Value]) -> Result<Value> {
         .filter(|c| status(c) == "failed")
         .map(|c| (*c).clone())
         .collect();
-    let (mut ids, mut superseded) = (vec![], vec![]);
+    let mut ids = vec![];
+    let retries = if claimed {
+        &s["publication"]["ci_retries"]
+    } else {
+        &Value::Null
+    };
     for (_, group) in groups {
-        let run = select(api, &group, &visible, &keys, &mut superseded)?;
+        let run = select(
+            api,
+            &group,
+            &visible,
+            &keys,
+            retries,
+            &mut actions.superseded,
+        )?;
         let id = number(&run["databaseId"])?;
+        if claimed {
+            actions.selected.push(run.clone());
+        }
         let Some(details) = visible.get(&id) else {
+            actions.consistent &= run["status"] != "completed";
             results.insert("running");
             continue;
         };
+        if claimed && (run["status"] != "completed" || run["conclusion"] == "success") {
+            actions.consistent &= details
+                .iter()
+                .all(|c| matches!(status(c), "success" | "running" | "skipped"));
+        }
         ids.push(id);
         current.extend(details);
         let summary = json!({"status":field(run,"status")?.to_uppercase(),"conclusion":run["conclusion"].as_str().unwrap_or("").to_uppercase()});
-        let result = status(&summary);
+        let retry = &retries[id.to_string()];
+        // A capacity cancellation can leave a failed run summary without
+        // failed jobs. Ignore only that stale attempt, never another run.
+        let result = if retry["state"] == "requested" && retry["attempt"] == run["attempt"] {
+            if details.iter().any(|c| status(c) == "failed") {
+                "failed"
+            } else if details.iter().any(|c| status(c) == "manual") {
+                "manual"
+            } else {
+                "running"
+            }
+        } else {
+            status(&summary)
+        };
         results.insert(result);
         if result == "failed" {
             let n = failures.len();
@@ -476,7 +531,7 @@ fn observation(s: &Value, api: &mut Api, checks: &[Value]) -> Result<Value> {
                 failures.push(c.clone())
             }
         }
-        if results.iter().all(|r| matches!(*r, "success" | "skipped")) {
+        if claimed || results.iter().all(|r| matches!(*r, "success" | "skipped")) {
             let selected: BTreeSet<_> = current
                 .iter()
                 .filter(|c| c["workflowName"].as_str().is_some_and(|v| !v.is_empty()))
@@ -488,9 +543,21 @@ fn observation(s: &Value, api: &mut Api, checks: &[Value]) -> Result<Value> {
                 .map(|c| (key(c, true), status(c)))
                 .collect();
             if selected.is_empty() || selected != live {
-                results.insert("running");
+                actions.consistent = false;
+                if results.iter().all(|r| matches!(*r, "success" | "skipped")) {
+                    results.insert("running");
+                }
             }
         }
+    }
+    if claimed {
+        actions.checks = current.iter().map(|c| (*c).clone()).collect();
+        actions.consistent &= named
+            && active.iter().all(|c| {
+                matches!(status(c), "success" | "running" | "skipped")
+                    || status(c) == "canceled"
+                        && c["workflow"].as_str().is_some_and(|wf| !wf.is_empty())
+            });
     }
     let result = [
         "failed", "manual", "running", "canceled", "success", "skipped",
@@ -503,7 +570,8 @@ fn observation(s: &Value, api: &mut Api, checks: &[Value]) -> Result<Value> {
         ids.sort_unstable();
         out["run_ids"] = json!(ids)
     }
-    if !superseded.is_empty() {
+    if !actions.superseded.is_empty() {
+        let mut superseded: Vec<_> = actions.superseded.values().copied().collect();
         superseded.sort_unstable();
         out["superseded_run_ids"] = json!(superseded)
     }
@@ -546,7 +614,7 @@ pub fn verify_claim_pr(s: &Value, id: &str, head: &str, api: &mut Api) -> Result
     claim_binding(s, id, head, &pr)
 }
 
-pub fn observe(s: &Value, api: &mut Api) -> Result<Value> {
+pub fn observe(s: &Value, api: &mut Api, actions: &mut Actions) -> Result<Value> {
     let id = field(s, "mr_id")?;
     let claimed = s.get("claim").is_some();
     let fields = if claimed {
@@ -566,6 +634,7 @@ pub fn observe(s: &Value, api: &mut Api) -> Result<Value> {
         pr["statusCheckRollup"]
             .as_array()
             .ok_or("invalid checks response")?,
+        actions,
     )?;
     if let Some(state) = pr["state"].as_str().filter(|s| !s.is_empty()) {
         out["pr_status"] = json!(state.to_lowercase());

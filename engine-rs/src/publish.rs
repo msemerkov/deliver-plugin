@@ -248,7 +248,7 @@ fn unchanged(stamp: &str) -> Result<()> {
     }
     Ok(())
 }
-fn save(s: &mut Value, stamp: &mut String, patch: Value) -> Result<()> {
+pub(crate) fn save(s: &mut Value, stamp: &mut String, patch: Value) -> Result<()> {
     s["publication"]
         .as_object_mut()
         .ok_or("invalid_publication")?

@@ -301,3 +301,337 @@ fn ready_recovery_never_repeats_uncertain_label_delete() {
         1
     );
 }
+
+// One Actions run. Advance the attempt explicitly between independent ship calls.
+fn capacity_fixture() -> (Fixture, PathBuf, Value) {
+    let f = Fixture::authorized();
+    let (wt, s) = approved(&f);
+    f.write("attempt", json!(1));
+    let script = fs::read_to_string(f.0.join("bin/gh")).unwrap();
+    let view = script
+        .lines()
+        .find(|line| line.trim_start().starts_with(r#""pr view"*)"#))
+        .unwrap();
+    replace_gh(
+        &f,
+        view,
+        r#"  "pr view"*|"pr checks"*|"run list"*|"api "*"/actions/runs/42"*)
+    sha=$(cat "$HOME/pr")
+    branch=$(/usr/bin/git branch --show-current)
+    attempt=$(cat "$HOME/attempt")
+    job=$((100 + attempt))
+    lint=https://github.com/example/widgets/actions/runs/42/job/201
+    peer=success
+    peer_check=SUCCESS
+    url="https://github.com/example/widgets/actions/runs/42/job/$job"
+    result=failure
+    unit=cancelled
+    check=CANCELLED
+    runner=null
+    if [ -f "$HOME/green" ]; then
+      result=success
+      unit=success
+      check=SUCCESS
+      runner='"GitHub Actions 1"'
+    fi
+    case "$*" in
+      "pr view"*) cat <<EOF
+{"url":"https://github.com/example/widgets/pull/9","state":"OPEN","headRefName":"$branch","baseRefName":"main","isCrossRepository":false,"headRefOid":"$sha","labels":[],"statusCheckRollup":[
+{"name":"lint","workflowName":"CI","detailsUrl":"$lint","status":"COMPLETED","conclusion":"$peer_check"},
+{"name":"unit","workflowName":"CI","detailsUrl":"$url","status":"COMPLETED","conclusion":"$check"}]}
+EOF
+        ;;
+      "pr checks"*) cat <<EOF
+[{"name":"lint","workflow":"CI","link":"$lint","state":"$peer_check"},
+{"name":"unit","workflow":"CI","link":"$url","state":"$check"}]
+EOF
+        ;;
+      "run list"*) cat <<EOF
+[{"databaseId":42,"workflowDatabaseId":7,"number":9,"attempt":$attempt,"headSha":"$sha","headBranch":"$branch","event":"pull_request","status":"completed","conclusion":"$result","createdAt":"2026-01-01T00:00:00Z","updatedAt":"2026-01-01T00:01:00Z"}]
+EOF
+        ;;
+      */actions/runs/42/jobs?per_page=100*) cat <<EOF
+{"total_count":2,"jobs":[
+{"id":201,"run_id":42,"run_attempt":1,"head_sha":"$sha","runner_name":"GitHub Actions 2","name":"lint","status":"completed","conclusion":"$peer"},
+{"id":$job,"run_id":42,"run_attempt":$attempt,"head_sha":"$sha","runner_name":$runner,"name":"unit","status":"completed","conclusion":"$unit"}]}
+EOF
+        ;;
+      */actions/runs/42) cat <<EOF
+{"id":42,"workflow_id":7,"run_attempt":$attempt,"event":"pull_request","head_branch":"$branch","head_sha":"$sha","head_repository":{"full_name":"example/widgets"},"repository":{"full_name":"example/widgets"},"status":"completed","conclusion":"$result"}
+EOF
+        ;;
+      *) exit 2 ;;
+    esac ;;
+  "api "*"/check-runs/10"*"/annotations"*)
+    echo '[{"annotation_level":"failure","message":"The job was not acquired by Runner of type hosted even after multiple attempts"}]' ;;
+  "run rerun 42 --failed") exit 0 ;;"#,
+    );
+    (f, wt, s)
+}
+
+fn current_claim(f: &Fixture) -> Value {
+    run(&mut f.engine(&["ready", "status"]))["claims"]
+        .as_object()
+        .unwrap()
+        .values()
+        .next()
+        .unwrap()
+        .clone()
+}
+
+fn reruns(f: &Fixture) -> Vec<String> {
+    fs::read_to_string(f.0.join("trace"))
+        .unwrap()
+        .lines()
+        .filter(|line| line.starts_with("run rerun "))
+        .map(str::to_owned)
+        .collect()
+}
+
+const HOSTED_FAILURE: &str = r#"{"annotation_level":"failure","message":"The job was not acquired by Runner of type hosted even after multiple attempts"}"#;
+const MACOS_NOTICE: &str = r#"{"annotation_level":"notice","message":"Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."}"#;
+
+// GitHub Actions on macos-15 reports zero IDs and empty names before assignment.
+fn hosted_capacity(f: &Fixture, annotations: &[&str]) {
+    replace_gh(
+        f,
+        "runner=null",
+        r#"runner='""'
+    runner_fields='"runner_id":0,"runner_group_id":0,"runner_group_name":"","steps":[],'"#,
+    );
+    replace_gh(f, "unit=success", "unit=success\n      runner_fields=''");
+    replace_gh(
+        f,
+        r#""runner_name":$runner,"name":"unit""#,
+        r#""runner_name":$runner,${runner_fields}"name":"unit""#,
+    );
+    replace_gh(f, HOSTED_FAILURE, &annotations.join(","));
+}
+
+#[test]
+fn capacity_retry_to_pr_ready() {
+    let (f, wt, s) = capacity_fixture();
+    hosted_capacity(&f, &[HOSTED_FAILURE, MACOS_NOTICE]);
+    let pending = run(&mut ship(&f, &wt, &s));
+    assert_eq!(
+        pending["ci_status"], "running",
+        "capacity cancellation must keep the claim active"
+    );
+    assert_eq!(pending["step"], "ci");
+    assert_eq!(reruns(&f), ["run rerun 42 --failed"]);
+    assert_eq!(run(&mut f.engine(CLAIM))["status"], "busy");
+
+    // A cached result for attempt one cannot release the claim.
+    f.write("green", json!(true));
+    let pending = run(&mut ship(&f, &wt, &pending));
+    assert_eq!(pending["step"], "ci");
+    assert_eq!(pending["ci_status"], "running");
+    assert_eq!(current_claim(&f)["status"], "claimed");
+    assert_eq!(reruns(&f).len(), 1);
+
+    // Only unit reruns. The successful lint job is still from attempt one.
+    f.write("attempt", json!(2));
+    let done = run(&mut ship(&f, &wt, &pending));
+    assert_eq!(done["step"], "done");
+    assert_eq!(done["ci_status"], "success");
+    let claim = current_claim(&f);
+    assert_eq!(claim["status"], "pr-ready");
+    assert_eq!(
+        claim["pushed_sha"],
+        fs::read_to_string(f.0.join("pr")).unwrap().trim()
+    );
+    assert_eq!(reruns(&f).len(), 1);
+    let trace = fs::read_to_string(f.0.join("trace")).unwrap();
+    assert!(!trace.contains("/labels"));
+    assert_eq!(run(&mut f.engine(CLAIM))["status"], "claimed");
+
+    check_retry_permission();
+    check_request_limit();
+    check_wait_limit();
+    check_uncertain_write();
+    check_read_only_observation();
+}
+
+fn refuses_retry(f: &Fixture, wt: &Path, s: &Value) {
+    let result = run(&mut ship(f, wt, s));
+    assert_ne!(result["step"], "done");
+    assert_eq!(current_claim(f)["status"], "needs-human");
+    assert!(reruns(f).is_empty());
+}
+
+#[test]
+fn queue_notice_alone_requires_intervention() {
+    let (f, wt, s) = capacity_fixture();
+    hosted_capacity(&f, &[MACOS_NOTICE]);
+    refuses_retry(&f, &wt, &s);
+}
+
+#[test]
+fn duplicate_queue_notice_requires_intervention() {
+    let (f, wt, s) = capacity_fixture();
+    hosted_capacity(&f, &[HOSTED_FAILURE, MACOS_NOTICE, MACOS_NOTICE]);
+    refuses_retry(&f, &wt, &s);
+}
+
+#[test]
+fn unknown_queue_notice_requires_intervention() {
+    let (f, wt, s) = capacity_fixture();
+    hosted_capacity(&f, &[HOSTED_FAILURE, MACOS_NOTICE]);
+    replace_gh(&f, "longer queue times", "a different problem");
+    refuses_retry(&f, &wt, &s);
+}
+
+#[test]
+fn nonzero_runner_id_requires_intervention() {
+    let (f, wt, s) = capacity_fixture();
+    hosted_capacity(&f, &[HOSTED_FAILURE, MACOS_NOTICE]);
+    replace_gh(&f, r#""runner_id":0"#, r#""runner_id":42"#);
+    refuses_retry(&f, &wt, &s);
+}
+
+#[test]
+fn assigned_runner_group_requires_intervention() {
+    let (f, wt, s) = capacity_fixture();
+    hosted_capacity(&f, &[HOSTED_FAILURE, MACOS_NOTICE]);
+    replace_gh(&f, r#""runner_group_id":0"#, r#""runner_group_id":7"#);
+    refuses_retry(&f, &wt, &s);
+}
+
+#[test]
+fn recorded_steps_requires_intervention() {
+    let (f, wt, s) = capacity_fixture();
+    hosted_capacity(&f, &[HOSTED_FAILURE, MACOS_NOTICE]);
+    replace_gh(&f, r#""steps":[]"#, r#""steps":[{"name":"checkout"}]"#);
+    refuses_retry(&f, &wt, &s);
+}
+
+#[test]
+fn manual_cancellation_requires_intervention() {
+    let (f, wt, s) = capacity_fixture();
+    replace_gh(
+        &f,
+        "The job was not acquired by Runner of type hosted even after multiple attempts",
+        "The operation was canceled.",
+    );
+    refuses_retry(&f, &wt, &s);
+}
+
+#[test]
+fn mixed_job_failure_requires_intervention() {
+    let (f, wt, s) = capacity_fixture();
+    replace_gh(&f, "peer=success", "peer=failure");
+    replace_gh(&f, "peer_check=SUCCESS", "peer_check=FAILURE");
+    refuses_retry(&f, &wt, &s);
+}
+
+#[test]
+fn mismatched_run_sha_requires_intervention() {
+    let (f, wt, s) = capacity_fixture();
+    replace_gh(
+        &f,
+        r#""head_branch":"$branch","head_sha":"$sha""#,
+        r#""head_branch":"$branch","head_sha":"0000000000000000000000000000000000000001""#,
+    );
+    refuses_retry(&f, &wt, &s);
+}
+
+fn check_retry_permission() {
+    let f = Fixture::new();
+    let display = f.terminal(true);
+    assert!(display.contains("\"retry-ci-capacity\""), "{display}");
+
+    let (f, wt, s) = capacity_fixture();
+    let queue = fs::read_dir(f.0.join(".config/deliver/ready"))
+        .unwrap()
+        .next()
+        .unwrap()
+        .unwrap()
+        .path()
+        .join("queue.json");
+    let mut data: Value = serde_json::from_slice(&fs::read(&queue).unwrap()).unwrap();
+    let permissions = data["grant"]["permissions"].as_array_mut().unwrap();
+    assert!(permissions.contains(&json!("retry-ci-capacity")));
+    permissions.retain(|p| p != "retry-ci-capacity");
+    fs::write(queue, data.to_string()).unwrap();
+    intervention(&f, &wt, &s, 0);
+}
+
+// A blocked observation can return a terminal result or an explicit refusal.
+fn intervention(f: &Fixture, wt: &Path, s: &Value, requests: usize) {
+    let output = ship(f, wt, s).output().unwrap();
+    assert!(matches!(output.status.code(), Some(0..=2)), "{output:?}");
+    assert_eq!(current_claim(f)["status"], "needs-human", "{output:?}");
+    assert_eq!(reruns(f).len(), requests);
+}
+
+fn check_request_limit() {
+    let (f, wt, mut s) = capacity_fixture();
+    for attempt in 1..=3 {
+        f.write("attempt", json!(attempt));
+        s = run(&mut ship(&f, &wt, &s));
+        assert_eq!(s["ci_status"], "running");
+        assert_eq!(reruns(&f), vec!["run rerun 42 --failed"; attempt]);
+        assert_eq!(current_claim(&f)["status"], "claimed");
+    }
+    f.write("attempt", json!(4));
+    intervention(&f, &wt, &s, 3);
+}
+
+fn check_wait_limit() {
+    let (f, wt, s) = capacity_fixture();
+    hosted_capacity(&f, &[MACOS_NOTICE, HOSTED_FAILURE]);
+    replace_gh(&f, "result=failure", "result=cancelled");
+    let mut pending = run(&mut ship(&f, &wt, &s));
+    assert_eq!(reruns(&f).len(), 1);
+    for poll in 1..=8 {
+        pending = run(&mut ship(&f, &wt, &pending));
+        assert_eq!(pending["ci_status"], "running", "poll {poll}");
+        assert_eq!(current_claim(&f)["status"], "claimed");
+        assert_eq!(reruns(&f).len(), 1);
+    }
+    intervention(&f, &wt, &pending, 1);
+}
+
+fn check_uncertain_write() {
+    let (f, wt, s) = capacity_fixture();
+    replace_gh(
+        &f,
+        r#""run rerun 42 --failed") exit 0"#,
+        r#""run rerun 42 --failed") exit 1"#,
+    );
+    intervention(&f, &wt, &s, 1);
+    denied(&mut ship(&f, &wt, &s));
+    assert_eq!(reruns(&f).len(), 1);
+}
+
+fn check_read_only_observation() {
+    let (f, wt, s) = capacity_fixture();
+    let pending = run(&mut ship(&f, &wt, &s));
+    assert_eq!(reruns(&f).len(), 1);
+    f.write("attempt", json!(2));
+    assert_eq!(current_claim(&f)["status"], "claimed");
+    assert_eq!(reruns(&f).len(), 1);
+    let observed = run(&mut action(
+        &f,
+        &wt,
+        &pending,
+        &["event", "ci"],
+        "observe-only",
+    ));
+    assert_ne!(observed["step"], "done");
+    assert_eq!(reruns(&f).len(), 1);
+}
+
+#[test]
+fn incomplete_jobs_require_intervention() {
+    let (f, wt, s) = capacity_fixture();
+    replace_gh(&f, r#""total_count":2"#, r#""total_count":3"#);
+    refuses_retry(&f, &wt, &s);
+}
+
+#[test]
+fn assigned_runner_requires_intervention() {
+    let (f, wt, s) = capacity_fixture();
+    replace_gh(&f, "runner=null", r#"runner='"GitHub Actions 1"'"#);
+    refuses_retry(&f, &wt, &s);
+}

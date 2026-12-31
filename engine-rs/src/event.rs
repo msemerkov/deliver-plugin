@@ -133,6 +133,7 @@ pub fn policy_decision(
 enum Origin<'a> {
     Policy,
     Direct,
+    Ship,
     Run,
     Chat(&'a chat::Reply),
 }
@@ -144,6 +145,7 @@ fn execute(
     note: &mut Option<Value>,
     git: &mut Option<Value>,
     origin: Origin<'_>,
+    stamp: &mut String,
 ) -> Result<Value> {
     if !view::expected(step, s["ci_status"] == "failed").contains(&kind) {
         return Err("unexpected_event".into());
@@ -217,11 +219,13 @@ fn execute(
         e["flow_id"] = s["flow_id"].clone();
     }
     if kind == "ci" {
-        if s.get("claim").is_some() {
-            crate::ready::recheck_ci(s)?;
-        }
         e["sha"] = s["pushed_sha"].clone();
-        let observed = crate::ci::observe(s)?;
+        let observed = if s.get("claim").is_some() {
+            crate::ready::recheck_ci(s)?;
+            crate::ready::ci_retry::observe(s, stamp, matches!(origin, Origin::Ship))?
+        } else {
+            crate::ci::observe(s)?
+        };
         e.as_object_mut()
             .unwrap()
             .extend(observed.as_object().unwrap().clone());
@@ -375,6 +379,7 @@ pub fn run(
                         field(&req, "flow")?,
                         s["revision"].as_u64().unwrap(),
                         polls,
+                        false,
                         root,
                         compact,
                         note,
@@ -460,6 +465,7 @@ pub fn ship(
         flow,
         rev,
         req["polls"].as_u64().unwrap_or(120),
+        true,
         root,
         compact,
         note,
@@ -476,6 +482,7 @@ fn poll(
     flow: &str,
     start: u64,
     polls: u64,
+    ship: bool,
     root: &Path,
     compact: bool,
     note: &mut Option<Value>,
@@ -506,7 +513,14 @@ fn poll(
             let notice = (offset + 1 == polls && s["mode"] == "enforce")
                 .then(|| crate::alerts::notice_fields(&s));
             (
-                commit(s, &req, Origin::Direct, root, compact, note)?,
+                commit(
+                    s,
+                    &req,
+                    if ship { Origin::Ship } else { Origin::Direct },
+                    root,
+                    compact,
+                    note,
+                )?,
                 github,
                 notice,
             )
@@ -648,7 +662,7 @@ fn commit_from(
         if kind == "published" {
             crate::publish::execute(&mut s, req, &mut original, note)?
         } else {
-            execute(&mut s, &step, kind, note, &mut git, origin)?
+            execute(&mut s, &step, kind, note, &mut git, origin, &mut original)?
         }
     };
     if let Some(checks) = e.get("checks") {
