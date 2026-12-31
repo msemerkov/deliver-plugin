@@ -6,6 +6,8 @@ use std::{collections::BTreeSet, time::Duration};
 
 const CAPACITY: &str =
     "The job was not acquired by Runner of type hosted even after multiple attempts";
+const QUEUE_NOTICE: &str =
+    "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times.";
 const INVALID: &str = "unverified_ci_retry";
 const MAX_REQUESTS: u64 = 3;
 const MAX_POLLS: u64 = 8;
@@ -40,11 +42,20 @@ fn verify_run(s: &Value, run: &Value) -> Result<()> {
     Ok(())
 }
 
+fn unassigned(job: &Value) -> bool {
+    let runner = (job.get("runner_name") == Some(&Value::Null) && job["runner_id"].is_null())
+        || (job["runner_name"] == "" && job["runner_id"] == 0);
+    let group = (job["runner_group_name"].is_null() && job["runner_group_id"].is_null())
+        || (job["runner_group_name"] == "" && job["runner_group_id"] == 0);
+    runner
+        && group
+        && job
+            .get("steps")
+            .is_none_or(|steps| steps.as_array().is_some_and(Vec::is_empty))
+}
+
 fn capacity(job: &Value, id: u64, required: &BTreeSet<String>) -> Result<()> {
-    if !required.contains(field(job, "name")?)
-        || !matches!(job.get("runner_name"), Some(Value::Null))
-        || !job["runner_id"].is_null()
-    {
+    if !required.contains(field(job, "name")?) || !unassigned(job) {
         return Err(INVALID.into());
     }
     let annotations = ci::read(&[
@@ -53,11 +64,14 @@ fn capacity(job: &Value, id: u64, required: &BTreeSet<String>) -> Result<()> {
         &format!("repos/{{owner}}/{{repo}}/check-runs/{id}/annotations"),
     ])?;
     let rows = annotations.as_array().ok_or(INVALID)?;
-    if rows.len() != 1 || rows[0]["annotation_level"] != "failure" || rows[0]["message"] != CAPACITY
-    {
-        return Err(INVALID.into());
+    let failure = |row: &Value| row["annotation_level"] == "failure" && row["message"] == CAPACITY;
+    let notice =
+        |row: &Value| row["annotation_level"] == "notice" && row["message"] == QUEUE_NOTICE;
+    match rows.as_slice() {
+        [one] if failure(one) => Ok(()),
+        [a, b] if (failure(a) && notice(b)) || (notice(a) && failure(b)) => Ok(()),
+        _ => Err(INVALID.into()),
     }
-    Ok(())
 }
 
 fn jobs(s: &Value, run: &Value, checks: &[Value]) -> Result<Vec<(u64, String)>> {

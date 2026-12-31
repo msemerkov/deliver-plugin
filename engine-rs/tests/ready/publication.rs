@@ -388,9 +388,30 @@ fn reruns(f: &Fixture) -> Vec<String> {
         .collect()
 }
 
+const HOSTED_FAILURE: &str = r#"{"annotation_level":"failure","message":"The job was not acquired by Runner of type hosted even after multiple attempts"}"#;
+const MACOS_NOTICE: &str = r#"{"annotation_level":"notice","message":"Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."}"#;
+
+// GitHub Actions on macos-15 reports zero IDs and empty names before assignment.
+fn hosted_capacity(f: &Fixture, annotations: &[&str]) {
+    replace_gh(
+        f,
+        "runner=null",
+        r#"runner='""'
+    runner_fields='"runner_id":0,"runner_group_id":0,"runner_group_name":"","steps":[],'"#,
+    );
+    replace_gh(f, "unit=success", "unit=success\n      runner_fields=''");
+    replace_gh(
+        f,
+        r#""runner_name":$runner,"name":"unit""#,
+        r#""runner_name":$runner,${runner_fields}"name":"unit""#,
+    );
+    replace_gh(f, HOSTED_FAILURE, &annotations.join(","));
+}
+
 #[test]
 fn capacity_retry_to_pr_ready() {
     let (f, wt, s) = capacity_fixture();
+    hosted_capacity(&f, &[HOSTED_FAILURE, MACOS_NOTICE]);
     let pending = run(&mut ship(&f, &wt, &s));
     assert_eq!(
         pending["ci_status"], "running",
@@ -436,6 +457,52 @@ fn refuses_retry(f: &Fixture, wt: &Path, s: &Value) {
     assert_ne!(result["step"], "done");
     assert_eq!(current_claim(f)["status"], "needs-human");
     assert!(reruns(f).is_empty());
+}
+
+#[test]
+fn queue_notice_alone_requires_intervention() {
+    let (f, wt, s) = capacity_fixture();
+    hosted_capacity(&f, &[MACOS_NOTICE]);
+    refuses_retry(&f, &wt, &s);
+}
+
+#[test]
+fn duplicate_queue_notice_requires_intervention() {
+    let (f, wt, s) = capacity_fixture();
+    hosted_capacity(&f, &[HOSTED_FAILURE, MACOS_NOTICE, MACOS_NOTICE]);
+    refuses_retry(&f, &wt, &s);
+}
+
+#[test]
+fn unknown_queue_notice_requires_intervention() {
+    let (f, wt, s) = capacity_fixture();
+    hosted_capacity(&f, &[HOSTED_FAILURE, MACOS_NOTICE]);
+    replace_gh(&f, "longer queue times", "a different problem");
+    refuses_retry(&f, &wt, &s);
+}
+
+#[test]
+fn nonzero_runner_id_requires_intervention() {
+    let (f, wt, s) = capacity_fixture();
+    hosted_capacity(&f, &[HOSTED_FAILURE, MACOS_NOTICE]);
+    replace_gh(&f, r#""runner_id":0"#, r#""runner_id":42"#);
+    refuses_retry(&f, &wt, &s);
+}
+
+#[test]
+fn assigned_runner_group_requires_intervention() {
+    let (f, wt, s) = capacity_fixture();
+    hosted_capacity(&f, &[HOSTED_FAILURE, MACOS_NOTICE]);
+    replace_gh(&f, r#""runner_group_id":0"#, r#""runner_group_id":7"#);
+    refuses_retry(&f, &wt, &s);
+}
+
+#[test]
+fn recorded_steps_requires_intervention() {
+    let (f, wt, s) = capacity_fixture();
+    hosted_capacity(&f, &[HOSTED_FAILURE, MACOS_NOTICE]);
+    replace_gh(&f, r#""steps":[]"#, r#""steps":[{"name":"checkout"}]"#);
+    refuses_retry(&f, &wt, &s);
 }
 
 #[test]
@@ -512,6 +579,7 @@ fn check_request_limit() {
 
 fn check_wait_limit() {
     let (f, wt, s) = capacity_fixture();
+    hosted_capacity(&f, &[MACOS_NOTICE, HOSTED_FAILURE]);
     replace_gh(&f, "result=failure", "result=cancelled");
     let mut pending = run(&mut ship(&f, &wt, &s));
     assert_eq!(reruns(&f).len(), 1);

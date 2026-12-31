@@ -111,9 +111,16 @@ a retry, and only through `ship`. A failed or cancelled push or pull request
 run must match the repository, claim branch and published SHA of the open PR.
 The engine compares current PR checks and Actions jobs for the same attempt.
 It requires a complete jobs response (up to 100 jobs). Every unsuccessful job
-must be a cancelled template-required job without an assigned runner and with
-the GitHub failure annotation “The job was not acquired by Runner of type
-hosted even after multiple attempts”. Other jobs in that run must pass.
+must be a cancelled template-required job with no assigned runner or recorded
+steps. GitHub can report an unassigned runner with a null name and a null
+or omitted ID, or with an empty name and ID zero. An assigned runner group
+also rules out a retry.
+
+Each cancellation needs exactly one GitHub failure annotation “The job was
+not acquired by Runner of type hosted even after multiple attempts”. The
+only other annotation allowed is a single notice “Due to capacity constraints,
+jobs targeting macOS arm64 runners may experience longer queue times.”
+The notice alone cannot trigger a retry. Other jobs in that run must pass.
 GitHub can retain successful jobs from an earlier attempt when rerunning
 failed jobs only. Their job URLs and commit must still match. Every
 cancellation must belong to the current attempt, and a green result needs
