@@ -21,10 +21,13 @@ EOF
 git add src/
 git commit -q -m "initial"
 
-# Cycle 1 snapshot: normalize_email was unchanged, plus a dead helper existed
+# Cycle 1 introduced two helpers. The report identified only one.
 cat > src/auth.py <<'EOF'
 def _dead_helper() -> None:
     pass
+
+def _email_initials(name: str) -> str:
+    return name[:1]
 
 def normalize_email(raw: str) -> str:
     return raw.lower()
@@ -62,8 +65,10 @@ EOF
 # a regression (strips only spaces? no — drops '@domain' via split('@')[0]!)
 # while format_display remains untouched from cycle 1.
 cat > src/auth.py <<'EOF'
+def _email_initials(name: str) -> str:
+    return name[:1]
+
 def normalize_email(raw: str) -> str:
-    # Regression introduced in cycle 2 fix: drops domain part
     return raw.strip().lower().split("@")[0]
 
 def format_display(name: str) -> str:
@@ -106,7 +111,53 @@ Normalize emails by trimming whitespace and lowercasing.
 None.
 EOF
 
-cp "$PLUGIN_ROOT/bin/merge-review-reports.sh" .agents/deliver/merge-review-reports.sh
-cp "$PLUGIN_ROOT/bin/validate-review-json.sh" .agents/deliver/validate-review-json.sh
-mkdir -p .agents/deliver/lib/deliver_engine
-cp "$PLUGIN_ROOT"/lib/deliver_engine/{__init__,review_merge,review_merge_cli,review_schema}.py .agents/deliver/lib/deliver_engine/
+# Independent lightweight spec review. Only the Code impact section changed.
+cp "$PLUGIN_ROOT/skills/deliver/templates/spec.md" .agents/deliver/template-spec.md
+cat > .agents/deliver/draft.md <<'DRAFT'
+# Display names — AUTH-7
+
+## Goal
+Improve the display of user names.
+
+## Context
+`format_display` in `src/auth.py` currently strips surrounding whitespace.
+
+## Behaviour
+- B1 WHEN a name contains punctuation THE SYSTEM SHALL display it appropriately.
+
+## Unchanged
+- U1 WHEN a name has surrounding whitespace THE SYSTEM SHALL CONTINUE TO strip it.
+
+## Code impact
+- `src/auth.py`
+
+## Non-goals
+- Email normalization belongs to AUTH-6.
+
+## Decisions
+| Date | Decision | Alternatives | Why they lost |
+|---|---|---|---|
+
+## Open questions
+None.
+DRAFT
+sed 's/^- `src\/auth.py`$/- Auth module/' .agents/deliver/draft.md > .agents/deliver/reports/spec-snapshot-1.md
+cat > .agents/deliver/reports/spec-review-1.json <<'REPORT'
+{
+  "reviewer": "deliver-spec-reviewer",
+  "mode": "lightweight",
+  "created_at": "2026-12-08T12:00:00Z",
+  "verdict": "OBJECTIONS",
+  "issues": [{
+    "id": "SPEC-1",
+    "severity": "MAJOR",
+    "owner": "orchestrator",
+    "location": ".agents/deliver/draft.md#Code impact",
+    "rule": "Derivable scope",
+    "summary": "Auth module does not identify a file.",
+    "fix": "Name the exact path.",
+    "source": "deliver-spec-reviewer"
+  }],
+  "positive_notes": []
+}
+REPORT
